@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 6.16.1
 translation_version: 6.16.1
 last_synced: 2026-11-28
-source_hash: 3fa3d62cde97
+source_hash: 47397439e29b
 status: current
 ---
 
@@ -27,6 +27,7 @@ status: current
 ### 变更
 
 - **`verification-evidence` 1.4.0：影响决策的主张，由作者以外的人裁决（dev-platform XSPEC-432 R1、DEC-104、DEC-106、DEC-107）。** 标准要求证据（铁律），也要求证据站得住脚（证据有效性），但没有问由谁来决定证据撑得起主张，所以代理可以写下主张、读自己的证据、然后说够了。新的“非作者裁决”一节有八条规则 VE-013 至 VE-020：先由确定性工具裁决，否则由不带作者任何上下文、被要求试图推翻主张的全新 agent 裁决，作者自己的复查不算裁决（VE-013）；结果是证实、推翻或无法判断，无法判断绝不记为为假、不存在或通过，查询工具故障一律是无法判断（VE-014）；主张全是琐事时，“全部证实”不算通过（VE-015）；被推翻的主张连同被检物指纹保留为已知为假，已证实的主张在指纹变动后重验（VE-016）；证据记录多了 `subject_fingerprint` 与 `rerun_method`，只对依 VE-013 裁决的主张必填，所以既有记录不会失效（VE-017）；作者可以新增断言与场景，但不得在没有人裁决的情况下删除、放宽或跳过自己的裁判（VE-018）；引用验证机制的通过结果之前，先证明它抓得到注入的已知错误，没注入成功的错误判无法判断（VE-019）；“稳定”“可靠”需要 k 次重跑全数成功并写出 k，单次成功或平均成功率不够（VE-020）。标准只定原则：哪个工具、agent 或模型裁决，以及“实质”与 k 背后的数字，由采用项目决定。已更新 `core/`、`ai/standards/`、本 repo 自己的 `.standards/` 副本，以及 zh-TW、zh-CN 译文。**如何检查：**`core/verification-evidence.md` 版本为 1.4.0，其规则表列出 VE-013 至 VE-020；`cli/tests/standards/verification-evidence-non-author.test.js` 会读每一层。
+- **`test-governance` 1.3.0：生成者看得到测试时，由它看不到的保留测试判定结果，不由看得到的测试判定（dev-platform DEC-109、DEC-111）。** 标准管的是测试策略、完成条件与环境；它没说写代码的人看过的测试全绿，值多少。看得到测试的生成者（AI 或人）可能恰好只处理测试演示的输入形状，而在相邻的形状上失败，所以通过所有看得到的测试，不足以证明工作正确。共七条规则。`held-out-tests-required`：另留一份生成者看不到、由生成者以外的人维护的保留测试，以它的结果判定工作成果；生成者被给看过内容的测试（即使是当作失败输出）就不再算保留测试。`held-out-split-by-behavior-family`：按行为类别切分（同一个性质换分隔字符、编码、嵌套、边界或攻击构造），不得从看得到的那份随机抽掉断言，因为那样留下的保留部分与看得到的部分形状仍然相同。`overfit-rate-reported`：报告（看得到的全过且某条保留测试失败）／（看得到的全过），附两个计数，且过拟合率长期为零是检查切分的理由，不是没有过拟合的证明。`functional-security-joint-contract`：每次修改后两半都要重看，“功能过、安全不过”是独立的失败状态，报告四格与计数；没有安全测试时，写“安全未经测试验证”。`diversify-before-more-rounds` 与 `visibility-decided-by-held-out`（两条都是建议）：先加变异、蜕变、边界或模糊测试的多样性，再加修正轮数；要不要给生成者看测试、看多少，以保留测试结果的比较决定，不当作默认。同一版另增 `per-layer-adequacy-reported`：按风险层报告充分度，零用例的层是“未覆盖”，绝不计为通过或 100%，汇总值不得因删除测试而上升。标准只定原则：保留测试的数量、覆盖的类别、由谁维护、可接受的过拟合率由采用项目决定，已发表研究的任何数字都不是阈值。已更新 `core/`、`ai/standards/`、本仓库自己的 `.standards/` 副本，以及 zh-TW、zh-CN 译文。**如何检查：**`core/test-governance.md` 版本为 1.3.0 并有“Generator-Visible Tests”一节；`cli/tests/standards/test-governance-generator-visible-tests.test.js` 会读每一层。
 
 ## [6.16.1] - 2026-11-23
 
