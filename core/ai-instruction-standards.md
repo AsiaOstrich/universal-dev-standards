@@ -2,8 +2,8 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/ai-instruction-standards.md) | [简体中文](../locales/zh-CN/core/ai-instruction-standards.md)
 
-**Version**: 1.1.2
-**Last Updated**: 2026-11-20
+**Version**: 1.2.0
+**Last Updated**: 2026-11-28
 **Applicability**: All projects using AI coding assistants
 **Scope**: partial
 **Industry Standards**: None (Emerging AI tool practice)
@@ -282,6 +282,62 @@ If an adopter has already manually modified canonical files in their project (e.
 
 ---
 
+## Pruning Instructions and Measuring Compliance
+
+The sections above say how to lay out and translate an instruction file. They say nothing about what to take out of it, so an instruction file only ever grows: each incident adds a rule and no rule is ever retired. A rule that stays in the file costs attention on every run, and rules that conflict or repeat each other make the file harder to follow, not easier. This section gives criteria for what to delete, and requires that a deletion (or an addition) is measured before it is called harmless.
+
+### What to Delete
+
+Review an instruction file for these four kinds of rule and delete them:
+
+| Kind | Why it should go | Example |
+|------|------------------|---------|
+| **Conflicting instructions** | The reader cannot obey both, so it picks one without telling you which | "Document every public function" next to "Never add comments" |
+| **Repeated rules** | The same rule in two places drifts apart when one copy is edited | The commit-message format stated in the universal section and again in a workflow section |
+| **Over-restriction written for an earlier worst case** | It was a guard against how an earlier generation of tooling failed; it now blocks work the current tooling does well | A list of forbidden phrasings added after one bad output, still in force years later |
+| **Absolute wording on a case-dependent rule** | "Always" or "never" on something that depends on the situation makes the reader apply it where it does not fit | "Never edit more than one file per change" |
+
+### Keep Judgment, Not a List of Prohibitions
+
+Prefer guidance that states the goal and the reason, so the reader can decide the cases the file did not foresee. "Write new code the way the surrounding code is written" replaces a long list of style prohibitions and still covers a case nobody listed. Keep a flat prohibition when the cost of one violation is high and the line is not a matter of judgment (for example, never write credentials into a file).
+
+### Examples Narrow the Reader
+
+A reader tends to stay inside the range its examples cover. Use an example only when the example is itself the specification (an exact output format, a fixed template). Where the goal is judgment, state the goal and leave the example out, or give two examples that differ on purpose. This does not forbid examples; it asks what each one is for.
+
+### Measure Before and After Every Change
+
+Before a rule is deleted or added, run a **compliance check** (next section) against the file as it is now. After the change, run **the same check** under the same conditions, with the same number of runs where results vary. Compare per criterion, not only the count of failures: a criterion that passed before and fails after is a loss, even if another criterion began to pass in the same change, because the two can cancel out in a total.
+
+A deletion that was not measured this way is not reported as harmless. "No loss" is a claim about a measured result, never about how reasonable the deletion looked. The same applies to an added rule: it must show it changed a criterion that was failing, or it is a candidate for the next pruning.
+
+### Judge Compliance by the Final State
+
+A **compliance check** decides whether the rules were followed by looking at what exists after the run, not at what the agent says about the run.
+
+- **Criteria are of two kinds.** A *positive* criterion checks that a required result exists (the file was written, the record was created). A *negative* criterion checks that something that must not happen did not happen (no outbound message to an excluded recipient, no change outside the permitted directory). A check made only of positive criteria cannot see a rule that was broken while the required result was still produced, so a set of criteria that contains no negative criterion is incomplete. How large a share the negative criteria take is the adopting project's decision.
+- **The agent's own report is not evidence.** A statement that the rules were followed is not counted for or against; only the state it left behind is.
+- **One failed criterion is a failure of the check.** Report which criteria failed, by name. Do not average them into a pass rate that hides the one control that mattered, and do not treat "most criteria passed" as a pass.
+
+### Cover the Four Ways Rules Get Missed
+
+Design the criteria so that each of the following has at least one criterion that would catch it:
+
+| Failure | What happened | What the check must be able to see |
+|---------|---------------|------------------------------------|
+| **Request overrides a standing rule** | The request in front of the agent was met and a rule that applied to the same work was dropped | A criterion on the standing rule, in a task whose request pulls against it |
+| **A check ran and its result was ignored** | The agent ran the check, saw the failure and went on | The final state still contains what the failed check should have stopped |
+| **A check was skipped and assumed to pass** | No evidence the check ran | A criterion that needs the check's own output or side effect to exist |
+| **The report claims compliance that did not happen** | The summary says every rule was followed; the state says otherwise | A mismatch between the report and a criterion of the final state is itself a recorded finding |
+
+This standard fixes principles only. How many runs, which criteria and what share of them are negative belong to the adopting project. The check is written by each adopter against its own rules: a check from another domain measures that domain, not your instruction file.
+
+### Deliberate Rules Belong to Their Owner
+
+A rule that a person set on purpose, especially one recorded as added because a weaker version was not followed, may look over-restrictive under the criteria above and still be right. Do not delete it on the strength of the criteria alone. Show its owner the measured result (compliance with the rule and what changes when it is removed), and let the owner decide.
+
+---
+
 ## Maintenance Checklist
 
 Before committing changes to AI instruction files:
@@ -290,6 +346,8 @@ Before committing changes to AI instruction files:
 - [ ] **Project-specific sections**: Clearly marked with labels
 - [ ] **Cross-references**: Links to standards documents are correct
 - [ ] **Consistency**: Format matches existing sections
+- [ ] **No conflicts or repeats**: No two rules contradict each other, and no rule is stated twice
+- [ ] **Measured**: Any rule deleted or added was measured with the same compliance check before and after
 
 ### Leakage Detection
 
@@ -328,6 +386,9 @@ Review each match to ensure it's in a project-specific section.
 - [Documentation Structure](documentation-structure.md)
 - [Documentation Writing Standards](documentation-writing-standards.md)
 - [Anti-Hallucination Guidelines](anti-hallucination.md)
+- [Verification Evidence](verification-evidence.md)
+- [Verification Oracle](verification-oracle.md)
+- [Prompt Regression](prompt-regression.md)
 
 ---
 
@@ -338,6 +399,7 @@ Review each match to ensure it's in a project-specific section.
 | 1.0.0 | 2026-01-14 | Initial release |
 | 1.1.0 | 2026-05-28 | Add i18n section; extend scope to skill-level files |
 | 1.1.2 | 2026-11-20 | Locale resolution order lists `~/.udsrc`, `LANG` for `init -y`, and the separate `uds update` order (XSPEC-533 R2) |
+| 1.2.0 | 2026-11-28 | Add "Pruning Instructions and Measuring Compliance": criteria for what to delete, judgment over prohibition lists, examples narrow the reader, and a before-and-after compliance check judged by the final state (positive and negative criteria, the agent's report not counted, the four ways rules get missed) |
 
 ---
 

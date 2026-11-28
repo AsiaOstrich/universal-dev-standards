@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 6.16.1
 translation_version: 6.16.1
 last_synced: 2026-11-28
-source_hash: 320f1a028550
+source_hash: a91cb1fc3004
 status: current
 ---
 
@@ -29,6 +29,7 @@ status: current
 
 - **`verification-evidence` 1.4.0：影響決策的主張，由作者以外的人裁決（dev-platform XSPEC-432 R1、DEC-104、DEC-106、DEC-107）。** 標準要求證據（鐵律），也要求證據站得住腳（證據有效性），但沒有問由誰來決定證據撐得起主張，所以代理可以寫下主張、讀自己的證據、然後說夠了。新的「非作者裁決」一節有八條規則 VE-013 至 VE-020：先由確定性工具裁決，否則由不帶作者任何脈絡、被要求試圖推翻主張的全新 agent 裁決，作者自己的複查不算裁決（VE-013）；結果是證實、推翻或無法判斷，無法判斷絕不記為為假、不存在或通過，查詢工具故障一律是無法判斷（VE-014）；主張全是瑣事時，「全部證實」不算通過（VE-015）；被推翻的主張連同被檢物指紋保留為已知為假，已證實的主張在指紋變動後重驗（VE-016）；證據記錄多了 `subject_fingerprint` 與 `rerun_method`，只對依 VE-013 裁決的主張必填，所以既有記錄不會失效（VE-017）；作者可以新增斷言與情境，但不得在沒有人裁決的情況下刪除、放寬或跳過自己的裁判（VE-018）；引用驗證機制的通過結果之前，先證明它抓得到注入的已知錯誤，沒注入成功的錯誤判無法判斷（VE-019）；「穩定」「可靠」需要 k 次重跑全數成功並寫出 k，單次成功或平均成功率不夠（VE-020）。標準只定原則：哪個工具、agent 或模型裁決，以及「實質」與 k 背後的數字，由採用專案決定。已更新 `core/`、`ai/standards/`、本 repo 自己的 `.standards/` 複本，以及 zh-TW、zh-CN 譯文。**如何檢查：**`core/verification-evidence.md` 版本為 1.4.0，其規則表列出 VE-013 至 VE-020；`cli/tests/standards/verification-evidence-non-author.test.js` 會讀每一層。
 - **`test-governance` 1.3.0：生成者看得到測試時，由它看不到的保留測試判定結果，不由看得到的測試判定（dev-platform DEC-109、DEC-111）。** 標準管的是測試政策、完成準則與環境；它沒說寫程式的人看過的測試全綠，值多少。看得到測試的生成者（AI 或人）可能恰好只處理測試示範的輸入形狀，而在相鄰的形狀上失敗，所以通過所有看得到的測試，不足以證明工作正確。共七條規則。`held-out-tests-required`：另留一份生成者看不到、由生成者以外的人維護的保留測試，以它的結果判定工作成果；生成者被給看過內容的測試（即使是當成失敗輸出）就不再算保留測試。`held-out-split-by-behavior-family`：依行為類別切分（同一個性質換分隔字元、編碼、巢狀、邊界或攻擊構造），不得從看得到的那份隨機抽掉斷言，因為那樣留下的保留部分與看得到的部分形狀仍然相同。`overfit-rate-reported`：回報（看得到的全過且某條保留測試失敗）／（看得到的全過），附兩個計數，且過擬合率長期為零是檢查切分的理由，不是沒有過擬合的證明。`functional-security-joint-contract`：每次修改後兩半都要重看，「功能過、安全不過」是獨立的失敗狀態，回報四格與計數；沒有安全測試時，寫「安全未經測試驗證」。`diversify-before-more-rounds` 與 `visibility-decided-by-held-out`（兩條都是建議）：先加突變、變形、邊界或模糊測試的多樣性，再加修正輪數；要不要給生成者看測試、看多少，以保留測試結果的比較決定，不當作預設。同一版另增 `per-layer-adequacy-reported`：依風險層報告適足度，零案例的層是「未覆蓋」，絕不計為通過或 100%，聚合值不得因刪除測試而上升。標準只定原則：保留測試的數量、涵蓋的類別、由誰維護、可接受的過擬合率由採用專案決定，已發表研究的任何數字都不是門檻。已更新 `core/`、`ai/standards/`、本 repo 自己的 `.standards/` 複本，以及 zh-TW、zh-CN 譯文。**如何檢查：**`core/test-governance.md` 版本為 1.3.0 並有「Generator-Visible Tests」一節；`cli/tests/standards/test-governance-generator-visible-tests.test.js` 會讀每一層。
+- **`ai-instruction-standards` 1.2.0：AI 指令檔案該刪什麼，以及刪之前、刪之後都要量遵守度（dev-platform DEC-112）。** 標準說了指令檔案怎麼排版、怎麼翻譯，卻沒說怎麼拿掉東西，所以檔案只會變長，也沒有任何東西量「規則有沒有被遵守」或「拿掉一條有沒有損失」。共七條規則。`prune-conflicting-repeated-overrestrictive`：刪掉互相衝突的規則、寫了兩次的規則、為較早的最壞情況寫的過度限制，以及對看情況的規則所用的絕對語氣。`prefer-judgment-guidance` 與 `examples-only-when-they-are-the-spec`（兩條都是建議）：寫出目標與理由，不寫禁令清單；只有當範例本身就是規格時才用範例，因為讀者傾向停留在範例涵蓋的範圍內。`measure-before-and-after-pruning`：每次刪除或新增前後，各跑同一組遵守度檢查，逐條準則比較（變更前通過、變更後失敗的準則就是損失，即使另一條轉為通過），沒有量測就不得說刪減無害。`judge-compliance-by-final-state`：以執行之後存在的狀態判定，用正面與負面準則（沒有負面準則的一組是不完整的），不計 agent 自己的報告，一條準則失敗檢查就失敗，並逐條點名。`cover-the-four-missed-rule-failures`：眼前要求蓋過既有規則、檢查結果被忽略、檢查被跳過且假設通過、報告宣稱了沒發生的遵守，這四種每一種都要有一條能抓到它的準則。`deliberate-rules-need-owner-decision`（建議）：人刻意訂下的規則，不憑刪減判準就刪；擁有者看過量測結果後決定。標準只定原則：跑幾次、有哪些準則、負面準則占多少由採用專案決定，已發表評測的任何數字都不是門檻。這次變更不含：`prompt-regression` 的行為層，它目前仍只偵測提示詞被改過。已更新 `core/`、`ai/standards/`（2.2.0）、本 repo 自己的 `.standards/` 複本，以及 zh-TW、zh-CN 譯文。**如何檢查：**`core/ai-instruction-standards.md` 版本為 1.2.0 並有「Pruning Instructions and Measuring Compliance」一節；`cli/tests/standards/ai-instruction-pruning-and-compliance.test.js` 會讀每一層。
 
 ## [6.16.1] - 2026-11-23
 
