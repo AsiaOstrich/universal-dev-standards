@@ -1,9 +1,9 @@
 ---
 source: ../../../../skills/spec-driven-dev/SKILL.md
 source_version: 1.2.0
-translation_version: 1.3.0
-last_synced: 2026-08-17
-source_hash: 989b50cd2147
+translation_version: 1.4.0
+last_synced: 2026-11-29
+source_hash: e31fc5a21a5b
 status: current
 description: |
   [UDS] 在写代码之前建立并审查规格文档——规格格式、状态与差异操作。
@@ -79,6 +79,7 @@ DISCUSS ──► CREATE ──► REVIEW ──► APPROVE ──► IMPLEMENT 
 
 ### 2. Review - Validate | 审查验证
 与利益相关方一起检查完整性、一致性与可行性。
+以隔离审查执行，见 [Spec Review Loop](#spec-review-loop--规格审查循环)。
 
 ### 3. Approve - Sign Off | 核准
 在实作开始前取得利益相关方签核。
@@ -91,6 +92,25 @@ DISCUSS ──► CREATE ──► REVIEW ──► APPROVE ──► IMPLEMENT 
 
 ### 6. Archive - Close | 归档
 将完成的 spec 归档，并附上指向 commit/PR 的链接。
+
+## Spec Review Loop | 规格审查循环
+
+Review 阶段不是起草者重读自己的规格。起草者记得整段对话，所以看不到规格没写出来的东西；读规格的人没有那段对话。因此 `flows/sdd.flow.yaml` 的 `review` 步骤要求**隔离的审查者上下文**（DEC-138）。
+
+1. **隔离的审查者。** 审查者在不是起草的上下文中执行（例如子代理）。它只拿到规格与规格引用的文件：不给起草对话，不给项目指令文件。
+2. **先转述。** 审查者的第一项输出，是用自己的话说出这份规格在提议什么。转述不出来，就是规格本身有缺口；理解度缺口作者不得驳回。
+3. **降级，绝不算通过。** 在起草上下文里做的审查、或环境无法隔离审查者时，回报为 `[degraded]`。没跑成的审查者回报为“未执行”，这不等于零发现。两者都不得回报为通过。规则与 [brainstorm-assistant](../brainstorm-assistant/SKILL.md) 的 BQS D4 相同（引用，不复述）。
+4. **驳回发现须有证据。** 作者只能引用审查者也读得到的证据来驳回发现（规格文字、规格引用的文件、测试输出）。“我是故意的”、或证据只存在于起草对话里，都不算证据：该发现维持未结案，交由人裁决。
+5. **何时停。** 审查循环只在连续两轮干净、或满五轮时停，先到者为准。一轮干净的定义是没有未处理的阻挡级或主要级发现。一轮干净不够：每轮都用新的审查者，而新的审查者每次抽样不同。满五轮而仍有未结案发现不算通过，把未结案发现交给人。
+6. **来回改。** 新发现正好落在上一轮修改的地方，而退回该修改就会让发现消失时，停下来问人，不要再改一次。
+
+降级报告示例：
+
+```
+规格审查：[degraded]
+原因：没有可用的隔离审查者上下文；审查在起草上下文中执行。
+不算通过。是否进入 Approve 由人决定。
+```
 
 ## Spec States | 规格状态
 

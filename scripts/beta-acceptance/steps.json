@@ -14241,6 +14241,49 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "sdd-skill-spec-review-loop",
+      "workspace": "sdd-skill-spec-review-loop",
+      "title": "uds init installs the sdd skill with its Spec Review Loop section (isolated reviewer, degraded is never a pass)",
+      "titleZh": "uds init 安裝的 sdd 技能含 Spec Review Loop 段落（隔離審查者，降級絕不算通過）",
+      "smoke": true,
+      "changelog": [
+        "Spec review now runs in an isolated reviewer context"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--mode",
+        "skills",
+        "--format",
+        "ai"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ],
+        "files": [
+          {
+            "path": ".claude/skills/spec-driven-dev/SKILL.md",
+            "contains": [
+              "Spec Review Loop",
+              "[degraded]"
+            ]
+          }
+        ]
+      }
     }
   ]
 }
