@@ -27,6 +27,7 @@ const flag = (name) => { const i = argv.indexOf(name); return i === -1 ? undefin
 const systemPrompt = flag('--system-prompt') ?? '';
 const question = readFileSync(0, 'utf8');
 if (process.env.FAKE_CALL_LOG) appendFileSync(process.env.FAKE_CALL_LOG, question.replace(/\\n/g, ' ') + '\\n');
+if (process.env.FAKE_ARGV_LOG) appendFileSync(process.env.FAKE_ARGV_LOG, JSON.stringify({ argv, cwd: process.cwd() }) + '\\n');
 if (question.includes('[[FAIL]]')) { console.error('boom'); process.exit(1); }
 if (question.includes('[[HANG]]')) { await new Promise((r) => setTimeout(r, 20000)); }
 if (question.includes('[[GARBAGE]]')) { console.log('this is not json'); process.exit(0); }
@@ -37,7 +38,7 @@ for (const m of systemPrompt.matchAll(/<skill name="([^"]+)">([\\s\\S]*?)<\\/ski
   const words = kw.slice(kw.indexOf(':') + 1).split(',').map((w) => w.trim().toLowerCase()).filter(Boolean);
   if (words.some((w) => question.toLowerCase().includes(w))) selected.push(m[1]);
 }
-console.log(JSON.stringify({ type: 'result', is_error: false, total_cost_usd: 0.25, structured_output: { skills: selected } }));
+console.log(JSON.stringify({ type: 'result', is_error: false, total_cost_usd: Number(process.env.FAKE_COST ?? 0.25), structured_output: { skills: selected } }));
 `;
 
 const SKILLS = {
@@ -274,5 +275,69 @@ describe('npm run eval:trigger', () => {
     if (r.error) return ctx.skip(`npm could not be started here: ${r.error.message}`);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain('Usage: npm run eval:trigger');
+  });
+
+  // 754A (dev-platform decision 754A, 2026-11-29): the first real run spent its $3 cap after 27 of 60 calls and
+  // then kept starting calls with $0.003 left, each failing at once. A call is no longer started with a budget it
+  // cannot pay for; calls run with no MCP server in an empty directory; and --resume asks only what is left.
+  it('stops asking once the budget left cannot pay for another call, instead of starting calls that can only fail', () => {
+    rmSync(fixturesDir, { recursive: true, force: true });
+    writeFixtures({ beta: FIXTURES.beta.concat([q('b4', 'Release notes', false)]) });
+    const out = join(root, 'report.json');
+    const r = runEvalTrigger(
+      [...common(), '--run', '--model', 'fake-model', '--max-budget-usd', '1', '--control-skills', '0', '--out', out],
+      { FAKE_CALL_LOG: callLog, FAKE_COST: '0.4' },
+    );
+    expect(r.status, r.stderr).toBe(0);
+    const report = JSON.parse(readFileSync(out, 'utf8'));
+    // $0.4 + $0.4 = $0.8 spent, $0.2 left < the $0.4 a call has cost: the third call is never started.
+    expect(calls()).toHaveLength(2);
+    expect(report.run.budgetExhausted).toBe(true);
+    expect(report.failures.filter((f) => f.reason === 'budget-exhausted')).toHaveLength(2);
+  });
+
+  it('runs each call with no MCP server and in an empty directory, not in the repository', () => {
+    const argvLog = join(root, 'argv.log');
+    const r = runEvalTrigger(
+      [...common(), '--run', '--model', 'fake-model', '--max-budget-usd', '100', '--control-skills', '0'],
+      { FAKE_ARGV_LOG: argvLog },
+    );
+    expect(r.status, r.stderr).toBe(0);
+    const seen = readFileSync(argvLog, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+    expect(seen.length).toBeGreaterThan(0);
+    for (const { argv, cwd } of seen) {
+      expect(argv).toContain('--strict-mcp-config');
+      expect(argv[argv.indexOf('--mcp-config') + 1]).toBe('{"mcpServers":{}}');
+      expect(cwd.startsWith(CLI_ROOT)).toBe(false);
+      expect(cwd).toMatch(/uds-trigger-eval-cwd-/);
+    }
+  });
+
+  it('--resume reuses the determined answers of an earlier report and asks only the undeterminable ones', () => {
+    const first = join(root, 'first.json');
+    const r1 = runEvalTrigger(
+      [...common(), '--run', '--model', 'fake-model', '--max-budget-usd', '100', '--control-skills', '0', '--out', first],
+      { FAKE_CALL_LOG: callLog },
+    );
+    expect(r1.status, r1.stderr).toBe(0);
+    const firstCalls = calls().length;
+    rmSync(callLog, { force: true });
+    const second = join(root, 'second.json');
+    const r2 = runEvalTrigger(
+      [...common(), '--run', '--model', 'fake-model', '--max-budget-usd', '100', '--control-skills', '0',
+        '--resume', first, '--out', second],
+      { FAKE_CALL_LOG: callLog },
+    );
+    expect(r2.status, r2.stderr).toBe(0);
+    // Only a4 ([[FAIL]]) and a7 ([[GARBAGE]]) were undeterminable: only they are asked again.
+    expect(calls().map((c) => c.slice(0, 9)).sort()).toEqual(['[[FAIL]] ', '[[GARBAGE'].sort());
+    const report = JSON.parse(readFileSync(second, 'utf8'));
+    expect(report.run.reusedCalls).toBe(firstCalls - 2);
+    // A report from another model is refused, not mixed in.
+    const r3 = runEvalTrigger(
+      [...common(), '--run', '--model', 'other-model', '--max-budget-usd', '100', '--control-skills', '0', '--resume', first],
+    );
+    expect(r3.status).toBe(2);
+    expect(r3.stderr).toMatch(/--resume report was run with model "fake-model"/);
   });
 });

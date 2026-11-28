@@ -32,8 +32,13 @@
  *     model, and `--run` also requires `--model` and `--max-budget-usd`.
  *   - There is NO default model: the model is whatever you name. No dollar
  *     estimate is printed unless you give the prices.
- *   - Cumulative `total_cost_usd` is summed into the report. When it reaches the
- *     budget, remaining questions are recorded as undeterminable (budget).
+ *   - Cumulative `total_cost_usd` is summed into the report. When the budget
+ *     left is below the largest call seen so far (or --min-call-usd before the
+ *     first), remaining questions are recorded as undeterminable (budget); a
+ *     call is never started with a budget it cannot pay for (754A).
+ *   - Each call runs in an empty temporary directory with no MCP server
+ *     (--strict-mcp-config), so neither a project instruction file nor a
+ *     connector's tool list is sent with it (754A: they were most of the cost).
  *   - Tests and development MUST use a fake executor (`--claude-bin <file.mjs>`
  *     or env UDS_TRIGGER_EVAL_CLAUDE_BIN); a `.js/.mjs/.cjs` bin is run with
  *     the current node, so a fake needs no shell or exec bit.
@@ -56,7 +61,8 @@
 
 import { spawnSync } from 'child_process';
 import { createHash } from 'crypto';
-import { readFileSync, writeFileSync } from 'fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { parseArgs } from 'util';
@@ -87,6 +93,8 @@ Dry run (default): prints question/call counts and an input-token estimate. No m
   --timeout-ms <ms>         Per-call timeout (default 60000). A timeout is "undeterminable".
   --delay-ms <ms>           Pause between calls (default 0).
   --claude-bin <path>       Executable to run instead of \`claude\` (env: UDS_TRIGGER_EVAL_CLAUDE_BIN).
+  --resume <report.json>    Reuse the determined answers of an earlier --out report (same model); ask only the rest.
+  --min-call-usd <usd>      Stop asking when the budget left is below this or the largest call so far (default 0.05).
   --price-in-per-mtok <usd> With --price-out-per-mtok: dry run also prints a dollar estimate.
   --price-out-per-mtok <usd>
   --help                    This text.
@@ -143,7 +151,7 @@ export function parseAnswer(stdout, knownNames) {
 }
 
 /** One model call. Never throws: every failure is returned as {error}. */
-function callModel({ bin, model, systemPrompt, prompt, schema, budgetLeft, timeoutMs }) {
+function callModel({ bin, model, systemPrompt, prompt, schema, budgetLeft, timeoutMs, cwd }) {
   const args = [
     '--print',
     '--output-format', 'json',
@@ -153,6 +161,8 @@ function callModel({ bin, model, systemPrompt, prompt, schema, budgetLeft, timeo
     '--model', model,
     '--max-budget-usd', String(budgetLeft),
     '--system-prompt', systemPrompt,
+    // 754A: no MCP server (a connector's tool list is sent on every call and was most of the cost)
+    '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}',
   ];
   let command = bin;
   let commandArgs = args;
@@ -168,6 +178,8 @@ function callModel({ bin, model, systemPrompt, prompt, schema, budgetLeft, timeo
     // .cmd/.bat shims on Windows cannot be spawned without a shell.
     shell: process.platform === 'win32' && /\.(cmd|bat)$/i.test(bin),
     env: process.env,
+    // 754A: an empty directory, so no project instruction file (CLAUDE.md / AGENTS.md) is read into the call
+    cwd,
   });
   if (r.error) {
     return { error: r.error.code === 'ETIMEDOUT' ? 'timeout' : `spawn-error:${r.error.code ?? r.error.message}` };
@@ -238,6 +250,28 @@ function digestFixtures(fixturesDir, files) {
 }
 
 /**
+ * 754A: answers a previous --out report already holds, keyed "<arm>:<question id>". Only determined
+ * answers are reused; undeterminable ones are asked again. The model must match: an answer from
+ * another model is not this model's answer.
+ */
+function loadResume(file, { model }) {
+  const prev = JSON.parse(readFileSync(file, 'utf8'));
+  if (prev.model !== model) {
+    const e = new Error(`--resume report was run with model ${JSON.stringify(prev.model)}, not ${JSON.stringify(model)}`);
+    e.code = 'RESUME';
+    throw e;
+  }
+  if (!Array.isArray(prev.answers)) {
+    const e = new Error('--resume report has no "answers" (it was written before resume existed); rerun from scratch');
+    e.code = 'RESUME';
+    throw e;
+  }
+  const map = new Map();
+  for (const a of prev.answers) if (Array.isArray(a.selected)) map.set(`${a.arm}:${a.id}`, a.selected);
+  return map;
+}
+
+/**
  * Run the evaluation and return the report object. Exposed for reuse; the
  * entry point below wraps it with argument parsing and output.
  */
@@ -286,10 +320,24 @@ export function evaluate(opts) {
   let costReportedCalls = 0;
   let undeterminableCalls = 0;
   let budgetStopped = false;
+  let maxCallCost = 0;
+  let reusedCalls = 0;
   const failures = [];
+  const answers = [];
+  const previous = opts.resume ? loadResume(opts.resume, { model: opts.model }) : new Map();
+  const callCwd = mkdtempSync(join(tmpdir(), 'uds-trigger-eval-cwd-'));
 
   const ask = (question, systemPrompt, arm) => {
-    if (budgetStopped || spent >= opts.maxBudgetUsd) {
+    const prior = previous.get(`${arm}:${question.id}`);
+    if (prior) {
+      reusedCalls++;
+      answers.push({ arm, id: question.id, skill: question.skill, selected: prior, reused: true });
+      return { question, selected: prior };
+    }
+    // 754A: stop when what is left cannot pay for one more call (the largest call seen so far, or the
+    // floor before any call has reported a cost). A call started with almost no budget only fails.
+    const floor = Math.max(maxCallCost, opts.minCallUsd ?? 0.05);
+    if (budgetStopped || opts.maxBudgetUsd - spent < floor) {
       budgetStopped = true;
       undeterminableCalls++;
       failures.push({ id: question.id, skill: question.skill, arm, kind: 'undeterminable', reason: 'budget-exhausted' });
@@ -303,6 +351,7 @@ export function evaluate(opts) {
       schema,
       budgetLeft: Math.max(opts.maxBudgetUsd - spent, 0),
       timeoutMs: opts.timeoutMs,
+      cwd: callCwd,
     });
     sleep(opts.delayMs);
     const parsed = res.error ? { error: res.error } : parseAnswer(res.stdout, known);
@@ -314,7 +363,9 @@ export function evaluate(opts) {
     if (parsed.cost !== null) {
       spent += parsed.cost;
       costReportedCalls++;
+      maxCallCost = Math.max(maxCallCost, parsed.cost);
     }
+    answers.push({ arm, id: question.id, skill: question.skill, selected: parsed.skills });
     return { question, selected: parsed.skills };
   };
 
@@ -324,6 +375,7 @@ export function evaluate(opts) {
     strippedPrompts.set(s.key, buildSystemPrompt(skills, new Map([[s.key, stripTriggerLines(s.description)]])));
   }
   const controlOutcomes = controlQuestions.map((q) => ask(q, strippedPrompts.get(q.skill), 'control'));
+  rmSync(callCwd, { recursive: true, force: true });
 
   for (const { question, selected } of mainOutcomes) {
     if (selected === null) continue;
@@ -374,7 +426,10 @@ export function evaluate(opts) {
       costReportedCalls,
       budgetUsd: opts.maxBudgetUsd,
       budgetExhausted: budgetStopped,
+      reusedCalls,
+      resumedFrom: opts.resume ?? null,
     },
+    answers,
     skills: reportSkills,
     controlSummary: {
       sampled: controlRows.length,
@@ -451,6 +506,8 @@ function main(argv) {
         'timeout-ms': { type: 'string', default: '60000' },
         'delay-ms': { type: 'string', default: '0' },
         'claude-bin': { type: 'string' },
+        resume: { type: 'string' },
+        'min-call-usd': { type: 'string', default: '0.05' },
         'price-in-per-mtok': { type: 'string' },
         'price-out-per-mtok': { type: 'string' },
         help: { type: 'boolean', default: false },
@@ -486,6 +543,8 @@ function main(argv) {
       timeoutMs: num('timeout-ms', values['timeout-ms'], { min: 1 }),
       delayMs: num('delay-ms', values['delay-ms']),
       claudeBin: values['claude-bin'] ?? process.env.UDS_TRIGGER_EVAL_CLAUDE_BIN ?? 'claude',
+      resume: values.resume ? resolve(values.resume) : undefined,
+      minCallUsd: num('min-call-usd', values['min-call-usd']),
       priceIn: num('price-in-per-mtok', values['price-in-per-mtok'], { allowEmpty: true }),
       priceOut: num('price-out-per-mtok', values['price-out-per-mtok'], { allowEmpty: true }),
     };
