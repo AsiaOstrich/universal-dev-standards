@@ -28,4 +28,5 @@ cp proj/.standards/manifest.json proj/CLAUDE.md proj/AGENTS.md proj/.standards/o
 
 `tests/e2e/xspec-427-open-work-tracking-becomes-skill.test.js` starts from a project today's `uds init` made, then lays these files over it
 and removes the new skill, so what is on disk is what the previous UDS left. Copy them; never point a test at these files themselves
-(reading a manifest can rewrite it). To regenerate, repeat the steps with another commit and update the table.
+(reading a manifest can rewrite it). The test keeps today's `skillHashes` instead of this manifest's: the skill files on disk are today's, so
+the old hashes would make `uds check` report every skill whose text changed since c64eedeb as modified. To regenerate, repeat the steps with another commit and update the table.
