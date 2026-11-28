@@ -1,0 +1,53 @@
+{
+  "skill": "sdd",
+  "questions": [
+    {
+      "id": "sdd-01",
+      "prompt": "Before we write any code, I need a proper specification for the new export feature. Can you draft one?",
+      "should_trigger": true,
+      "ambiguity": "low"
+    },
+    {
+      "id": "sdd-02",
+      "prompt": "這個需求還沒有規格，先幫我寫一份再開始實作",
+      "should_trigger": true,
+      "ambiguity": "low"
+    },
+    {
+      "id": "sdd-03",
+      "prompt": "Review this spec draft: are the acceptance criteria and edge cases complete?",
+      "should_trigger": true,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "sdd-04",
+      "prompt": "原本的規格要修改：新增一個欄位、移除舊的驗證，請用差異區段的方式標出來",
+      "should_trigger": true,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "sdd-05",
+      "prompt": "Write a failing test first for this function, then make it pass.",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "sdd-06",
+      "prompt": "幫我寫一份決策紀錄，說明為什麼選 PostgreSQL 而不是 MongoDB",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "sdd-07",
+      "prompt": "Brainstorm three different ways we could structure the plugin system.",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "sdd-08",
+      "prompt": "幫我寫一份給新人看的 API 使用說明 README",
+      "should_trigger": false,
+      "ambiguity": "high"
+    }
+  ]
+}

@@ -7,8 +7,10 @@ Source: DEC-132 (dev-platform), landing XSPEC-378 R3.
 These are UDS's own test data. They live here, not in `skills/<name>/`, because `skills/` is
 packaged into `cli/bundled/skills/` and shipped to adopters.
 
-**This directory holds no questions yet.** The starter set (8 questions per skill) is a separate
-follow-up; until it exists, `npm run eval:trigger` reports "no questions found" and stops.
+**Starter set (DEC-132 decision 751A):** five skills, 8 questions each (4 should-trigger, 4 near-neighbour
+should-not-trigger), 40 questions in all: `commit`, `sdd`, `testing-guide`, `code-review`, `security`.
+Each file is named by the skill's frontmatter `name` (`skills/commit-standards/` declares `name: commit`).
+The other skills have no questions yet, so a dry run counts only these five.
 
 ## File format: one file per skill, `<skill>.json`
 

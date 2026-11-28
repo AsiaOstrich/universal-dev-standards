@@ -1,0 +1,53 @@
+{
+  "skill": "commit",
+  "questions": [
+    {
+      "id": "commit-01",
+      "prompt": "Help me write a message for the changes I just staged.",
+      "should_trigger": true,
+      "ambiguity": "low"
+    },
+    {
+      "id": "commit-02",
+      "prompt": "我剛 git add 完，幫我想一下這次的 commit 要寫什麼",
+      "should_trigger": true,
+      "ambiguity": "low"
+    },
+    {
+      "id": "commit-03",
+      "prompt": "Should this be a feat or a fix? And what scope fits a change inside the auth module?",
+      "should_trigger": true,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "commit-04",
+      "prompt": "幫我把這次異動寫成中英雙語的格式，英文放前面、中文放後面",
+      "should_trigger": true,
+      "ambiguity": "low"
+    },
+    {
+      "id": "commit-05",
+      "prompt": "這次改動可以進版控了嗎？該跑的檢查都過了沒？",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "commit-06",
+      "prompt": "Summarize what shipped since v2.3 as release notes for the 2.4 announcement.",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "commit-07",
+      "prompt": "How do I squash my last three commits into one before merging?",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "commit-08",
+      "prompt": "幫我清掉 diff 裡殘留的 console.log 和除錯用程式",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    }
+  ]
+}

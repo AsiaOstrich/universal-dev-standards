@@ -1,0 +1,53 @@
+{
+  "skill": "testing-guide",
+  "questions": [
+    {
+      "id": "testing-guide-01",
+      "prompt": "What's the right balance of unit, integration and end-to-end tests for a small REST API?",
+      "should_trigger": true,
+      "ambiguity": "low"
+    },
+    {
+      "id": "testing-guide-02",
+      "prompt": "我們的測試檔案命名很亂，有沒有建議的命名慣例？",
+      "should_trigger": true,
+      "ambiguity": "low"
+    },
+    {
+      "id": "testing-guide-03",
+      "prompt": "When is it fine to mock the database, and when should a test hit a real one?",
+      "should_trigger": true,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "testing-guide-04",
+      "prompt": "幫我評估這個專案該用哪種測試策略，單元和整合的比例怎麼抓",
+      "should_trigger": true,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "testing-guide-05",
+      "prompt": "Walk me through writing the test before the code for this new parser function.",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "testing-guide-06",
+      "prompt": "我的行數覆蓋率有 92%，但還是常出 bug，哪些面向被漏掉了？",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "testing-guide-07",
+      "prompt": "這個 PR 的測試有沒有對應到需求裡的每一條驗收條件？",
+      "should_trigger": false,
+      "ambiguity": "high"
+    },
+    {
+      "id": "testing-guide-08",
+      "prompt": "Run the test suite and tell me why test_login fails.",
+      "should_trigger": false,
+      "ambiguity": "low"
+    }
+  ]
+}

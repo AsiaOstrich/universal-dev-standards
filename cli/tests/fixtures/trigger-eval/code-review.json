@@ -1,0 +1,53 @@
+{
+  "skill": "code-review",
+  "questions": [
+    {
+      "id": "code-review-01",
+      "prompt": "Can you review this pull request and tell me what's blocking the merge?",
+      "should_trigger": true,
+      "ambiguity": "low"
+    },
+    {
+      "id": "code-review-02",
+      "prompt": "幫我看這份 diff，有沒有邏輯上的問題，意見要分輕重緩急",
+      "should_trigger": true,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "code-review-03",
+      "prompt": "How should I word a review comment on a teammate's PR so it's clear whether it's a must-fix or a nit?",
+      "should_trigger": true,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "code-review-04",
+      "prompt": "我們團隊想先約定 code review 要看哪些面向，請列個清單",
+      "should_trigger": true,
+      "ambiguity": "low"
+    },
+    {
+      "id": "code-review-05",
+      "prompt": "Before I commit, run the pre-commit gates on my changes.",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "code-review-06",
+      "prompt": "這個函式太長了，幫我拆小一點，行為不要變",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "code-review-07",
+      "prompt": "Audit this login handler for OWASP issues like injection and broken auth.",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "code-review-08",
+      "prompt": "幫我解釋這段正則表達式在做什麼",
+      "should_trigger": false,
+      "ambiguity": "low"
+    }
+  ]
+}
