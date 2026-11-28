@@ -62,10 +62,19 @@ const withoutLinkTargets = (text) => text.replace(/\]\([^)]*\)/g, ']()');
 const keysNaming = (table, needle) => Object.keys(table || {}).filter((k) => k.includes(needle));
 const standardsNaming = (manifest) => manifest.standards.filter((s) => s.includes('open-work-tracking'));
 
-/** A project the PREVIOUS UDS set up: today's `uds init` project with the files that UDS (c64eedeb) wrote on top, and without the new skill. */
+/**
+ * A project the PREVIOUS UDS set up: today's `uds init` project with the files that UDS (c64eedeb) wrote on top, and without the new skill.
+ *
+ * The fixture manifest is laid over today's, EXCEPT `skillHashes`: those stay what today's `uds init` recorded. The skill files on disk are
+ * today's, so the fixture's hashes of c64eedeb's skill texts would make `uds check` report every skill whose shipped text changed since then
+ * as "(modified)". That is not the state any adopter is in (an old install holds its old files with their old hashes), and it is not what
+ * this file tests; it made this file go red whenever any shipped skill's text changed (#315, `security-assistant`).
+ */
 async function projectFromPreviousUds() {
   const dir = await h.newProject();
+  const todaysSkillHashes = readManifest(dir).skillHashes;
   cpSync(join(FIXTURE, 'manifest.json'), join(dir, '.standards', 'manifest.json'));
+  writeManifest(dir, { ...readManifest(dir), skillHashes: todaysSkillHashes });
   cpSync(join(FIXTURE, 'open-work-tracking.ai.yaml'), join(dir, STANDARD_FILE));
   cpSync(join(FIXTURE, 'CLAUDE.md'), join(dir, 'CLAUDE.md'));
   cpSync(join(FIXTURE, 'AGENTS.md'), join(dir, 'AGENTS.md'));
