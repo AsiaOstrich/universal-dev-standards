@@ -134,6 +134,28 @@ export function mergeHookArray(existing, incoming) {
 }
 
 /**
+ * What an adopter is told when Claude Code hooks are written into `.claude/settings.json` (DEC-129 D3, dev-platform).
+ *
+ * Why it is said at install time: a hook in the project's settings is a PreToolUse guard that runs after any mod
+ * the user has installed in Claude Code, and such a mod can allow a call the hook blocked. The hook still catches a
+ * cooperating user or agent; it is not an enforcement boundary. A block that must hold is a hook in managed settings,
+ * which Claude Code runs before every mod. There is no later moment where an adopter who believes "installed means
+ * enforced" would find out.
+ *
+ * Deliberately NOT said: that an agent can install a mod by itself (the platform does not say so), and anything
+ * about `--safe-mode` (it switches off the project's hooks too, so it is no remedy for this).
+ *
+ * One source for both doors: `uds init --with-hooks` prints it from the result of installHooks(), and
+ * `uds update --with-hooks` prints it when it installs the Claude Code hook.
+ */
+export const CLAUDE_HOOK_TRUST_BOUNDARY_NOTICE = [
+  '⚠ These hooks stop a cooperating user or agent; they are not an enforcement boundary.',
+  'A mod a user installs in Claude Code can allow a tool call that a hook in this project\'s .claude/settings.json blocked.',
+  'For a block that holds, deploy the same hook in Claude Code managed settings (a managed PreToolUse hook runs before any mod, and its block is final), and consider allowManagedModsOnly.',
+  'Details: https://github.com/AsiaOstrich/universal-dev-standards/blob/main/docs/CLI-INIT-OPTIONS.md#hook-trust-boundary',
+];
+
+/**
  * Install UDS hooks into a target project.
  *
  * @param {string} projectPath - Target project root path
@@ -250,6 +272,7 @@ export function installHooks(projectPath, { overwriteScripts = true, recorder = 
     events,
     skipped,
     languageLimits: probeLanguageLimits(hooksDir, scripts),
+    trustBoundaryNotice: CLAUDE_HOOK_TRUST_BOUNDARY_NOTICE,
     artifacts: recorder,
   };
 }

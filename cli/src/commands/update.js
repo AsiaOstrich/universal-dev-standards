@@ -63,7 +63,7 @@ import { printSkillNameCollisionWarning } from '../utils/skill-name-collision.js
 import { OPTIONAL_SKILLS, readSkillChoices, resolveSkillName, skillDisplayName } from '../utils/skill-selection.js';
 import { printOptionalSkillsSection, fileBasedSkillInstallations } from '../utils/optional-skills-report.js';
 import { detectAITools } from '../utils/detector.js';
-import { HOOK_CAPABLE_TOOLS, resolveHookTools, installMissingHooks, diffHookScripts, replaceStaleHookScripts } from '../installers/hooks-installer.js';
+import { HOOK_CAPABLE_TOOLS, CLAUDE_HOOK_TRUST_BOUNDARY_NOTICE, resolveHookTools, installMissingHooks, diffHookScripts, replaceStaleHookScripts } from '../installers/hooks-installer.js';
 import { persistRecorder, mergeRecorderInto, newRecorder } from '../core/install-records.js';
 import { installGateScripts, gateStandardInstalled, GATE_SCRIPTS } from '../utils/gate-scripts.js';
 import { migrateLegacyHuskyHook, migrateHuskyBlockWithoutCi, migrateOlderNativeHook } from '../utils/legacy-hook-migration.js';
@@ -2199,6 +2199,12 @@ export async function updateHooksOnly(projectPath, manifest, options = {}) {
   if (guarded.backupId) {
     printBackupLocation(guarded.backupId);
     printBackupCleanup(guarded.cleanup);
+  }
+  // DEC-129 D3: said when the Claude Code hook was written just now, not when it was already there.
+  if (results.some((r) => r.tool === 'claude-code' && r.outcome === 'installed')) {
+    for (const line of CLAUDE_HOOK_TRUST_BOUNDARY_NOTICE) {
+      console.log(chalk.yellow(`    ${line}`)); // wire:update-hooks-trust-boundary-notice
+    }
   }
   if (results.some((r) => r.tool === 'antigravity' && r.outcome === 'installed')) {
     console.log(chalk.yellow('    ⚠ Verified against a real agy session for a single turn without tool calls in `agy -p` mode only; multi-turn, tool-call turns and interactive mode are not yet verified.'));

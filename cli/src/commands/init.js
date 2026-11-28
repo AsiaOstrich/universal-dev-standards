@@ -339,6 +339,14 @@ export async function initCommand(options) {
       }
     }
 
+    // DEC-129 D3: installed is not enforced. A mod the user installs can allow what these hooks block; say so
+    // here, where the adopter believes the guard now holds.
+    if (hookResult.installed) {
+      for (const line of hookResult.trustBoundaryNotice ?? []) {
+        console.log(chalk.yellow(`    ${line}`)); // wire:init-hooks-trust-boundary-notice
+      }
+    }
+
     // turn-completion-integrity is also extended to Codex, Gemini CLI and
     // Antigravity CLI (2026-09-25; agy 2026-09-29), each with its own config file and output contract — see
     // installCodexHooks/installGeminiHooks in hooks-installer.js. Gated on the

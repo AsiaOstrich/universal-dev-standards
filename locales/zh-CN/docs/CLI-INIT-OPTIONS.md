@@ -941,6 +941,16 @@ uds update --with-hooks --ai-tool antigravity    # 直接指定工具，不做�
 - **它不做什么。** 不更新标准、技能或集成文件（那是一般的 `uds update`），也不会把工具加进 manifest。
   它不能与 `--skills`、`--commands` 等其他 update 模式合用，合用时会明说。
 
+### Hook 信任边界：`.claude/settings.json` 里的 hook 拦得住什么、拦不住什么
+
+`uds init --with-hooks` 与 `uds update --with-hooks` 会把强制执行 hook 写进项目的 `.claude/settings.json`，并打印一段警告，说明这样做保证了什么。白话如下：
+
+- **hook 做得到的事。** 拦下合作的用户或代理做出标准禁止的工具调用（例如 commit message 格式错误的提交）。
+- **它不是什么。** 它不是强制执行的边界。用户自己在 Claude Code 里安装的 mod，可以放行被项目设置里的 hook 拦下的工具调用。mod 由用户（或组织）安装，不是 UDS 写进你项目的。
+- **怎样让拦下成立。** 把同一个 hook 部署到 Claude Code 的**受管设置（managed settings）**。Claude Code 会在所有 mod 之前执行受管的 `PreToolUse` hook，它拦下就定案。另可考虑 `allowManagedModsOnly`；Claude Code 只从受管设置读这个设置，写在项目或用户设置文件里的同名键无效。UDS 不写受管设置，它们属于机器的管理者或贵组织的 Claude Code 部署。
+
+以上是 Claude Code 文档所载的 hook 顺序与 mod 行为；请对照你所运行版本的 Claude Code 文档。
+
 ### 可选技能，以及加装或移除单个技能（`uds update --add-skill` / `--remove-skill`）
 
 UDS 出货 `skills/` 底下所有技能，但自称可选的技能只会装进有要求它的项目。目前只有 `open-work`（文件夹

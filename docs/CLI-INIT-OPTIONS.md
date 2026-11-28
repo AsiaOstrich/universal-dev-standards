@@ -952,6 +952,16 @@ uds update --with-hooks --ai-tool antigravity    # name the tool(s) instead of d
   is plain `uds update`) and it does not add a tool to the manifest. It does not compose with
   `--skills`, `--commands` and the other update modes, and says so if you combine them.
 
+### Hook Trust Boundary
+
+`uds init --with-hooks` and `uds update --with-hooks` write the enforcement hooks into the project's `.claude/settings.json`, and both print a warning about what that guarantees. In plain words:
+
+- **What the hooks do.** They stop a cooperating user or agent from making a tool call the standards forbid (for example a commit with a malformed message).
+- **What they are not.** An enforcement boundary. A mod that a user installs in Claude Code can allow a tool call that a hook in the project's settings blocked. A mod is installed by the user (or an organization), not written into your project by UDS.
+- **How to make a block hold.** Deploy the same hook in Claude Code's **managed settings**. Claude Code runs a managed `PreToolUse` hook before every mod, and when it blocks, that is final. Consider `allowManagedModsOnly` as well; Claude Code reads that setting only from managed settings, and the same key in a project or user settings file has no effect. UDS does not write managed settings; they belong to the machine's administrator or to your organization's Claude Code deployment.
+
+This describes how Claude Code's hook order and mods work as documented by Claude Code; check Claude Code's own documentation for the version you run.
+
 ### Optional Skills, and Adding or Removing One Skill (`uds update --add-skill` / `--remove-skill`)
 
 UDS ships every skill under `skills/`, but a skill that calls itself optional is installed only in a
