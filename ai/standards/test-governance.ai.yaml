@@ -8,9 +8,20 @@ standard:
   description: Test policy, completion criteria, and environment management standards
 
   meta:
-    version: "1.2.0"
-    updated: "2026-08-14"
+    version: "1.3.0"
+    updated: "2026-11-28"
     changelog:
+      - version: "1.3.0"
+        date: "2026-11-28"
+        change: >
+          Added the generator-visible-tests rule group: when a generator (AI
+          or person) can see tests, a held-out set it cannot see, split by
+          behavior family and maintained by someone other than the generator,
+          decides the result; overfit rate is reported; functional and
+          security are two halves of one contract; behavioral diversity comes
+          before more fix rounds. Added per-layer-adequacy-reported (zero
+          cases is "not covered", the aggregate must not rise because tests
+          were deleted).
       - version: "1.2.0"
         date: "2026-08-14"
         change: >
@@ -25,6 +36,7 @@ standard:
       - "Agile/Scrum Guide (Definition of Done)"
       - "ISTQB Foundation Syllabus"
       - "Mike Cohn Test Pyramid"
+      - "Liang et al., arXiv:2608.09740 (Security Tests as Executable Specifications for LLM Code Generation) — design principles only; none of its figures is a threshold here"
 
   test_policy:
     quality_objectives:
@@ -95,6 +107,84 @@ standard:
         satisfies neither this rule nor verification-evidence's Evidence
         Validity rule 1 — the tool's exit code no longer carries any
         information about the artefact it measured.
+
+    layer_adequacy:
+      description: >
+        A gate that reports one aggregate number can stay green while one
+        layer collapses. Illustration (numbers are not thresholds): a critical
+        layer loses half its tests while the total moves by a few points.
+      requirements:
+        - Report adequacy for each risk layer (the adopting project names its layers), not only the aggregate
+        - A layer with zero cases is reported "not covered"; it is never counted as passing and never shown as 100%
+        - The aggregate must not rise because tests were deleted; a change that removes tests states which ones and why
+
+  generator_visible_tests:
+    description: >
+      A generator (AI or person) that can see the tests while it works is shown
+      part of the specification, not all of it. Showing tests is not free, and a
+      green result on the tests the generator saw says little about the code.
+    held_out:
+      definition: >
+        A second set of tests the generator cannot see, maintained by someone
+        other than the generator. The work is judged by the held-out result,
+        not by the visible tests.
+      leakage: >
+        A test the generator has seen (for example its body fed back to it as
+        failure output) is visible from then on and no longer counts as
+        held-out; replace it with a new one.
+    behavior_family:
+      definition: >
+        One property exercised through a different input shape: another
+        delimiter character, another encoding, nested input, a boundary
+        value, a different attack construction.
+      split_rule: >
+        Put whole families in the held-out set so its result shows whether the
+        generator was right for shapes it never saw.
+      not_a_split: >
+        Randomly removing a few assertions from the visible set. What stays
+        held-out still has the same shape as what is visible.
+      example: >
+        A visible test shows that input containing one quote character is
+        escaped before it is placed in a query. The held-out family exercises
+        the same property with the other delimiter characters, an encoded form
+        of each, the character inside a nested value, and an empty and a very
+        long value.
+    overfit_rate:
+      formula: >
+        (tasks where every visible test passed and at least one held-out test
+        failed) / (tasks where every visible test passed)
+      report: Both counts, not only the ratio
+      zero_rate: >
+        A rate that stays at zero for a long time is not a finding that nothing
+        is overfitted. Check the split first: are the held-out tests really
+        different families, and has any held-out test leaked into the
+        generator's context?
+    joint_contract:
+      description: Functional and security are two halves of one contract
+      requirements:
+        - Re-check both halves after every change
+        - '"Functional passes, security fails" is its own failure state and is not absorbed into a total pass rate'
+        - Report the four cells (functional pass or fail, crossed with security pass or fail) with counts, not only the final pass rate
+        - 'With no security test, report "security not verified by tests"; never report it as passed'
+    diversify_first:
+      description: >
+        To widen what the generator's feedback can reveal, add behavioral
+        diversity before adding fix rounds.
+      examples:
+        - mutation testing
+        - metamorphic tests
+        - boundary generation
+        - independent fuzzing
+    visibility:
+      description: >
+        "Show the generator all tests" is not a good default. Whether to show
+        tests, and how many, is decided by comparing held-out results with and
+        without them; the decision is recorded.
+    note: >
+      This standard fixes principles only. How many held-out tests, which
+      families, who maintains them and what overfit rate is acceptable belong
+      to the adopting project; no figure from published studies is a threshold
+      here.
 
   completion_criteria:
     description: >
@@ -224,3 +314,60 @@ standard:
         XSPEC-220 post-mortem (2026-05-19): check-anti-fake-tests.sh existed in
         vibeops/scripts/ for months but was not called by pre-commit, allowing
         tautology assertions to be committed undetected.
+
+    - id: held-out-tests-required
+      trigger: a generator (AI or person) can see tests while producing the code under test
+      instruction: >
+        Keep a separate held-out set the generator cannot see, maintained by
+        someone other than the generator, and judge the work by the held-out
+        result, not by the visible tests. Passing every visible test does not
+        establish that the work is correct. A test the generator has seen no
+        longer counts as held-out.
+      priority: required
+
+    - id: held-out-split-by-behavior-family
+      trigger: building or reviewing a held-out test set
+      instruction: >
+        Split by behavior family (the same property through another delimiter,
+        encoding, nesting, boundary or attack construction), not by randomly
+        removing assertions from the visible set.
+      priority: required
+
+    - id: overfit-rate-reported
+      trigger: reporting results when the generator saw tests
+      instruction: >
+        Report overfit rate = (every visible test passed and a held-out test
+        failed) / (every visible test passed), with both counts. A rate that
+        stays at zero prompts a check of the split; it is not proof that
+        nothing is overfitted.
+      priority: required
+
+    - id: functional-security-joint-contract
+      trigger: reporting a change that has functional and security tests
+      instruction: >
+        Re-check both halves after each change. "Functional passes, security
+        fails" is its own failure state; report the four cells with counts. With
+        no security test, report "security not verified by tests", not passed.
+      priority: required
+
+    - id: diversify-before-more-rounds
+      trigger: widening what the generator's feedback can reveal
+      instruction: >
+        Add behavioral diversity (mutation, metamorphic, boundary generation,
+        independent fuzzing) before adding fix rounds.
+      priority: recommended
+
+    - id: visibility-decided-by-held-out
+      trigger: deciding whether, and how many, tests the generator may see
+      instruction: >
+        Decide by comparing held-out results with and without visibility, and
+        record the decision. Showing all tests is not a default.
+      priority: recommended
+
+    - id: per-layer-adequacy-reported
+      trigger: a quality gate reports test adequacy
+      instruction: >
+        Report adequacy per risk layer, not only the aggregate. A layer with
+        zero cases is "not covered", never passed or 100%. The aggregate must
+        not rise because tests were deleted.
+      priority: required

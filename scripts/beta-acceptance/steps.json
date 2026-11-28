@@ -14068,6 +14068,39 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "std-test-governance-held-out",
+      "title": "The shipped test-governance standard is 1.3.0 and requires held-out tests split by behavior family when a generator sees tests",
+      "titleZh": "套件附的 test-governance 標準為 1.3.0，要求生成者看得到測試時另留依行為類別切分的保留測試",
+      "changelog": [
+        "test-governance 1.3.0: when a generator can see the tests, a held-out set it cannot see decides the result, not the visible tests"
+      ],
+      "inspect": true,
+      "expect": {
+        "files": [
+          {
+            "path": "{shipped}/ai/standards/test-governance.ai.yaml",
+            "contains": [
+              "version: \"1.3.0\"",
+              "generator_visible_tests:",
+              "id: held-out-tests-required",
+              "id: held-out-split-by-behavior-family",
+              "id: overfit-rate-reported",
+              "id: per-layer-adequacy-reported"
+            ]
+          },
+          {
+            "path": "{shipped}/core/test-governance.md",
+            "contains": [
+              "## Generator-Visible Tests",
+              "### Split by Behavior Family",
+              "| overfit-rate-reported |"
+            ]
+          }
+        ]
+      }
     }
   ]
 }
