@@ -14101,6 +14101,113 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "hooks-trust-boundary-init",
+      "workspace": "hooks-trust-boundary-init",
+      "title": "uds init --with-hooks tells you a project hook can be overridden by a mod you install and points to managed settings (DEC-129)",
+      "titleZh": "uds init --with-hooks 告知專案層 hook 可被你自己裝的 mod 推翻，並指向受管設定（DEC-129）",
+      "changelog": [
+        "uds init --with-hooks and uds update --with-hooks tell you that a hook in .claude/settings.json can be overridden by a mod you install, and point to managed settings"
+      ],
+      "prepare": [
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--mode",
+        "skills",
+        "--format",
+        "ai",
+        "--with-hooks"
+      ],
+      "expect": {
+        "contains": [
+          "Enforcement hooks installed",
+          "not an enforcement boundary",
+          "managed settings",
+          "allowManagedModsOnly",
+          "docs/CLI-INIT-OPTIONS.md#hook-trust-boundary"
+        ],
+        "files": [
+          {
+            "path": ".claude/settings.json",
+            "contains": [
+              "node scripts/hooks/validate-commit-msg.mjs"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "hooks-trust-boundary-update-init",
+      "workspace": "hooks-trust-boundary-update",
+      "title": "uds init without --with-hooks installs no hook and prints no trust-boundary notice (the project the next step adds hooks to)",
+      "titleZh": "uds init 不加 --with-hooks 不裝 hook，也不印信任邊界告知（下一步補裝 hook 用的專案）",
+      "smoke": true,
+      "changelog": [],
+      "prepare": [
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--mode",
+        "skills",
+        "--format",
+        "ai"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ],
+        "files": [
+          {
+            "path": ".standards/manifest.json"
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "hooks-trust-boundary-update",
+      "workspace": "hooks-trust-boundary-update",
+      "title": "uds update --with-hooks installs the Claude Code hook and tells you a project hook can be overridden by a mod you install (DEC-129)",
+      "titleZh": "uds update --with-hooks 裝上 Claude Code hook，並告知專案層 hook 可被你自己裝的 mod 推翻（DEC-129）",
+      "smoke": true,
+      "changelog": [],
+      "uds": [
+        "update",
+        "--with-hooks"
+      ],
+      "expect": {
+        "contains": [
+          "claude-code: installed",
+          "not an enforcement boundary",
+          "managed settings",
+          "allowManagedModsOnly",
+          "docs/CLI-INIT-OPTIONS.md#hook-trust-boundary"
+        ],
+        "files": [
+          {
+            "path": ".claude/settings.json",
+            "contains": [
+              "node scripts/hooks/validate-commit-msg.mjs"
+            ]
+          }
+        ]
+      }
     }
   ]
 }
