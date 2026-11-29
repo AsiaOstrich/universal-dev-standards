@@ -32,8 +32,24 @@ phases:
       - "Acceptance Criteria 使用 Given/When/Then 格式"
       - "Technical Design 足夠明確可實作"
       - "Test Plan 涵蓋 happy path 與 edge cases"
+    # DEC-138 D1：審查者必須在與起草者不同的上下文執行（隔離審查）。
+    # 起草者帶著整段對話審自己的規格，看不到「沒寫出來的前提」；讀規格的人沒有那段對話。
+    # 沿用 brainstorm-assistant 的 BQS D4 降級寫法（引用，不複述）：
+    # 做不到隔離就誠實標 degraded，絕不標通過。
+    isolation:
+      required: true
+      reviewer_context: isolated
+      reviewer_receives: [spec_document, files_cited_by_spec]
+      reviewer_must_not_receive: [drafting_conversation, project_instruction_files]
+      first_output: restatement  # 審查者先用自己的話轉述「這份規格在提議什麼」，再挑錯；轉述不出來本身就是缺口，不得駁回
+      result_when:
+        isolated_reviewer_completed: evaluated  # 依發現決定通過與否
+        drafting_context: degraded              # 在起草上下文裡做的審查＝自評
+        isolated_reviewer_unavailable: degraded # 環境沒有子代理之類的隔離手段
+        reviewer_did_not_run: not_executed      # 沒跑成的審查者不等於零發現
+      never_pass_states: [degraded, not_executed]
     gate: HUMAN_CONFIRM
-    prompt: "審查完成，進入 APPROVE 核准？"
+    prompt: "審查完成（標 degraded 或 not_executed 的審查不算通過），進入 APPROVE 核准？"
     on_reject: create
     requires: [create]
 

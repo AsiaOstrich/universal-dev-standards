@@ -77,6 +77,7 @@ Define requirements, technical design, acceptance criteria, and test plan.
 
 ### 2. Review - Validate | 審查驗證
 Check for completeness, consistency, and feasibility with stakeholders.
+Run as an isolated review, see [Spec Review Loop](#spec-review-loop--規格審查迴圈).
 
 ### 3. Approve - Sign Off | 核准
 Get stakeholder sign-off before implementation begins.
@@ -89,6 +90,37 @@ Ensure implementation matches spec, all tests pass, AC satisfied.
 
 ### 6. Archive - Close | 歸檔
 Archive completed spec with links to commits/PRs.
+
+## Spec Review Loop | 規格審查迴圈
+
+The Review phase is not the drafter re-reading its own spec. The drafter remembers the whole conversation, so it cannot see what the spec never wrote down; a reader has no such conversation. The `review` step of `flows/sdd.flow.yaml` therefore requires an **isolated reviewer context** (DEC-138).
+
+Review 階段不是起草者重讀自己的規格。起草者記得整段對話，所以看不到規格沒寫出來的東西；讀規格的人沒有那段對話。因此 `flows/sdd.flow.yaml` 的 `review` 步驟要求**隔離的審查者上下文**（DEC-138）。
+
+1. **Isolated reviewer.** Run the reviewer in a context that is not the drafting context (for example a sub-agent). It receives the spec and the files the spec cites, and nothing else: not the drafting conversation, not the project instruction files.
+   **隔離的審查者。** 審查者在不是起草的上下文中執行（例如子代理）。它只拿到規格與規格引用的檔案：不給起草對話，不給專案指令檔。
+2. **Restate first.** The reviewer's first output is its own restatement of what the spec proposes. A spec the reviewer cannot restate has a gap in the spec itself; a comprehension gap may not be rejected by the author.
+   **先轉述。** 審查者的第一項輸出，是用自己的話說出這份規格在提議什麼。轉述不出來，就是規格本身有缺口；理解度缺口作者不得駁回。
+3. **Degraded, never passed.** A review run in the drafting context, or in an environment that cannot isolate a reviewer, is reported as `[degraded]`. A reviewer that did not run is reported as `not executed`, which is not the same as zero findings. Neither is ever reported as a pass. Same rule as BQS D4 in [brainstorm-assistant](../brainstorm-assistant/SKILL.md) (referenced, not restated).
+   **降級，絕不算通過。** 在起草上下文裡做的審查、或環境無法隔離審查者時，回報為 `[degraded]`。沒跑成的審查者回報為「未執行」，這不等於零發現。兩者都不得回報為通過。規則與 [brainstorm-assistant](../brainstorm-assistant/SKILL.md) 的 BQS D4 相同（引用，不複述）。
+4. **Rejecting a finding needs evidence.** The author may reject a finding only by citing evidence the reviewer can read (the spec text, a file the spec cites, a test output). "I did it on purpose", or evidence that exists only in the drafting conversation, is not evidence: the finding stays open and goes to a human to decide.
+   **駁回發現須有證據。** 作者只能引用審查者也讀得到的證據來駁回發現（規格文字、規格引用的檔案、測試輸出）。「我是故意的」、或證據只存在於起草對話裡，都不算證據：該發現維持未結案，交由人裁決。
+5. **When the loop stops.** The loop stops only after two consecutive clean rounds, or after five rounds, whichever comes first. A round is clean when it leaves no unresolved blocking or major finding. One clean round is not enough: each round uses a fresh reviewer, and fresh reviewers sample differently. Reaching five rounds with findings still open is not a pass; hand the open findings to a human.
+   **何時停。** 審查迴圈只在連續兩輪乾淨、或滿五輪時停，先到者為準。一輪乾淨的定義是沒有未處理的阻擋級或主要級發現。一輪乾淨不夠：每輪都用新的審查者，而新的審查者每次抽樣不同。滿五輪而仍有未結案發現不算通過，把未結案發現交給人。
+6. **Oscillation.** If a new finding lands exactly where the previous round's fix was made, and reverting that fix would make the finding disappear, stop the loop and ask a human instead of fixing again.
+   **來回改。** 新發現正好落在上一輪修改的地方，而退回該修改就會讓發現消失時，停下來問人，不要再改一次。
+
+Example of a degraded report | 降級報告範例:
+
+```
+Spec review: [degraded]
+Reason: no isolated reviewer context was available; the review ran in the drafting context.
+Not a pass. A human decides whether to proceed to Approve.
+
+規格審查：[degraded]
+原因：沒有可用的隔離審查者上下文；審查在起草上下文中執行。
+不算通過。是否進入 Approve 由人決定。
+```
 
 ## Spec States | 規格狀態
 
