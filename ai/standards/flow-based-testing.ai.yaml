@@ -4,7 +4,7 @@
 id: flow-based-testing
 meta:
   version: "1.0.1"
-  updated: "2026-06-18"
+  updated: "2026-11-29"
   source: core/flow-based-testing.md
   description: Flow decomposition methodology for testing multi-step processes with branch coverage
 
