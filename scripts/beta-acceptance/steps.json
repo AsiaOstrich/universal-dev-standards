@@ -100,6 +100,10 @@
     {
       "changelog": "uds update and uds audit --effects no longer lose the end of a long report when their output goes into a pipe",
       "reason": "The loss only happens when the reader of a pipe is slower than the CLI and the output is larger than one pipe (64 KB); the acceptance runner reads the child through its own socket pair, which did not lose output when this was measured, so a step here would pass with or without the fix. It is tested from the commands' entry in cli/tests/e2e/exit-flush-and-grouped-errors-81.test.js, which reads uds update and uds audit --effects (also with --format json, read back with JSON.parse) through a real shell pipe with a late reader, compares the lines it gets with the files the test removed or wrote, and goes red when either wait is cut; two further tests close the pipe early (EPIPE) and check the exit code and a stderr without a stack, and one of them goes red when the error listener of flushAndExit is cut. Windows is not covered."
+    },
+    {
+      "changelog": "Maintainer tooling: `npm run eval:trigger` measures, for each skill, how often a model picks the skill from its description when it should and when it should not",
+      "reason": "Maintainer tooling in cli/scripts/, which is not in the npm package (cli/package.json \"files\" lists bin, src, bundled, standards-registry.json and README.md only); uds init, uds update, uds check and everything an adopter installs behave as before, so there is no behavior in the acceptance runner's installed CLI to observe. Tested from the entry by cli/tests/unit/scripts/skill-trigger-eval.test.js and cli/tests/unit/scripts/check-trigger-eval-echo.test.js, which run the command written in package.json \"scripts\" with a fake claude executable (never the real one), read the JSON report back and compare it with hand-worked rates, and go red when the errors are counted into a denominator, when the control arm uses the unstripped description, when the echo comparison is removed, or when the npm script is cut."
     }
   ],
   "steps": [

@@ -62,7 +62,9 @@
     "check:plugin-manifest": "node scripts/check-plugin-manifest.mjs",
     "check:command-existence": "node scripts/check-command-existence.mjs",
     "check:effect-boundary": "node scripts/check-effect-boundary.mjs",
-    "check:effect-boundary:self-test": "node scripts/check-effect-boundary.mjs --self-test"
+    "check:effect-boundary:self-test": "node scripts/check-effect-boundary.mjs --self-test",
+    "eval:trigger": "node scripts/skill-trigger-eval.mjs",
+    "check:trigger-echo": "node scripts/check-trigger-eval-echo.mjs"
   },
   "dependencies": {
     "@inquirer/prompts": "^8.7.2",

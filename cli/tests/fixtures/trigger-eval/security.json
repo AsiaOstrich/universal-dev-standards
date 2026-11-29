@@ -1,0 +1,53 @@
+{
+  "skill": "security",
+  "questions": [
+    {
+      "id": "security-01",
+      "prompt": "Do a threat model for our new file-upload endpoint before we ship it.",
+      "should_trigger": true,
+      "ambiguity": "low"
+    },
+    {
+      "id": "security-02",
+      "prompt": "幫我檢查這個登入流程有沒有 SQL injection 或 XSS 之類的漏洞",
+      "should_trigger": true,
+      "ambiguity": "low"
+    },
+    {
+      "id": "security-03",
+      "prompt": "Is it safe to store session tokens in localStorage? What are the risks?",
+      "should_trigger": true,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "security-04",
+      "prompt": "這支 API 的權限檢查做得夠嚴嗎？請從 OWASP 的角度審一下",
+      "should_trigger": true,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "security-05",
+      "prompt": "Run npm audit and tell me which dependencies have known CVEs.",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "security-06",
+      "prompt": "我們的 production 剛剛被入侵，現在該怎麼止血？",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "security-07",
+      "prompt": "有沒有工具能偵測 repo 裡洩漏的密鑰？幫我掃一遍",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    },
+    {
+      "id": "security-08",
+      "prompt": "Review this PR for naming and readability issues.",
+      "should_trigger": false,
+      "ambiguity": "medium"
+    }
+  ]
+}
