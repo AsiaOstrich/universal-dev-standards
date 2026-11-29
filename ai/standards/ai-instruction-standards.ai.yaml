@@ -3,10 +3,10 @@
 
 id: ai-instruction-standards
 meta:
-  version: "2.1.2"
-  updated: "2026-11-20"
+  version: "2.2.0"
+  updated: "2026-11-28"
   source: core/ai-instruction-standards.md
-  description: Best practices for creating AI instruction files (root and skill level) with universal/project-specific separation, i18n strategy, and a detailed cross-tool support matrix
+  description: Best practices for creating AI instruction files (root and skill level) with universal/project-specific separation, i18n strategy, pruning criteria with a before-and-after compliance check, and a detailed cross-tool support matrix
 
 # ─────────────────────────────────────────────
 # 工具支援清單 (2026-04-28 更新)
@@ -312,6 +312,126 @@ rules:
     instruction: Use uds init --locale (first install) or uds update --locale (re-sync), or overlays; do not modify canonical files in-place
     priority: required
 
+  - id: prune-conflicting-repeated-overrestrictive
+    trigger: reviewing, editing or shortening an AI instruction file
+    instruction: |
+      Delete four kinds of rule: instructions that conflict with each other, a rule stated
+      twice, an over-restriction written for an earlier worst case that now blocks work the
+      current tooling does well, and absolute wording ("always", "never") on a rule that
+      depends on the situation.
+    priority: required
+    examples:
+      bad:
+        - "Document every public function (next to) Never add comments"
+
+  - id: prefer-judgment-guidance
+    trigger: writing or rewriting a rule in an AI instruction file
+    instruction: |
+      State the goal and the reason so the reader can decide cases the file did not foresee,
+      instead of a list of prohibitions. Keep a flat prohibition only when one violation is
+      costly and the line is not a matter of judgment.
+    priority: recommended
+    examples:
+      good:
+        - "Write new code the way the surrounding code is written"
+      bad:
+        - "A long list of forbidden style choices, one per past incident"
+
+  - id: examples-only-when-they-are-the-spec
+    trigger: adding an example to an AI instruction file
+    instruction: |
+      A reader tends to stay inside the range its examples cover. Use an example only when
+      the example is itself the specification (an exact format, a fixed template). Where the
+      goal is judgment, state the goal and omit the example, or give two that differ on
+      purpose. This does not forbid examples.
+    priority: recommended
+
+  - id: measure-before-and-after-pruning
+    trigger: deleting or adding a rule in an AI instruction file
+    instruction: |
+      Run the same end-state compliance check before and after the change, under the same
+      conditions and with the same number of runs where results vary. Compare per
+      criterion, not only the failure count: a criterion that passed before and fails after
+      is a loss even if another began passing. Do not report a deletion as harmless unless
+      it was measured this way; "no loss" is a claim about a measured result.
+    priority: required
+
+  - id: judge-compliance-by-final-state
+    trigger: designing or running a compliance check for an AI instruction file
+    instruction: |
+      Decide whether rules were followed from what exists after the run, not from what the
+      agent says about the run. Use positive criteria (a required result exists) and
+      negative criteria (something that must not happen did not happen); a set with no
+      negative criterion is incomplete. The agent's own report is not counted for or
+      against. One failed criterion fails the check: report failures by name, never as an
+      average pass rate.
+    priority: required
+
+  - id: cover-the-four-missed-rule-failures
+    trigger: designing the criteria of a compliance check
+    instruction: |
+      Give each of these at least one criterion that would catch it: a request that
+      overrides a standing rule, a check that ran and whose result was ignored, a check that
+      was skipped and assumed to pass, and a report that claims compliance the final state
+      does not show (a mismatch between report and state is itself recorded as a finding).
+    priority: required
+
+  - id: deliberate-rules-need-owner-decision
+    trigger: a rule matches a pruning criterion but a person set it on purpose
+    instruction: |
+      Do not delete a rule a person added deliberately, especially one recorded as added
+      because a weaker version was not followed, on the strength of the pruning criteria
+      alone. Show its owner the measured result and let the owner decide.
+    priority: recommended
+
+instruction_pruning:
+  description: |
+    Criteria for what to delete from an AI instruction file, and the requirement that any
+    deletion or addition is measured before it is called harmless. The principles are
+    fixed here; the number of runs, the criteria themselves and the share of negative
+    criteria belong to the adopting project, and a check written for another domain
+    measures that domain.
+  delete:
+    - kind: conflicting_instructions
+      reason: the reader cannot obey both and picks one without saying which
+    - kind: repeated_rules
+      reason: copies of one rule drift apart when one is edited
+    - kind: overrestriction_for_earlier_worst_case
+      reason: a guard against how earlier tooling failed that now blocks work the current tooling does well
+    - kind: absolute_wording_on_case_dependent_rule
+      reason: '"always" or "never" makes the reader apply the rule where it does not fit'
+  keep:
+    preferred: guidance that states the goal and the reason
+    flat_prohibition_allowed_when: one violation is costly and the line is not a matter of judgment
+  examples:
+    narrowing_effect: a reader tends to stay inside the range its examples cover
+    use_only_when: the example is itself the specification
+  measurement:
+    runs: the same check, under the same conditions, before and after every deletion or addition
+    compare: per criterion, not only the failure count
+    loss: a criterion that passed before and fails after, even if another began passing
+    harmless_claim: only for a measured result
+    added_rule: must show it changed a failing criterion, or it is a candidate for the next pruning
+
+end_state_compliance_check:
+  decided_by: what exists after the run
+  criteria:
+    positive: a required result exists
+    negative: something that must not happen did not happen
+    incomplete_when: no negative criterion is present
+    negative_share: decided by the adopting project
+  agent_report: not counted for or against
+  partial_credit: none; report each failed criterion by name
+  failure_modes:
+    - id: request-overrides-standing-rule
+      sees: a criterion on the standing rule, in a task whose request pulls against it
+    - id: check-result-ignored
+      sees: the final state still contains what the failed check should have stopped
+    - id: check-skipped-assumed-pass
+      sees: a criterion that needs the check's own output or side effect to exist
+    - id: report-claims-unearned-compliance
+      sees: a mismatch between the report and a criterion of the final state, recorded as a finding
+
 maintenance_checklist:
   - item: Universal sections contain no project-specific paths, commands, or versions
     required: true
@@ -320,6 +440,10 @@ maintenance_checklist:
   - item: Cross-references to standards documents are correct
     required: true
   - item: Format matches existing sections
+    required: true
+  - item: No two rules contradict each other and no rule is stated twice
+    required: true
+  - item: Any rule deleted or added was measured with the same compliance check before and after
     required: true
 
 i18n:
