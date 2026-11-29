@@ -67,3 +67,40 @@ prints "cannot judge", not 100%. The control arm re-asks a skill's should-trigge
 its `Use when:` and `Keywords:` lines removed; a skill whose recall does not drop is marked
 "no discrimination". The report measures whether a model can pick a skill from descriptions, not
 whether the skill is effective (DEC-114 D1).
+
+## Long runs: arms, repeats, progress, resume (decision 755A)
+
+```
+npm run eval:trigger -- --run --model <model> --max-budget-usd <usd> \
+    --arms main,control,masked --repeats 2 --control-questions all --control-skills 10 \
+    --out report.json
+# interrupted (dead laptop, lost network, exit code 3)? continue the same file:
+npm run eval:trigger -- <the same arguments> --resume report.json --out report.json
+```
+
+- `--arms main,control,masked` (default `main,control`). `masked` replaces every skill name by a code
+  `skill-01`..`skill-NN` (codes are handed out in sha256(name) order, so they say nothing about the name
+  order), also inside `/<skill name>` references in descriptions; the model's code answers are mapped back
+  to real names before scoring. A name that appears as a plain word (for example in a `Keywords:` line,
+  where 34 of the 57 skills at the time of writing list their own name) is NOT replaced: it stays in the prompt.
+- `--repeats <n>` (default 1) asks every (arm, question) n times. Each answer has `rep` (0-based); the
+  report lists, per arm, how many questions got different answers on different repeats (`armSummary`).
+- `--control-questions should|all` (default `should`): `all` also asks the should-not-trigger questions of
+  the sampled skills in the control arm, which gives the control arm a false-trigger rate.
+- `paired` (report and table): for each arm other than `main`, questions are paired with main by
+  (question, rep). `b` = main right and the arm wrong, `c` = main wrong and the arm right, `n = b + c`,
+  `p` = two-sided exact sign test (binomial, p = 0.5); `p` is `null` when `n = 0`. "Right" = for a
+  should-trigger question the skill or an `acceptable` one was selected, for a should-not-trigger question
+  the skill was not selected. A pair where either side is undeterminable is not counted. Given for all
+  pairs and separately for the should-trigger and should-not-trigger questions.
+- With `--out` the report is rewritten after every call (temp file beside it, then rename) and has
+  `complete: false` until the loop has run through every planned call. `complete: true` does not mean every
+  call was answered: read `run.pendingCalls`.
+- `--resume <report>` reuses the determined answers (key `<arm>:<question id>:<rep>`; no `rep` means 0) and
+  continues the cost count: `--max-budget-usd` is the cap for all runs together. It is refused (exit code 2,
+  with the item named) when the model, the questions (`fixtures.digest`), the skill descriptions
+  (`descriptionSource.digest`: a hash of every skill key and description, which also sees uncommitted
+  edits), the arms or the repeats differ. A field an older report never had is not judged.
+- `--max-consecutive-errors <k>` (default 5): k call errors in a row (timeout, non-zero exit, unparseable
+  answer; running out of budget does not count) stop the run, save progress and exit with code 3.
+

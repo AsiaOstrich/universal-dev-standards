@@ -15,6 +15,7 @@
  * if the original's frontmatter handling changes, change this one with it.
  */
 
+import { createHash } from 'crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 
@@ -211,4 +212,75 @@ export function loadFixtures(fixturesDir, skills) {
     });
   }
   return { questions, errors, files };
+}
+
+/**
+ * sha256 over every skill's key and description (what the selector is actually shown), first 12 hex
+ * chars. A git HEAD cannot stand in for this: a worktree may hold uncommitted description edits.
+ */
+export function digestSkills(skills) {
+  const h = createHash('sha256');
+  for (const s of [...skills].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))) {
+    h.update(s.key).update('\0').update(s.description).update('\0');
+  }
+  return h.digest('hex').slice(0, 12);
+}
+
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The "masked" arm: every skill name becomes `skill-01` ... `skill-NN`.
+ *   - Codes are handed out in sha256(name) order, so a code number says nothing about where the real
+ *     name sorts alphabetically (the first code is not the alphabetically first skill).
+ *   - Prompt BLOCK order is left as the caller's order (name order, same as the main arm): the arm
+ *     then differs from main in the names only, not in position.
+ *   - A `/<skill name>` reference inside any description (for example "use /checkin") becomes
+ *     `/<code>`. Only a slash-led, complete name is replaced: plain words that happen to equal a
+ *     skill name, `docs/<name>` paths and a longer name that merely starts with a skill name are kept.
+ *     Single pass, longest names first, so `/commit-standards` is never read as `/commit` plus text.
+ *
+ * @returns {{skills: {key: string, dir: string, description: string}[],
+ *            nameToCode: Map<string, string>, codeToName: Map<string, string>}}
+ */
+export function maskSkills(skills) {
+  const byHash = skills
+    .map((s) => ({ name: s.key, h: createHash('sha256').update(s.key).digest('hex') }))
+    .sort((a, b) => (a.h < b.h ? -1 : a.h > b.h ? 1 : 0));
+  const width = Math.max(2, String(skills.length).length);
+  const nameToCode = new Map();
+  const codeToName = new Map();
+  byHash.forEach(({ name }, i) => {
+    const code = `skill-${String(i + 1).padStart(width, '0')}`;
+    nameToCode.set(name, code);
+    codeToName.set(code, name);
+  });
+  const longestFirst = [...nameToCode.keys()].sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
+  const ref = new RegExp(`(?<![A-Za-z0-9_./-])/(${longestFirst.map(escapeRegExp).join('|')})(?![A-Za-z0-9_-])`, 'g');
+  return {
+    skills: skills.map((s) => ({
+      ...s,
+      key: nameToCode.get(s.key),
+      description: s.description.replace(ref, (_m, name) => `/${nameToCode.get(name)}`),
+    })),
+    nameToCode,
+    codeToName,
+  };
+}
+
+/**
+ * Two-sided exact sign test (binomial, p = 0.5) on b and c, the two kinds of discordant pair.
+ * Returns null when b + c = 0: nothing differed, so there is nothing to test (not "p = 1").
+ */
+export function signTestP(b, c) {
+  const n = b + c;
+  if (n === 0) return null;
+  const k = Math.min(b, c);
+  let logTerm = -n * Math.LN2; // log of C(n,0) / 2^n
+  let tail = 0;
+  for (let i = 0; i <= k; i++) {
+    tail += Math.exp(logTerm);
+    logTerm += Math.log((n - i) / (i + 1));
+  }
+  // 12 significant digits: removes the 1e-17 noise of the log-space sum without flattening tiny p values.
+  return Math.min(1, Number((2 * tail).toPrecision(12)));
 }
