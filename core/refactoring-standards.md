@@ -2,8 +2,8 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/refactoring-standards.md)
 
-**Version**: 2.2.0
-**Last Updated**: 2026-07-01
+**Version**: 2.3.0
+**Last Updated**: 2026-11-29
 **Applicability**: All software projects undertaking code improvement initiatives
 **Scope**: partial
 **Industry Standards**: ISO/IEC 25010 Maintainability
@@ -79,14 +79,45 @@ This standard defines comprehensive guidelines for code refactoring, covering ev
 - [ ] If tests fail, IMMEDIATELY revert
 - [ ] Commit frequently (every passing test is a save point)
 - [ ] Never add new functionality while refactoring
+- [ ] Leave test files and test data unmodified (see [Test Files and Test Data Stay Unchanged](#test-files-and-test-data-stay-unchanged))
 
 ### After Refactoring
 
-- [ ] All tests pass (same as before)
+- [ ] All tests pass (same as before), with the same test files and test data
 - [ ] Code is measurably better (complexity, duplication, etc.)
 - [ ] Documentation updated if needed
 - [ ] Team review completed
 - [ ] No new functionality added
+
+---
+
+## Test Files and Test Data Stay Unchanged
+
+A change whose type is `refactor` must leave test files and test data unmodified. Other change types are not affected.
+
+**Why.** A refactoring keeps behavior the same, and the tests are what says what "the same" means. If the tests change in the same diff as the code, "all tests pass" no longer shows that the behavior stayed the same: a test that was weakened, skipped or deleted passes too. An AI assistant that wants to report "done" can reach a green run this way, and a reviewer rarely re-reads every changed test line by line. Saying in advance which files a refactor may touch makes the exception visible instead of leaving it to be noticed.
+
+### What Counts as Test Files and Test Data
+
+The project declares its own patterns, because test layouts differ by language and tool. Typical examples:
+
+| Kind | Examples |
+|------|----------|
+| Test files | `*.test.*`, `*.spec.*`, `*_test.*`, files under `test/`, `tests/` or `__tests__/` |
+| Test data | fixtures, snapshots, golden files, seed data, recorded or mocked responses used only by tests |
+
+A file the project has not classified is treated as production code, so declaring the patterns once in the project's own documentation is part of adopting this rule.
+
+### What to Do When a Refactor Touches Them
+
+- A diff of a `refactor` change that contains a test file or test data is flagged for human review. It is not blocked automatically: some changes are legitimate, and a person decides.
+- The change description lists each touched test file or test data file with its reason, **one line per file**. A flagged file with no reason is not accepted.
+- Example of a legitimate exception: a test calls a function whose signature was renamed by the refactor, so the call in the test must follow the rename. The description says "`tests/order.test.js`: call updated to the renamed `calculateTotal` signature; no assertion changed", and the reviewer checks that only the call changed.
+- Work on the tests themselves (improving coverage, fixing a test) goes in a **separate change** of its own type, not inside the refactor. Characterization tests that pin legacy behavior before a refactor are added the same way: in a separate change made before the refactor, so the refactor itself still leaves the tests alone.
+
+### Limits
+
+This rule makes a test change visible; it does not prove the tests are good. A test runner or its configuration is code too, and checking them is outside this rule. See [Test Governance](test-governance.md) for how the quality of the tests themselves is checked.
 
 ---
 
@@ -207,6 +238,7 @@ When a new system **intentionally** diverges from legacy behavior, record it —
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 2.3.0 | 2026-11-29 | Added Test Files and Test Data Stay Unchanged (DEC-155): a `refactor` change leaves test files and test data unmodified; a diff that touches them is flagged for human review with one reason line per file; coverage work and characterization tests go in a separate change |
 | 2.2.0 | 2026-07-01 | Added Semantic Duplication & Copy-Drift (issue #142): Copy-Drift anti-pattern, Single Source of Truth / Derive-Don't-Duplicate pattern, Intentional-Divergence Registry migration corollary; split duplication metric into textual vs. semantic |
 | 2.1.0 | 2026-01-29 | Refactored: Split into Rules + Guide, moved detailed patterns to guide |
 | 2.0.0 | 2026-01-21 | Major restructure: Added tactical strategies, Anti-Corruption Layer |

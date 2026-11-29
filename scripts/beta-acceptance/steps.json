@@ -14323,6 +14323,39 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "std-refactoring-tests-unchanged",
+      "title": "The shipped refactoring-standards is 2.3.0 and says a refactor change leaves test files and test data unmodified and a diff touching them is flagged for human review",
+      "titleZh": "套件附的 refactoring-standards 為 2.3.0，說明 refactor 變更讓測試檔與測試資料維持不變，diff 碰到它們就標為待人工審查",
+      "changelog": [
+        "refactoring-standards 2.3.0: a refactor change leaves test files and test data unmodified"
+      ],
+      "inspect": true,
+      "expect": {
+        "files": [
+          {
+            "path": "{shipped}/ai/standards/refactoring-standards.ai.yaml",
+            "contains": [
+              "version: \"2.3.0\"",
+              "tests_unchanged:",
+              "on_touch: flag_for_human_review",
+              "id: refactor-leaves-tests-unchanged",
+              "id: flag-test-diff-for-human-review",
+              "id: exception-needs-written-reason"
+            ]
+          },
+          {
+            "path": "{shipped}/core/refactoring-standards.md",
+            "contains": [
+              "## Test Files and Test Data Stay Unchanged",
+              "A change whose type is `refactor` must leave test files and test data unmodified.",
+              "is flagged for human review"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

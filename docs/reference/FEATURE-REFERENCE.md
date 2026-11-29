@@ -558,7 +558,7 @@
 | `property-based-testing` | - |  |
 | `push-standards` | 1.1.0 | **Status**: Active | **Updated**: 2026-07-09 |  |
 | `recovery-recipe-registry` | - |  |
-| `refactoring-standards` | 2.2.0 | This standard defines comprehensive guidelines for code refactoring, covering ev |
+| `refactoring-standards` | 2.3.0 | This standard defines comprehensive guidelines for code refactoring, covering ev |
 | `release-quality-manifest` | - |  |
 | `release-readiness-gate` | 1.0.0 | This standard defines a **single, aggregated Release Readiness Gate** that unifi |
 | `replay-test` | - |  |

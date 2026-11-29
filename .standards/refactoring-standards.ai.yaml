@@ -3,8 +3,8 @@
 
 id: refactoring-standards
 meta:
-  version: "2.2.0"
-  updated: "2026-07-01"
+  version: "2.3.0"
+  updated: "2026-11-29"
   source: core/refactoring-standards.md
   guide: core/guides/refactoring-guide.md
   description: Refactoring guidelines with tactical, strategic, and safety strategies including decision matrix
@@ -277,8 +277,28 @@ database_refactoring:
 # Safe Refactoring Workflow
 safe_refactoring:
   before: [Tests pass, Coverage exists (>80%), Understand code, Clean working dir]
-  during: [One change at a time, Test after each, Revert if fail, Commit frequently]
-  after: [Tests pass, Code cleaner, No new features, Documentation updated]
+  during: [One change at a time, Test after each, Revert if fail, Commit frequently, Leave test files and test data unmodified]
+  after: [Tests pass (same test files and test data), Code cleaner, No new features, Documentation updated]
+
+# Test Files and Test Data Stay Unchanged (DEC-155)
+tests_unchanged:
+  applies_to: changes whose type is refactor
+  not_applicable_to: every other change type (for example feat, fix, test)
+  why: >-
+    Tests define what "same behavior" means. If they change in the same diff as the code,
+    "all tests pass" no longer shows behavior stayed the same; a weakened, skipped or deleted
+    test passes too.
+  what_counts:
+    test_files: [test or spec files, files under test directories]
+    test_data: [fixtures, snapshots, golden files, seed data, recorded or mocked responses used only by tests]
+    patterns: the project declares its own; an unclassified file is treated as production code
+  on_touch: flag_for_human_review
+  blocks_automatically: false
+  exception:
+    example: a test calls a function whose signature the refactor renamed, so the call in the test follows the rename and no assertion changes
+    requires: written reason, one line per file, in the change description
+  work_on_tests_goes_in: a separate change of its own type (coverage work, test fixes, characterization tests made before the refactor)
+  limits: makes a test change visible; does not prove the tests are good; a test runner or its configuration is outside this rule
 
 # Metrics
 metrics:
@@ -473,6 +493,21 @@ rules:
   - id: boy-scout-scope
     trigger: opportunistic refactoring
     instruction: Keep Boy Scout improvements small (minutes, not hours) and within task scope
+    priority: required
+
+  - id: refactor-leaves-tests-unchanged
+    trigger: a change whose type is refactor
+    instruction: Leave test files and test data unmodified; put work on the tests (coverage, test fixes, characterization tests) in a separate change of its own type
+    priority: required
+
+  - id: flag-test-diff-for-human-review
+    trigger: the diff of a refactor change contains a test file or test data
+    instruction: Flag the change for human review; do not block it automatically and do not decide the exception yourself
+    priority: required
+
+  - id: exception-needs-written-reason
+    trigger: a refactor change must touch a test file or test data (for example a call that follows a renamed signature)
+    instruction: List each touched file with its reason, one line per file, in the change description; a flagged file with no reason is not accepted
     priority: required
 
   - id: acl-for-integration
