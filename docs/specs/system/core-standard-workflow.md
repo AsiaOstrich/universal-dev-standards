@@ -299,7 +299,7 @@ status: current
 
 ### Requires
 - Existing UDS project structure
-- Node.js >= 18.0.0 for tests
+- Node.js >= 22.13.0 for tests
 - Bash scripts in `scripts/` directory
 
 ### Integrates With

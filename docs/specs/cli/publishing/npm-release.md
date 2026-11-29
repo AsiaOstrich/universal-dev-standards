@@ -173,7 +173,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install dependencies
@@ -277,7 +277,7 @@ npm unpublish universal-dev-standards@<version>
 |------------|---------|
 | GitHub Actions | CI/CD automation |
 | npm registry | Package publication |
-| Node.js 20+ | Runtime for publish script |
+| Node.js 22+ | Runtime for publish script |
 | Bash scripts | Pre-release validation |
 
 ---

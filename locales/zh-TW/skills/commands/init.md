@@ -3,7 +3,7 @@ source: ../../../../skills/commands/init.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 3d1e8f297831
+source_hash: 9efc1baecb63
 status: current
 ---
 
@@ -318,7 +318,7 @@ Options:
 |----------|---------|
 | 已有 `.standards/` 目錄 | 提示使用 `/update` 更新，或確認覆寫 |
 | 無法偵測專案語言 | 跳過語言擴展步驟，繼續流程 |
-| npm/npx 不可用 | 提示安裝 Node.js >= 18 |
+| npm/npx 不可用 | 提示安裝 Node.js >= 22.13 |
 | AskUserQuestion 超過 4 選項 | 使用 Smart Grouping 拆分為多階段 |
 
 ## 參考

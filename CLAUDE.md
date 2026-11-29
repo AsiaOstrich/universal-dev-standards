@@ -16,7 +16,7 @@ Universal Development Standards is a language-agnostic, framework-agnostic devel
 
 | Component | Technology | Version |
 |-----------|------------|---------|
-| Runtime | Node.js | >= 18.0.0 |
+| Runtime | Node.js | >= 22.13.0 |
 | Module System | ES Modules | - |
 | Testing | Vitest | ^4.0.16 |
 | Linting | ESLint | ^8.56.0 |

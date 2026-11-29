@@ -17,7 +17,7 @@ jobs:
     name: Clean-room Install Test (XSPEC-221)
     runs-on: ubuntu-latest
     container:
-      image: node:20-alpine
+      image: node:22-alpine
 
     steps:
       - name: Checkout

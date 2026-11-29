@@ -10,7 +10,7 @@ This guide provides Windows-specific instructions for using and contributing to 
 
 ### Required
 
-- **Node.js** >= 18.0.0 ([Download](https://nodejs.org/))
+- **Node.js** >= 22.13.0 ([Download](https://nodejs.org/))
 - **Git for Windows** ([Download](https://git-scm.com/download/win))
   - Includes Git Bash for running shell scripts
 

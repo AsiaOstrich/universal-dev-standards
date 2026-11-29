@@ -30,7 +30,7 @@
  *   2  could not tell: bad arguments, or at the limit the registry's last answer was an error (5xx, refused, timed out).
  *      This is not proof that the package is absent.
  *
- * Standard library only (Node 20+, global fetch); the one question to npm reuses lib/install.mjs and lib/process.mjs, which start npm
+ * Standard library only (Node 22.13+, global fetch); the one question to npm reuses lib/install.mjs and lib/process.mjs, which start npm
  * without a shell on every platform.
  */
 

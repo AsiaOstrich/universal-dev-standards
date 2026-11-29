@@ -9,7 +9,7 @@ Estimated time: **5 minutes**.
 
 ## Prerequisites
 
-- Node.js ≥ 20.0.0 (`node --version`)
+- Node.js ≥ 22.13.0 (`node --version`)
 - An AI coding assistant: Claude Code (recommended), Cursor, GitHub Copilot, or similar
 
 ---
