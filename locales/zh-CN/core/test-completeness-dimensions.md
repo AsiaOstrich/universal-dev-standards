@@ -1,16 +1,16 @@
 ---
 source: ../../../core/test-completeness-dimensions.md
-source_version: 1.1.0
-translation_version: 1.1.0
-last_synced: 2026-10-11
-source_hash: 13876de2fdea
+source_version: 1.3.0
+translation_version: 1.3.0
+last_synced: 2026-11-29
+source_hash: 2e3c12e8d8de
 status: current
 ---
 
 # 测试完整性维度
 
-**版本**: 1.1.0
-**最后更新**: 2026-01-24
+**版本**: 1.3.0
+**最后更新**: 2026-11-29
 **适用范围**: 所有有测试需求的软件项目
 **范围**: universal
 **行业标准**: ISTQB AI Testing Syllabus
@@ -26,13 +26,13 @@ status: current
 
 ---
 
-## 八个维度
+## 十一个维度
 
-完整的测试套件应为每个功能涵盖以下 8 个维度：
+完整的测试套件应为每个功能涵盖以下 11 个维度。维度 8 在测试由 AI 生成时适用，维度 9 与 10 适用于多步骤工作流程，维度 11 适用于有外部服务依赖的功能（见[何时应用各维度](#何时应用各维度)）：
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│              Test Completeness = 8 Dimensions                │
+│              Test Completeness = 11 Dimensions               │
 ├─────────────────────────────────────────────────────────────┤
 │  1. Happy Path        Normal expected behavior              │
 │  2. Boundary          Min/max values, limits                │
@@ -41,7 +41,11 @@ status: current
 │  5. State Changes     Before/after verification             │
 │  6. Validation        Format, business rules                │
 │  7. Integration       Real query verification               │
-│  8. AI Generation     AI-generated test quality (NEW)       │
+│  8. AI Generation     AI-generated test quality             │
+│  9. Flow Completeness Path to each terminal state           │
+│ 10. Branch Coverage   All decision-point branches           │
+│ 11. Environment       External-dependency ACs tagged with   │
+│     Verifiability     the environment layer that verifies   │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -503,6 +507,54 @@ public void CalculateDiscount_VipCustomer_Returns20PercentDiscount()
 
 ---
 
+### 9. 流程完整性
+
+验证多步骤流程中，从初始状态到每一个终止状态，至少存在一条完整路径。
+
+**何时需要**: 功能有 3 个或以上依次执行的步骤时。
+
+**测试内容**:
+- 正向路径流程以共享上下文（context）覆盖所有步骤的顺序
+- 每个失败终止状态至少有一个流程测试能到达
+- 共享上下文（状态）在每个中间步骤都有验证，而不只验证最后一步
+- 前置条件明确建立，而不是假设上一次测试运行留下的状态
+
+> 完整的三步骤流程拆解方法论见[流程式测试](flow-based-testing.md)。
+
+---
+
+### 10. 分支覆盖
+
+验证流程中每个决策点的所有分支，都至少被一个场景覆盖。
+
+**何时需要**: 流程有任何条件逻辑或决策点时。
+
+**测试内容**:
+- 每个 if/else 分支都有对应的测试场景
+- 每个不同的错误分支（不只是“主要”错误）都有自己的测试
+- 应用决策表，至少使用 Each-Choice 覆盖策略
+- 关键流程（认证 / 支付 / 授权 / 安全）使用 All-Combinations 策略
+
+> 使用[流程式测试](flow-based-testing.md)的决策表展开来枚举场景。
+
+---
+
+### 11. 环境可验证性
+
+对每个有外部服务依赖的验收条件（AC），记录哪一个环境层可以完整验证它，并为无法在 UAT 验证的项目规划正式环境（PRD）冒烟测试覆盖。
+
+**何时需要**: 任何有外部服务依赖的功能（短信、支付、IdP、电子邮件、SOAP 集成、外部 REST API）。
+
+**测试内容**:
+- 有外部依赖的功能，存在环境分层责任矩阵
+- 每个 AC 都标记其最低可验证环境层（local / UAT / PRD）
+- 只能在 PRD 验证的 AC 明确跟踪，并有 PRD 冒烟测试计划
+- 有外部依赖的 AC，其证据包含 `environment_layer` 字段
+
+> 环境能力矩阵模板见[多环境 E2E 测试](multi-environment-e2e-testing.md)与[部署标准](deployment-standards.md)。
+
+---
+
 ## Mutation Testing
 
 ### 概述
@@ -646,6 +698,24 @@ Feature: ___________________
   □ Assertions are specific (not just "not null")
   □ Mutation score > 80%
   □ Edge cases covered
+
+□ Flow Completeness (for multi-step features, 3+ steps)
+  □ Happy path journey test covers all steps in sequence
+  □ Each failure terminal state has a flow test reaching it
+  □ Intermediate step state verified in the shared context, not only the final result
+  □ Preconditions explicitly set up before Step 1
+
+□ Branch Coverage (for flows with conditional logic)
+  □ Decision table created with all decision points and values
+  □ Each-Choice minimum coverage applied
+  □ Each distinct error branch has its own describe block
+  □ Critical flows (auth/payment/security) use All-Combinations
+
+□ Environment Verifiability (for features with external dependencies)
+  □ Environment stratification matrix created/updated
+  □ Each AC tagged with minimum verifiable environment layer
+  □ PRD-only ACs documented with smoke test plan
+  □ Evidence includes environment_layer field for externally-dependent ACs
 ```
 
 ---
@@ -678,9 +748,15 @@ Feature: ___________________
 | 状态机 | 1, 3, 4, 5, 6, 8* |
 | 验证 | 1, 2, 3, 6, 8* |
 | 后台任务 | 1, 3, 5, 8* |
-| 外部集成 | 1, 3, 7, 8* |
+| 外部集成 | 1, 3, 7, 11‡, 8* |
+| 工作流 / 多步骤流程 | 1, 3, 4, 5, 9†, 10†, 8* |
+| 有外部依赖的工作流 | 1, 3, 4, 5, 9†, 10†, 11‡, 8* |
 
 *维度 8（AI 生成质量）仅在测试由 AI 生成时适用
+
+†维度 9 与 10 适用于多步骤工作流。应用[流程式测试](flow-based-testing.md)标准，跨步骤使用共享上下文，并至少以 Each-Choice 策略覆盖分支。必须使用 `journey-chained-test` 模式。
+
+‡维度 11 适用于有外部服务依赖的功能，对外部集成与有外部依赖的工作流为必要。有外部依赖的工作流是工作流与外部集成的组合。
 
 ---
 
@@ -706,6 +782,14 @@ Feature: ___________________
 ❌ Assuming high line coverage means effective tests
 
 ❌ Skipping mutation testing for critical code
+
+❌ Testing all steps in a multi-step flow independently without state threading (misses step interaction bugs)
+
+❌ Using a single test case for a flow with multiple decision points (hides which branch failed)
+
+❌ Resetting shared context between steps in journey tests (breaks state accumulation)
+
+❌ Applying All-Combinations to every flow (unmaintainable; reserve for critical auth/payment/security paths)
 ```
 
 ---
@@ -713,6 +797,8 @@ Feature: ___________________
 ## 相关标准
 
 - [测试驱动开发](test-driven-development.md) - TDD/BDD/ATDD 方法论
+- [流程式测试](flow-based-testing.md) - 流程拆解与决策表（维度 9 与 10）
+- [多环境 E2E 测试](multi-environment-e2e-testing.md) - 环境能力矩阵（维度 11）
 - [测试标准](testing-standards.md) - 核心测试标准（或使用 `/testing-guide` 技能）
 - [代码审查检查清单](code-review-checklist.md) - 审查测试完整性
 - [签入标准](checkin-standards.md) - 提交前测试要求
@@ -733,6 +819,7 @@ Feature: ___________________
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| 1.3.0 | 2026-11-29 | 新增：维度 9（流程完整性）、10（分支覆盖）与 11（环境可验证性，XSPEC-204）、工作流与有外部依赖的工作流两种功能类型、四条流程反模式，以及对应的三段检查清单。使本文档与 AI 优化层（`ai/standards/test-completeness-dimensions.ai.yaml` 1.3.0）对齐，该层自 2026-05-04（9、10）与 2026-05-13（11）起即已包含这些内容 |
 | 1.1.0 | 2026-01-24 | 新增：第 8 维度（AI 生成质量）、Mutation Testing 章节 |
 | 1.0.0 | 2025-12-24 | 初始发布，包含 7 维度框架 |
 

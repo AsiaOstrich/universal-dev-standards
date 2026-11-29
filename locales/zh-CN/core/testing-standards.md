@@ -1,9 +1,9 @@
 ---
 source: ../../../core/testing-standards.md
-source_version: 3.2.0
-translation_version: 3.2.0
-last_synced: 2026-10-11
-source_hash: 4d5d70b73aa6
+source_version: 3.3.0
+translation_version: 3.3.0
+last_synced: 2026-11-29
+source_hash: fde7b24d2c07
 status: current
 ---
 
@@ -11,8 +11,8 @@ status: current
 
 > **语言**: [English](../../../core/testing-standards.md) | [繁體中文](../../zh-TW/core/testing-standards.md) | 简体中文
 
-**版本**: 3.2.0
-**最后更新**: 2026-04-20
+**版本**: 3.3.0
+**最后更新**: 2026-11-29
 **适用性**: 所有软件项目
 **范围**: universal
 **行业标准**: ISTQB CTFL v4.0, ISO/IEC/IEEE 29119
@@ -370,6 +370,58 @@ batch2 = BatchRecord(id=0, send_time=now + timedelta(seconds=2))
 
 ---
 
+## 迁移测试
+
+### Schema 一致性（Schema Parity）
+
+任何要迁移数据库 schema 的项目，都应纳入**自动化的 schema 一致性验证**，而不是依赖人工维护的文档。
+
+| 步骤 | 动作 |
+|------|------|
+| 1 | 在测试运行时查询**来源** schema 的元数据（例如 SQLite `PRAGMA table_info`、MySQL `information_schema`） |
+| 2 | 在测试运行时查询**目标** schema 的元数据（例如 EF Core `DbContext.Model.GetProperties()`、直接查询 `information_schema`） |
+| 3 | 断言每个预期的来源列都存在于目标且类型兼容，**或**已记录为有意的变更（`intentional_removals` 列表） |
+
+**它能发现什么**:
+- 列改名但没有传递到 mapper
+- 类型变更（例如 `TEXT` → `NVARCHAR(50)`）造成数据被无声截断
+- 来源新增列但从未映射到目标
+- 目标移除列但来源代码仍在引用
+
+**CI 门禁**: 修改实体定义或迁移脚本的 pull request 必须运行 parity 检查，且该检查为**阻断式**（必需）。
+
+**参考实现**（C#，EF Core 对 SQLite）:
+
+```csharp
+var properties = dbContext.Model.FindEntityType(typeof(Entity))!
+    .GetProperties().Select(p => p.GetColumnName()).ToHashSet();
+var sourceColumns = conn.Query<string>(
+    "SELECT name FROM pragma_table_info('tablename')").ToHashSet();
+var unmapped = sourceColumns.Except(knownRemovals).Except(properties);
+Assert.Empty(unmapped);
+```
+
+---
+
+## 测试运行器配置检查
+
+项目必须配置测试运行器。检查会找出下表中第一个适用的标记并在该处停止；较靠前的生态系一旦匹配，就不再看后面的。该行的条件成立时才通过。
+
+| 顺序 | 存在的标记 | 通过条件 |
+|------|-----------|----------|
+| 1 | `uds.project.yaml` 且含 `commands:` | 一律通过 |
+| 2 | `Makefile` 且有 `test:` 目标 | 一律通过 |
+| 3 | `justfile` 且有 `test:` 目标 | 一律通过 |
+| 4 | `package.json` | 存在 `vitest.config.ts`、`vitest.config.js` 或 `jest.config.js`，或 `package.json` 有 `"test":` 脚本 |
+| 5 | `requirements.txt`、`pyproject.toml`、`setup.py` 或 `setup.cfg` | `python -m pytest --collect-only -q` 成功，或存在 `pytest.ini` 或 `pyproject.toml` |
+| 6 | `go.mod` | 存在 `go.sum`，或 `go list ./...` 成功 |
+| 7 | `pom.xml`、`build.gradle` 或 `build.gradle.kts` | 存在 `pom.xml`、`build.gradle` 或 `build.gradle.kts` |
+| 8 | `Cargo.toml` | `Cargo.toml` 含 `[[test]]` 或 `test = `，或存在 `tests/` 目录 |
+| 9 | `Gemfile` | 存在 `spec/spec_helper.rb` 或 `test/test_helper.rb` |
+| 10 | 以上皆无 | 失败，并提示用户运行 `uds configure` 创建 `uds.project.yaml` |
+
+---
+
 ## CI/CD 集成
 
 ### 测试执行策略
@@ -568,7 +620,7 @@ To discover [expected information/risks]
 
 - [测试理论知识库](../../../skills/testing-guide/testing-theory.md) - 教学内容、示例、技术
 - [测试驱动开发](test-driven-development.md) - TDD/BDD/ATDD 方法论
-- [测试完整度维度](test-completeness-dimensions.md) - 8 维度测试覆盖
+- [测试完整度维度](test-completeness-dimensions.md) - 11 维度测试覆盖
 - [规格驱动开发](spec-driven-development.md) - SDD 工作流集成
 - [代码签入标准](checkin-standards.md)
 - [代码审查清单](code-review-checklist.md)
@@ -580,6 +632,8 @@ To discover [expected information/risks]
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| 3.3.0 | 2026-11-29 | 新增**迁移测试**（schema 一致性：三个步骤与阻断式 CI 门禁）与**测试运行器配置检查**（多语言检测顺序）。使本文档与 AI 优化层（`ai/standards/testing.ai.yaml` 2.2.0）对齐，该层自 2026-08-12 起即已包含这些内容 |
+| 3.2.0 | 2026-04-20 | 新增 E2E 前置条件范围（`e2e-precondition-scope`）：环境预检必须验证受测的每个页面与端点 |
 | 3.1.0 | 2026-03-24 | **覆盖率优先重构**: 将覆盖率目标提升为主要位置，提高阈值（行 80/90/95+、分支 70/85/90+、函数 85/95/100），新增覆盖率与占比的区分，将测试金字塔降级为仅供参考 |
 | 3.0.0 | 2026-01-29 | **重大重构**: 拆分为规则（本文件）和理论（testing-theory.md）。从 141KB/3185 行缩减至约 12KB/350 行。所有教学内容迁移至 skills/testing-guide/testing-theory.md。纯规则格式，针对 AI 代理使用进行优化。 |
 | 2.2.0 | 2026-01-20 | 新增测试文档结构章节 |

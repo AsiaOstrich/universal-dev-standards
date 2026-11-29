@@ -4,7 +4,7 @@
 id: test-completeness-dimensions
 meta:
   version: "1.3.0"
-  updated: "2026-05-13"
+  updated: "2026-11-29"
   source: core/test-completeness-dimensions.md
   description: >
     Framework for evaluating test completeness across 11 dimensions.

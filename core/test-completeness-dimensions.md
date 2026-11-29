@@ -1,7 +1,7 @@
 # Test Completeness Dimensions
 
-**Version**: 1.1.0
-**Last Updated**: 2026-01-24
+**Version**: 1.3.0
+**Last Updated**: 2026-11-29
 **Applicability**: All software projects with testing requirements
 **Scope**: universal
 **Industry Standards**: ISTQB AI Testing Syllabus
@@ -17,13 +17,13 @@ This document defines a systematic framework for evaluating test completeness. I
 
 ---
 
-## The Eight Dimensions
+## The Eleven Dimensions
 
-A complete test suite should cover these 8 dimensions for each feature:
+A complete test suite should cover these 11 dimensions for each feature. Dimension 8 applies when tests are AI-generated, dimensions 9 and 10 apply to multi-step workflows, and dimension 11 applies to features with external service dependencies (see [When to Apply Each Dimension](#when-to-apply-each-dimension)):
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│              Test Completeness = 8 Dimensions                │
+│              Test Completeness = 11 Dimensions               │
 ├─────────────────────────────────────────────────────────────┤
 │  1. Happy Path        Normal expected behavior              │
 │  2. Boundary          Min/max values, limits                │
@@ -32,7 +32,11 @@ A complete test suite should cover these 8 dimensions for each feature:
 │  5. State Changes     Before/after verification             │
 │  6. Validation        Format, business rules                │
 │  7. Integration       Real query verification               │
-│  8. AI Generation     AI-generated test quality (NEW)       │
+│  8. AI Generation     AI-generated test quality             │
+│  9. Flow Completeness Path to each terminal state           │
+│ 10. Branch Coverage   All decision-point branches           │
+│ 11. Environment       External-dependency ACs tagged with   │
+│     Verifiability     the environment layer that verifies   │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -494,6 +498,54 @@ public void CalculateDiscount_VipCustomer_Returns20PercentDiscount()
 
 ---
 
+### 9. Flow Completeness
+
+Verify that at least one complete path exists from the initial state to each terminal state of a multi-step flow.
+
+**When Required**: When the feature has 3 or more sequential steps.
+
+**What to test**:
+- The happy path flow covers all steps in sequence with shared context
+- Each failure terminal state has at least one flow test that reaches it
+- Shared context (state) is verified at each intermediate step, not only at the final step
+- Preconditions are explicitly established, not assumed from previous test runs
+
+> See [Flow-Based Testing](flow-based-testing.md) for the full 3-step flow decomposition methodology.
+
+---
+
+### 10. Branch Coverage
+
+Verify that each decision point in a flow has all of its branches covered by at least one scenario.
+
+**When Required**: When the flow has any conditional logic or decision points.
+
+**What to test**:
+- Every if/else branch has a corresponding test scenario
+- Each distinct error branch (not just the "main" error) has its own test
+- A decision table is applied with at least the Each-Choice coverage strategy
+- Critical flows (auth / payment / license / security) use the All-Combinations strategy
+
+> Use the decision table expansion from [Flow-Based Testing](flow-based-testing.md) to enumerate the scenarios.
+
+---
+
+### 11. Environment Verifiability
+
+For each acceptance criterion (AC) with external service dependencies, document which environment layer can fully verify it, and plan production (PRD) smoke coverage for the items that cannot be verified in UAT.
+
+**When Required**: Any feature with external service dependencies (SMS, payment, IdP, email, SOAP integrations, external REST APIs).
+
+**What to test**:
+- An environment stratification responsibility matrix exists for features with external dependencies
+- Each AC is tagged with its minimum verifiable environment layer (local / UAT / PRD)
+- ACs that can only be verified in PRD are explicitly tracked and have a PRD smoke test plan
+- The evidence for an externally-dependent AC includes an `environment_layer` field
+
+> See [Multi-Environment E2E Testing](multi-environment-e2e-testing.md) and [Deployment Standards](deployment-standards.md) for the environment capability matrix templates.
+
+---
+
 ## Mutation Testing
 
 ### Overview
@@ -637,6 +689,24 @@ Feature: ___________________
   □ Assertions are specific (not just "not null")
   □ Mutation score > 80%
   □ Edge cases covered
+
+□ Flow Completeness (for multi-step features, 3+ steps)
+  □ Happy path journey test covers all steps in sequence
+  □ Each failure terminal state has a flow test reaching it
+  □ Intermediate step state verified in the shared context, not only the final result
+  □ Preconditions explicitly set up before Step 1
+
+□ Branch Coverage (for flows with conditional logic)
+  □ Decision table created with all decision points and values
+  □ Each-Choice minimum coverage applied
+  □ Each distinct error branch has its own describe block
+  □ Critical flows (auth/payment/security) use All-Combinations
+
+□ Environment Verifiability (for features with external dependencies)
+  □ Environment stratification matrix created/updated
+  □ Each AC tagged with minimum verifiable environment layer
+  □ PRD-only ACs documented with smoke test plan
+  □ Evidence includes environment_layer field for externally-dependent ACs
 ```
 
 ---
@@ -669,9 +739,15 @@ Not all dimensions apply to every feature. Use this guide:
 | State Machine | 1, 3, 4, 5, 6, 8* |
 | Validation | 1, 2, 3, 6, 8* |
 | Background Job | 1, 3, 5, 8* |
-| External Integration | 1, 3, 7, 8* |
+| External Integration | 1, 3, 7, 11‡, 8* |
+| Workflow / Multi-step Process | 1, 3, 4, 5, 9†, 10†, 8* |
+| External-Dependent Workflow | 1, 3, 4, 5, 9†, 10†, 11‡, 8* |
 
 *Dimension 8 (AI Generation Quality) applies when tests are AI-generated
+
+†Dimensions 9 and 10 apply to multi-step workflows. Apply the [Flow-Based Testing](flow-based-testing.md) standard, use shared context across steps, and cover branches with at least the Each-Choice strategy. The `journey-chained-test` pattern is required.
+
+‡Dimension 11 applies to features with external service dependencies, and is mandatory for External Integration and External-Dependent Workflow. An External-Dependent Workflow combines a Workflow with an External Integration.
 
 ---
 
@@ -697,6 +773,14 @@ Avoid these common mistakes:
 ❌ Assuming high line coverage means effective tests
 
 ❌ Skipping mutation testing for critical code
+
+❌ Testing all steps in a multi-step flow independently without state threading (misses step interaction bugs)
+
+❌ Using a single test case for a flow with multiple decision points (hides which branch failed)
+
+❌ Resetting shared context between steps in journey tests (breaks state accumulation)
+
+❌ Applying All-Combinations to every flow (unmaintainable; reserve for critical auth/payment/security paths)
 ```
 
 ---
@@ -704,6 +788,8 @@ Avoid these common mistakes:
 ## Related Standards
 
 - [Test-Driven Development](test-driven-development.md) - TDD/BDD/ATDD methodology
+- [Flow-Based Testing](flow-based-testing.md) - Flow decomposition and decision tables (dimensions 9 and 10)
+- [Multi-Environment E2E Testing](multi-environment-e2e-testing.md) - Environment capability matrix (dimension 11)
 - [Testing Standards](testing-standards.md) - Core testing standards (or use `/testing-guide` skill)
 - [Code Review Checklist](code-review-checklist.md) - Review test completeness
 - [Check-in Standards](checkin-standards.md) - Pre-commit test requirements
@@ -724,6 +810,7 @@ Avoid these common mistakes:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.3.0 | 2026-11-29 | Added: dimensions 9 (Flow Completeness), 10 (Branch Coverage) and 11 (Environment Verifiability, XSPEC-204), the Workflow and External-Dependent Workflow feature types, four flow anti-patterns and the three matching checklist sections. Brings this document level with the AI-optimized layer (`ai/standards/test-completeness-dimensions.ai.yaml` 1.3.0), which had carried them since 2026-05-04 (9, 10) and 2026-05-13 (11) |
 | 1.1.0 | 2026-01-24 | Added: 8th dimension (AI Test Generation Quality), Mutation Testing section |
 | 1.0.0 | 2025-12-24 | Initial release with 7 dimensions framework |
 

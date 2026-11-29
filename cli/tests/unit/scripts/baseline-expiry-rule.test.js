@@ -114,7 +114,18 @@ it('check-module-reachability: a non-empty baseline with no expiry date fails, s
 
 const SHIPPED = join(REPO, 'scripts', 'check-shipped-stamp-consistency.ts');
 const TSX = join(REPO, 'node_modules', '.bin', process.platform === 'win32' ? 'tsx.cmd' : 'tsx');
-const shippedEntries = () => readJson(join(REPO, 'scripts', 'shipped-stamp-consistency-baseline.json')).entries;
+// A fixed, verified entry that does not reproduce on the real tree. The real baseline is empty now
+// (dev-platform #353), so reading its entries would turn the three "non-empty baseline" arms below
+// into empty ones that cannot fail; these arms need a list that is non-empty whatever the tree holds.
+const shippedEntries = () => [{
+  file: 'ai/standards/testing.ai.yaml',
+  source: 'core/testing-standards.md',
+  shippedUpdated: '2000-01-01',
+  actualUpdated: '2000-01-02',
+  kind: 'DATE_MISMATCH',
+  verified: true,
+  evidence: 'fixture: an entry for the expiry arms; it does not reproduce on the real tree'
+}];
 
 function runShipped(ctx, baseline, extra = []) {
   if (!existsSync(TSX)) ctx.skip(`root dependencies (tsx) are not installed at ${TSX}; run \`npm ci\` in the repo root`);
@@ -130,8 +141,7 @@ function runShipped(ctx, baseline, extra = []) {
 
 it('check-shipped-stamp-consistency: an empty baseline with a past date is not judged on the date', (ctx) => {
   const baseline = writeJson('stamp-empty.json', { recorded: PAST, expires: PAST, why: 'fixture', howToShrink: 'fixture', entries: [] });
-  // The real tree has baselined findings, so an empty baseline leaves them as new (exit 1 for that reason);
-  // this arm pins only that the date is not the reason.
+  // This arm pins that the date is not looked at for an empty baseline, whatever the exit code is.
   const r = runShipped(ctx, baseline);
   expect(r.out).toContain('Baseline is empty: its expiry date is not checked.');
   expect(r.out).not.toContain('Baseline expired on');

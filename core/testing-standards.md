@@ -2,8 +2,8 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/testing-standards.md)
 
-**Version**: 3.2.0
-**Last Updated**: 2026-04-20
+**Version**: 3.3.0
+**Last Updated**: 2026-11-29
 **Applicability**: All software projects
 **Scope**: universal
 **Industry Standards**: ISTQB CTFL v4.0, ISO/IEC/IEEE 29119
@@ -362,6 +362,58 @@ batch2 = BatchRecord(id=0, send_time=now + timedelta(seconds=2))
 
 ---
 
+## Migration Testing
+
+### Schema Parity
+
+For any project that migrates a database schema, include **automated schema parity verification** rather than relying on manually maintained documents.
+
+| Step | Action |
+|------|--------|
+| 1 | Query the **source** schema metadata at test time (e.g., SQLite `PRAGMA table_info`, MySQL `information_schema`) |
+| 2 | Query the **target** schema metadata at test time (e.g., EF Core `DbContext.Model.GetProperties()`, a direct `information_schema` query) |
+| 3 | Assert that every expected source column exists in the target with a compatible type, **or** is documented as an intentional change (an `intentional_removals` list) |
+
+**What it catches**:
+- Column renames not propagated to the mapper
+- Type changes (e.g., `TEXT` → `NVARCHAR(50)`) that silently truncate data
+- Source columns added but never mapped to the target
+- Target columns removed but still referenced in source code
+
+**CI gate**: a pull request that touches entity definitions or migration scripts MUST run the parity check, and the check is **blocking** (required).
+
+**Reference implementation** (C#, EF Core vs SQLite):
+
+```csharp
+var properties = dbContext.Model.FindEntityType(typeof(Entity))!
+    .GetProperties().Select(p => p.GetColumnName()).ToHashSet();
+var sourceColumns = conn.Query<string>(
+    "SELECT name FROM pragma_table_info('tablename')").ToHashSet();
+var unmapped = sourceColumns.Except(knownRemovals).Except(properties);
+Assert.Empty(unmapped);
+```
+
+---
+
+## Test Runner Configuration Check
+
+A project MUST have a test runner configured. The check looks for the first marker below that applies and stops there; a later ecosystem is not consulted once an earlier one matches. It passes when the condition on that row holds.
+
+| Order | Marker present | Passes when |
+|-------|----------------|-------------|
+| 1 | `uds.project.yaml` containing `commands:` | always |
+| 2 | `Makefile` with a `test:` target | always |
+| 3 | `justfile` with a `test:` target | always |
+| 4 | `package.json` | `vitest.config.ts`, `vitest.config.js` or `jest.config.js` exists, or `package.json` has a `"test":` script |
+| 5 | `requirements.txt`, `pyproject.toml`, `setup.py` or `setup.cfg` | `python -m pytest --collect-only -q` succeeds, or `pytest.ini` or `pyproject.toml` exists |
+| 6 | `go.mod` | `go.sum` exists, or `go list ./...` succeeds |
+| 7 | `pom.xml`, `build.gradle` or `build.gradle.kts` | `pom.xml`, `build.gradle` or `build.gradle.kts` exists |
+| 8 | `Cargo.toml` | `Cargo.toml` contains `[[test]]` or `test = `, or a `tests/` directory exists |
+| 9 | `Gemfile` | `spec/spec_helper.rb` or `test/test_helper.rb` exists |
+| 10 | none of the above | fails, and tells the user to run `uds configure` to create `uds.project.yaml` |
+
+---
+
 ## CI/CD Integration
 
 ### Test Execution Strategy
@@ -560,7 +612,7 @@ Exploratory testing and automated testing serve complementary roles:
 
 - [Testing Theory Knowledge Base](../skills/testing-guide/testing-theory.md) - Educational content, examples, techniques
 - [Test-Driven Development](test-driven-development.md) - TDD/BDD/ATDD methodology
-- [Test Completeness Dimensions](test-completeness-dimensions.md) - 8-dimension test coverage
+- [Test Completeness Dimensions](test-completeness-dimensions.md) - 11-dimension test coverage
 - [Spec-Driven Development](spec-driven-development.md) - SDD workflow integration
 - [Code Check-in Standards](checkin-standards.md)
 - [Code Review Checklist](code-review-checklist.md)
@@ -572,6 +624,8 @@ Exploratory testing and automated testing serve complementary roles:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 3.3.0 | 2026-11-29 | Added **Migration Testing** (schema parity: three steps, blocking CI gate) and **Test Runner Configuration Check** (the multi-language detection order). Brings this document level with the AI-optimized layer (`ai/standards/testing.ai.yaml` 2.2.0), which had carried them since 2026-08-12 |
+| 3.2.0 | 2026-04-20 | Added E2E precondition scope (`e2e-precondition-scope`): environment pre-checks must verify every page and endpoint under test |
 | 3.1.0 | 2026-03-24 | **Coverage-first restructure**: Elevated Coverage Targets to primary position, raised thresholds (Line 80/90/95+, Branch 70/85/90+, Function 85/95/100), added Coverage vs Ratio distinction, demoted Testing Pyramid to reference-only |
 | 3.0.0 | 2026-01-29 | **Major refactor**: Split into Rules (this file) and Theory (testing-theory.md). Reduced from 141KB/3185 lines to ~12KB/350 lines. All educational content moved to skills/testing-guide/testing-theory.md. Rules-only format optimized for AI agent consumption. |
 | 2.2.0 | 2026-01-20 | Added Test Documentation Structure section |

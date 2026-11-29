@@ -518,7 +518,7 @@
 | `feature-flag-standards` | 1.0.0 |  |
 | `feature-manifest-standard` | - |  |
 | `flaky-test-management` | - |  |
-| `flow-based-testing` | 1.3.1 | This document defines a systematic methodology for testing multi-step processes. |
+| `flow-based-testing` | 1.3.2 | This document defines a systematic methodology for testing multi-step processes. |
 | `forward-derivation-standards` | 1.3.0 | This standard defines the principles and workflows for Forward Derivation—automa |
 | `frontend-design-standards` | 1.1.0 | This standard defines a machine-readable frontend design specification format (D |
 | `full-coverage-testing` | - |  |
@@ -591,11 +591,11 @@
 | `supply-chain-security-standards` | 1.1.0 |  |
 | `systematic-debugging` | 1.0.0 | Define a structured, four-phase debugging workflow that prevents the common anti |
 | `tech-debt-standards` | 1.1.0 |  |
-| `test-completeness-dimensions` | 1.1.0 | This document defines a systematic framework for evaluating test completeness. I |
+| `test-completeness-dimensions` | 1.3.0 | This document defines a systematic framework for evaluating test completeness. I |
 | `test-data-standards` | 1.0.0 |  |
 | `test-driven-development` | 1.2.0 |  |
 | `test-governance` | 1.3.0 |  |
-| `testing-standards` | 3.2.0 | This standard defines actionable testing rules and conventions for AI agents and |
+| `testing-standards` | 3.3.0 | This standard defines actionable testing rules and conventions for AI agents and |
 | `timeout-standards` | - |  |
 | `token-budget` | - |  |
 | `translation-lifecycle-standards` | 1.0.1 | Translation lifecycle standards: MISSING vs OUTDATED distinction, semver-aware s |
