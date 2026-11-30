@@ -1,0 +1,595 @@
+#!/usr/bin/env node
+
+/**
+ * Skill ablation evaluation (dev-platform DEC-150 D1, landing DEC-150-L1)
+ *
+ * Answers one question the trigger evaluation (DEC-132) cannot: "does carrying this skill make the
+ * agent do better than not carrying it?" Each task of a question set is run, several times, under
+ * three arms, for each model:
+ *
+ *   without-skill         the agent gets the task and no skill at all.
+ *   with-skill            the agent gets the skill: its description and its body.
+ *   stripped-description  the body is kept, the trigger wording (`Use when:` and `Keywords:` lines)
+ *                         is removed from the description. It is the SAME definition as the control
+ *                         arm of `eval:trigger` (DEC-132): `stripTriggerLines` in
+ *                         `lib/skill-trigger-eval-lib.mjs` is reused, not copied.
+ *
+ * Whether a run passed is decided by the task's own verification command (exit 0 = pass, exit 1 =
+ * fail, anything else, or a verifier that cannot start = undeterminable, which enters no
+ * denominator). The verifier's files are written AFTER the agent finished, in a directory the agent
+ * is never told about, so the answer is never in the agent's workspace.
+ *
+ * Report, per skill x model (never merged into one score): per arm the absolute pass rate, the
+ * average tokens and seconds, and the noise band; then a verdict for with-skill against
+ * without-skill:
+ *
+ *   noise band   the largest gap between the pass rates of the repeats of one arm (repeat r of every
+ *                task forms one sample). The band of a comparison is the larger of its two arms'.
+ *                One repeat gives no band, so the verdict is "cannot judge".
+ *   gain         pass rate of with-skill minus pass rate of without-skill.
+ *   gain > noise band         effective (pending held-out tasks).  It is never "keep" yet: D1 asks for a
+ *                             second look on held-out tasks.
+ *   |gain| <= noise band      "about the same / observe"; if with-skill used more tokens: "shrink".
+ *   gain < -(noise band)      "delete candidate".
+ *
+ * The numbers behind this (noise band as max - min of 3 repeats, "more expensive" meaning more
+ * average tokens) are an initial judgment, not calibrated. The stripped-description arm gets no
+ * verdict of its own; its pass rate and its gap to with-skill are printed so the description's own
+ * contribution can be read.
+ *
+ * Cost safety (DEC-150 D1: count first, refuse above the cap)
+ *   The default is a DRY RUN: it counts the runs and the estimated tokens and starts nothing.
+ *   `--run` needs `--executor` and `--max-runs`. When the runs exceed `--max-runs` (or the estimate
+ *   exceeds `--max-tokens`) nothing runs, the numbers are printed, and the exit code is 2.
+ *
+ * The executor (the layer that really calls an agent) is replaceable. `--executor <module.mjs>`
+ * names a module exporting `createExecutor(): { run(ctx): Promise<{tokens?, seconds?, timedOut?}> }`.
+ * `ctx` = { skill: {name, description, body} | null, arm, model, prompt, workdir, taskId, rep,
+ * timeoutSeconds }. The built-in name `claude-code` is a SKELETON ONLY: it refuses to run and says
+ * "not provided" (尚未提供). No real executor ships yet, and this script never calls a paid model by
+ * itself.
+ *
+ * Not provided yet: a real executor, resuming an interrupted run, held-out tasks, and the adopter
+ * command `uds skill-eval` (DEC-150 D2).
+ *
+ * Exit codes: 0 report produced (a "delete candidate" is not a failure; there is no gate);
+ *             2 usage error, invalid question set, a run refused for exceeding the cap, or an
+ *               executor that could not be loaded.
+ */
+
+import { spawnSync } from 'child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, appendFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { dirname, isAbsolute, join, resolve } from 'path';
+import { pathToFileURL, fileURLToPath } from 'url';
+import { parseArgs } from 'util';
+import { loadSkills, stripTriggerLines } from './lib/skill-trigger-eval-lib.mjs';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = join(__dirname, '..', '..');
+const DEFAULT_SKILLS_DIR = join(REPO_ROOT, 'skills');
+
+/** The arms, in the order they are run and reported. */
+export const ARMS = ['without-skill', 'with-skill', 'stripped-description'];
+export const DEFAULT_REPEATS = 3;
+
+export const VERDICTS = {
+  effective: '有效（待保留題再驗） / effective (pending held-out tasks)',
+  'within-noise': '差不多／觀察 / about the same, observe',
+  shrink: '縮小 / shrink (about the same, but costs more tokens)',
+  'delete-candidate': '刪除候選 / delete candidate (worse)',
+  'cannot-judge': '無法判定 / cannot judge',
+};
+
+const HELP = `Usage: npm run eval:ablation -- --tasks <file.json> --skill <name> --models <a,b> [options]
+
+Runs each task of the question set under without-skill, with-skill and stripped-description,
+for each model, --repeats times. Dry run by default: counts the runs, calls nothing.
+
+  --tasks <file>            Question set (JSON, see the header of cli/scripts/skill-ablation-eval.mjs).
+  --skill <name>            Skill under test (its frontmatter name or its directory name).
+  --models <list>           Comma list of model names; handed to the executor as given.
+  --repeats <n>             Repeats of every task x arm x model (default ${DEFAULT_REPEATS}).
+  --run                     Really run. Requires --executor and --max-runs.
+  --executor <module|name>  Executor module (path to .mjs exporting createExecutor()), or the built-in
+                            name "claude-code" (skeleton: not provided yet).
+  --max-runs <n>            Refuse to run when tasks x 3 arms x models x repeats is above n.
+  --est-tokens-per-run <n>  Your estimate of tokens per run (no built-in number); the dry run prints
+                            runs x n.
+  --max-tokens <n>          With --est-tokens-per-run: refuse to run when the estimate is above n.
+  --results <file.jsonl>    One JSON row per run (skill, model, arm, task, rep, passed, status,
+                            tokens, seconds), appended as the run goes. Refuses an existing file.
+  --report <file.json>      The report as JSON.
+  --skills-dir <dir>        Default: <repo>/skills
+  --verify-timeout-seconds <n>  Timeout of one verification command (default 60).
+  --help
+
+Question set: { "tasks": [ { "id", "prompt", "verify": ["node", "{verifier_dir}/check.mjs", "{workdir}"],
+  "workspace_files": { "<relative path>": "<text>" },     (what the agent's workspace starts with)
+  "verifier_files":  { "<relative path>": "<text>" },     (written only after the agent finished)
+  "timeout_seconds": 600 } ] }
+  "{workdir}" and "{verifier_dir}" in verify are replaced; "node" means the running node.
+  A file may not be both a workspace file and a verifier file (the answer would be visible).
+`;
+
+// ---------------------------------------------------------------------------------------------
+// Skill package and arms
+// ---------------------------------------------------------------------------------------------
+
+/** The text after the frontmatter of a SKILL.md. */
+export function extractBody(content) {
+  const lines = content.split('\n');
+  if (lines[0]?.trim() !== '---') return content.trim();
+  for (let i = 1; i < lines.length; i++) {
+    if (lines[i].trim() === '---') return lines.slice(i + 1).join('\n').trim();
+  }
+  return content.trim();
+}
+
+/**
+ * What the agent is given under an arm. without-skill gives nothing; with-skill the description and
+ * the body; stripped-description the same body and the description without its trigger lines.
+ */
+export function skillForArm(arm, skill) {
+  if (arm === 'without-skill') return null;
+  if (arm === 'with-skill') return { name: skill.name, description: skill.description, body: skill.body };
+  if (arm === 'stripped-description') {
+    return { name: skill.name, description: stripTriggerLines(skill.description), body: skill.body };
+  }
+  throw new Error(`unknown arm: ${arm}`);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Question set
+// ---------------------------------------------------------------------------------------------
+
+const TASK_KEYS = ['id', 'prompt', 'verify', 'workspace_files', 'verifier_files', 'timeout_seconds'];
+
+function safeRelative(p) {
+  if (typeof p !== 'string' || p === '' || isAbsolute(p) || /^[A-Za-z]:/.test(p)) return false;
+  return !p.split(/[\\/]/).some((seg) => seg === '..' || seg === '');
+}
+
+/** @returns {{tasks: object[], errors: string[]}} */
+export function loadTasks(file) {
+  const errors = [];
+  let data;
+  try {
+    data = JSON.parse(readFileSync(file, 'utf8'));
+  } catch (e) {
+    return { tasks: [], errors: [`cannot read the question set ${file}: ${e.message}`] };
+  }
+  if (!data || !Array.isArray(data.tasks) || data.tasks.length === 0) {
+    return { tasks: [], errors: [`${file}: "tasks" must be a non-empty array`] };
+  }
+  const seen = new Set();
+  for (const [i, t] of data.tasks.entries()) {
+    const where = `task #${i + 1}${t && t.id ? ` (${t.id})` : ''}`;
+    if (!t || typeof t !== 'object') {
+      errors.push(`${where}: not an object`);
+      continue;
+    }
+    for (const k of Object.keys(t)) if (!TASK_KEYS.includes(k)) errors.push(`${where}: unknown field "${k}"`);
+    if (typeof t.id !== 'string' || t.id === '') errors.push(`${where}: "id" must be a non-empty string`);
+    else if (seen.has(t.id)) errors.push(`${where}: duplicate id`);
+    else seen.add(t.id);
+    if (typeof t.prompt !== 'string' || t.prompt.trim() === '') errors.push(`${where}: "prompt" must be a non-empty string`);
+    if (!Array.isArray(t.verify) || t.verify.length === 0 || !t.verify.every((a) => typeof a === 'string')) {
+      errors.push(`${where}: "verify" must be a non-empty array of strings (the verification command, one element per argument)`);
+    }
+    for (const field of ['workspace_files', 'verifier_files']) {
+      if (t[field] === undefined) continue;
+      if (!t[field] || typeof t[field] !== 'object' || Array.isArray(t[field])) {
+        errors.push(`${where}: "${field}" must be an object of relative path -> text`);
+        continue;
+      }
+      for (const [p, text] of Object.entries(t[field])) {
+        if (!safeRelative(p)) errors.push(`${where}: ${field} path "${p}" must be relative and stay inside its directory`);
+        if (typeof text !== 'string') errors.push(`${where}: ${field} "${p}" must be text`);
+      }
+    }
+    if (t.workspace_files && t.verifier_files) {
+      const norm = (p) => p.replace(/\\/g, '/');
+      const visible = new Set(Object.keys(t.workspace_files).map(norm));
+      for (const p of Object.keys(t.verifier_files)) {
+        if (visible.has(norm(p))) errors.push(`${where}: "${p}" is both a workspace file and a verifier file; the answer would be visible to the agent`);
+      }
+    }
+    if (t.timeout_seconds !== undefined && !(Number.isFinite(t.timeout_seconds) && t.timeout_seconds > 0)) {
+      errors.push(`${where}: "timeout_seconds" must be a number > 0`);
+    }
+  }
+  return { tasks: errors.length ? [] : data.tasks, errors };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Plan (count first)
+// ---------------------------------------------------------------------------------------------
+
+export function planRuns({ taskCount, models, repeats, estTokensPerRun = null, maxRuns = null, maxTokens = null }) {
+  const runs = taskCount * ARMS.length * models.length * repeats;
+  const estimatedTokens = estTokensPerRun === null ? null : runs * estTokensPerRun;
+  const reasons = [];
+  if (maxRuns !== null && runs > maxRuns) reasons.push(`${runs} runs is above --max-runs ${maxRuns}`);
+  if (maxTokens !== null && estimatedTokens !== null && estimatedTokens > maxTokens) {
+    reasons.push(`the estimate of ${estimatedTokens} tokens is above --max-tokens ${maxTokens}`);
+  }
+  return { tasks: taskCount, arms: ARMS.length, models: models.length, repeats, runs, estimatedTokens, overCap: reasons.length > 0, reasons };
+}
+
+// ---------------------------------------------------------------------------------------------
+// One run
+// ---------------------------------------------------------------------------------------------
+
+function writeFiles(dir, files = {}) {
+  for (const [rel, text] of Object.entries(files)) {
+    const target = join(dir, ...rel.split(/[\\/]/));
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, text);
+  }
+}
+
+/**
+ * Run the verification command. 0 = pass, 1 = fail, anything else (another exit code, a signal, a
+ * command that cannot start, a timeout) = undeterminable.
+ */
+function verify(task, { workdir, verifierDir, timeoutSeconds }) {
+  const argv = task.verify.map((a, i) => {
+    if (i === 0 && a === 'node') return process.execPath;
+    return a.replaceAll('{workdir}', workdir).replaceAll('{verifier_dir}', verifierDir);
+  });
+  const r = spawnSync(argv[0], argv.slice(1), {
+    cwd: workdir,
+    encoding: 'utf8',
+    timeout: timeoutSeconds * 1000,
+    maxBuffer: 4 * 1024 * 1024,
+    shell: process.platform === 'win32' && /\.(cmd|bat)$/i.test(argv[0]),
+  });
+  if (r.error) return { status: 'undeterminable', error: `verifier:${r.error.code ?? r.error.message}` };
+  if (r.signal) return { status: 'undeterminable', error: `verifier:killed:${r.signal}` };
+  if (r.status === 0) return { status: 'pass' };
+  if (r.status === 1) return { status: 'fail' };
+  return { status: 'undeterminable', error: `verifier:exit-${r.status}` };
+}
+
+/** One (task, arm, model, rep) run. Never throws. */
+async function runOne({ executor, skillName, skill, task, arm, model, rep, verifyTimeoutSeconds, now }) {
+  const root = mkdtempSync(join(tmpdir(), 'uds-ablation-'));
+  const workdir = join(root, 'work');
+  const verifierDir = join(root, 'verifier');
+  mkdirSync(workdir);
+  const row = { skill: skillName, model, arm, task: task.id, rep, passed: null, status: 'undeterminable', tokens: null, seconds: null };
+  try {
+    writeFiles(workdir, task.workspace_files);
+    const start = now();
+    let result;
+    try {
+      result = await executor.run({
+        skill: skillForArm(arm, skill),
+        arm,
+        model,
+        prompt: task.prompt,
+        workdir,
+        taskId: task.id,
+        rep,
+        timeoutSeconds: task.timeout_seconds ?? null,
+      });
+    } catch (e) {
+      row.error = `executor:${e.message}`;
+      row.seconds = round((now() - start) / 1000);
+      return row; // the environment broke: undeterminable, not a failure of the skill
+    }
+    const measured = round((now() - start) / 1000);
+    row.seconds = Number.isFinite(result?.seconds) ? result.seconds : measured;
+    row.tokens = Number.isFinite(result?.tokens) ? result.tokens : null;
+    if (result?.timedOut) {
+      row.status = 'timeout';
+      row.passed = false; // a timeout counts as not passed (DEC-150 matrix, row 3)
+      return row;
+    }
+    // The agent is done. Only now do the verifier's files exist.
+    writeFiles(verifierDir, task.verifier_files);
+    mkdirSync(verifierDir, { recursive: true });
+    const v = verify(task, { workdir, verifierDir, timeoutSeconds: verifyTimeoutSeconds });
+    row.status = v.status;
+    row.passed = v.status === 'pass' ? true : v.status === 'fail' ? false : null;
+    if (v.error) row.error = v.error;
+    return row;
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+const round = (n) => Math.round(n * 1000) / 1000;
+
+// ---------------------------------------------------------------------------------------------
+// The whole run
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Run every (task, rep, model, arm). The loops interleave the arms so that a drift in time or in the
+ * model's load hits all three arms alike.
+ *
+ * @returns {Promise<object[]>} the rows, in run order
+ */
+export async function runAblation({ executor, skillName, skill, tasks, models, repeats, verifyTimeoutSeconds = 60, now = () => performance.now(), onRow = () => {} }) {
+  const rows = [];
+  for (const task of tasks) {
+    for (let rep = 0; rep < repeats; rep++) {
+      for (const model of models) {
+        for (const arm of ARMS) {
+          const row = await runOne({ executor, skillName, skill, task, arm, model, rep, verifyTimeoutSeconds, now });
+          rows.push(row);
+          onRow(row);
+        }
+      }
+    }
+  }
+  return rows;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Report
+// ---------------------------------------------------------------------------------------------
+
+const mean = (xs) => (xs.length === 0 ? null : round(xs.reduce((a, b) => a + b, 0) / xs.length));
+
+function summarizeArm(rows) {
+  const determined = rows.filter((r) => r.passed !== null);
+  const passes = determined.filter((r) => r.passed).length;
+  const byRep = new Map();
+  for (const r of determined) {
+    const cur = byRep.get(r.rep) ?? { n: 0, p: 0 };
+    cur.n += 1;
+    cur.p += r.passed ? 1 : 0;
+    byRep.set(r.rep, cur);
+  }
+  const repRates = [...byRep.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v.p / v.n);
+  const noiseBand = repRates.length >= 2 ? round(Math.max(...repRates) - Math.min(...repRates)) : null;
+  return {
+    runs: rows.length,
+    determined: determined.length,
+    undeterminable: rows.length - determined.length,
+    passes,
+    pass_rate: determined.length === 0 ? null : round(passes / determined.length),
+    avg_tokens: mean(rows.map((r) => r.tokens).filter((t) => t !== null)),
+    avg_seconds: mean(rows.map((r) => r.seconds).filter((s) => s !== null)),
+    rep_pass_rates: repRates.map(round),
+    noise_band: noiseBand,
+  };
+}
+
+/** The verdict of with-skill against without-skill. See the header for the rule. */
+export function judge(withoutArm, withArm) {
+  if (withoutArm.pass_rate === null || withArm.pass_rate === null) {
+    return { verdict: 'cannot-judge', reason: 'an arm has no determined run' };
+  }
+  if (withoutArm.noise_band === null || withArm.noise_band === null) {
+    return { verdict: 'cannot-judge', reason: 'fewer than 2 repeats with a determined run in an arm, so there is no noise band; the gain cannot be told from noise' };
+  }
+  // from the counts, not from the rounded rates, so rounding cannot move a gain across the band
+  const gain = round(withArm.passes / withArm.determined - withoutArm.passes / withoutArm.determined);
+  const band = Math.max(withoutArm.noise_band, withArm.noise_band);
+  let verdict;
+  if (gain > band) verdict = 'effective';
+  else if (gain < -band) verdict = 'delete-candidate';
+  else if (withArm.avg_tokens !== null && withoutArm.avg_tokens !== null && withArm.avg_tokens > withoutArm.avg_tokens) verdict = 'shrink';
+  else verdict = 'within-noise';
+  return { verdict, gain, noise_band: band };
+}
+
+export function summarize(rows) {
+  const groups = new Map();
+  for (const r of rows) {
+    const key = `${r.skill}\u0000${r.model}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  }
+  const out = [];
+  for (const group of groups.values()) {
+    const arms = {};
+    for (const arm of ARMS) arms[arm] = summarizeArm(group.filter((r) => r.arm === arm));
+    const j = judge(arms['without-skill'], arms['with-skill']);
+    const strippedGap =
+      arms['stripped-description'].pass_rate !== null && arms['with-skill'].pass_rate !== null
+        ? round(arms['stripped-description'].passes / arms['stripped-description'].determined - arms['with-skill'].passes / arms['with-skill'].determined)
+        : null;
+    out.push({
+      skill: group[0].skill,
+      model: group[0].model,
+      tasks: new Set(group.map((r) => r.task)).size,
+      repeats: new Set(group.map((r) => r.rep)).size,
+      arms,
+      ...j,
+      verdict_label: VERDICTS[j.verdict],
+      stripped_vs_with_gain: strippedGap,
+    });
+  }
+  return out;
+}
+
+const pct = (r) => (r === null ? 'n/a' : `${(r * 100).toFixed(1)}%`);
+const num = (n) => (n === null ? 'n/a' : String(n));
+
+export function formatReport(summary) {
+  const lines = [];
+  for (const s of summary) {
+    lines.push(`skill ${s.skill} x model ${s.model}   (${s.tasks} tasks, ${s.repeats} repeats)`);
+    lines.push('  arm                    pass rate  tokens(avg)  seconds(avg)  noise band  undeterminable');
+    for (const arm of ARMS) {
+      const a = s.arms[arm];
+      lines.push(
+        `  ${arm.padEnd(22)} ${pct(a.pass_rate).padStart(9)}  ${num(a.avg_tokens).padStart(11)}  ${num(a.avg_seconds).padStart(12)}  ${(a.noise_band === null ? 'n/a' : `${(a.noise_band * 100).toFixed(1)}pp`).padStart(10)}  ${a.undeterminable}/${a.runs}`,
+      );
+    }
+    const gain = s.gain === undefined ? 'n/a' : `${(s.gain * 100).toFixed(1)}pp`;
+    const band = s.noise_band === undefined ? 'n/a' : `${(s.noise_band * 100).toFixed(1)}pp`;
+    lines.push(`  with-skill vs without-skill: gain ${gain}, noise band ${band}`);
+    lines.push(`  verdict: ${s.verdict_label}${s.reason ? ` (${s.reason})` : ''}`);
+    if (s.stripped_vs_with_gain !== null) {
+      lines.push(`  stripped-description vs with-skill: ${(s.stripped_vs_with_gain * 100).toFixed(1)}pp (what the trigger wording of the description is worth, no verdict)`);
+    }
+    lines.push('');
+  }
+  lines.push('Per skill x model; no total score. The noise band and the "more expensive" test are an initial judgment, not calibrated (DEC-150 D1).');
+  return lines.join('\n');
+}
+
+export function formatPlan(plan, ctx) {
+  const lines = [
+    `skill ${ctx.skillName}: ${plan.tasks} tasks x ${plan.arms} arms x ${plan.models} models x ${plan.repeats} repeats = ${plan.runs} runs`,
+    plan.estimatedTokens === null
+      ? 'estimated tokens: unknown (no built-in number; pass --est-tokens-per-run)'
+      : `estimated tokens: ${plan.estimatedTokens} (${plan.runs} runs x ${ctx.estTokensPerRun})`,
+  ];
+  if (plan.overCap) lines.push(`over the cap: ${plan.reasons.join('; ')}`);
+  return lines.join('\n');
+}
+
+// ---------------------------------------------------------------------------------------------
+// Executors
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * SKELETON. Would run `claude --print` in `ctx.workdir` with the skill package of `ctx.skill` made
+ * available, and read the token usage from its JSON output. Not provided yet (尚未提供): the shape
+ * of that output has not been read from a real call, and this script never calls a paid model. It
+ * refuses while it is being created, so a run with it stops before any run starts and writes no row.
+ */
+export function createClaudeCodeExecutor() {
+  throw new Error('the claude-code executor is not provided yet (尚未提供): use --executor <module.mjs> with your own executor');
+}
+
+async function loadExecutor(spec) {
+  if (spec === 'claude-code') return createClaudeCodeExecutor();
+  const mod = await import(pathToFileURL(resolve(spec)).href);
+  if (typeof mod.createExecutor !== 'function') throw new Error(`${spec} does not export createExecutor()`);
+  const executor = await mod.createExecutor();
+  if (!executor || typeof executor.run !== 'function') throw new Error(`createExecutor() of ${spec} did not return an object with run(ctx)`);
+  return executor;
+}
+
+// ---------------------------------------------------------------------------------------------
+// CLI
+// ---------------------------------------------------------------------------------------------
+
+function findSkill(skillsDir, name) {
+  const skills = loadSkills(skillsDir);
+  const hit = skills.find((s) => s.key === name || s.dir === name);
+  if (!hit) throw new Error(`skill "${name}" not found in ${skillsDir} (${skills.length} skills read)`);
+  const body = extractBody(readFileSync(join(skillsDir, hit.dir, 'SKILL.md'), 'utf8'));
+  return { name: hit.key, description: hit.description, body };
+}
+
+/** @returns {Promise<number>} the exit code */
+export async function main(argv, { stdout = (s) => console.log(s), stderr = (s) => console.error(s) } = {}) {
+  let values;
+  try {
+    ({ values } = parseArgs({
+      args: argv,
+      options: {
+        tasks: { type: 'string' },
+        skill: { type: 'string' },
+        models: { type: 'string' },
+        repeats: { type: 'string', default: String(DEFAULT_REPEATS) },
+        run: { type: 'boolean', default: false },
+        executor: { type: 'string' },
+        'max-runs': { type: 'string' },
+        'est-tokens-per-run': { type: 'string' },
+        'max-tokens': { type: 'string' },
+        results: { type: 'string' },
+        report: { type: 'string' },
+        'skills-dir': { type: 'string' },
+        'verify-timeout-seconds': { type: 'string', default: '60' },
+        help: { type: 'boolean', default: false },
+      },
+      strict: true,
+    }));
+  } catch (e) {
+    stderr(`${e.message}\n\n${HELP}`);
+    return 2;
+  }
+  if (values.help) {
+    stdout(HELP);
+    return 0;
+  }
+
+  const toNum = (name, v, { integer = false, min = 0, optional = false } = {}) => {
+    if (v === undefined && optional) return null;
+    const n = Number(v);
+    if (v === undefined || v === '' || !Number.isFinite(n) || n < min || (integer && !Number.isInteger(n))) {
+      throw new Error(`--${name} must be ${integer ? 'an integer' : 'a number'} >= ${min} (got ${JSON.stringify(v)})`);
+    }
+    return n;
+  };
+
+  try {
+    for (const required of ['tasks', 'skill', 'models']) {
+      if (!values[required]) throw new Error(`--${required} is required`);
+    }
+    const models = values.models.split(',').map((m) => m.trim()).filter(Boolean);
+    if (models.length === 0) throw new Error('--models must name at least one model');
+    const repeats = toNum('repeats', values.repeats, { integer: true, min: 1 });
+    const maxRuns = toNum('max-runs', values['max-runs'], { integer: true, min: 1, optional: true });
+    const estTokensPerRun = toNum('est-tokens-per-run', values['est-tokens-per-run'], { min: 0, optional: true });
+    const maxTokens = toNum('max-tokens', values['max-tokens'], { min: 0, optional: true });
+    const verifyTimeoutSeconds = toNum('verify-timeout-seconds', values['verify-timeout-seconds'], { min: 1 });
+    if (maxTokens !== null && estTokensPerRun === null) throw new Error('--max-tokens needs --est-tokens-per-run (no tokens are estimated otherwise)');
+
+    const { tasks, errors } = loadTasks(resolve(values.tasks));
+    if (errors.length) throw new Error(`invalid question set:\n  ${errors.join('\n  ')}`);
+    const skill = findSkill(resolve(values['skills-dir'] ?? DEFAULT_SKILLS_DIR), values.skill);
+
+    const plan = planRuns({ taskCount: tasks.length, models, repeats, estTokensPerRun, maxRuns, maxTokens });
+    const ctx = { skillName: skill.name, estTokensPerRun };
+
+    if (!values.run) {
+      stdout(`DRY RUN, nothing is executed.\n${formatPlan(plan, ctx)}`);
+      return 0;
+    }
+    if (!values.executor) throw new Error('--executor is required with --run (the layer that really runs an agent; "claude-code" is a skeleton that is not provided yet)');
+    if (maxRuns === null) throw new Error('--max-runs is required with --run: a cap on the total is not optional');
+    if (plan.overCap) {
+      stderr(`refusing to run, nothing was executed.\n${formatPlan(plan, ctx)}`);
+      return 2;
+    }
+    if (values.results && existsSync(resolve(values.results))) {
+      throw new Error(`--results ${values.results} already exists; rows of two runs must not be mixed, name a new file`);
+    }
+
+    const executor = await loadExecutor(values.executor);
+    const resultsFile = values.results ? resolve(values.results) : null;
+    if (resultsFile) {
+      mkdirSync(dirname(resultsFile), { recursive: true });
+      writeFileSync(resultsFile, '');
+    }
+    stdout(formatPlan(plan, ctx));
+    const rows = await runAblation({
+      executor,
+      skillName: skill.name,
+      skill,
+      tasks,
+      models,
+      repeats,
+      verifyTimeoutSeconds,
+      onRow: (row) => {
+        if (resultsFile) appendFileSync(resultsFile, `${JSON.stringify(row)}\n`);
+      },
+    });
+    const summary = summarize(rows);
+    if (values.report) {
+      const reportFile = resolve(values.report);
+      mkdirSync(dirname(reportFile), { recursive: true });
+      writeFileSync(reportFile, `${JSON.stringify({ plan, summary }, null, 2)}\n`);
+    }
+    stdout(formatReport(summary));
+    return 0;
+  } catch (e) {
+    stderr(`error: ${e.message}`);
+    return 2;
+  }
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  process.exit(await main(process.argv.slice(2)));
+}

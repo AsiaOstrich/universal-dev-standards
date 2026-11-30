@@ -104,6 +104,10 @@
     {
       "changelog": "Maintainer tooling: `npm run eval:trigger` measures, for each skill, how often a model picks the skill from its description when it should and when it should not",
       "reason": "Maintainer tooling in cli/scripts/, which is not in the npm package (cli/package.json \"files\" lists bin, src, bundled, standards-registry.json and README.md only); uds init, uds update, uds check and everything an adopter installs behave as before, so there is no behavior in the acceptance runner's installed CLI to observe. Tested from the entry by cli/tests/unit/scripts/skill-trigger-eval.test.js and cli/tests/unit/scripts/check-trigger-eval-echo.test.js, which run the command written in package.json \"scripts\" with a fake claude executable (never the real one), read the JSON report back and compare it with hand-worked rates, and go red when the errors are counted into a denominator, when the control arm uses the unstripped description, when the echo comparison is removed, or when the npm script is cut."
+    },
+    {
+      "changelog": "Maintainer tooling: `npm run eval:ablation` runs a skill with it, without it, and with only its description's trigger wording removed",
+      "reason": "Maintainer tooling in cli/scripts/, which is not in the npm package (cli/package.json \"files\" lists bin, src, bundled, standards-registry.json and README.md only); uds init, uds update, uds check and everything an adopter installs behave as before, so there is no behavior in the acceptance runner's installed CLI to observe. Tested from the entry by cli/tests/unit/scripts/skill-ablation-eval.test.js, which runs the command written in package.json \"scripts\" with a stub executor module (never a real agent or model), reads the results file and the JSON report back and compares them with hand-worked rates, and goes red when the noise band is cut out of the verdict, when an arm is not run, when the cap is ignored, when the verifier files are written before the agent runs, and when the stripped arm keeps the trigger lines."
     }
   ],
   "steps": [
