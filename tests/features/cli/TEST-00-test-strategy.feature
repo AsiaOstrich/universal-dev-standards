@@ -79,5 +79,5 @@ Feature: CLI Test Strategy
     Given the GitHub Actions workflow
     When CI runs on push or PR
     Then tests execute on macOS, Linux, and Windows
-    And tests execute on Node.js 18, 20, and 22
+    And tests execute on Node.js 22 and 24
     And all combinations must pass for CI success

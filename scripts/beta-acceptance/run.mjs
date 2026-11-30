@@ -4,7 +4,7 @@
  *
  * Installs a published UDS version into a throwaway folder, runs every step of steps.json that applies to this
  * machine, and writes a report (Markdown to read, JSON to compare). The same command works in PowerShell, cmd,
- * Git Bash, zsh and bash; it needs only Node 20+ and a network for the install.
+ * Git Bash, zsh and bash; it needs only Node 22.13+ and a network for the install.
  *
  *   node scripts/beta-acceptance/run.mjs --version 6.14.0-beta.7
  *

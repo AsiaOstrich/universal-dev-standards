@@ -63,7 +63,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '22'
 
       # `steps_ref` says which commit's steps.json is the list of the tested version: the released commit after a release,
       # the typed ref (or the started-on branch) for a manual start. The typed text goes in through env and is checked
@@ -139,7 +139,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '22'
 
       # `needs.resolve.outputs.version` is safe to put in the command line: resolve-version.mjs accepts only
       # [0-9A-Za-z.+-] and refuses everything else before it writes the output.

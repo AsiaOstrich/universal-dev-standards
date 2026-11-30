@@ -3,7 +3,7 @@ source: ../../CLAUDE.md
 source_version: 1.2.0
 translation_version: 1.2.0
 last_synced: 2026-10-16
-source_hash: 4b07af500a72
+source_hash: 7003d8d2260f
 status: current
 ---
 
@@ -25,7 +25,7 @@ Universal Development Standards 是一个语言无关、框架无关的开发标
 
 | 组件 | 技术 | 版本 |
 |-----------|------------|---------|
-| 运行时 | Node.js | >= 18.0.0 |
+| 运行时 | Node.js | >= 22.13.0 |
 | 模块系统 | ES Modules | - |
 | 测试 | Vitest | ^4.0.16 |
 | 代码检查 | ESLint | ^8.56.0 |

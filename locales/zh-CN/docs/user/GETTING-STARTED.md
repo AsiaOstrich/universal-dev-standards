@@ -3,7 +3,7 @@ source: docs/user/GETTING-STARTED.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: a71a0848b809
+source_hash: e9830a4ef9ce
 status: current
 ---
 
@@ -18,7 +18,7 @@ status: current
 
 ## 先决条件
 
-- Node.js ≥ 20.0.0（`node --version`）
+- Node.js ≥ 22.13.0（`node --version`）
 - 一个 AI 编程助手：Claude Code（建议）、Cursor、GitHub Copilot 或类似工具
 
 ---

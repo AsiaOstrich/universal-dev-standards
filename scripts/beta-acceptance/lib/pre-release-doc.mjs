@@ -68,8 +68,8 @@ export function renderTestList({ doc, blocks, version }) {
   const manual = doc.steps.filter((s) => s.human);
   const lines = [];
   lines.push(
-    'Run this once on each machine you test on — Windows (PowerShell, cmd or Git Bash), macOS, Linux. It needs Node 20+ and a network. From a clone of the repository:',
-    '在你測試的每一台機器上執行一次——Windows（PowerShell、cmd 或 Git Bash）、macOS、Linux。需要 Node 20 以上與網路。在 repository 的複本裡執行：',
+    'Run this once on each machine you test on — Windows (PowerShell, cmd or Git Bash), macOS, Linux. It needs Node 22.13+ and a network. From a clone of the repository:',
+    '在你測試的每一台機器上執行一次——Windows（PowerShell、cmd 或 Git Bash）、macOS、Linux。需要 Node 22.13 以上與網路。在 repository 的複本裡執行：',
     '',
     '```bash',
     `node scripts/beta-acceptance/run.mjs --version ${version}`,

@@ -18,9 +18,9 @@ setup() {
   [ "$output" -ge 1 ]
 }
 
-@test "clean-room-install job uses node:20-alpine container" {
+@test "clean-room-install job uses node:22-alpine container" {
   run bash -c "grep -A5 'clean-room-install:' '$WORKFLOW'"
-  [[ "$output" =~ "node:20-alpine" ]] || false
+  [[ "$output" =~ "node:22-alpine" ]] || false
 }
 
 @test "publish job depends on clean-room-install via needs" {

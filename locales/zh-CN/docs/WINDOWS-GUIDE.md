@@ -3,7 +3,7 @@ source: ../../../docs/WINDOWS-GUIDE.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 4416025824b3
+source_hash: 1160e4c36207
 status: current
 ---
 
@@ -19,7 +19,7 @@ status: current
 
 ### 必要
 
-- **Node.js** >= 18.0.0 ([下载](https://nodejs.org/))
+- **Node.js** >= 22.13.0 ([下载](https://nodejs.org/))
 - **Git for Windows** ([下载](https://git-scm.com/download/win))
   - 包含 Git Bash 用于执行 shell 脚本
 

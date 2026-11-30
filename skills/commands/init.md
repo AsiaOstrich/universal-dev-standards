@@ -331,7 +331,7 @@ See `uds init --help` for all options.
 |-----------------|-----------|
 | 已有 `.standards/` 目錄 | 提示使用 `/update` 更新，或確認覆寫 |
 | 無法偵測專案語言 | 跳過語言擴展步驟，繼續流程 |
-| npm/npx 不可用 | 提示安裝 Node.js >= 18 |
+| npm/npx 不可用 | 提示安裝 Node.js >= 22.13 |
 | AskUserQuestion 超過 4 選項 | 使用 Smart Grouping 拆分為多階段 |
 
 ## Reference | 參考

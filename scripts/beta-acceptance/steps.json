@@ -14356,6 +14356,30 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "pkg-min-node-22",
+      "title": "The installed package declares Node 22.13 as the minimum, and ora in the dependency list is 10",
+      "titleZh": "安裝後的套件宣告最低 Node 22.13，相依清單裡的 ora 為 10",
+      "changelog": [
+        "The minimum Node.js is now 22.13 (it was 20)"
+      ],
+      "inspect": true,
+      "expect": {
+        "files": [
+          {
+            "path": "{pkg}/package.json",
+            "contains": [
+              "\"node\": \">=22.13.0\"",
+              "\"ora\": \"^10.0.0\""
+            ],
+            "notContains": [
+              "\">=20.0.0\""
+            ]
+          }
+        ]
+      }
     }
   ]
 }

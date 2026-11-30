@@ -11,7 +11,7 @@ dev-platform XSPEC-469.
 node scripts/beta-acceptance/run.mjs --version 6.14.0-beta.7
 ```
 
-The same line works in PowerShell, cmd, Git Bash, zsh and bash (Node 20+, network for the install). It
+The same line works in PowerShell, cmd, Git Bash, zsh and bash (Node 22.13+, network for the install). It
 
 1. installs `universal-dev-standards@<version>` from npm into a throwaway folder (the **published** package, not the repository source),
 2. runs every step of `steps.json` that applies to this OS, each in its own folder with its own throwaway home (the real home folder is never touched),

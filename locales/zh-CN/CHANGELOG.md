@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 6.16.1
 translation_version: 6.16.1
 last_synced: 2026-11-29
-source_hash: 3b8767d8c123
+source_hash: 757382a62a33
 status: current
 ---
 
@@ -17,6 +17,10 @@ status: current
 并且本项目遵循[语义化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+### 变更 — 破坏性变更
+
+- **最低 Node.js 版本改为 22.13（原为 20）：`cli/package.json` 的 `engines.node` 改为 `>=22.13.0`，终端加载动画包 `ora` 由 9 升到 10，而 10 本身就需要 Node 22（dev-platform #141，决策 760甲）。** 22.13 是所有依赖包都接受的最低 Node：commander 15 需要 22.12，`@inquirer/prompts` 8 需要 22.13，下限写得更低就是声明一个 `uds` 跑不起来的范围。 Node 20 已于 2026-04-30 停止官方支持，UDS 只支持厂商仍在支持的运行环境。**你要做的事：安装或更新 `uds` 之前，先把 Node 升到 22.13 以上（22 或 24）**（用 `node --version` 查看当前版本）。在 Node 20 或更旧的版本上执行 `npm install -g universal-dev-standards` 会出现 `EBADENGINE` 警告，设置了 `engine-strict` 时会直接拒绝安装。暂时无法升级的话，请留在 6.x 线（`npm install -g universal-dev-standards@6`）。`uds` 写进你项目的内容不变，本条也没有任何 `uds` 命令或选项变动；变的只有运行 `uds` 的 Node。本仓库的 CI 跟着改：`Test` 任务在 Node 22 与 24 上运行（Windows 用 22），其他任务都用 22，干净环境安装测试改用 `node:22-alpine`。README 徽章、入门指南、Windows 指南、`CLAUDE.md` 与 `init` 技能（三种语言）都改写成最低 Node 22.13。`uds` 本身没有检查“运行它的 Node 版本”的代码；唯一的把关是 npm 的 `engines` 字段，所以本条没有新增检查。
 
 ### 新增
 
