@@ -4,7 +4,7 @@
 id: e2e-testing
 meta:
   parent: testing
-  version: "1.0.0"
+  version: "1.0.1"
   description: Testing complete user flows through the application
 
 characteristics:
@@ -92,7 +92,6 @@ best_practices:
 tools:
   browser_automation:
     - name: Playwright
-      recommended: true
       strengths: [Fast, reliable, cross-browser, auto-wait]
     - name: Cypress
       strengths: [Developer experience, debugging]

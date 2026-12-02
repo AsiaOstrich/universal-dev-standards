@@ -66,7 +66,7 @@ E2E tests: Few in number, high in value for critical paths.
 
 ## Framework Examples
 
-### Playwright (Recommended)
+### Playwright
 
 ```javascript
 // tests/e2e/checkout.spec.js

@@ -181,3 +181,40 @@ it('the testing AI yaml lists the same platforms and tools, and every standard i
   expect(platforms[1].standards).toEqual([]);
   expect(ai.candidate_tools.description).toContain('not defaults');
 });
+
+/**
+ * dev-platform #387 (decision 802乙): the E2E option document used to head its first example
+ * "Playwright (Recommended)" while the candidate-tools table above says "candidates, not
+ * defaults". The four copies below must not rank Playwright any more. Expected headings are
+ * hand-written, not derived from the files.
+ */
+const E2E_OPTION_DOCS = [
+  { file: ['options', 'testing', 'e2e-testing.md'], heading: '### Playwright' },
+  { file: ['locales', 'zh-TW', 'options', 'testing', 'e2e-testing.md'], heading: '### Playwright' },
+  { file: ['locales', 'zh-CN', 'options', 'testing', 'e2e-testing.md'], heading: '### Playwright' }
+];
+
+it('the E2E option document and its two locale copies head the Playwright example plainly, with no recommendation marker', () => {
+  for (const { file, heading } of E2E_OPTION_DOCS) {
+    const text = read(...file);
+    const lines = text.split('\n');
+    expect(lines, `${file.join('/')} has the plain Playwright heading`).toContain(heading);
+    // narrow: only a heading line that names Playwright and carries a recommendation word
+    const ranked = lines.filter(l => /^#+ .*Playwright/.test(l) && /Recommended|推薦|推荐/.test(l));
+    expect(ranked, `${file.join('/')} ranks Playwright in a heading`).toEqual([]);
+  }
+});
+
+it('the E2E AI option yaml and its two locale copies do not mark Playwright as recommended', () => {
+  const core = load(read('ai', 'options', 'testing', 'e2e-testing.ai.yaml'));
+  const playwright = core.tools.browser_automation.find(t => t.name === 'Playwright');
+  expect(playwright, 'Playwright is still listed as a candidate').toBeDefined();
+  expect(playwright).not.toHaveProperty('recommended');
+  expect(core.tools.browser_automation.map(t => t.name)).toEqual(['Playwright', 'Cypress', 'Selenium']);
+
+  for (const lang of ['zh-TW', 'zh-CN']) {
+    const localized = load(read('locales', lang, 'ai', 'options', 'testing', 'e2e-testing.ai.yaml'));
+    expect(localized.tools.browsers, `${lang} lists the four browser tools by plain name`)
+      .toEqual(['Playwright', 'Cypress', 'Selenium', 'Puppeteer']);
+  }
+});
