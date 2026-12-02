@@ -81,8 +81,8 @@ node scripts/beta-acceptance/run.mjs --version 6.16.1
 It installs the published 6.16.1 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
 它把已發布的 6.16.1 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
-This list is generated from `scripts/beta-acceptance/steps.json`: 426 steps (418 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
-本清單由 `scripts/beta-acceptance/steps.json` 產生：共 426 步（418 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
+This list is generated from `scripts/beta-acceptance/steps.json`: 427 steps (419 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
+本清單由 `scripts/beta-acceptance/steps.json` 產生：共 427 步（419 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
 
 1. `smoke-version` — The installed uds command starts and prints its version.
    已安裝的 uds 指令能啟動並印出版本。
@@ -1350,16 +1350,19 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 426 steps (418
 422. `std-ai-instruction-pruning-compliance` (**new 新**) — The shipped ai-instruction-standards is 1.2.0 and says what to delete from an instruction file and requires a before-and-after compliance check judged by the final state.
    套件附的 ai-instruction-standards 為 1.2.0，說明指令檔案該刪什麼，並要求刪減前後各跑一次以最後狀態判定的遵守度檢查。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/ai-instruction-standards.ai.yaml`, `{shipped}/core/ai-instruction-standards.md`
-423. `std-core-catches-up-with-ai-yaml` (**new 新**) — The shipped test-completeness-dimensions is 1.3.0 with dimensions 9, 10 and 11, and testing-standards is 3.3.0 with migration testing and the test runner configuration check.
-   套件附的 test-completeness-dimensions 為 1.3.0 並含維度 9、10、11，testing-standards 為 3.3.0 並含遷移測試與測試執行器設定檢查。
+423. `std-core-catches-up-with-ai-yaml` (**new 新**) — The shipped test-completeness-dimensions is 1.3.0 with dimensions 9, 10 and 11, and testing-standards has migration testing and the test runner configuration check.
+   套件附的 test-completeness-dimensions 為 1.3.0 並含維度 9、10、11，testing-standards 含遷移測試與測試執行器設定檢查。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/core/test-completeness-dimensions.md`, `{shipped}/core/testing-standards.md`
-424. `sdd-skill-spec-review-loop` (**new 新**) — uds init installs the sdd skill with its Spec Review Loop section (isolated reviewer, degraded is never a pass).
+424. `std-testing-candidate-tools-by-platform` (**new 新**) — The shipped testing-standards is 3.4.0 and lists candidate test tools by platform, including Appium and Maestro for mobile, as candidates and not as defaults.
+   套件附的 testing-standards 為 3.4.0，列出各平台候選測試工具，手機含 Appium 與 Maestro，並寫明是候選而非預設。
+   `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/core/testing-standards.md`
+425. `sdd-skill-spec-review-loop` (**new 新**) — uds init installs the sdd skill with its Spec Review Loop section (isolated reviewer, degraded is never a pass).
    uds init 安裝的 sdd 技能含 Spec Review Loop 段落（隔離審查者，降級絕不算通過）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-425. `std-refactoring-tests-unchanged` (**new 新**) — The shipped refactoring-standards is 2.3.0 and says a refactor change leaves test files and test data unmodified and a diff touching them is flagged for human review.
+426. `std-refactoring-tests-unchanged` (**new 新**) — The shipped refactoring-standards is 2.3.0 and says a refactor change leaves test files and test data unmodified and a diff touching them is flagged for human review.
    套件附的 refactoring-standards 為 2.3.0，說明 refactor 變更讓測試檔與測試資料維持不變，diff 碰到它們就標為待人工審查。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/refactoring-standards.ai.yaml`, `{shipped}/core/refactoring-standards.md`
-426. `pkg-min-node-22` (**new 新**) — The installed package declares Node 22.13 as the minimum, and ora in the dependency list is 10.
+427. `pkg-min-node-22` (**new 新**) — The installed package declares Node 22.13 as the minimum, and ora in the dependency list is 10.
    安裝後的套件宣告最低 Node 22.13，相依清單裡的 ora 為 10。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{pkg}/package.json`
 <!-- BETA-ACCEPTANCE-TEST:END -->

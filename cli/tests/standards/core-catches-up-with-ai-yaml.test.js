@@ -93,7 +93,7 @@ it('test-completeness-dimensions says in core and both translations what its AI 
 it('testing-standards says in core and both translations what its AI yaml says about migration testing and the test runner check', () => {
   // ── the AI layer: the source of the content ──
   const ai = load(read('ai', 'standards', 'testing.ai.yaml'));
-  expect(ai.standard.meta.version).toBe('2.2.0');
+  expect(ai.standard.meta.version).toBe('2.3.0');
   const parity = ai.migration_testing.schema_parity;
   expect(Object.keys(parity.pattern)).toEqual(['step_1', 'step_2', 'step_3']);
   expect(parity.catches).toHaveLength(4);
@@ -102,7 +102,7 @@ it('testing-standards says in core and both translations what its AI yaml says a
 
   // ── core ──
   const core = read('core', 'testing-standards.md');
-  expect(core).toMatch(/^\*\*Version\*\*: 3\.3\.0$/m);
+  expect(core).toMatch(/^\*\*Version\*\*: 3\.4\.0$/m);
   expect(core).toMatch(/^## Migration Testing$/m);
   expect(core).toMatch(/^### Schema Parity$/m);
   const migration = core.split(/^## Migration Testing$/m)[1].split(/^## /m)[0];
@@ -162,8 +162,8 @@ it('testing-standards says in core and both translations what its AI yaml says a
   // ── translations ──
   for (const locale of ['zh-TW', 'zh-CN']) {
     const localized = read('locales', locale, 'core', 'testing-standards.md');
-    expect(localized, `${locale} source_version`).toMatch(/^source_version: 3\.3\.0$/m);
-    expect(localized, `${locale} translation_version`).toMatch(/^translation_version: 3\.3\.0$/m);
+    expect(localized, `${locale} source_version`).toMatch(/^source_version: 3\.4\.0$/m);
+    expect(localized, `${locale} translation_version`).toMatch(/^translation_version: 3\.4\.0$/m);
     expect(localized, `${locale} status`).toMatch(/^status: current$/m);
     expect(localized, `${locale} migration heading`).toMatch(/^## (遷移測試|迁移测试)$/m);
     expect(localized, `${locale} runner heading`).toMatch(/^## (測試執行器設定檢查|测试运行器配置检查)$/m);

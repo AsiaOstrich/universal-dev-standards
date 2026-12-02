@@ -1,9 +1,9 @@
 ---
 source: ../../../core/testing-standards.md
-source_version: 3.3.0
-translation_version: 3.3.0
-last_synced: 2026-11-29
-source_hash: fde7b24d2c07
+source_version: 3.4.0
+translation_version: 3.4.0
+last_synced: 2026-12-03
+source_hash: 2e429c7654be
 status: current
 ---
 
@@ -11,8 +11,8 @@ status: current
 
 > **Language**: [English](../../../core/testing-standards.md) | 繁體中文
 
-**版本**: 3.3.0
-**最後更新**: 2026-11-29
+**版本**: 3.4.0
+**最後更新**: 2026-12-03
 **適用範圍**: 所有軟體專案
 **Scope**: universal
 **產業標準**: ISTQB CTFL v4.0, ISO/IEC/IEEE 29119
@@ -423,6 +423,27 @@ Assert.Empty(unmapped);
 
 ---
 
+## 各平台候選測試工具
+
+此表列出的是**候選**，不是預設。UDS 不替專案選工具，也不替同一列內的工具排名。專案自行選定後，記在自己的測試文件裡（見[測試文件結構](#測試文件結構)，測試概覽表的「框架」欄）。
+
+工具名稱照各專案自己的寫法。列在表中，是因為 UDS 已提過它，或它是該平台常見的選擇；列出不代表背書。採用前，請查該工具自己的文件，確認它支援的平台與版本。
+
+| 平台／測試種類 | 候選工具 | 何時選哪個 | 依循的 UDS 標準 |
+|----------------|----------|------------|-----------------|
+| Web（瀏覽器 E2E） | Playwright、Cypress、Selenium | 依專案分級矩陣要涵蓋的瀏覽器，以及團隊已在用的測試語言挑選；已有其中一套現成測試，就是留著它的理由。 | [瀏覽器相容性標準](browser-compatibility-standards.md)；[E2E 選項](../options/testing/e2e-testing.md) |
+| 手機（iOS 與 Android App） | Appium、Maestro | Appium 以同一套 WebDriver 為基礎的 API 驅動 iOS 與 Android，並有多種語言的用戶端函式庫；Maestro 把一個測試寫成流程檔，不寫程式。平台原生框架（iOS 的 XCUITest、Android 的 Espresso）也是候選，但各只涵蓋一個平台。 | UDS 目前沒有手機專屬標準。手機 App 的測試依本標準屬於[端對端測試 (E2E)](#端對端測試-e2e)。 |
+| API | Postman（搭配其命令列執行器 Newman）、REST Assured | Postman 與 Newman 適合把測試存成集合、且有不寫程式的人也要維護的情況；REST Assured 適合測試以程式寫在 Java 服務旁邊的情況。 | [API 設計標準](api-design-standards.md)；[整合測試選項](../options/testing/integration-testing.md) |
+| 效能 | k6、Apache JMeter、Gatling、Locust | 依團隊寫負載腳本的語言挑選（k6 為 JavaScript，JMeter 為 Java 或 XML 測試計畫，Gatling 為 Scala，Locust 為 Python）。 | [效能標準](performance-standards.md)；[效能測試選項](../options/testing/performance-testing.md) |
+| 合約 | Pact、Spring Cloud Contract | Pact 適合消費者與提供者用多種語言撰寫的情況；Spring Cloud Contract 適合跑在 JVM 上的服務。 | [合約測試標準](contract-testing-standards.md) |
+| 安全：靜態分析（SAST） | Semgrep、CodeQL | 依要掃描的語言，以及結果必須出現的位置（CI 檢查、程式碼託管平台的警示、本機執行）挑選。 | [安全測試標準](security-testing.md)；[進階 SAST 標準](sast-advanced.md) |
+| 安全：動態分析（DAST） | OWASP ZAP、Nuclei | 對 staging 部署執行，不對正式環境執行（見該標準）；依團隊要互動式工具還是範本驅動的掃描器挑選。 | [安全測試標準](security-testing.md) |
+| 安全：相依套件掃描 | Dependabot、npm audit、OWASP Dependency-Check、Snyk | 依專案的套件生態系，以及掃描要跑在程式碼託管平台、套件管理員指令，還是獨立的 CI 步驟挑選。 | [供應鏈安全標準](supply-chain-security-standards.md)；[安全測試標準](security-testing.md) |
+
+> **規則**：採用此表中工具的專案，**應該**在自己的測試文件裡記下每個平台由哪個工具涵蓋，讓「沒有選定工具的平台」看得見，而不是默默沒被測試。
+
+---
+
 ## CI/CD 整合
 
 ### 測試執行策略
@@ -633,6 +654,7 @@ To discover [expected information/risks]
 
 | 版本 | 日期 | 變更 |
 |------|------|------|
+| 3.4.0 | 2026-12-03 | 新增**各平台候選測試工具**：列出 Web、手機、API、效能、合約、安全測試的候選工具（不是預設），每一列連到管轄它的 UDS 標準。手機（Appium、Maestro）原本完全沒有涵蓋；其餘各列把原本散在其他標準裡的工具集中在一處 |
 | 3.3.0 | 2026-11-29 | 新增**遷移測試**（schema 一致性：三個步驟與阻擋式 CI 閘門）與**測試執行器設定檢查**（多語言偵測順序）。使本文件與 AI 優化層（`ai/standards/testing.ai.yaml` 2.2.0）對齊，該層自 2026-08-12 起即已包含這些內容 |
 | 3.2.0 | 2026-04-20 | 新增 E2E 前置條件範圍（`e2e-precondition-scope`）：環境預檢必須驗證受測的每個頁面與端點 |
 | 3.1.0 | 2026-03-24 | **覆蓋率優先重構**: 將覆蓋率目標提升至首要位置，提高門檻（行 80/90/95+、分支 70/85/90+、函式 85/95/100），新增覆蓋率與佔比的區別，將測試金字塔降為僅供參考 |
