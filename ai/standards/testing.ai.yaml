@@ -13,7 +13,7 @@ standard:
 
   meta:
     version: "2.3.0"
-    updated: "2026-11-29"
+    updated: "2026-12-03"
     source: core/testing-standards.md
     guide: skills/testing-guide/testing-theory.md
     description: Testing structure and principles. Coverage policy moved to full-coverage-testing (XSPEC-178).
