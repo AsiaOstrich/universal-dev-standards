@@ -14310,6 +14310,39 @@
     },
     {
       "platform": "all",
+      "id": "opt-e2e-testing-no-recommended-tool",
+      "title": "The shipped E2E testing option no longer marks Playwright as recommended, in the AI yaml and the zh-TW document",
+      "titleZh": "套件附的 E2E 測試選項不再把 Playwright 標成推薦（AI yaml 與 zh-TW 文件）",
+      "changelog": [
+        "options/testing/e2e-testing.md no longer marks Playwright as recommended"
+      ],
+      "inspect": true,
+      "expect": {
+        "files": [
+          {
+            "path": "{shipped}/ai/options/testing/e2e-testing.ai.yaml",
+            "contains": [
+              "version: \"1.0.1\"",
+              "- name: Playwright"
+            ],
+            "notContains": [
+              "recommended: true"
+            ]
+          },
+          {
+            "path": "{shipped}/locales/zh-TW/options/testing/e2e-testing.md",
+            "contains": [
+              "### Playwright"
+            ],
+            "notContains": [
+              "Playwright（推薦）"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
       "id": "sdd-skill-spec-review-loop",
       "workspace": "sdd-skill-spec-review-loop",
       "title": "uds init installs the sdd skill with its Spec Review Loop section (isolated reviewer, degraded is never a pass)",
