@@ -8,7 +8,7 @@ standard:
 
   meta:
     version: "1.3.0"
-    updated: "2026-06-28"
+    updated: "2026-12-04"
     source: core/behavior-snapshot.md
     references:
       - "XSPEC-201: Refactor/Migration Completeness Protocol"
