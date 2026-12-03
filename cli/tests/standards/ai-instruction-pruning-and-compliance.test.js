@@ -55,11 +55,12 @@ const FAILURE_MODES = [
 it('ai-instruction-standards requires an end-state compliance check before and after pruning', () => {
   // ── the AI-facing standard (the file DEC-112-L1 names) ──
   const ai = load(read('ai', 'standards', 'ai-instruction-standards.ai.yaml'));
-  expect(ai.meta.version).toBe('2.2.0');
+  // 2.3.0: DEC-114-L1 added the skill-effect rules after these seven (cli/tests/standards/skill-effect-metrics.test.js)
+  expect(ai.meta.version).toBe('2.3.0');
 
   const ids = ai.rules.map(r => r.id);
   expect(ids.slice(0, OLD_RULES.length)).toEqual(OLD_RULES);
-  expect(ids.slice(OLD_RULES.length)).toEqual(NEW_RULES.map(([id]) => id));
+  expect(ids.slice(OLD_RULES.length, OLD_RULES.length + NEW_RULES.length)).toEqual(NEW_RULES.map(([id]) => id));
   for (const [id, priority] of NEW_RULES) {
     const rule = ai.rules.find(r => r.id === id);
     expect(rule.priority, `${id} priority`).toBe(priority);
@@ -110,7 +111,7 @@ it('ai-instruction-standards requires an end-state compliance check before and a
 
   // ── the human-facing standard ──
   const core = read('core', 'ai-instruction-standards.md');
-  expect(core).toMatch(/^\*\*Version\*\*: 1\.2\.0$/m);
+  expect(core).toMatch(/^\*\*Version\*\*: 1\.3\.0$/m);
   expect(core).toMatch(/^## Pruning Instructions and Measuring Compliance$/m);
   for (const heading of [
     'What to Delete',
@@ -144,10 +145,10 @@ it('ai-instruction-standards requires an end-state compliance check before and a
   );
   for (const locale of ['zh-TW', 'zh-CN']) {
     const localized = read('locales', locale, 'core', 'ai-instruction-standards.md');
-    expect(localized, `${locale} source_version`).toMatch(/^source_version: 1\.2\.0$/m);
-    expect(localized, `${locale} translation_version`).toMatch(/^translation_version: 1\.2\.0$/m);
+    expect(localized, `${locale} source_version`).toMatch(/^source_version: 1\.3\.0$/m);
+    expect(localized, `${locale} translation_version`).toMatch(/^translation_version: 1\.3\.0$/m);
     expect(localized, `${locale} status`).toMatch(/^status: current$/m);
-    expect(localized, `${locale} version line`).toMatch(/^\*\*版本\*\*: 1\.2\.0$/m);
+    expect(localized, `${locale} version line`).toMatch(/^\*\*版本\*\*: 1\.3\.0$/m);
     // same number of third-level headings inside the new section as the English one
     const section = localized.split(/^## (?:刪減指令與量測遵守度|删减指令与量测遵守度)$/m)[1].split(/^---$/m)[0];
     expect((section.match(/^### /gm) || []).length, `${locale} subsections`).toBe(7);

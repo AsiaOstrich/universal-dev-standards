@@ -2,8 +2,8 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/ai-instruction-standards.md) | [简体中文](../locales/zh-CN/core/ai-instruction-standards.md)
 
-**Version**: 1.2.0
-**Last Updated**: 2026-11-28
+**Version**: 1.3.0
+**Last Updated**: 2026-12-04
 **Applicability**: All projects using AI coding assistants
 **Scope**: partial
 **Industry Standards**: None (Emerging AI tool practice)
@@ -338,6 +338,32 @@ A rule that a person set on purpose, especially one recorded as added because a 
 
 ---
 
+## Judging a Skill by Its Effect
+
+An instruction set grows by skills as well as by rules, and a count of how often a skill was invoked says nothing about whether it helped. A skill that runs on every change and finds nothing, or finds things that nobody acts on, looks the same in an invocation count as a skill that catches real problems. Skills spread quickly and sit in many places, and nobody can say which of them help. This section says what to measure instead, so that "which skills should be retired" has an answer.
+
+### Measure the Effect, Not the Invocation
+
+Invocation count alone is never evidence that a skill works. For a skill that produces findings (a review, a scan, a check), measure these per skill:
+
+| Measure | What it answers |
+|---------|-----------------|
+| **Findings per run** | Does the skill find anything when it runs |
+| **Findings acted on** | Of the findings it raised, how many were responded to |
+| **Changes merged with an open finding** | How often a change was merged while a finding from this skill was still unaddressed |
+
+A finding is acted on when the change it asked for was made, or when a person recorded a decision not to make it. A finding nobody responded to is not acted on. The invocation count may sit next to these three measures as context; it does not replace any of them.
+
+### Attribute Each Finding to Its Skill
+
+Every finding records which skill produced it. Without that record the three measures cannot be computed per skill, and a finding that came from no named skill cannot count for or against any of them.
+
+### Retire by Effect, Through the Pruning Process
+
+A skill whose runs yield no findings over a long period, or whose findings are ignored over a long period, is a retirement candidate. How long a period is the adopting project's decision; this standard fixes no number. A candidate is not deleted on this measure alone: it goes through the pruning process in "Pruning Instructions and Measuring Compliance", which measures before and after the change.
+
+---
+
 ## Maintenance Checklist
 
 Before committing changes to AI instruction files:
@@ -400,6 +426,7 @@ Review each match to ensure it's in a project-specific section.
 | 1.1.0 | 2026-05-28 | Add i18n section; extend scope to skill-level files |
 | 1.1.2 | 2026-11-20 | Locale resolution order lists `~/.udsrc`, `LANG` for `init -y`, and the separate `uds update` order (XSPEC-533 R2) |
 | 1.2.0 | 2026-11-28 | Add "Pruning Instructions and Measuring Compliance": criteria for what to delete, judgment over prohibition lists, examples narrow the reader, and a before-and-after compliance check judged by the final state (positive and negative criteria, the agent's report not counted, the four ways rules get missed) |
+| 1.3.0 | 2026-12-04 | Add "Judging a Skill by Its Effect": a skill that produces findings is judged by findings per run, findings acted on and changes merged with an open finding, not by invocation count; each finding is attributed to its skill; a skill with no findings, or whose findings are ignored, over a long period is a retirement candidate handed to the pruning process |
 
 ---
 
