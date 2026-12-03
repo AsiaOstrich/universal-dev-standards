@@ -81,8 +81,8 @@ node scripts/beta-acceptance/run.mjs --version 6.16.1
 It installs the published 6.16.1 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
 它把已發布的 6.16.1 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
-This list is generated from `scripts/beta-acceptance/steps.json`: 428 steps (420 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
-本清單由 `scripts/beta-acceptance/steps.json` 產生：共 428 步（420 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
+This list is generated from `scripts/beta-acceptance/steps.json`: 431 steps (423 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
+本清單由 `scripts/beta-acceptance/steps.json` 產生：共 431 步（423 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
 
 1. `smoke-version` — The installed uds command starts and prints its version.
    已安裝的 uds 指令能啟動並印出版本。
@@ -1365,7 +1365,16 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 428 steps (420
 427. `std-refactoring-tests-unchanged` (**new 新**) — The shipped refactoring-standards is 2.3.0 and says a refactor change leaves test files and test data unmodified and a diff touching them is flagged for human review.
    套件附的 refactoring-standards 為 2.3.0，說明 refactor 變更讓測試檔與測試資料維持不變，diff 碰到它們就標為待人工審查。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/refactoring-standards.ai.yaml`, `{shipped}/core/refactoring-standards.md`
-428. `pkg-min-node-22` (**new 新**) — The installed package declares Node 22.13 as the minimum, and ora in the dependency list is 10.
+428. `std-security-reachable-code` (**new 新**) — The shipped security-standards is 1.2.0 and lists the three reachability passes and requires that a gate added for a finding leaves the project's tests and a black-box baseline unchanged.
+   套件附的 security-standards 為 1.2.0，列出三輪可達性檢查，並要求為發現加的閘讓專案的測試與黑箱基線結果不變。
+   `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/security-standards.ai.yaml`, `{shipped}/core/security-standards.md`
+429. `std-skill-effect-not-invocation` (**new 新**) — The shipped ai-instruction-standards is 1.3.0 and says a skill is judged by findings acted on, not by how often it was invoked.
+   套件附的 ai-instruction-standards 為 1.3.0，說明技能以被處理的發現評量，不以被呼叫的次數評量。
+   `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/ai-instruction-standards.ai.yaml`, `{shipped}/core/ai-instruction-standards.md`
+430. `std-behavior-snapshot-source-fingerprint` (**new 新**) — The shipped behavior-snapshot standard has the optional recorded_from field and says a comparison fails when the source has changed.
+   套件附的 behavior-snapshot 標準有選填的 recorded_from 欄位，並說明來源變了，比對就失敗。
+   `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/behavior-snapshot.ai.yaml`, `{shipped}/core/behavior-snapshot.md`
+431. `pkg-min-node-22` (**new 新**) — The installed package declares Node 22.13 as the minimum, and ora in the dependency list is 10.
    安裝後的套件宣告最低 Node 22.13，相依清單裡的 ora 為 10。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{pkg}/package.json`
 <!-- BETA-ACCEPTANCE-TEST:END -->

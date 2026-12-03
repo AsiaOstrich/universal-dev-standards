@@ -14419,6 +14419,101 @@
     },
     {
       "platform": "all",
+      "id": "std-security-reachable-code",
+      "title": "The shipped security-standards is 1.2.0 and lists the three reachability passes and requires that a gate added for a finding leaves the project's tests and a black-box baseline unchanged",
+      "titleZh": "套件附的 security-standards 為 1.2.0，列出三輪可達性檢查，並要求為發現加的閘讓專案的測試與黑箱基線結果不變",
+      "changelog": [
+        "security-standards 1.2.0: three reachability passes for code that should not be reachable at all"
+      ],
+      "inspect": true,
+      "expect": {
+        "files": [
+          {
+            "path": "{shipped}/ai/standards/security-standards.ai.yaml",
+            "contains": [
+              "version: \"2.1.0\"",
+              "reduce_reachable_code:",
+              "id: default-configuration",
+              "id: before-authentication",
+              "id: configuration-combinations"
+            ]
+          },
+          {
+            "path": "{shipped}/core/security-standards.md",
+            "contains": [
+              "## Reducing Reachable Code",
+              "**1. Default configuration**",
+              "must give the same results as before the gate"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "std-skill-effect-not-invocation",
+      "title": "The shipped ai-instruction-standards is 1.3.0 and says a skill is judged by findings acted on, not by how often it was invoked",
+      "titleZh": "套件附的 ai-instruction-standards 為 1.3.0，說明技能以被處理的發現評量，不以被呼叫的次數評量",
+      "changelog": [
+        "ai-instruction-standards 1.3.0: a skill is judged by what it found and what happened to the findings"
+      ],
+      "inspect": true,
+      "expect": {
+        "files": [
+          {
+            "path": "{shipped}/ai/standards/ai-instruction-standards.ai.yaml",
+            "contains": [
+              "version: \"2.3.0\"",
+              "skill_effect:",
+              "id: judge-skill-by-effect-not-invocation",
+              "id: attribute-each-finding-to-its-skill",
+              "id: retire-skills-by-effect-through-pruning"
+            ]
+          },
+          {
+            "path": "{shipped}/core/ai-instruction-standards.md",
+            "contains": [
+              "## Judging a Skill by Its Effect",
+              "Invocation count alone is never evidence that a skill works"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "std-behavior-snapshot-source-fingerprint",
+      "title": "The shipped behavior-snapshot standard has the optional recorded_from field and says a comparison fails when the source has changed",
+      "titleZh": "套件附的 behavior-snapshot 標準有選填的 recorded_from 欄位，並說明來源變了，比對就失敗",
+      "changelog": [
+        "behavior-snapshot 1.3.0 (core history 1.2.0): a snapshot can record which version of the source it was recorded from"
+      ],
+      "inspect": true,
+      "expect": {
+        "files": [
+          {
+            "path": "{shipped}/ai/standards/behavior-snapshot.ai.yaml",
+            "contains": [
+              "version: \"1.3.0\"",
+              "source_fingerprint:",
+              "id: snapshot-carries-source-fingerprint",
+              "id: stale-snapshot-fails-comparison",
+              "id: unbound-snapshot-is-not-verified"
+            ]
+          },
+          {
+            "path": "{shipped}/core/behavior-snapshot.md",
+            "contains": [
+              "## Source Fingerprint",
+              "\"fingerprint\": \"sha256:<hex>\"",
+              "If they differ, the snapshot is stale and the comparison fails"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
       "id": "pkg-min-node-22",
       "title": "The installed package declares Node 22.13 as the minimum, and ora in the dependency list is 10",
       "titleZh": "安裝後的套件宣告最低 Node 22.13，相依清單裡的 ora 為 10",
