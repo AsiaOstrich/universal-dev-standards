@@ -521,6 +521,43 @@
     },
     {
       "platform": "all",
+      "id": "flow-audit-add-standard",
+      "workspace": "available",
+      "title": "flow-audit 1.0.0 installs with --add-standard and carries the seven questions in two layers",
+      "titleZh": "flow-audit 1.0.0 可用 --add-standard 安裝，並含兩層七問",
+      "changelog": [
+        "New standard flow-audit 1.0.0"
+      ],
+      "uds": [
+        "update",
+        "--apply",
+        "--yes",
+        "--offline",
+        "--add-standard",
+        "flow-audit"
+      ],
+      "expect": {
+        "contains": [
+          "Reconciliation complete"
+        ],
+        "files": [
+          {
+            "path": ".standards/flow-audit.ai.yaml",
+            "contains": [
+              "id: flow-audit",
+              "version: \"1.0.0\"",
+              "- id: Q1",
+              "- id: Q7",
+              "finds: dead-step",
+              "layer: flow",
+              "source: \"none: derived in the originating project, no external source\""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
       "id": "legacy-update-init",
       "workspace": "legacy-update",
       "title": "uds init sets up a project (the project the next step uses)",

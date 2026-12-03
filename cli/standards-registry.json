@@ -1833,6 +1833,18 @@
       "description": "A deferred item must leave the document: a traceable exit outside it, identified beside the item. The carrier is deliberately unspecified. A present link is not a working link — verified and unverified links are two states, never one green. Anchor on document structure, not wording"
     },
     {
+      "id": "flow-audit",
+      "name": "Flow Audit Standard",
+      "nameZh": "流程查核標準",
+      "source": {
+        "human": "core/flow-audit.md",
+        "ai": "ai/standards/flow-audit.ai.yaml"
+      },
+      "category": "core",
+      "skillName": null,
+      "description": "Audit a process for dead steps (nothing starts them) and blocked hold points (items go in, nothing takes them out). Seven questions in two layers: structure (starter, exit step, time limit with a handler, escape hatch) and flow (in and out per period, oldest item, maximum per hold point)"
+    },
+    {
       "id": "verification-evidence",
       "name": "Verification Evidence Standard",
       "nameZh": "驗證證據標準",
