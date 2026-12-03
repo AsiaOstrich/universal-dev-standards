@@ -1,9 +1,9 @@
 ---
 source: ../../../../skills/security-assistant/SKILL.md
-source_version: 1.1.0
-translation_version: 1.2.0
-last_synced: 2026-11-28
-source_hash: d43d13d774e2
+source_version: 1.2.0
+translation_version: 1.3.0
+last_synced: 2026-12-04
+source_hash: 080ce6dfbfb7
 status: current
 description: |
   引导安全审查与漏洞评估，遵循 OWASP 标准。
@@ -44,6 +44,8 @@ SCOPE ──► SCAN ──► VERIFY ──► ANALYZE ──► REPORT
 
 ### 2. Scan — 识别漏洞
 检查代码的 OWASP Top 10 模式、检查依赖包、检视配置。
+
+对“根本不该到得了”的代码，依 [缩小可达代码](../../../../core/security-standards.md#reducing-reachable-code) 的三轮检查进行。
 
 ### 3. Verify — 验证：试图推翻每个发现
 扫描产生的每个候选发现，都交给**没有参与发现的验证者**。只由发现者自己裁决的发现，只是被提出，不是被验证（[verification-evidence](../../../../core/verification-evidence.md) VE-013）。
@@ -148,6 +150,7 @@ EOF
 |------|------|----------|
 | 1.0.0 | 2026-03-23 | 初始版本 |
 | 1.1.0 | 2026-11-28 | 新增验证阶段（没有参与发现的验证者；确认／待验证／推翻；只有确认可带严重度）、结构化发现报告与 `uds security check-findings` |
+| 1.2.0 | 2026-12-04 | Scan 阶段改为指向安全标准的“缩小可达代码”一节（三轮可达性检查），不复述其内容 |
 
 
 ## AI 代理行为
