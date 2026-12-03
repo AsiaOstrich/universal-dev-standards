@@ -14253,8 +14253,8 @@
     {
       "platform": "all",
       "id": "std-core-catches-up-with-ai-yaml",
-      "title": "The shipped test-completeness-dimensions is 1.3.0 with dimensions 9, 10 and 11, and testing-standards is 3.3.0 with migration testing and the test runner configuration check",
-      "titleZh": "套件附的 test-completeness-dimensions 為 1.3.0 並含維度 9、10、11，testing-standards 為 3.3.0 並含遷移測試與測試執行器設定檢查",
+      "title": "The shipped test-completeness-dimensions is 1.3.0 with dimensions 9, 10 and 11, and testing-standards has migration testing and the test runner configuration check",
+      "titleZh": "套件附的 test-completeness-dimensions 為 1.3.0 並含維度 9、10、11，testing-standards 含遷移測試與測試執行器設定檢查",
       "changelog": [
         "test-completeness-dimensions 1.3.0 and testing-standards 3.3.0: the human-readable standards now say what their AI-optimized layer already said"
       ],
@@ -14275,11 +14275,67 @@
           {
             "path": "{shipped}/core/testing-standards.md",
             "contains": [
-              "**Version**: 3.3.0",
               "## Migration Testing",
               "### Schema Parity",
               "## Test Runner Configuration Check",
               "| 10 | none of the above |"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "std-testing-candidate-tools-by-platform",
+      "title": "The shipped testing-standards is 3.4.0 and lists candidate test tools by platform, including Appium and Maestro for mobile, as candidates and not as defaults",
+      "titleZh": "套件附的 testing-standards 為 3.4.0，列出各平台候選測試工具，手機含 Appium 與 Maestro，並寫明是候選而非預設",
+      "changelog": [
+        "testing-standards 3.4.0: a table of candidate test tools by platform, with a row for mobile"
+      ],
+      "inspect": true,
+      "expect": {
+        "files": [
+          {
+            "path": "{shipped}/core/testing-standards.md",
+            "contains": [
+              "**Version**: 3.4.0",
+              "## Candidate Test Tools by Platform",
+              "**candidates**, not defaults",
+              "| Mobile (iOS and Android apps) | Appium, Maestro |",
+              "No mobile-specific UDS standard exists yet"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "opt-e2e-testing-no-recommended-tool",
+      "title": "The shipped E2E testing option no longer marks Playwright as recommended, in the AI yaml and the zh-TW document",
+      "titleZh": "套件附的 E2E 測試選項不再把 Playwright 標成推薦（AI yaml 與 zh-TW 文件）",
+      "changelog": [
+        "options/testing/e2e-testing.md no longer marks Playwright as recommended"
+      ],
+      "inspect": true,
+      "expect": {
+        "files": [
+          {
+            "path": "{shipped}/ai/options/testing/e2e-testing.ai.yaml",
+            "contains": [
+              "version: \"1.0.1\"",
+              "- name: Playwright"
+            ],
+            "notContains": [
+              "recommended: true"
+            ]
+          },
+          {
+            "path": "{shipped}/locales/zh-TW/options/testing/e2e-testing.md",
+            "contains": [
+              "### Playwright"
+            ],
+            "notContains": [
+              "Playwright（推薦）"
             ]
           }
         ]

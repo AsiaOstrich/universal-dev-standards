@@ -12,8 +12,8 @@ standard:
     - "See full-coverage-testing.ai.yaml for coverage policy (XSPEC-178)"
 
   meta:
-    version: "2.2.0"
-    updated: "2026-11-29"
+    version: "2.3.0"
+    updated: "2026-12-03"
     source: core/testing-standards.md
     guide: skills/testing-guide/testing-theory.md
     description: Testing structure and principles. Coverage policy moved to full-coverage-testing (XSPEC-178).
@@ -159,6 +159,44 @@ migration_testing:
             "SELECT name FROM pragma_table_info('tablename')").ToHashSet();
         var unmapped = sourceColumns.Except(knownRemovals).Except(properties);
         Assert.Empty(unmapped);
+
+candidate_tools:
+  description: >
+    Candidate test tools by platform. These are candidates, not defaults: do not pick one on
+    the project's behalf and do not rank the tools within a row. The project records its own
+    choice in its test documentation (Test Overview Table, Framework column).
+  adoption_rule:
+    id: record-tool-per-platform
+    priority: recommended
+    instruction: A project that adopts a tool from this list records which tool covers which platform in its test documentation, so a platform with no chosen tool is visible.
+  platforms:
+    - id: web
+      tools: [Playwright, Cypress, Selenium]
+      standards: [core/browser-compatibility-standards.md, options/testing/e2e-testing.md]
+    - id: mobile
+      tools: [Appium, Maestro]
+      also_candidates: [XCUITest (iOS only), Espresso (Android only)]
+      standards: []
+      note: No mobile-specific UDS standard exists yet; a mobile app test is an E2E test under this standard.
+    - id: api
+      tools: [Postman with Newman, REST Assured]
+      standards: [core/api-design-standards.md, options/testing/integration-testing.md]
+    - id: performance
+      tools: [k6, Apache JMeter, Gatling, Locust]
+      standards: [core/performance-standards.md, options/testing/performance-testing.md]
+    - id: contract
+      tools: [Pact, Spring Cloud Contract]
+      standards: [core/contract-testing-standards.md]
+    - id: security-sast
+      tools: [Semgrep, CodeQL]
+      standards: [core/security-testing.md, core/sast-advanced.md]
+    - id: security-dast
+      tools: [OWASP ZAP, Nuclei]
+      standards: [core/security-testing.md]
+      note: Run against staging, not production.
+    - id: security-dependency-scanning
+      tools: [Dependabot, npm audit, OWASP Dependency-Check, Snyk]
+      standards: [core/supply-chain-security-standards.md, core/security-testing.md]
 
 physical_spec:
   type: custom_script

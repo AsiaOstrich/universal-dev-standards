@@ -4,7 +4,7 @@
 id: e2e-testing
 meta:
   parent: testing
-  version: "1.0.0"
+  version: "1.0.1"
   description: 從使用者角度测试完整使用者旅程
   language: zh-CN
 
@@ -79,7 +79,7 @@ best_practices:
 
 tools:
   browsers:
-    - Playwright（推荐）
+    - Playwright
     - Cypress
     - Selenium
     - Puppeteer

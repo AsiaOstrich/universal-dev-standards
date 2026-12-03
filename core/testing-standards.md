@@ -2,8 +2,8 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/testing-standards.md)
 
-**Version**: 3.3.0
-**Last Updated**: 2026-11-29
+**Version**: 3.4.0
+**Last Updated**: 2026-12-03
 **Applicability**: All software projects
 **Scope**: universal
 **Industry Standards**: ISTQB CTFL v4.0, ISO/IEC/IEEE 29119
@@ -414,6 +414,27 @@ A project MUST have a test runner configured. The check looks for the first mark
 
 ---
 
+## Candidate Test Tools by Platform
+
+This table lists **candidates**, not defaults. UDS does not choose a tool for a project and does not rank the tools in a row. The project picks one and records it in its own test documentation (the Framework column of the Test Overview Table in [Test Documentation Structure](#test-documentation-structure)).
+
+Tool names are written as each project writes them. A tool is listed because UDS already mentions it, or because it is a widely used choice for that platform; being listed is not an endorsement. Before adopting a tool, check its own documentation for the platforms and versions it supports.
+
+| Platform / test type | Candidate tools | When to pick which | UDS standard to follow |
+|----------------------|-----------------|--------------------|------------------------|
+| Web (browser E2E) | Playwright, Cypress, Selenium | Pick by the browsers in the project's tier matrix and the language the team already writes tests in; an existing suite in one of them is a reason to keep it. | [Browser Compatibility Standards](browser-compatibility-standards.md); [E2E option](../options/testing/e2e-testing.md) |
+| Mobile (iOS and Android apps) | Appium, Maestro | Appium drives iOS and Android through one WebDriver-based API with client libraries in several languages; Maestro describes a test as a flow file instead of code. Platform-native frameworks (XCUITest on iOS, Espresso on Android) are also candidates but cover one platform each. | No mobile-specific UDS standard exists yet. A mobile app test is an [End-to-End Testing](#end-to-end-testing-e2e) test under this standard. |
+| API | Postman (with its command-line runner Newman), REST Assured | Postman and Newman fit tests kept as collections that people who do not write code also maintain; REST Assured fits tests written in code beside a Java service. | [API Design Standards](api-design-standards.md); [Integration Testing option](../options/testing/integration-testing.md) |
+| Performance | k6, Apache JMeter, Gatling, Locust | Pick by the language the team writes load scripts in (JavaScript for k6, Java or XML test plans for JMeter, Scala for Gatling, Python for Locust). | [Performance Standards](performance-standards.md); [Performance Testing option](../options/testing/performance-testing.md) |
+| Contract | Pact, Spring Cloud Contract | Pact fits consumers and providers written in several languages; Spring Cloud Contract fits services on the JVM. | [Contract Testing Standards](contract-testing-standards.md) |
+| Security: static analysis (SAST) | Semgrep, CodeQL | Pick by the languages to scan and by where the results must appear (CI check, code-hosting alerts, local run). | [Security Testing Standards](security-testing.md); [Advanced SAST Standards](sast-advanced.md) |
+| Security: dynamic analysis (DAST) | OWASP ZAP, Nuclei | Run against the staging deployment, not production (see the standard); pick by whether the team wants an interactive tool or a template-driven scanner. | [Security Testing Standards](security-testing.md) |
+| Security: dependency scanning | Dependabot, npm audit, OWASP Dependency-Check, Snyk | Pick by the package ecosystems in the project and by whether the scan runs in the code host, in a package manager command, or in a separate CI step. | [Supply Chain Security Standards](supply-chain-security-standards.md); [Security Testing Standards](security-testing.md) |
+
+> **Rule**: A project that adopts a tool from this table SHOULD record which tool covers which platform in its test documentation, so that a platform with no chosen tool is visible rather than silently untested.
+
+---
+
 ## CI/CD Integration
 
 ### Test Execution Strategy
@@ -624,6 +645,7 @@ Exploratory testing and automated testing serve complementary roles:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 3.4.0 | 2026-12-03 | Added **Candidate Test Tools by Platform**: a table of candidate tools (not defaults) for web, mobile, API, performance, contract and security testing, each row linked to the UDS standard that governs it. Mobile (Appium, Maestro) had no coverage before; the other rows gather tools that were scattered across other standards |
 | 3.3.0 | 2026-11-29 | Added **Migration Testing** (schema parity: three steps, blocking CI gate) and **Test Runner Configuration Check** (the multi-language detection order). Brings this document level with the AI-optimized layer (`ai/standards/testing.ai.yaml` 2.2.0), which had carried them since 2026-08-12 |
 | 3.2.0 | 2026-04-20 | Added E2E precondition scope (`e2e-precondition-scope`): environment pre-checks must verify every page and endpoint under test |
 | 3.1.0 | 2026-03-24 | **Coverage-first restructure**: Elevated Coverage Targets to primary position, raised thresholds (Line 80/90/95+, Branch 70/85/90+, Function 85/95/100), added Coverage vs Ratio distinction, demoted Testing Pyramid to reference-only |

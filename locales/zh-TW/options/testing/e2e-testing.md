@@ -2,8 +2,8 @@
 source: ../../../../options/testing/e2e-testing.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: bd8259ffd41b
+last_synced: 2026-12-03
+source_hash: 4bce30e8e2f7
 status: current
 ---
 
@@ -75,7 +75,7 @@ E2E 測試：數量少，但對關鍵路徑而言價值高。
 
 ## 框架範例
 
-### Playwright（推薦）
+### Playwright
 
 ```javascript
 // tests/e2e/checkout.spec.js
