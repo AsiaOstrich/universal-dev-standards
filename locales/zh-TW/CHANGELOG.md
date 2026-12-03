@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 6.16.1
 translation_version: 6.16.1
 last_synced: 2026-11-30
-source_hash: 78697955f7f8
+source_hash: fc39b862061a
 status: current
 ---
 
@@ -35,6 +35,7 @@ status: current
 - **`refactoring-standards` 2.3.0：`refactor` 變更讓測試檔與測試資料維持不變，diff 碰到它們就標為待人工審查（dev-platform DEC-155）。** 標準只說「所有測試通過（與重構前相同）」，沒有講測試本身，所以在同一個 diff 裡削弱、跳過或刪掉測試的重構，仍然會得到綠燈，審查者也很少逐行重讀每個被改的測試。新增「測試檔與測試資料維持不變」一節與三條規則：`refactor-leaves-tests-unchanged`（type 為 `refactor` 的變更讓測試檔與測試資料維持不變；其他變更類型不受影響）、`flag-test-diff-for-human-review`（diff 碰到它們就標為待人工審查，不自動擋下）、`exception-needs-written-reason`（被動到的每個檔案逐一列出理由，一個檔案一行；範例是測試裡的呼叫跟著改名後的簽名，沒有改任何斷言）。針對測試本身的工作，包含覆蓋率工作與重構前加入的特徵化測試，放在另一個變更，用它自己的類型。測試檔與測試資料的樣式由專案自行宣告；標準只給常見例子，不指名任何工具或模型。它讓測試的變動被看見，不證明測試本身夠好，測試執行器或其設定不在它的範圍內。已更新 `core/`、`ai/standards/`（2.3.0）、本 repo 自己的 `.standards/` 複本，以及 zh-TW、zh-CN 譯文。**如何檢查：**`core/refactoring-standards.md` 版本為 2.3.0 並有「Test Files and Test Data Stay Unchanged」一節；`cli/tests/standards/refactoring-tests-unchanged.test.js` 會讀每一層。
 - **`security-standards` 1.2.0：對「根本不該到得了」的程式碼做三輪可達性檢查，為某個發現加的閘必須讓專案的測試與黑箱基線結果不變（dev-platform DEC-143）。** 標準只說「移除預設值、停用不用的功能」，沒有說怎麼找出沒人用的程式碼，或是會默默關掉防護的設定。新增「縮小可達程式碼」一節，每一輪問一個問題：哪些程式碼在預設設定下到得了、但預設功能用不到；哪些複雜程式碼在呼叫者通過驗證之前就會執行；哪些設定單獨看都合理、組合起來卻會關掉防護。一個發現要同時符合才算處理完：附有別人能重現的可達證據（標準不指定工具）、先加閘再考慮刪除、加閘後專案自己的測試與黑箱基線結果與加閘前相同（結果不同代表這道閘還沒做完）；會改變預設設定以外行為的閘由人決定。內附一個中性範例。不借：來源文章的數字、掃描自己專案以外的專案、每一輪怎麼跑代理。`/security` 技能（1.2.0）在 Scan 階段改為指向新的一節，不複述它。已更新 `core/`、`ai/standards/`（2.1.0）、本 repo 自己的 `.standards/` 複本，以及 zh-TW、zh-CN 譯文（含該技能的譯文）。**如何檢查：**`core/security-standards.md` 版本為 1.2.0 並有「Reducing Reachable Code」一節；`cli/tests/unit/core/security-standards-attack-surface.test.js` 會讀每一層。
 - **`ai-instruction-standards` 1.3.0：技能以「找到什麼、發現後來怎樣」來評量，不以被呼叫了幾次來評量（dev-platform DEC-114）。** 呼叫次數分不出「真的抓到問題的技能」和「每次變更都跑、卻什麼也沒找到、或找到的東西沒人處理」的技能，所以「哪些技能該退役」一直沒有答案。新增「以效果評量技能」一節與三條規則：`judge-skill-by-effect-not-invocation`（只有呼叫次數，永遠不能證明技能有效；會產生發現的技能，量每次執行的發現數、被處理的發現、帶著未處理發現被合併的變更）、`attribute-each-finding-to-its-skill`（每個發現都記錄是哪個技能產生的）、`retire-skills-by-effect-through-pruning`（建議：長期沒有發現、或發現被忽略的技能是退役候選；多長算長期由採用的專案決定，候選技能走 1.2.0 的刪減流程，變更前後各量一次）。標準不訂任何數字。不在這次變更內：從審查紀錄歸納專案規則、技能呼叫事件的效果欄位。已更新 `core/`、`ai/standards/`（2.3.0）、本 repo 自己的 `.standards/` 複本，以及 zh-TW、zh-CN 譯文；1.2.0 的測試現在改為預期新版本。**如何檢查：**`core/ai-instruction-standards.md` 版本為 1.3.0 並有「Judging a Skill by Its Effect」一節；`cli/tests/standards/skill-effect-metrics.test.js` 會讀每一層。
+- **`behavior-snapshot` 1.3.0（core 的版本歷史為 1.2.0）：快照可以記下自己錄自哪一版來源，來源變了，比對就失敗（dev-platform DEC-154）。** 快照記的是舊系統在某一個時間點的行為，而舊系統之後改了，讀的人無從得知，所以過期的快照仍然會產生比對結果。新增「來源指紋」一節，加上選填的 `recorded_from` 欄位（`source`，以及錄製當下取得的 `fingerprint`）與三條規則：有該欄位的快照要帶指紋（`snapshot-carries-source-fingerprint`）；把現在那份來源的指紋與記錄的指紋相比，兩者不同，快照即為過期，比對與其他不符一樣列為失敗，並須從目前的來源重新錄製（`stale-snapshot-fails-comparison`）；沒有該欄位的快照仍然有效，顯示為「未綁定來源」，不計為已驗證（`unbound-snapshot-is-not-verified`）。快照的必填欄位不變。不在這次變更內：計算或檢查指紋的任何工具、來源專案的任何數字。已更新 `core/`、`ai/standards/`（1.3.0）、本 repo 自己的 `.standards/` 複本，以及 zh-TW、zh-CN 譯文。**如何檢查：**`core/behavior-snapshot.md` 有「Source Fingerprint」一節；`cli/tests/standards/behavior-snapshot-source-fingerprint.test.js` 會讀每一層。
 
 ### 變更
 

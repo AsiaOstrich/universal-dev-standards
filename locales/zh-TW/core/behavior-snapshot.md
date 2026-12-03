@@ -1,9 +1,9 @@
 ---
 source: ../../../core/behavior-snapshot.md
-source_version: 1.1.0
-translation_version: 1.1.0
-last_synced: 2026-07-16
-source_hash: bd53c2d8c8c0
+source_version: 1.2.0
+translation_version: 1.2.0
+last_synced: 2026-12-04
+source_hash: 6be76eeeacf3
 status: current
 ---
 
@@ -82,6 +82,7 @@ status: current
 | `response.status` | 是 | 預期的 HTTP 狀態碼 |
 | `response.body` | 是 | 預期的回應主體（比較用欄位） |
 | `ignore_fields` | 否 | 比較時略過的欄位（詳見下方指南） |
+| `recorded_from` | 否 | 快照錄自哪一份來源，以及那份來源的指紋（見「來源指紋」） |
 
 ---
 
@@ -108,6 +109,34 @@ status: current
 - 背景工作 / 佇列觸發流程（非 HTTP 入口點）
 
 `MANUAL-` 檔案不納入自動重放，但計入覆蓋率報告。
+
+---
+
+## 來源指紋
+
+快照記的是舊系統在某一個時間點的行為。舊系統之後如果改了，快照可能就不再代表它，而快照本身沒有任何地方會說出這件事：拿它來比對，仍然會照常回報結果。`recorded_from` 欄位讓快照說明自己錄自哪一版來源，來源一變就能被偵測到，而不是被靜默忽略。
+
+### `recorded_from` 欄位
+
+```json
+"recorded_from": {
+  "source": "orders-service build 2026-05-12",
+  "fingerprint": "sha256:<hex>"
+}
+```
+
+| 部分 | 意義 |
+|------|------|
+| `source` | 快照錄自什麼（檔案、建置版本、commit；由專案自行選擇） |
+| `fingerprint` | 錄製當下那份來源的指紋，寫成 `<algorithm>:<hex>`，與檔案轉接器的 `content_hash` 同格式 |
+
+此欄位為選填。快照的必填欄位不變。
+
+### 規則
+
+1. **註明來源的快照要帶指紋。** 有 `recorded_from` 的快照，必須帶有它錄自的那份來源在錄製當下取得的指紋。
+2. **來源變了，快照就過期。** 比對快照時，計算現在那份來源的指紋，與記錄的指紋相比。兩者不同，快照即為過期，比對失敗：過期的快照與其他不符一樣列為失敗，不得當成通過。要先確認來源的行為正確（見下方反模式），再從目前的來源重新錄製，才能再使用。
+3. **沒有 `recorded_from` 的快照不算已驗證。** 沒有 `recorded_from` 的快照仍然有效，顯示為「未綁定來源」；此欄位出現之前建立的快照都是這個狀態。它不得計為已驗證。
 
 ---
 
@@ -310,6 +339,7 @@ describe('characterization: OrderService.cancelOrder', () => {
 | 過度使用 `ignore_fields` | 隱藏業務邏輯差異 | 僅忽略非確定性欄位 |
 | 跳過 MANUAL 快照 | Webhook/背景行為未測試 | UAT 前先撰寫 MANUAL 快照 |
 | 從損壞的系統錄製快照 | 基準線錯誤 | 錄製前先驗證舊系統行為 |
+| 拿來源已變的快照做比對 | 快照已不再代表它錄自的系統，通過也證明不了什麼 | 記錄帶指紋的 `recorded_from`；來源一變，快照即過期、比對失敗（見「來源指紋」） |
 | 只比較反序列化後的物件 | 序列化格式 bug（數字格式、`null` vs 缺漏 key、key 排序、型別強制轉換）在 parse 時被 normalize 掉 | 比對原始序列化字串，或明確斷言 JSON 形狀（見「序列化格式對等」） |
 | 對非確定性欄位採整欄 `ignore_fields` | 遮蔽該欄位的**格式**漂移（時間戳精度／時區、UUID 版本） | 忽略其值但仍斷言格式／形狀（見「`ignore_fields` 使用指南」） |
 | 特性化測試缺少 `@characterization` | Gate 0 找不到它們 | 一律加上 `@characterization` 標記 |
@@ -333,3 +363,4 @@ describe('characterization: OrderService.cancelOrder', () => {
 |---------|------|---------|
 | 1.0.0 | 2026-05-12 | 初始版本 — 快照 schema、一致性閘門、Gate 0 特性化協議（XSPEC-201） |
 | 1.1.0 | 2026-06-28 | 比對保真度補強（XSPEC-306）— `ignore_fields` 改寫為「忽略值、斷言格式」；新增「序列化格式對等」章節（原始 vs. JSON 形狀斷言、PHP↔C# 序列化器預設）；2 條格式遮蔽反模式；與 data-migration-testing 交叉引用 |
+| 1.2.0 | 2026-12-04 | 來源指紋：選填的 `recorded_from` 欄位（快照錄自哪一份來源，以及那份來源的指紋）；來源變了，快照即過期、比對失敗；沒有該欄位的快照顯示為「未綁定來源」，不計為已驗證 |

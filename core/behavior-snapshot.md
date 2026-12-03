@@ -73,6 +73,7 @@ The Behavior Snapshot Standard defines a golden-file format for recording HTTP r
 | `response.status` | Yes | Expected HTTP status code |
 | `response.body` | Yes | Expected response body (fields to compare) |
 | `ignore_fields` | No | Fields to skip during comparison (see guidance below) |
+| `recorded_from` | No | The source the snapshot was recorded from, with a fingerprint of it (see Source Fingerprint) |
 
 ---
 
@@ -99,6 +100,34 @@ Files prefixed `MANUAL-` contain snapshots that cannot be automatically recorded
 - Background job / queue-triggered flows (non-HTTP entry points)
 
 `MANUAL-` files are excluded from automated replay but are counted in coverage reporting.
+
+---
+
+## Source Fingerprint
+
+A snapshot records what the old system did at one moment. If the old system changes afterwards, the snapshot may no longer describe it, and nothing in the snapshot says so: a comparison against it still reports a result as if it did. The `recorded_from` field lets a snapshot say which version of the source it was recorded from, so that a change of that source is detected instead of silently ignored.
+
+### The `recorded_from` Field
+
+```json
+"recorded_from": {
+  "source": "orders-service build 2026-05-12",
+  "fingerprint": "sha256:<hex>"
+}
+```
+
+| Part | Meaning |
+|------|---------|
+| `source` | What the snapshot was recorded from (a file, a build, a commit; the project chooses) |
+| `fingerprint` | A fingerprint of that source at the moment of recording, written as `<algorithm>:<hex>` like the `content_hash` of the file adapter |
+
+The field is optional. The required fields of a snapshot do not change.
+
+### Rules
+
+1. **A snapshot that names its source carries the fingerprint.** A snapshot that has `recorded_from` must carry the fingerprint of the source it was recorded from, taken at the moment of recording.
+2. **A changed source makes the snapshot stale.** When a snapshot is compared, the fingerprint of the source now is computed and compared with the recorded one. If they differ, the snapshot is stale and the comparison fails: a stale snapshot is reported as a failure like any other mismatch, not as a pass. It must be re-recorded from the current source before it is used again, after checking that the source behaves correctly (see the anti-patterns below).
+3. **A snapshot without `recorded_from` is not verified.** A snapshot without `recorded_from` stays valid and is shown as "not bound to a source"; every snapshot made before this field existed is in that state. It must not be counted as verified.
 
 ---
 
@@ -301,6 +330,7 @@ After all features are implemented, run parity check:
 | Overusing `ignore_fields` | Business logic differences hidden | Only ignore non-deterministic fields |
 | Skipping MANUAL snapshots | Untested webhook/background behavior | Author MANUAL snapshots before UAT |
 | Recording snapshots from broken system | Wrong baseline | Verify old system behavior before recording |
+| Comparing against a snapshot whose source has changed | The snapshot no longer describes the system it was recorded from, so a pass proves nothing | Record `recorded_from` with a fingerprint; a changed source makes the snapshot stale and the comparison fails (see Source Fingerprint) |
 | Comparing only the deserialized object | Serialization-format bugs (number format, `null` vs missing key, key order, type coercion) are normalized away on parse | Compare the raw serialized string, or assert the JSON shape explicitly (see Serialization-Format Parity) |
 | Whole-field `ignore_fields` on a non-deterministic field | Masks the field's **format** drift (timestamp precision/timezone, UUID version) | Ignore the value but still assert the format/shape (see `ignore_fields` Guidance) |
 | Characterization tests without `@characterization` | Gate 0 can't find them | Always annotate with `@characterization` |
@@ -324,3 +354,4 @@ After all features are implemented, run parity check:
 |---------|------|---------|
 | 1.0.0 | 2026-05-12 | Initial version — snapshot schema, parity gate, Gate 0 characterization protocol (XSPEC-201) |
 | 1.1.0 | 2026-06-28 | Comparison-fidelity additions (XSPEC-306) — `ignore_fields` rewritten to "ignore value, assert format"; new Serialization-Format Parity section (raw vs. JSON-shape assertions, PHP↔C# serializer defaults); 2 format-masking anti-patterns; cross-ref to data-migration-testing |
+| 1.2.0 | 2026-12-04 | Source fingerprint: optional `recorded_from` field (the source a snapshot was recorded from, with a fingerprint of it); a changed source makes the snapshot stale and the comparison fails; a snapshot without the field is shown as "not bound to a source" and is not counted as verified |
