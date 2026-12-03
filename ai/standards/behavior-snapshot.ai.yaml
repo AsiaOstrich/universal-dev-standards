@@ -7,8 +7,8 @@ standard:
   description: Multi-modal golden file format for migration parity verification and refactoring characterization; supports HTTP, CLI, File, and Event adapters; defines snapshot schema, parity gate, and Gate 0 protocol
 
   meta:
-    version: "1.2.0"
-    updated: "2026-06-28"
+    version: "1.3.0"
+    updated: "2026-12-04"
     source: core/behavior-snapshot.md
     references:
       - "XSPEC-201: Refactor/Migration Completeness Protocol"
@@ -37,6 +37,14 @@ standard:
           Fields to skip during parity comparison.
           Use for legitimately non-deterministic values: timestamps, tokens, IDs.
           Do NOT use to hide business logic differences.
+    optional_fields:
+      - name: recorded_from
+        type: object
+        description: The source the snapshot was recorded from, with a fingerprint of it
+        parts:
+          source: "What the snapshot was recorded from (a file, a build, a commit; the project chooses)"
+          fingerprint: "Fingerprint of that source at the moment of recording, written <algorithm>:<hex> like the content_hash of the file adapter"
+        backward_compat: "Omitting recorded_from leaves an existing snapshot valid; it is shown as not bound to a source and is not counted as verified"
 
     http_example: |
       {
@@ -238,6 +246,15 @@ standard:
           php: "escapes / and non-ASCII unless JSON_UNESCAPED_SLASHES / JSON_UNESCAPED_UNICODE"
           csharp: "does not escape /; escapes non-ASCII per configured encoder"
 
+  source_fingerprint:
+    description: |
+      A snapshot records what the old system did at one moment. recorded_from lets it say which
+      version of the source it was recorded from, so a change of that source is detected instead
+      of silently ignored.
+    field_status: optional
+    on_source_change: the snapshot is stale and the comparison fails; re-record from the current source
+    without_field: shown as "not bound to a source"; not counted as verified
+
   parity_gate:
     description: CI gate comparing new system responses against recorded snapshots
     tool: "npx tsx scripts/parity-check.ts --url <target-url> --snapshots .snapshots [--env <uat|staging>]"
@@ -245,6 +262,7 @@ standard:
     failure_behavior:
       uat_or_production: "Exit 1 — deployment blocked with [PARITY-BLOCK] message"
       staging: "Exit 2 — warning only with [PARITY-WARN] message"
+    stale_snapshot: "A snapshot whose recorded_from fingerprint no longer matches its source is reported as a failure like any other mismatch"
     report_format: |
       Parity Results: <passed>/<total> passed (<pct>%)
         ✅ FM-001 / happy_path
@@ -339,6 +357,30 @@ standard:
         Treat snapshot files missing the adapter field as adapter=http.
         Do NOT require migration of existing snapshot files to add adapter field.
         New snapshots should always include the adapter field explicitly.
+      priority: required
+
+    - id: snapshot-carries-source-fingerprint
+      trigger: recording a snapshot that has a recorded_from field
+      instruction: |
+        A snapshot that has recorded_from must carry the fingerprint of the source it was
+        recorded from, taken at the moment of recording. The field is optional; the required
+        fields of a snapshot do not change.
+      priority: required
+
+    - id: stale-snapshot-fails-comparison
+      trigger: comparing a snapshot that has recorded_from
+      instruction: |
+        Compute the fingerprint of the source now and compare it with the recorded one. If they
+        differ, the snapshot is stale and the comparison fails: report it as a failure like any
+        other mismatch, not as a pass, and re-record it from the current source (after checking
+        that the source behaves correctly) before it is used again.
+      priority: required
+
+    - id: unbound-snapshot-is-not-verified
+      trigger: reading a snapshot that has no recorded_from
+      instruction: |
+        The snapshot stays valid and is shown as "not bound to a source". It must not be counted
+        as verified.
       priority: required
 
 related_standards:

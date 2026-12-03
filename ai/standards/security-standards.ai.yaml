@@ -12,8 +12,8 @@ standard:
     - "Never hardcode secrets"
 
   meta:
-    version: "2.0.0"
-    updated: "2026-02-09"
+    version: "2.1.0"
+    updated: "2026-12-04"
     source: core/security-standards.md
     guide: core/guides/security-guide.md
     description: Security principles, OWASP Top 10, and best practices
@@ -78,6 +78,24 @@ standard:
       html: "&lt; → entity"
       javascript: "\x3C"
       url: "%3C"
+
+  reduce_reachable_code:
+    description: |
+      Three passes, each asking one question about code that should not be reachable at all,
+      and the conditions under which a finding counts as handled. Adds to threat modeling.
+    passes:
+      - id: default-configuration
+        question: Which code can be reached in the default configuration although no default feature needs it?
+      - id: before-authentication
+        question: Which complex code runs before the caller is authenticated, or before the first state of a login or session state machine is reached?
+      - id: configuration-combinations
+        question: Which settings are each reasonable alone but, set together, quietly switch a protection off?
+    completion:
+      evidence: every finding carries reproducible reachability evidence
+      treatment: add a gate before considering deletion
+      gate_leaves_unchanged: [project_tests, black_box_baseline]
+      different_result: the gate is not done
+      non_default_behavior: decided by a person
 
 cryptography:
   symmetric: AES-256-GCM

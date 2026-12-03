@@ -47,6 +47,10 @@ Review code for OWASP Top 10 patterns, check dependencies, inspect configuration
 
 檢查程式碼的 OWASP Top 10 模式、檢查相依套件、檢視配置。
 
+For code that should not be reachable at all, follow the three passes in [Reducing Reachable Code](../../core/security-standards.md#reducing-reachable-code).
+
+對「根本不該到得了」的程式碼，依 [縮小可達程式碼](../../core/security-standards.md#reducing-reachable-code) 的三輪檢查進行。
+
 ### 3. Verify — Try to Refute Each Finding | 驗證：試圖推翻每個發現
 Every candidate finding from Scan goes to a **verifier that did not find it**. A finding judged only by the one who found it has been asserted, not verified ([verification-evidence](../../core/verification-evidence.md) VE-013).
 
@@ -160,6 +164,7 @@ After `/security` completes, the AI assistant should suggest:
 |---------|------|---------|----------|
 | 1.0.0 | 2026-03-23 | Initial release | 初始版本 |
 | 1.1.0 | 2026-11-28 | Add the Verify stage (a verifier that did not find it; confirmed / unverified / refuted; only confirmed carries a severity), the structured findings report and `uds security check-findings` | 新增驗證階段（沒有參與發現的驗證者；確認／待驗證／推翻；只有確認可帶嚴重度）、結構化發現報告與 `uds security check-findings` |
+| 1.2.0 | 2026-12-04 | The Scan stage points to the "Reducing Reachable Code" section of the security standard (three reachability passes) instead of restating it | Scan 階段改為指向安全標準的「縮小可達程式碼」一節（三輪可達性檢查），不複述其內容 |
 
 
 ## AI Agent Behavior | AI 代理行為

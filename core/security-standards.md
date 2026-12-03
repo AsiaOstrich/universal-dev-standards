@@ -2,8 +2,8 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/security-standards.md)
 
-**Version**: 1.1.0
-**Last Updated**: 2026-01-29
+**Version**: 1.2.0
+**Last Updated**: 2026-12-04
 **Applicability**: All software projects
 **Scope**: universal
 **Industry Standards**: OWASP Top 10 (2021), OWASP ASVS v4.0, NIST SP 800-53
@@ -176,6 +176,31 @@ Permissions-Policy: geolocation=(), camera=(), microphone=()
 
 ---
 
+## Reducing Reachable Code
+
+The principle "remove defaults, disable unused features" says what to do, but not how to find the code that nothing uses, or the settings that quietly switch a protection off. This section gives three passes, each asking one question about code that should not be reachable at all, and the conditions under which a finding counts as handled. It adds to threat modeling; it does not replace it.
+
+### The Three Reachability Passes
+
+| Pass | Question | Typical finding |
+|------|----------|-----------------|
+| **1. Default configuration** | Which code can be reached in the default configuration although no default feature needs it? | A parser or handler for a format or protocol that is switched on by default and that the default product never uses |
+| **2. Before authentication** | Which complex code runs before the caller is authenticated, or before the first state of a login or session state machine is reached? | Input parsing that an anonymous caller can reach |
+| **3. Configuration combinations** | Which settings are each reasonable alone but, set together, quietly switch a protection off? | One option that disables a check that another option assumed was still running |
+
+### Conditions for a Finding to Count as Handled
+
+1. **Reachability evidence.** Every finding carries evidence that the code can be reached, in a form someone else can reproduce (for example, a trace of a real run). A suspicion from reading the code is a lead, not a finding. This standard names no tool.
+2. **A gate before a deletion.** Handle a finding by adding a gate (an explicit opt-in, a check, a switch that is off by default) before considering removal of the code.
+3. **A gate leaves the results unchanged.** After a gate is added for a finding, the project's own tests and a black-box baseline (the outputs of the running system, recorded before the change) must give the same results as before the gate. A different result means the gate changed behavior that was in use, and the gate is not done.
+4. **Non-default behavior is a person's decision.** A gate that changes behavior outside the default configuration is decided by a person, not applied automatically.
+
+### Example
+
+An upload endpoint accepts an uncommon archive format that the default product never uses, and its parser runs before login (passes 1 and 2). The team puts the parser behind a switch that is off by default and records the evidence: a trace that shows the parser running for an anonymous request. The project's tests and the recorded black-box responses are the same before and after the switch, so the gate is done. Turning the format off for adopters who do use it changes non-default behavior, so a person decides that, not the gate.
+
+---
+
 ## Incident Response Severity
 
 | Level | Description | Response Time |
@@ -234,6 +259,7 @@ Permissions-Policy: geolocation=(), camera=(), microphone=()
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.2.0 | 2026-12-04 | Add "Reducing Reachable Code": three reachability passes (default configuration, before authentication, configuration combinations) and four conditions for a finding to count as handled, including that a gate leaves the project's tests and a black-box baseline unchanged |
 | 1.1.0 | 2026-01-29 | Refactored: Split into Rules + Guide, moved explanations to guide |
 | 1.0.0 | 2026-01-29 | Initial release |
 

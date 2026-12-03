@@ -3,10 +3,10 @@
 
 id: ai-instruction-standards
 meta:
-  version: "2.2.0"
-  updated: "2026-11-28"
+  version: "2.3.0"
+  updated: "2026-12-04"
   source: core/ai-instruction-standards.md
-  description: Best practices for creating AI instruction files (root and skill level) with universal/project-specific separation, i18n strategy, pruning criteria with a before-and-after compliance check, and a detailed cross-tool support matrix
+  description: Best practices for creating AI instruction files (root and skill level) with universal/project-specific separation, i18n strategy, pruning criteria with a before-and-after compliance check, judging a skill by its effect, and a detailed cross-tool support matrix
 
 # ─────────────────────────────────────────────
 # 工具支援清單 (2026-04-28 更新)
@@ -384,6 +384,31 @@ rules:
       alone. Show its owner the measured result and let the owner decide.
     priority: recommended
 
+  - id: judge-skill-by-effect-not-invocation
+    trigger: deciding whether a skill is worth keeping, or reporting that a skill works
+    instruction: |
+      Invocation count alone is never evidence that a skill works. For a skill that produces
+      findings (a review, a scan, a check), measure per skill: findings per run, findings acted
+      on, and changes merged with an open finding. A finding is acted on when the change it
+      asked for was made or a person recorded a decision not to make it; a finding nobody
+      responded to is not acted on.
+    priority: required
+
+  - id: attribute-each-finding-to-its-skill
+    trigger: a skill produces a finding
+    instruction: |
+      Record which skill produced each finding. Without it the effect measures cannot be
+      computed per skill.
+    priority: required
+
+  - id: retire-skills-by-effect-through-pruning
+    trigger: a skill yields no findings, or its findings are ignored, over a long period
+    instruction: |
+      List the skill as a retirement candidate. How long a period is the adopting project's
+      decision. The skill is not deleted on this measure alone: it goes through the pruning
+      process, which measures before and after the change.
+    priority: recommended
+
 instruction_pruning:
   description: |
     Criteria for what to delete from an AI instruction file, and the requirement that any
@@ -431,6 +456,28 @@ end_state_compliance_check:
       sees: a criterion that needs the check's own output or side effect to exist
     - id: report-claims-unearned-compliance
       sees: a mismatch between the report and a criterion of the final state, recorded as a finding
+
+skill_effect:
+  description: |
+    A skill is judged by what it produced and what happened to it, not by how often it was
+    invoked. The measures apply to skills that produce findings.
+  applies_to: a skill that produces findings (a review, a scan, a check)
+  measures:
+    - id: findings_per_run
+      answers: does the skill find anything when it runs
+    - id: findings_acted_on
+      answers: of the findings it raised, how many were responded to
+      acted_on_when: the change it asked for was made, or a person recorded a decision not to make it
+    - id: changes_merged_with_an_open_finding
+      answers: how often a change was merged while a finding from this skill was still unaddressed
+  invocation_count: never evidence by itself that a skill works
+  attribution: every finding records the skill that produced it
+  retirement_candidate:
+    when:
+      - no findings over a long period
+      - findings ignored over a long period
+    period: decided by the adopting project
+    handled_by: the pruning process, measured before and after
 
 maintenance_checklist:
   - item: Universal sections contain no project-specific paths, commands, or versions

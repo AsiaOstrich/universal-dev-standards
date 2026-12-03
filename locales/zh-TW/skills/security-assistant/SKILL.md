@@ -1,10 +1,10 @@
 ---
 name: security-assistant
 source: ../../../../skills/security-assistant/SKILL.md
-source_version: 1.1.0
-translation_version: 1.2.0
-last_synced: 2026-11-28
-source_hash: d43d13d774e2
+source_version: 1.2.0
+translation_version: 1.3.0
+last_synced: 2026-12-04
+source_hash: 080ce6dfbfb7
 status: current
 scope: universal
 description: |
@@ -48,6 +48,8 @@ SCOPE ──► SCAN ──► VERIFY ──► ANALYZE ──► REPORT
 
 ### 2. Scan — 識別漏洞
 檢查程式碼的 OWASP Top 10 模式、檢查相依套件、檢視配置。
+
+對「根本不該到得了」的程式碼，依 [縮小可達程式碼](../../../../core/security-standards.md#reducing-reachable-code) 的三輪檢查進行。
 
 ### 3. Verify — 驗證：試圖推翻每個發現
 掃描產生的每個候選發現，都交給**沒有參與發現的驗證者**。只由發現者自己裁決的發現，只是被提出，不是被驗證（[verification-evidence](../../../../core/verification-evidence.md) VE-013）。
@@ -152,6 +154,7 @@ EOF
 |------|------|------|
 | 1.0.0 | 2026-03-23 | 初始版本 |
 | 1.1.0 | 2026-11-28 | 新增驗證階段（沒有參與發現的驗證者；確認／待驗證／推翻；只有確認可帶嚴重度）、結構化發現報告與 `uds security check-findings` |
+| 1.2.0 | 2026-12-04 | Scan 階段改為指向安全標準的「縮小可達程式碼」一節（三輪可達性檢查），不複述其內容 |
 
 ## AI 代理行為
 
