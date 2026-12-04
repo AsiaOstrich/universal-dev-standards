@@ -2,7 +2,7 @@
 name: retrospective-assistant
 source: ../../../../skills/retrospective-assistant/SKILL.md
 source_version: 1.0.0
-source_hash: 9c883f05ad7b
+source_hash: 59b45c740d9c
 translation_version: 1.1.0
 last_synced: 2026-08-17
 status: current
@@ -45,6 +45,8 @@ PREPARE ──► GATHER ──► ANALYZE ──► DECIDE ──► TRACK
 ### 階段 5：TRACK（追蹤）
 
 檢視過去的行動項目並追蹤新項目。
+
+若回顧的對象是有項目在等待的流程（越來越長的行動項目清單、看板、審查佇列），就問 [flow-audit](../../core/flow-audit.md) 的七個問題：每一步有沒有啟動者？每個等待的地方有沒有出口步驟與時限？
 
 ## 回顧類型
 

@@ -1,7 +1,7 @@
 # UDS Feature Reference
 
 > Universal Development Standards - Complete Feature Documentation
-> Auto-generated | Last updated: 2026-12-02
+> Auto-generated | Last updated: 2026-12-03
 
 **Language**: English | [繁體中文](../../locales/zh-TW/docs/FEATURE-REFERENCE.md) | [简体中文](../../locales/zh-CN/docs/FEATURE-REFERENCE.md)
 
@@ -14,10 +14,10 @@
 3. [Skills](#skills) (57)
 4. [Agents](#agents) (5)
 5. [Workflows](#workflows) (5)
-6. [Core Standards](#core-standards) (153)
+6. [Core Standards](#core-standards) (154)
 7. [Scripts](#scripts) (70)
 
-**Total Features: 366**
+**Total Features: 367**
 
 ---
 
@@ -518,6 +518,7 @@
 | `feature-flag-standards` | 1.0.0 |  |
 | `feature-manifest-standard` | - |  |
 | `flaky-test-management` | - |  |
+| `flow-audit` | 1.0.0 | A process can fail in two ways that look different and are often checked as if t |
 | `flow-based-testing` | 1.3.2 | This document defines a systematic methodology for testing multi-step processes. |
 | `forward-derivation-standards` | 1.3.0 | This standard defines the principles and workflows for Forward Derivation—automa |
 | `frontend-design-standards` | 1.1.0 | This standard defines a machine-readable frontend design specification format (D |

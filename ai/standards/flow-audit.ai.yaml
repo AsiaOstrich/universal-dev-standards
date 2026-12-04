@@ -1,0 +1,160 @@
+# Flow Audit - AI Optimized
+# Source: core/flow-audit.md
+
+id: flow-audit
+meta:
+  version: "1.0.0"
+  updated: "2026-12-04"
+  source: core/flow-audit.md
+  description: Audit a process for dead steps (nothing starts them) and blocked hold points (items go in and nothing takes them out), with seven questions in two layers
+  related:
+    - deferred-item-exit
+    - verification-evidence
+    - class-level-fix
+
+iron_law: >
+  A process is not complete when every step has a starter. Every place where items wait
+  also needs an exit step, a time limit with someone who acts past it, and counts that
+  show items leaving. Checking only the steps reports a blocked process as complete.
+
+writing_constraint:
+  basis: DEC-049
+  rule: Each requirement says what must be true of a process and its records, never which registry, script, board or schedule keeps it true
+  consequence: This standard ships no gate; FLA-012 governs what counts as evidence when a project builds one
+
+terms:
+  step: An action that moves an item from one place to another, or creates it
+  hold_point: Any place where an item waits between steps (a list, a status or column, a queue, a folder, a set of open drafts)
+  terminal_hold_point: A place where items stay by design; terminal only when declared terminal
+  starter: What makes a step run (a schedule, an event, a session being opened, a person)
+  exit_step: The step that takes items out of a hold point toward their next place
+  time_limit: The longest an item may wait in a hold point (one value, or a due date per item)
+  expiry_handler: Who or what acts on an item past the time limit, and where that item is shown
+  escape_hatch: A route into a hold point taken because a step could not finish, so the item skips that step's criteria
+
+layers:
+  structure: Answerable from the process description and its records, without counting (Q1-Q4)
+  flow: Answerable only by counting items over a period (Q5-Q7)
+
+failure_kinds:
+  dead-step: Nothing starts the step (Q1)
+  blocked-hold: Items wait in a hold point and nothing takes them out in time (Q2-Q7)
+
+questions:
+  - id: Q1
+    layer: structure
+    finds: dead-step
+    demand: "For every step: who or what is its starter, what is its start condition, and what is its start mode (scheduled, event, session opened, person). A step started by a person or by a session being opened also names where its pending items are shown"
+    requirement: [FLA-001, FLA-002]
+    source: "van der Aalst et al. 2011, Definition 5.1, no dead transitions (analogue: the model property is not the operational one)"
+  - id: Q2
+    layer: structure
+    finds: blocked-hold
+    demand: "For every hold point that is not terminal: which step is its exit step, and is that step in the step inventory"
+    requirement: [FLA-003]
+    source: "van der Aalst et al. 2011, Definition 5.1, option to complete (analogue)"
+  - id: Q3
+    layer: structure
+    finds: blocked-hold
+    demand: "For every hold point that is not terminal: what is its time limit, who or what handles an item past the limit, and where is that item shown"
+    requirement: [FLA-004]
+    source: "BPMN 2.0.2 Table 10.90 timer and escalation boundary events; Kanban Guide service level expectation. That every waiting item needs a timer is this standard's requirement, not BPMN's"
+  - id: Q4
+    layer: structure
+    finds: blocked-hold
+    demand: "Is there an escape hatch: every route into a hold point is listed as an entry, including the routes taken when a step could not finish"
+    requirement: [FLA-005]
+    source: "none: derived in the originating project, no external source"
+  - id: Q5
+    layer: flow
+    finds: blocked-hold
+    demand: "For every hold point that can be counted: how many items entered and how many left per period, and does every item that left have a destination (an exit step or a declared terminal)"
+    requirement: [FLA-006, FLA-007]
+    source: "Little 2011 Theorem LL.2 (use only: average wait = L / arrival rate, compared with the time limit); Kanban Guide throughput; soundness proper completion (analogue)"
+  - id: Q6
+    layer: flow
+    finds: blocked-hold
+    demand: "For every hold point that can be counted: how old is the oldest item and how many are past the time limit; an unreadable source is reported as query failed, never as 0"
+    requirement: [FLA-008]
+    source: "Kanban Guide v2025.5, Work Item Age"
+  - id: Q7
+    layer: flow
+    finds: blocked-hold
+    demand: "For every hold point that is not terminal: what is its maximum number of items, and what happens when it is full"
+    requirement: [FLA-009]
+    source: "Kanban Guide v2025.5 (WIP must be controlled); Official Kanban Guide, WIP Limits and Pull"
+
+requirements:
+  FLA-001: { severity: error, rule: "Every step names its starter, start condition and start mode; a missing or 'none' start mode is a dead step" }
+  FLA-002: { severity: error, rule: "A person or session-opened step names a probe that counts its pending items and a place the count is shown; an unreadable source is reported as such, never as 0" }
+  FLA-003: { severity: error, rule: "Every hold point not declared terminal names an exit step that is in the step inventory; terminal only by declaration" }
+  FLA-004: { severity: error, rule: "Every hold point not declared terminal states a time limit and an expiry handler; a limit that is only displayed has no handler" }
+  FLA-005: { severity: warning, rule: "Every entry route into a hold point is listed, including routes taken when a step could not finish; an entry that skips a step's criteria is removed or sent to a hold point of its own that meets FLA-003 and FLA-004" }
+  FLA-006: { severity: warning, rule: "Per period, items entered and items left are reported for every hold point with a readable source; inflow staying above outflow is reported" }
+  FLA-007: { severity: error, rule: "Every item that left names its destination (an exit step or a declared terminal); one without a destination is unaccounted, never an exit; an item that reached an end is not still counted as pending" }
+  FLA-008: { severity: error, rule: "Count, age of the oldest item and number past the limit are reported; an unreadable source is 'query failed', a state of its own, never 0" }
+  FLA-009: { severity: warning, rule: "Every hold point not declared terminal states a maximum number of items and what happens when it is full; no maximum is reported" }
+  FLA-010: { severity: error, rule: "The inventory of steps and hold points matches the process description in both directions" }
+  FLA-011: { severity: error, rule: "An audit report states which questions it answered; the process is not reported complete unless all seven were answered; layer 1 only is 'structure checked, flow not measured'" }
+  FLA-012: { severity: error, rule: "A check offered as evidence has been observed to fail against a violating sample (same rule as deferred-item-exit DEX-004)" }
+  FLA-013: { severity: warning, rule: "Every threshold (time limit, maximum, period length) carries its provenance or is marked uncalibrated" }
+  FLA-014: { severity: warning, rule: "An audit report names the most recent real item followed through the process from entry to end, and the date; a report with none says so" }
+
+calibration:
+  scope: One process in one project, for two weeks
+  machine_checked_in_trial: [Q1, Q2, Q3, Q6]
+  q3_note: "Limit and probe checked; no inventory field names an expiry handler"
+  severity_rule: "Requirements on questions not machine-checked in the trial (FLA-005, FLA-006, FLA-009) are warnings"
+  partly: { Q5: "Items that left without a destination were checked for one hold point; per-period inflow and outflow were not measured" }
+  not_machine_checked: { Q4: "A written rule for one hold point", Q7: "A written maximum of 20 for one hold point" }
+  example_thresholds: "21 days, 14 days, a maximum of 20: the values that project chose, not values this standard recommends"
+
+sources:
+  - key: aalst-2011
+    cite: "van der Aalst, van Hee, ter Hofstede, Sidorova, Verbeek, Voorhoeve, Wynn. Soundness of workflow nets: classification, decidability, and analysis. Formal Aspects of Computing 23(3):333-363, 2011. doi:10.1007/s00165-010-0161-4. Section 5, Definition 5.1"
+    read_original: true
+    note: Authors' accepted manuscript
+  - key: aalst-1997
+    cite: "van der Aalst. Verification of Workflow Nets. Application and Theory of Petri Nets 1997, LNCS 1248, pp. 407-426"
+    read_original: false
+    note: Cited through aalst-2011
+  - key: aalst-1998
+    cite: "van der Aalst. The Application of Petri Nets to Workflow Management. Journal of Circuits, Systems and Computers 8(1):21-66, 1998"
+    read_original: false
+    note: Cited through aalst-2011
+  - key: bpmn-2.0.2
+    cite: "OMG. Business Process Model and Notation (BPMN) Version 2.0.2, formal/2013-12-09. Section 10.5.4 Table 10.90 (pp. 253-254); Section 10.5.1 (p. 234)"
+    read_original: true
+    note: Version 2.0 (formal/2011-01-03) not read
+  - key: little-1961
+    cite: "Little. A Proof for the Queuing Formula: L = lambda W. Operations Research 9(3):383-387, 1961. doi:10.1287/opre.9.3.383"
+    read_original: false
+    note: Copy found was a scanned image without text; cited through little-2011
+  - key: little-2011
+    cite: "Little. Little's Law as Viewed on Its 50th Anniversary. Operations Research 59(3):536-549, 2011. doi:10.1287/opre.1110.0940. Theorems LL.1 and LL.2, pp. 537-538"
+    read_original: true
+    note: "In LL.2, lambda includes items already in the system at 0, and W counts only time inside [0, T]"
+  - key: kanban-guide-2025
+    cite: "Coleman, Vacanti et al. The Kanban Guide v2025.5, kanbanguides.org (CC BY 4.0). Sections: Defining and Visualizing the Workflow; Actively Managing Items in a Workflow; Flow Metrics"
+    read_original: true
+  - key: official-kanban-guide
+    cite: "Kanban University. The Official Kanban Guide, A4 edition, Mauvius Group Inc. 2022. WIP Limits and Pull, p. 12"
+    read_original: true
+  - key: anderson-2010
+    cite: "Anderson. Kanban: Successful Evolutionary Change for Your Technology Business. Blue Hole Press, 2010"
+    read_original: false
+    note: Cited through official-kanban-guide. Work Item Age is the Kanban Guide's term, not attributed to this book
+
+prohibited_behaviors:
+  - id: steps-only-audit
+    description: Do NOT report a process complete after checking only that every step has a starter
+    correct_action: Answer all seven questions, or report "structure checked, flow not measured"
+  - id: displayed-limit-as-handler
+    description: Do NOT treat a time limit shown in a status view as an expiry handler
+    correct_action: Name the step or person that acts on an item past the limit
+  - id: zero-for-unreadable
+    description: Do NOT print 0 for a hold point whose source could not be read
+    correct_action: Report "query failed" as a state of its own
+  - id: exit-by-deletion
+    description: Do NOT count an item crossed out or deleted without a destination as having left through an exit
+    correct_action: Count it as unaccounted

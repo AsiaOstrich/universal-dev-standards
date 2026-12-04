@@ -3,7 +3,7 @@
   "version": "6.16.1",
   "last_updated": "2026-11-23",
   "stats": {
-    "core_standards": 153,
+    "core_standards": 154,
     "skills": 57,
     "slash_commands": 51,
     "cli_commands": 25
@@ -771,6 +771,11 @@
     },
     {
       "id": "open-work-tracking",
+      "category": "uncategorized",
+      "level": 3
+    },
+    {
+      "id": "flow-audit",
       "category": "uncategorized",
       "level": 3
     }

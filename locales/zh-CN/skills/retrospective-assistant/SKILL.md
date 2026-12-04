@@ -1,7 +1,7 @@
 ---
 source: ../../../../skills/retrospective-assistant/SKILL.md
 source_version: 1.0.0
-source_hash: 3efae30b9297
+source_hash: 59b45c740d9c
 translation_version: 1.1.0
 last_synced: 2026-08-17
 status: current
@@ -44,6 +44,8 @@ PREPARE ──► GATHER ──► ANALYZE ──► DECIDE ──► TRACK
 ### 阶段 5：TRACK（追踪）
 
 回顾过去的行动项目并追踪新项目。
+
+若回顾的对象是有项目在等待的流程（越来越长的行动项目清单、看板、审查队列），就问 [flow-audit](../../core/flow-audit.md) 的七个问题：每一步有没有启动者？每个等待的地方有没有出口步骤与时限？
 
 ## 回顾类型
 

@@ -67,7 +67,7 @@ npx universal-dev-standards init
 <!-- UDS_STATS_TABLE_START -->
 | Category | Count | Description |
 |----------|-------|-------------|
-| **Core Standards** | 153 | Universal development guidelines |
+| **Core Standards** | 154 | Universal development guidelines |
 | **AI Skills** | 57 | Interactive skills |
 | **Slash Commands** | 51 | Quick actions |
 | **CLI Commands** | 25 | Project setup & maintenance |
