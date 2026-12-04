@@ -71,16 +71,34 @@ export function checkBilingualSubject(subject) {
   if (OTHER_CJK_RE.test(text) && !HANZI_RE.test(text)) {
     return { ok: false, reason: 'subject contains non-target-language (kana/hangul) characters with no Chinese' };
   }
+  // The split is the LAST ". " before the first Hanzi, not the first Hanzi
+  // itself: the Chinese segment often opens with an English term the user
+  // keeps untranslated ("... together. vitest 一起升級"), and version numbers
+  // like 5.1.2 contain "." without a following space.
   const firstCjkIdx = text.search(HANZI_RE);
-  const enPart = text.slice(0, firstCjkIdx);
-  const zhPart = text.slice(firstCjkIdx);
-  if (!/\.[ \t]+$/.test(enPart)) {
+  const beforeCjk = text.slice(0, firstCjkIdx);
+  const separators = [...beforeCjk.matchAll(/\.[ \t]+/g)];
+  const last = separators.at(-1);
+  if (!last || !beforeCjk.slice(0, last.index).trim()) {
     return { ok: false, reason: 'bilingual subject must separate the English and Chinese segments with ". " (e.g. "Add login form. 新增登入表單.")' };
   }
+  const zhPart = text.slice(last.index + last[0].length);
   if (!zhPart.trim()) {
     return { ok: false, reason: 'bilingual subject is missing its Chinese segment' };
   }
   return { ok: true };
+}
+
+/**
+ * subject-full-stop, except for bilingual subjects: the bilingual standard
+ * (ai/options/commit-message/bilingual.ai.yaml, `format` and good_example)
+ * ends the Chinese segment with a half-width ".", which the stock
+ * subject-full-stop rule rejected. English-only subjects keep the stock rule.
+ */
+export function checkSubjectFullStop(subject) {
+  const text = subject ?? '';
+  if (isBilingualSubject(text) || !text.endsWith('.')) return { ok: true };
+  return { ok: false, reason: 'subject may not end with full stop' };
 }
 
 /**

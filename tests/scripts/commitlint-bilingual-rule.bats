@@ -95,3 +95,38 @@ Implement Google OAuth2 authentication flow for user login.
   [ "$status" -eq 1 ]
   [[ "$output" == *"header-max-length"* ]] || false
 }
+
+# The Chinese segment often starts with an English technical term (the
+# user keeps terms like Docker/vitest untranslated). Splitting at the first
+# Hanzi put that term into the English segment, so "... together. vitest
+# 一起升級" was rejected as missing the ". " separator. The split must be
+# the last ". " before the first Hanzi.
+@test "Chinese segment starting with an English term passes" {
+  run_commitlint 'chore(deps): Bump vitest together. vitest 一起升級。'
+  [ "$status" -eq 0 ]
+}
+
+@test "version numbers in both segments do not break the split" {
+  run_commitlint 'chore(deps): Bump vitest to 5.1.2. vitest 升到 5.1.2。'
+  [ "$status" -eq 0 ]
+}
+
+@test "English term before Chinese with no '. ' separator is still rejected" {
+  run_commitlint 'chore(deps): Bump vitest together vitest 一起升級'
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"bilingual-subject-format"* ]] || false
+}
+
+# The bilingual standard (ai/options/commit-message/bilingual.ai.yaml,
+# format and good_example) ends the Chinese segment with a half-width ".".
+# subject-full-stop rejected exactly that format.
+@test "bilingual subject ending with a half-width period (the standard's own good_example) passes" {
+  run_commitlint 'feat(auth): Add login form. 新增登入表單.'
+  [ "$status" -eq 0 ]
+}
+
+@test "English-only subject ending with a period is still rejected" {
+  run_commitlint 'chore(deps): bump foo from 1 to 2.'
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"subject-full-stop"* ]] || false
+}

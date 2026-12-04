@@ -1,4 +1,4 @@
-import { checkBilingualSubject, checkBilingualBody, isBilingualSubject } from './scripts/commitlint-bilingual-rule.mjs';
+import { checkBilingualSubject, checkBilingualBody, isBilingualSubject, checkSubjectFullStop } from './scripts/commitlint-bilingual-rule.mjs';
 
 // XSPEC-324 R2: self-adoption (dogfood) of the bilingual commit format
 // defined in ai/standards/options/bilingual.ai.yaml. Exempt when the
@@ -7,6 +7,10 @@ const bilingualPlugin = {
   rules: {
     'bilingual-subject-format': (parsed) => {
       const { ok, reason } = checkBilingualSubject(parsed.subject);
+      return [ok, reason];
+    },
+    'subject-full-stop-unless-bilingual': (parsed) => {
+      const { ok, reason } = checkSubjectFullStop(parsed.subject);
       return [ok, reason];
     },
     'bilingual-body-language-split': (parsed) => {
@@ -38,7 +42,10 @@ export default {
       ]
     ],
     'subject-case': [0], // Project standards are flexible on case
-    'subject-full-stop': [2, 'never', '.'],
+    // Stock subject-full-stop rejected the bilingual standard's own format
+    // ("... 新增登入表單."); the plugin rule keeps it for English-only subjects.
+    'subject-full-stop': [0],
+    'subject-full-stop-unless-bilingual': [2, 'always'],
     'type-case': [2, 'always', 'lower-case'],
     'scope-case': [2, 'always', 'lower-case'],
     'bilingual-subject-format': [2, 'always'],
