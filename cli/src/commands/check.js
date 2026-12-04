@@ -2112,7 +2112,7 @@ async function checkCliVersion(bundledVersion) {
 
   try {
     const result = await checkForUpdates(bundledVersion, {
-      includeBeta: bundledVersion.includes('-')
+      checkBeta: bundledVersion.includes('-') // wire:check-beta-cli-checks-beta (was includeBeta, an option checkForUpdates never read)
     });
     spinner.stop();
 

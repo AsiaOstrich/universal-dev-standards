@@ -150,3 +150,32 @@ it('uds check reports no "behind" line when the project is at the update target 
   expect(text).not.toMatch(/Skills v\d+\.\d+\.\d+ →/);
   expect(text).not.toMatch(/New CLI available/);
 });
+
+// A beta CLI must look for a newer beta, not only a newer stable. `checkCliVersion` passed `includeBeta`, an option
+// `checkForUpdates` does not read (it reads `checkBeta`), so a beta CLI was only ever compared with npm `latest` and
+// never told about a newer beta. The staged twin below ships a beta version so the real `uds check` takes that path.
+const BETA = '6.99.0-beta.1';
+const NEWER_BETA = '6.99.0-beta.2';
+// The staged copy holds cli/src but not the registry file, so the twin overrides the one function that reads its version.
+const betaRegistrySource = () => {
+  const src = readFileSync(join(REAL_CLI_DIR, 'src', 'utils', 'registry.js'), 'utf8');
+  const from = 'export function getRepositoryInfo() {\n  const registry = loadRegistry();\n  return registry.repositories;\n}';
+  if (!src.includes(from)) throw new Error('fixture: getRepositoryInfo changed shape; update the beta twin');
+  return src.replace(from, `export function getRepositoryInfo() {\n  const r = loadRegistry().repositories;\n  return { ...r, standards: { ...r.standards, version: '${BETA}' }, skills: { ...r.skills, version: '${BETA}' } };\n}`);
+};
+let hb = null;
+const betaHarness = () => (hb ??= createHarness('check-target-299-beta', { overrides: { 'src/utils/registry.js': betaRegistrySource() } }));
+afterAll(() => hb?.cleanup());
+
+it('a beta uds check names a newer beta on npm as a new CLI (UDS #299)', async () => {
+  const b = betaHarness();
+  const dir = await b.newProject();
+  const run = await b.runCli(['check', '--no-interactive'], dir, {
+    env: { UDS_NO_UPDATE_CHECK: '0', UDS_TEST_NPM_TAGS: JSON.stringify({ latest: '6.16.1', beta: NEWER_BETA }) },
+    preloads: [fakeNpm()],
+  });
+  const text = out(run);
+  expect(run.code, text).toBe(0);
+  expect(text, 'the staged twin does not run as a beta: the test would prove nothing').toContain(`this uds ships it): ${BETA}`);
+  expect(text).toMatch(new RegExp(`New CLI available: ${NEWER_BETA.replace(/\./g, '\\.')}`));
+});
