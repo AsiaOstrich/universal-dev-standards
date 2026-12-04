@@ -47,7 +47,7 @@ status: current
 
 ### 修复
 
-- **`uds check` 把标准与 Skills／Commands 都和同一个目标版本比较，也就是 `uds update` 会装的版本；npm 上有更新的 CLI 时另起一行提示（UDS #299）。** 原本标准跟 npm `latest` 比、Skills 跟执行中的 CLI 比，运行 beta CLI 时同一份报告会出现两个不同的目标版本。npm 上有更新的 CLI 现在是独立一行「有新版 CLI：X（当前是 Y）」，不再混进「标准落后」；这取代 XSPEC-342 R1 的标准那一半。beta CLI 现在也会检查更新的 beta：原本传给更新检查的选项名称写错，所以只看得到 `latest`。
+- **`uds check` 把标准与 Skills／Commands 都和同一个目标版本比较，也就是 `uds update` 会装的版本；npm 上有更新的 CLI 时另起一行提示（UDS #299）。** 原本标准跟 npm `latest` 比、Skills 跟执行中的 CLI 比，运行 beta CLI 时同一份报告会出现两个不同的目标版本。npm 上有更新的 CLI 现在是独立一行「有新版 CLI：X（这个 CLI 是 Y）」，不再混进「标准落后」；这取代 XSPEC-342 R1 的标准那一半。beta CLI 现在也会检查更新的 beta：原本传给更新检查的选项名称写错，所以只看得到 `latest`。
 
 ## [6.16.1] - 2026-11-23
 

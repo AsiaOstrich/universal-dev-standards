@@ -39,7 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- **`uds check` compares the standards and the Skills/Commands with one target, the version `uds update` would install, and reports a newer CLI on npm on its own line (UDS #299).** The standards were compared with npm `latest` and the Skills with the running CLI, so a beta CLI printed two different target versions in one report. A newer CLI on npm is now one line, `New CLI available: X (this uds is Y)`, instead of being folded into "your standards are behind"; this replaces the standards half of XSPEC-342 R1. A beta CLI now also looks for a newer beta: it passed an option name the update check never read, so it only ever saw `latest`.
+- **`uds check` compares the standards and the Skills/Commands with one target, the version `uds update` would install, and reports a newer CLI on npm on its own line (UDS #299).** The standards were compared with npm `latest` and the Skills with the running CLI, so a beta CLI printed two different target versions in one report. A newer CLI on npm is now one line, `New CLI available: X (this CLI is Y)`, instead of being folded into "your standards are behind"; this replaces the standards half of XSPEC-342 R1. A beta CLI now also looks for a newer beta: it passed an option name the update check never read, so it only ever saw `latest`.
 
 ## [6.16.1] - 2026-11-23
 

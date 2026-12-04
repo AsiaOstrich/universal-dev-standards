@@ -14535,6 +14535,70 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "check-one-target-init",
+      "workspace": "check-one-target",
+      "title": "uds init sets up a project for the one-update-target check",
+      "titleZh": "uds init 建立專案，供單一更新目標的檢查使用",
+      "smoke": true,
+      "changelog": [],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--mode",
+        "skills",
+        "--format",
+        "ai"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ],
+        "files": [
+          {
+            "path": ".standards/manifest.json",
+            "contains": [
+              "\"upstream\""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "check-one-target-names-it",
+      "workspace": "check-one-target",
+      "title": "uds check on a project at an older release names the update target, the version uds update installs, and compares the standards with it",
+      "titleZh": "專案停在較舊版本時，uds check 印出更新目標（uds update 會裝的版本），並拿標準跟它比",
+      "smoke": true,
+      "changelog": [
+        "uds check compares the standards and the Skills/Commands with one target"
+      ],
+      "prepare": [
+        {
+          "setManifest": {
+            "upstream.version": "6.0.0"
+          }
+        }
+      ],
+      "uds": [
+        "check",
+        "--offline"
+      ],
+      "expect": {
+        "contains": [
+          "Update target (what `uds update` installs; this CLI ships it): ",
+          "Your installed standards are behind the update target: 6.0.0 → "
+        ],
+        "notContains": [
+          "behind the latest release",
+          "Update in two steps"
+        ]
+      }
     }
   ]
 }

@@ -107,7 +107,7 @@ it('uds check names one target for the standards and the Skills when npm latest 
   expect(skills.target, skills.line).toBe(CLI_VERSION);
 
   // The report says which version that is, and it is not the npm one.
-  expect(text).toContain(`this uds ships it): ${CLI_VERSION}`);
+  expect(text).toContain(`this CLI ships it): ${CLI_VERSION}`);
   expect(text).not.toContain('6.14.1');
   expect(text).not.toMatch(/New CLI available/);
 });
@@ -119,7 +119,7 @@ it('uds check prints a separate one-line notice when npm latest is newer than th
 
   const notice = lines.filter((l) => /New CLI available/.test(l));
   expect(notice, text).toHaveLength(1);
-  expect(notice[0]).toContain(`99.0.0 (this uds is ${CLI_VERSION})`);
+  expect(notice[0]).toContain(`99.0.0 (this CLI is ${CLI_VERSION})`);
 
   // Not mixed into the standards judgement: the standards line still points at this uds, not at 99.0.0.
   const standards = targetOnLine(lines, /standards are behind/);
@@ -145,7 +145,7 @@ it('uds check reports no "behind" line when the project is at the update target 
   const dir = await projectAt(CLI_VERSION);
   const { run, text } = await check(dir, { latest: CLI_VERSION });
   expect(run.code, text).toBe(0);
-  expect(text).toContain(`this uds ships it): ${CLI_VERSION}`);
+  expect(text).toContain(`this CLI ships it): ${CLI_VERSION}`);
   expect(text).not.toMatch(/standards are behind/);
   expect(text).not.toMatch(/Skills v\d+\.\d+\.\d+ →/);
   expect(text).not.toMatch(/New CLI available/);
@@ -176,6 +176,6 @@ it('a beta uds check names a newer beta on npm as a new CLI (UDS #299)', async (
   });
   const text = out(run);
   expect(run.code, text).toBe(0);
-  expect(text, 'the staged twin does not run as a beta: the test would prove nothing').toContain(`this uds ships it): ${BETA}`);
+  expect(text, 'the staged twin does not run as a beta: the test would prove nothing').toContain(`this CLI ships it): ${BETA}`);
   expect(text).toMatch(new RegExp(`New CLI available: ${NEWER_BETA.replace(/\./g, '\\.')}`));
 });

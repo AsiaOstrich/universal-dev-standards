@@ -877,7 +877,7 @@ export const messages = {
         adoptionStatus: 'Adoption Status:',
         installed: 'Installed',
         // Update info
-        updateTarget: 'Update target (what `uds update` installs; this uds ships it): {target}',
+        updateTarget: 'Update target (what `uds update` installs; this CLI ships it): {target}',
         updateAvailable: '⚠ Your installed standards are behind the update target: {current} → {latest}',
         runUpdate: 'Run `uds update` to bring standards, Skills and Commands to {target}',
         // File integrity
@@ -1046,7 +1046,7 @@ export const messages = {
         checkingCliUpdates: 'Checking for CLI updates...',
         couldNotCheckUpdates: 'ℹ Could not check for CLI updates (offline mode)',
         cliUpdateAvailable: 'CLI Update Available:',
-        newCliAvailable: 'ℹ New CLI available: {latest} (this uds is {current}). Separate from the standards above; upgrading it moves the update target.',
+        newCliAvailable: 'ℹ New CLI available: {latest} (this CLI is {current}). Separate from the standards above; upgrading it moves the update target.',
         currentCli: 'Current CLI',
         latestOnNpm: 'Latest on npm',
         latestStable: 'Latest stable',
