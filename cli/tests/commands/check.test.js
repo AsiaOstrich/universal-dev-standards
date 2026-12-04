@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { mkdirSync, writeFileSync, rmSync, existsSync } from 'fs';
+import { mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
@@ -192,12 +192,14 @@ describe('Check Command', () => {
       expect(output).toContain('1 unchanged');
     });
 
-    // XSPEC-342 R1: 標準落後須比對 npm 最新（非 CLI bundled），訊息方向正確 + 兩步驟修復
-    it('XSPEC-342 R1: reports STANDARDS behind vs npm latest, forward direction, two-step fix', async () => {
+    // UDS #299 (supersedes the npm-latest half of XSPEC-342 R1): standards are compared with the version `uds update`
+    // installs - the one this uds ships - so a report has one target. The forward direction of XSPEC-342 R1 is kept.
+    it('UDS #299: reports STANDARDS behind the version this uds ships, forward direction, one-step fix', async () => {
+      const shipped = JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf8')).version; // independent of the code under test
       const { checkForUpdates } = await import('../../src/utils/npm-registry.js');
       vi.mocked(checkForUpdates).mockResolvedValue({
-        available: true, offline: false,
-        currentVersion: '5.0.0', latestVersion: '6.1.0', latestStable: '6.1.0'
+        available: false, offline: false,
+        currentVersion: shipped, latestVersion: '5.0.1', latestStable: '5.0.1'
       });
 
       mkdirSync(join(TEST_DIR, '.standards'), { recursive: true });
@@ -209,15 +211,14 @@ describe('Check Command', () => {
       await checkCommand({ noInteractive: true });
 
       const output = consoleLogs.join('\n');
-      // 方向正確：已裝 5.0.0 → npm 最新 6.1.0（舊 bug 會吐倒退的「→ 5.12.1」，比 CLI bundled）
-      expect(output).toContain('5.0.0 → 6.1.0');
-      // 兩步驟修復，不是只講 uds update（只講第一步等於把人送進兩段式發現）
-      expect(output).toContain('npm update -g');
+      expect(output).toContain(`5.0.0 → ${shipped}`);
+      expect(output).not.toContain('5.0.0 → 5.0.1'); // npm latest is not the target
       expect(output).toContain('uds update');
     });
 
-    // XSPEC-342 R1: 離線時靜默略過版本比對，不報錯
-    it('XSPEC-342 R1: --offline silently skips the standards version comparison', async () => {
+    // UDS #299: the comparison is local (nothing to ask npm), so --offline no longer hides it.
+    it('UDS #299: --offline still compares the standards with the version this uds ships', async () => {
+      const shipped = JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf8')).version; // independent of the code under test
       mkdirSync(join(TEST_DIR, '.standards'), { recursive: true });
       const manifest = createValidManifest({
         upstream: { repo: 'x', version: '5.0.0', installed: '2024-01-01' }
@@ -227,7 +228,7 @@ describe('Check Command', () => {
       await checkCommand({ noInteractive: true, offline: true });
 
       const output = consoleLogs.join('\n');
-      expect(output).not.toContain('5.0.0 → ');
+      expect(output).toContain(`5.0.0 → ${shipped}`);
     });
 
     // XSPEC-342 R4: 安靜通過——不逐檔列印未變更（實測佔輸出 ~70%），但 summary 計數保留

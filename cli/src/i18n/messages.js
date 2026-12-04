@@ -877,8 +877,9 @@ export const messages = {
         adoptionStatus: 'Adoption Status:',
         installed: 'Installed',
         // Update info
-        updateAvailable: '⚠ Your installed standards are behind the latest release: {current} → {latest}',
-        runUpdate: 'Update in two steps —  (1) npm update -g universal-dev-standards   (2) uds update',
+        updateTarget: 'Update target (what `uds update` installs; this uds ships it): {target}',
+        updateAvailable: '⚠ Your installed standards are behind the update target: {current} → {latest}',
+        runUpdate: 'Run `uds update` to bring standards, Skills and Commands to {target}',
         // File integrity
         fileIntegrity: 'File Integrity:',
         hashNotAvailable: 'ℹ Hash information not available (legacy manifest).',
@@ -1045,6 +1046,7 @@ export const messages = {
         checkingCliUpdates: 'Checking for CLI updates...',
         couldNotCheckUpdates: 'ℹ Could not check for CLI updates (offline mode)',
         cliUpdateAvailable: 'CLI Update Available:',
+        newCliAvailable: 'ℹ New CLI available: {latest} (this uds is {current}). Separate from the standards above; upgrading it moves the update target.',
         currentCli: 'Current CLI',
         latestOnNpm: 'Latest on npm',
         latestStable: 'Latest stable',
@@ -2399,8 +2401,9 @@ export const messages = {
         adoptionStatus: '採用狀態：',
         installed: '已安裝',
         // Update info
-        updateAvailable: '⚠ 你安裝的標準落後最新版：{current} → {latest}',
-        runUpdate: '兩步驟更新 —（1）npm update -g universal-dev-standards （2）uds update',
+        updateTarget: '更新目標版本（`uds update` 會裝的版本；由這個 uds 內附）：{target}',
+        updateAvailable: '⚠ 你安裝的標準落後更新目標版本：{current} → {latest}',
+        runUpdate: '執行 `uds update`，把標準、Skills 與 Commands 更新到 {target}',
         // File integrity
         fileIntegrity: '檔案完整性：',
         hashNotAvailable: 'ℹ 無法取得 hash 資訊（舊版 manifest）。',
@@ -2567,6 +2570,7 @@ export const messages = {
         checkingCliUpdates: '正在檢查 CLI 更新...',
         couldNotCheckUpdates: 'ℹ 無法檢查 CLI 更新（離線模式）',
         cliUpdateAvailable: 'CLI 有可用更新：',
+        newCliAvailable: 'ℹ 有新版 CLI：{latest}（這個 uds 是 {current}）。與上面的標準版本是兩件事；升級 CLI 會讓更新目標版本跟著改變。',
         currentCli: '目前 CLI',
         latestOnNpm: 'npm 最新版本',
         latestStable: '最新穩定版',
@@ -3942,8 +3946,9 @@ export const messages = {
         adoptionStatus: '采用状态：',
         installed: '已安装',
         // Update info
-        updateAvailable: '⚠ 你安装的标准落后最新版：{current} → {latest}',
-        runUpdate: '两步更新 —（1）npm update -g universal-dev-standards （2）uds update',
+        updateTarget: '更新目标版本（`uds update` 会装的版本；由这个 uds 内置）：{target}',
+        updateAvailable: '⚠ 你安装的标准落后更新目标版本：{current} → {latest}',
+        runUpdate: '执行 `uds update`，把标准、Skills 与 Commands 更新到 {target}',
         // File integrity
         fileIntegrity: '文件完整性：',
         hashNotAvailable: 'ℹ 哈希信息不可用（旧版 manifest）。',
@@ -4110,6 +4115,7 @@ export const messages = {
         checkingCliUpdates: '检查 CLI 更新...',
         couldNotCheckUpdates: 'ℹ 无法检查 CLI 更新（离线模式）',
         cliUpdateAvailable: 'CLI 更新可用：',
+        newCliAvailable: 'ℹ 有新版 CLI：{latest}（这个 uds 是 {current}）。与上面的标准版本是两件事；升级 CLI 会让更新目标版本跟着改变。',
         currentCli: '当前 CLI',
         latestOnNpm: 'npm 最新版本',
         latestStable: '最新稳定版',
