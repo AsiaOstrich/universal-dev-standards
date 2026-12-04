@@ -296,26 +296,41 @@ function initializeCheckContext(projectPath) {
 /**
  * Display standards adoption status and update information
  */
-function displayAdoptionStatus(manifest, msg, common, repoInfo, standardsUpdate) {
+function displayAdoptionStatus(manifest, msg, common, repoInfo) {
   console.log(chalk.green(msg.standardsInitialized));
   console.log();
   console.log(chalk.cyan(msg.adoptionStatus));
   console.log(chalk.gray(`  ${msg.installed}: ${manifest.upstream.installed}`));
   console.log(chalk.gray(`  ${common.version}: ${manifest.upstream.version}`));
+
+  // dev-platform / UDS #299: one report, ONE target version. `uds update` installs the standards and the Skills/Commands
+  // this uds ships (`repoInfo.standards.version` / `repoInfo.skills.version`, both from the bundled registry), never the
+  // npm `latest`. The standards line used to be compared with npm `latest` and the Skills/Commands lines with this uds, so
+  // a beta uds printed two different targets and said nothing about which one `--apply` brings. Both now use `target`,
+  // it is printed here, and a newer CLI on npm is a separate line (checkCliVersion). The comparison is local: it also
+  // works offline.
+  const target = updateTargetVersion(repoInfo); // wire:check-standards-vs-update-target
+  console.log(chalk.gray(`  ${msg.updateTarget.replace('{target}', target)}`));
   console.log();
 
-  // XSPEC-342 R1：判斷「已裝標準」是否落後 **npm 最新版**，而非 CLI 自己 bundled 的副本。
-  //   舊 bug：拿 manifest.upstream.version 比 repoInfo.standards.version（＝跑這支 CLI 帶的
-  //   標準副本）。CLI 一舊，bundled < npm 最新，就會吐出「6.1.0 → 5.12.1」這種倒退訊息，
-  //   且永遠說不出「你的標準過期了」。standardsUpdate = checkForUpdates(已裝標準版本)：
-  //   available ＝ 已裝 < npm 最新。離線時為 null → 靜默略過（不誤用 bundled 版本比對）。
-  if (standardsUpdate && !standardsUpdate.offline && standardsUpdate.available) {
+  // Installed newer than the target is not "behind": the uds is the old one (olderCliNotice, #308 says so).
+  const installed = manifest.upstream.version;
+  if (installed !== target && !isNewerThan(installed, target)) {
     console.log(chalk.yellow(msg.updateAvailable
-      .replace('{current}', manifest.upstream.version)
-      .replace('{latest}', standardsUpdate.latestVersion)));
-    console.log(chalk.gray(`  ${msg.runUpdate}`));
+      .replace('{current}', installed)
+      .replace('{latest}', target)));
+    console.log(chalk.gray(`  ${msg.runUpdate.replace('{target}', target)}`));
     console.log();
   }
+}
+
+/**
+ * The one version `uds update` brings a project to, and so the one version `uds check` compares against: what this uds ships.
+ * @param {Object} repoInfo - getRepositoryInfo()
+ * @returns {string}
+ */
+function updateTargetVersion(repoInfo) {
+  return repoInfo.standards.version;
 }
 
 /**
@@ -440,20 +455,12 @@ export async function checkCommand(options = {}) {
   console.log(chalk.bold(msg.title));
   console.log(chalk.gray('─'.repeat(50)));
 
-  // XSPEC-342 R1：先問 npm 最新，判斷「已裝標準」是否落後（離線則跳過，不誤用 CLI bundled 版本）。
-  // fetchLatestVersion 有 60s 模組級快取，故此處與下方 checkCliVersion 共兩次呼叫只打一次網路。
-  let standardsUpdate = null;
   // XSPEC-482 R14e: UDS_NO_UPDATE_CHECK=1 is the documented switch for "do not ask the npm registry"; `check` asked
   // anyway (and wrote ~/.uds/update-check.json) unless --offline was also given. The variable now counts as --offline here.
   const offline = options.offline || process.env.UDS_NO_UPDATE_CHECK === '1'; // wire:check-honours-no-update-check
-  if (!offline) {
-    standardsUpdate = await checkForUpdates(manifest.upstream.version, {
-      checkBeta: manifest.upstream.version.includes('-')
-    });
-  }
 
   // Display adoption info
-  displayAdoptionStatus(manifest, msg, common, repoInfo, standardsUpdate);
+  displayAdoptionStatus(manifest, msg, common, repoInfo);
 
   // dev-platform #308: this uds is OLDER than the project. Say so, and never suggest `--apply` (it would refuse); the exit code
   // is not touched, so the pre-commit hook that runs `uds check --ci` warns and does not block the commit.
@@ -526,7 +533,7 @@ export async function checkCommand(options = {}) {
   // being behind the latest UDS release — that was only ever computed by
   // `uds update --plan --skills`/`--commands`. A plain `uds check` gave no
   // signal at all that `uds update --skills` had anything to do.
-  checkSkillsCommandsVersionStaleness(manifest, projectPath, msg);
+  checkSkillsCommandsVersionStaleness(manifest, projectPath, msg, updateTargetVersion(getRepositoryInfo())); // wire:check-skills-vs-update-target
 
   // Check Integration blocks integrity if integrationBlockHashes exist
   // XSPEC-418 R1: the return value used to be discarded, so a removed/modified
@@ -2105,7 +2112,7 @@ async function checkCliVersion(bundledVersion) {
 
   try {
     const result = await checkForUpdates(bundledVersion, {
-      includeBeta: bundledVersion.includes('-')
+      checkBeta: bundledVersion.includes('-') // wire:check-beta-cli-checks-beta (was includeBeta, an option checkForUpdates never read)
     });
     spinner.stop();
 
@@ -2125,13 +2132,10 @@ async function checkCliVersion(bundledVersion) {
     }
 
     if (result.available) {
-      console.log(chalk.cyan(msg.cliUpdateAvailable));
-      console.log(chalk.gray(`  ${msg.currentCli}: ${result.currentVersion}`));
-      console.log(chalk.gray(`  ${msg.latestOnNpm}: ${result.latestVersion}`));
-      if (result.isCurrentBeta && result.latestStable) {
-        console.log(chalk.gray(`  ${msg.latestStable}: ${result.latestStable}`));
-      }
-      console.log(chalk.yellow(`  ${msg.runNpmUpdate}`));
+      // One line, apart from the standards/Skills lines: a newer CLI on npm is not "the standards are behind" (UDS #299).
+      const newCliLine = msg.newCliAvailable.replace('{latest}', result.latestVersion).replace('{current}', result.currentVersion);
+      console.log(chalk.cyan(newCliLine)); // wire:check-new-cli-line
+      console.log(chalk.gray(`  ${msg.runNpmUpdate}`));
       console.log();
     }
   } catch {
@@ -2166,10 +2170,9 @@ async function checkCliVersion(bundledVersion) {
  * @param {string} projectPath
  * @param {Object} msg - Localized messages (unused today; kept for symmetry
  *   with the other Enhanced Integrity Check functions, which all take one)
+ * @param {string} latestVersion - The update target (updateTargetVersion): the same version the standards line is compared with
  */
-function checkSkillsCommandsVersionStaleness(manifest, projectPath, msg) { // eslint-disable-line no-unused-vars
-  const repoInfo = getRepositoryInfo();
-  const latestVersion = repoInfo.skills.version;
+function checkSkillsCommandsVersionStaleness(manifest, projectPath, msg, latestVersion) {
   const stale = [];
   // Newer than what this uds ships: not "stale", and `--apply` is not the answer (dev-platform #308) - the uds is the old one.
   const behind = [];
