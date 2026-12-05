@@ -75,8 +75,8 @@ requirements:
     rule: >
       Every critical user journey (a T-NNN group of a TESTPLAN, see
       core/user-journey-testing.md) MUST have a record of one actual execution
-      against the release candidate that passed (run time, command or job, output
-      link). A skipped journey (missing environment variable, a fired [SKIP-if],
+      against the release candidate that passed (run time, command or job, a link or
+      file path to the output; a word such as "ok" is not evidence). A skipped journey (missing environment variable, a fired [SKIP-if],
       a disabled test) was not executed and counts as NOT passed: the sign-off
       MUST name it and the release is NO-GO until it has run and passed. A skip
       is never WARN or N/A. A project with no user journey writes one N/A row with

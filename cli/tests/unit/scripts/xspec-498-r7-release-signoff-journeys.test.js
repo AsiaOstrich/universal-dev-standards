@@ -105,10 +105,38 @@ it('release signoff check: a PASS with no evidence link, or no screen/API entry,
   expect(noGate.out).toContain('T-001 admin sets up an org: PASS without the screen or API it crossed');
 });
 
+it('release signoff check: a PASS whose evidence is a word (not a link or file path) or whose "Executed at" is empty does not count as passed', (ctx) => {
+  const word = run(ctx, signoff('| T-001 admin sets up an org | PASS | 2026-12-05 10:00 | ok | settings screen |'));
+  expect(word.code, word.out).toBe(1);
+  expect(word.out).toContain('T-001 admin sets up an org: PASS but the evidence "ok" is not a link or a file path');
+
+  const prose = run(ctx, signoff('| T-001 admin sets up an org | PASS | 2026-12-05 10:00 | CI run was green | settings screen |'));
+  expect(prose.code, prose.out).toBe(1);
+  expect(prose.out).toContain('is not a link or a file path');
+
+  const noTime = run(ctx, signoff('| T-001 admin sets up an org | PASS | | https://ci.example/run/7 | settings screen |'));
+  expect(noTime.code, noTime.out).toBe(1);
+  expect(noTime.out).toContain('T-001 admin sets up an org: PASS without the time it was executed');
+
+  const paths = run(ctx, signoff([
+    '| T-001 a | PASS | 2026-12-05 10:00 | reports/journeys/T-001.log | settings screen |',
+    '| T-002 b | PASS | 2026-12-05 10:05 | [run 8](https://ci.example/run/8) | POST /api/x |',
+    '| T-003 c | PASS | 2026-12-05 10:09 | T-003.xml | none |'
+  ].join('\n')));
+  expect(paths.code, paths.out).toBe(0);
+});
+
+it('release signoff check: a status that is not exactly PASS, FAIL, SKIPPED or N/A fails and says which words are allowed', (ctx) => {
+  const r = run(ctx, signoff('| T-001 admin sets up an org | passed-ish | 2026-12-05 | https://ci.example/run/7 | settings screen |'));
+  expect(r.code, r.out).toBe(1);
+  expect(r.out).toContain('status "passed-ish" is not PASS (the only statuses are PASS, FAIL, SKIPPED, N/A)');
+});
+
 it('release signoff check: a sign-off with no Critical User Journeys section fails; an N/A row with a reason passes, one without a reason fails', (ctx) => {
   const none = run(ctx, signoff(null));
   expect(none.code, none.out).toBe(1);
   expect(none.out).toContain('no "Critical User Journeys" section');
+  expect(none.out, 'and says it is a new rule, so an older sign-off is understood').toContain('a sign-off written from the older template has no such table');
 
   const naWithReason = run(ctx, signoff('| (none) | N/A | | pure library, no user journey | none |'));
   expect(naWithReason.code, naWithReason.out).toBe(0);

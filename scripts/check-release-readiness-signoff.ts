@@ -112,6 +112,16 @@ function isBlankCell(cell: string): boolean {
   return cell === '' || /^\[.*\]$/.test(cell);
 }
 
+/**
+ * Is the evidence cell a link or a path, not prose? `https://ci.example/run/7`, `[run 7](https://...)`,
+ * `<https://...>`, `reports/journeys/T-001.log`, `./out/T-001.xml`, `T-001.log` are; `ok`, `CI green`, `done` are not.
+ * (A reader must be able to open it; a word cannot be opened.)
+ */
+function looksLikeLinkOrPath(cell: string): boolean {
+  const inner = /\]\(([^)\s]+)\)/.exec(cell)?.[1] ?? cell.replace(/^<|>$/g, '');
+  return /^https?:\/\/\S+$/i.test(inner) || /^\S*[\\/]\S+$/.test(inner) || /^\S+\.[A-Za-z0-9]{1,8}$/.test(inner);
+}
+
 /** Status cell without markdown decoration: `**pass**` and `` `PASS` `` read as PASS. */
 function normalizeStatus(cell: string): string {
   return cell.replace(/[`*_]/g, '').trim().toUpperCase();
@@ -126,7 +136,7 @@ function journeyProblems(content: string): string[] {
   const lines = content.split(/\r?\n/);
   const start = lines.findIndex((l) => /^##\s+Critical User Journeys/i.test(l));
   if (start === -1) {
-    return ['no "Critical User Journeys" section: there is no record that a critical journey ran and passed'];
+    return ['no "Critical User Journeys" section: there is no record that a critical journey ran and passed (a rule new in release-readiness-gate 1.1.0; a sign-off written from the older template has no such table)'];
   }
   const rows: string[][] = [];
   for (let i = start + 1; i < lines.length; i += 1) {
@@ -142,17 +152,19 @@ function journeyProblems(content: string): string[] {
     return ['"Critical User Journeys" has no journey row (a project with no journey writes one N/A row with the reason)'];
   }
   const problems: string[] = [];
-  for (const [name = '', rawStatus = '', , evidence = '', gate = ''] of body) {
+  for (const [name = '', rawStatus = '', executedAt = '', evidence = '', gate = ''] of body) {
     const status = normalizeStatus(rawStatus);
     if (status === 'SKIPPED') {
       problems.push(`${name}: SKIPPED — a skipped journey was not executed, so it is not a pass`);
     } else if (status === 'PASS') {
       if (isBlankCell(evidence)) problems.push(`${name}: PASS without an evidence link`);
+      else if (!looksLikeLinkOrPath(evidence)) problems.push(`${name}: PASS but the evidence "${evidence}" is not a link or a file path`);
+      else if (isBlankCell(executedAt)) problems.push(`${name}: PASS without the time it was executed ("Executed at")`);
       else if (isBlankCell(gate)) problems.push(`${name}: PASS without the screen or API it crossed (write "none" if there is no human gate)`);
     } else if (status === 'N/A') {
       if (isBlankCell(evidence)) problems.push(`${name}: N/A without a reason`);
     } else {
-      problems.push(`${name}: status "${rawStatus}" is not PASS`);
+      problems.push(`${name}: status "${rawStatus}" is not PASS (the only statuses are PASS, FAIL, SKIPPED, N/A)`);
     }
   }
   return problems;

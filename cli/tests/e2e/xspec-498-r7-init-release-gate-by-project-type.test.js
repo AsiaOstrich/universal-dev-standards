@@ -103,14 +103,42 @@ it('uds init --yes in a folder with no project file at all (nothing to decide fr
   expect(init.stdout, 'and the adopter is told how to add it').toContain('uds update --apply --add-standard release-readiness-gate');
 });
 
-it('uds init --yes recognises a screen or an API outside npm: a Python Flask project and a static index.html site both get release-readiness-gate (XSPEC-498 R7)', async () => {
+it('uds init --yes recognises a screen or an API outside npm: a Flask project, a static public/index.html site, a SvelteKit app (dev dependency), a workspace monorepo and a .NET solution (csproj two folders down) all get release-readiness-gate (XSPEC-498 R7)', async () => {
   const flask = project('flask-app', { 'requirements.txt': 'flask==3.0.0\npytest\n' });
   const site = project('static-site', { 'public/index.html': '<!doctype html><title>x</title>\n' });
+  const kit = project('sveltekit-app', { 'package.json': pkg({ devDependencies: { '@sveltejs/kit': '^2.0.0' } }) });
+  const monorepo = project('workspace-app', {
+    'package.json': pkg({ private: true, workspaces: ['packages/*'] }),
+    'packages/web/package.json': pkg({ name: 'web', dependencies: { react: '^19.0.0' } }),
+    'packages/util/package.json': pkg({ name: 'util' })
+  });
+  const dotnet = project('dotnet-solution', { 'src/Shop/Shop.csproj': '<Project Sdk="Microsoft.NET.Sdk.Web"></Project>\n' });
 
-  for (const [dir, evidence] of [[flask, 'requirements.txt: flask'], [site, 'public/index.html']]) {
+  for (const [dir, evidence] of [
+    [flask, 'requirements.txt: flask'],
+    [site, 'public/index.html'],
+    [kit, 'package.json devDependency: @sveltejs/kit'],
+    [monorepo, 'packages/web/package.json dependency: react'],
+    [dotnet, 'Shop.csproj: Microsoft.NET.Sdk.Web']
+  ]) {
     const init = await h.runCli(['init', '--yes'], dir);
     expect(init.code, init.stdout + init.stderr).toBe(0);
     expect(existsSync(gatePath(dir)), `${evidence}: the gate file is installed`).toBe(true);
     expect(init.stdout, 'init names the evidence it used').toContain(evidence);
+  }
+});
+
+it('uds init --yes does not mistake a library for an app: a Python library that only mentions flask in its description, and a library with a playground index.html, get no release-readiness-gate (XSPEC-498 R7)', async () => {
+  const pyLib = project('python-library', { 'pyproject.toml': '[project]\nname = "flask-helpers"\ndescription = "Helpers for flask users"\ndependencies = ["requests"]\n' });
+  const playground = project('playground-library', {
+    'package.json': pkg({ main: 'dist/index.js', devDependencies: { vite: '^6.0.0' } }),
+    'index.html': '<script type="module" src="/playground/main.ts"></script>\n'
+  });
+
+  for (const dir of [pyLib, playground]) {
+    const init = await h.runCli(['init', '--yes'], dir);
+    expect(init.code, init.stdout + init.stderr).toBe(0);
+    expect(existsSync(gatePath(dir)), 'no gate file').toBe(false);
+    expect(manifestListsGate(dir)).toBe(false);
   }
 });

@@ -3,7 +3,7 @@ source: ../../../core/release-readiness-gate.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-12-06
-source_hash: a134cfe4b727
+source_hash: 93617993bd7f
 status: current
 ---
 
@@ -86,12 +86,12 @@ status: current
 
 **規則**
 
-1. **實際執行且通過。** 每條關鍵旅程（`TESTPLAN` 的一個 `T-NNN` 群組，見 `user-journey-testing.md`）MUST 有一筆針對該發布候選版的實際執行紀錄，且結果通過：執行時間、指令或工作名稱、輸出連結。
+1. **實際執行且通過。** 每條關鍵旅程（`TESTPLAN` 的一個 `T-NNN` 群組，見 `user-journey-testing.md`）MUST 有一筆針對該發布候選版的實際執行紀錄，且結果通過：執行時間、指令或工作名稱、輸出連結或檔案路徑（「ok」這類文字不算證據）。
 2. **被跳過不算通過。** 被跳過的旅程（缺環境變數、觸發了 `[SKIP-if]`、測試被停用或標為 `skip`）並沒有被執行，因此計為**未通過**。sign-off MUST 逐條點名這些旅程，在它跑過且通過之前，該發布為 NO-GO。跳過永遠不能評為 `WARN` 或 `N/A`。
 3. **經過人工關卡。** 產品若有人工關卡（核准、審查、UAT sign-off），關鍵旅程 MUST 經過人工同樣使用的那個畫面或 API。自動化腳本可以代替人去操作該畫面或 API；但直接寫入資料、或呼叫內部函式來達到同一個終態，不算數。sign-off 要記錄旅程經過了哪個畫面或 API。
 4. **沒有旅程就明說。** 真的沒有使用者旅程的專案，寫一列狀態為 `N/A` 並附理由。空白或缺少本節不等於 `N/A`。
 
-**機器檢查。** UDS 原始碼倉庫帶有 `scripts/check-release-readiness-signoff.ts`（以 `npm run check:release-signoff` 執行；`uds init` 不會安裝它）。它讀最新 sign-off 的 `Critical User Journeys` 表，對每條狀態不是 `PASS` 的旅程（或 `PASS` 卻沒有證據連結、沒有畫面／API 欄位的旅程）點名並判為失敗；專案想在自己的流水線得到同樣的強制，可複製該腳本。規則 3（人工關卡）屬於審查項目：腳本讀的是 sign-off，並不會觀察旅程實際經過了哪個畫面或 API。
+**機器檢查。** UDS 原始碼儲存庫帶有 `scripts/check-release-readiness-signoff.ts`（以 `npm run check:release-signoff` 執行；`uds init` 不會安裝它）。它讀最新 sign-off 的 `Critical User Journeys` 表，對每條狀態不是 `PASS` 的旅程（或 `PASS` 卻沒有執行時間、證據不是連結或檔案路徑、沒有畫面／API 欄位的旅程）點名並判為失敗；專案想在自己的 CI 流程得到同樣的強制，可複製該腳本。規則 3（人工關卡）屬於審查項目：腳本讀的是 sign-off，並不會觀察旅程實際經過了哪個畫面或 API。
 
 ---
 
@@ -139,6 +139,8 @@ status: current
 | 11 | Compliance / Privacy | PASS / WARN / N/A | [link] | | [name] |
 
 ## Critical User Journeys (ALL must be PASS; SKIPPED is not a pass)
+
+> Status is exactly one of `PASS`, `FAIL`, `SKIPPED`, `N/A`. A `PASS` needs "Executed at" and evidence that is a link or file path.
 
 | Journey (T-NNN) | Status | Executed at | Evidence (link) / N/A reason | Human gate crossed via (screen or API; `none` if no human gate) |
 |-----------------|--------|-------------|------------------------------|---------------------------------------------------------------|

@@ -77,12 +77,12 @@ Dimension 6 counts a pass **rate**, and a rate can be 100% of nothing. A journey
 
 **Rules**
 
-1. **Executed and passed.** Every critical journey (a `T-NNN` group of a `TESTPLAN`, see `user-journey-testing.md`) MUST have a record of one actual execution against the release candidate that passed: the run time, the command or job, and a link to its output.
+1. **Executed and passed.** Every critical journey (a `T-NNN` group of a `TESTPLAN`, see `user-journey-testing.md`) MUST have a record of one actual execution against the release candidate that passed: the run time, the command or job, and a link or file path to its output (a word such as "ok" is not evidence).
 2. **Skipped is not passed.** A journey that was skipped (a missing environment variable, a `[SKIP-if]` that fired, a disabled or `skip`ped test) was not executed, so it counts as **not passed**. The sign-off MUST name each such journey, and the release is NO-GO until it has run and passed. A skip is never rated `WARN` or `N/A`.
 3. **Through the human gate.** If the product has a human gate (an approval, a review, a UAT sign-off), the critical journey MUST go through the same screen or API that the human uses. An automated script may drive that screen or API on the human's behalf; reaching the same end state by writing the data directly, or by calling an internal function, does not count. The sign-off records which screen or API the journey crossed.
 4. **No journeys, say so.** A project that really has no user journey writes one row with status `N/A` and the reason. An empty or missing section is not an `N/A`.
 
-**Machine check.** The UDS source repository carries `scripts/check-release-readiness-signoff.ts` (run as `npm run check:release-signoff`; `uds init` does not install it). It reads the `Critical User Journeys` table of the latest sign-off and fails, naming each journey whose status is not `PASS` (or whose `PASS` has no evidence link or no screen/API entry); a project that wants the same enforcement in its own pipeline copies the script. Rule 3 (the human gate) is a review item: the script reads the sign-off, it does not observe which screen or API the journey crossed.
+**Machine check.** The UDS source repository carries `scripts/check-release-readiness-signoff.ts` (run as `npm run check:release-signoff`; `uds init` does not install it). It reads the `Critical User Journeys` table of the latest sign-off and fails, naming each journey whose status is not `PASS` (or whose `PASS` has no run time, no evidence that is a link or file path, or no screen/API entry); a project that wants the same enforcement in its own pipeline copies the script. Rule 3 (the human gate) is a review item: the script reads the sign-off, it does not observe which screen or API the journey crossed.
 
 ---
 
@@ -130,6 +130,8 @@ Dimension 6 counts a pass **rate**, and a rate can be 100% of nothing. A journey
 | 11 | Compliance / Privacy | PASS / WARN / N/A | [link] | | [name] |
 
 ## Critical User Journeys (ALL must be PASS; SKIPPED is not a pass)
+
+> Status is exactly one of `PASS`, `FAIL`, `SKIPPED`, `N/A`. A `PASS` needs "Executed at" and evidence that is a link or file path.
 
 | Journey (T-NNN) | Status | Executed at | Evidence (link) / N/A reason | Human gate crossed via (screen or API; `none` if no human gate) |
 |-----------------|--------|-------------|------------------------------|---------------------------------------------------------------|
