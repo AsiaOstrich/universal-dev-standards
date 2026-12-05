@@ -4,7 +4,7 @@
 id: release-readiness-gate
 meta:
   version: "1.1.0"
-  updated: "2026-05-05"
+  updated: "2026-12-06"
   source: core/release-readiness-gate.md
   description: Single aggregated release gate covering 16 quality dimensions with tiered sign-off template and RQM integration
 
