@@ -122,6 +122,16 @@ export async function initCommand(options) {
     config = buildNonInteractiveConfig(options, detected, projectPath);
   }
 
+  // What the project looks like decides whether release-readiness-gate is installed (XSPEC-498 R7). Passed to the
+  // installer through the config, so both the interactive and the non-interactive path carry it. Said on screen
+  // either way: a standard that is not installed has to tell the adopter how to get it.
+  config.userFlow = detected.userFlow; // wire:init-passes-detected-user-flow
+  if (config.userFlow.hasUserFlow) {
+    console.log(chalk.gray(`  ${msg.userFlowInstalled.replace('{signals}', config.userFlow.signals.join(', '))}`));
+  } else {
+    console.log(chalk.gray(`  ${msg.userFlowNotInstalled}`));
+  }
+
   // Show Configuration Summary
   displaySummary(config, msg, common);
 

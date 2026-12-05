@@ -1151,6 +1151,8 @@ export const messages = {
         // Detection
         detectingProject: 'Detecting project characteristics...',
         analysisComplete: 'Project analysis complete',
+        userFlowInstalled: 'Screen or user flow detected ({signals}): installing release-readiness-gate',
+        userFlowNotInstalled: 'No screen or multi-step user flow detected: release-readiness-gate is not installed (add it with `uds update --apply --add-standard release-readiness-gate`)',
         languages: 'Languages',
         frameworks: 'Frameworks',
         aiTools: 'AI Tools',
@@ -2673,6 +2675,8 @@ export const messages = {
         // Detection
         detectingProject: '正在偵測專案特性...',
         analysisComplete: '專案分析完成',
+        userFlowInstalled: '偵測到畫面或使用者流程（{signals}）：安裝 release-readiness-gate',
+        userFlowNotInstalled: '沒有偵測到畫面或多步驟使用者流程：不安裝 release-readiness-gate（需要時用 `uds update --apply --add-standard release-readiness-gate` 加入）',
         languages: '程式語言',
         frameworks: '框架',
         aiTools: 'AI 工具',
@@ -3799,6 +3803,8 @@ export const messages = {
         // Detection
         detectingProject: '正在检测项目特性...',
         analysisComplete: '项目分析完成',
+        userFlowInstalled: '检测到界面或用户流程（{signals}）：安装 release-readiness-gate',
+        userFlowNotInstalled: '没有检测到界面或多步骤用户流程：不安装 release-readiness-gate（需要时用 `uds update --apply --add-standard release-readiness-gate` 加入）',
         languages: '编程语言',
         frameworks: '框架',
         aiTools: 'AI 工具',

@@ -112,7 +112,8 @@ vi.mock('../../src/utils/detector.js', () => ({
   detectAll: vi.fn(() => ({
     languages: { javascript: true, typescript: false },
     frameworks: { react: false },
-    aiTools: { claudeCode: false, cursor: false }
+    aiTools: { claudeCode: false, cursor: false },
+    userFlow: { hasUserFlow: false, signals: [] }
   }))
 }));
 
@@ -350,9 +351,11 @@ describe('Init Command', () => {
       // In --yes mode, AI tools come from detectAll
       // Mock detectAll to return only opencode detected
       detectAll.mockReturnValue({
+        userFlow: { hasUserFlow: false, signals: [] },
         languages: { javascript: true },
         frameworks: {},
-        aiTools: { opencode: true, claudeCode: false, cursor: false }
+        aiTools: { opencode: true, claudeCode: false, cursor: false },
+        userFlow: { hasUserFlow: false, signals: [] }
       });
 
       isInitialized.mockReturnValue(false);
@@ -369,6 +372,7 @@ describe('Init Command', () => {
     it('should offer skills when both Claude Code and OpenCode are selected', async () => {
       // Mock detectAll to return both claude-code and opencode detected
       detectAll.mockReturnValue({
+        userFlow: { hasUserFlow: false, signals: [] },
         languages: { javascript: true },
         frameworks: {},
         aiTools: { claudeCode: true, opencode: true, cursor: false }
@@ -389,6 +393,7 @@ describe('Init Command', () => {
       // In --yes mode, AI tools come from detectAll, not promptAITools
       // Mock detectAll to return opencode + cursor detected
       detectAll.mockReturnValue({
+        userFlow: { hasUserFlow: false, signals: [] },
         languages: { javascript: true },
         frameworks: {},
         aiTools: { opencode: true, cursor: true, claudeCode: false }
@@ -427,6 +432,7 @@ describe('Init Command', () => {
     it('should save detected aiTools to manifest in non-interactive mode', async () => {
       // Mock detectAll to return Claude Code detected
       detectAll.mockReturnValue({
+        userFlow: { hasUserFlow: false, signals: [] },
         languages: { javascript: true },
         frameworks: {},
         aiTools: { claudeCode: true, cursor: false }
@@ -446,6 +452,7 @@ describe('Init Command', () => {
     it('should save multiple detected aiTools to manifest', async () => {
       // Mock detectAll to return multiple AI tools detected
       detectAll.mockReturnValue({
+        userFlow: { hasUserFlow: false, signals: [] },
         languages: { javascript: true },
         frameworks: {},
         aiTools: { claudeCode: true, opencode: true, cursor: false }
@@ -487,6 +494,7 @@ describe('Init Command', () => {
     it('should save options even when using marketplace skills location', async () => {
       // Mock detectAll to return Claude Code (triggers Skills/marketplace)
       detectAll.mockReturnValue({
+        userFlow: { hasUserFlow: false, signals: [] },
         languages: { javascript: true },
         frameworks: {},
         aiTools: { claudeCode: true }
@@ -507,6 +515,7 @@ describe('Init Command', () => {
     it('should auto-install commands for detected commands-supported agents', async () => {
       // Mock detectAll to return opencode (supports commands)
       detectAll.mockReturnValue({
+        userFlow: { hasUserFlow: false, signals: [] },
         languages: { javascript: true },
         frameworks: {},
         aiTools: { opencode: true, claudeCode: false }
@@ -528,6 +537,7 @@ describe('Init Command', () => {
     it('should not install commands for agents that do not support commands', async () => {
       // Mock detectAll to return only claude-code (no file-based commands)
       detectAll.mockReturnValue({
+        userFlow: { hasUserFlow: false, signals: [] },
         languages: { javascript: true },
         frameworks: {},
         aiTools: { claudeCode: true, cursor: false }
@@ -548,6 +558,7 @@ describe('Init Command', () => {
     it('should install commands for multiple commands-supported agents', async () => {
       // Mock detectAll to return opencode and copilot (both support commands)
       detectAll.mockReturnValue({
+        userFlow: { hasUserFlow: false, signals: [] },
         languages: { javascript: true },
         frameworks: {},
         aiTools: { opencode: true, copilot: true }
@@ -677,6 +688,7 @@ describe('Init Command', () => {
     it('should fallback to "Claude Code" when skillsInstallations is empty (marketplace mode)', async () => {
       // In non-interactive mode with marketplace, skillsInstallations is not set
       detectAll.mockReturnValue({
+        userFlow: { hasUserFlow: false, signals: [] },
         languages: { javascript: true },
         frameworks: {},
         aiTools: { claudeCode: true }

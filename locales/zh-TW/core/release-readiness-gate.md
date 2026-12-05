@@ -1,17 +1,18 @@
 ---
 source: ../../../core/release-readiness-gate.md
-source_version: 1.0.0
-translation_version: 1.0.0
-last_synced: 2026-07-23
-source_hash: 622d8cb59abb
+source_version: 1.1.0
+translation_version: 1.1.0
+last_synced: 2026-12-06
+source_hash: a134cfe4b727
+status: current
 ---
 
 # 發布就緒閘門（Release Readiness Gate）
 
 > **語言**：[English](../../../core/release-readiness-gate.md) | 繁體中文
 
-**版本**：1.0.0
-**最後更新**：2026-05-05
+**版本**：1.1.0
+**最後更新**：2026-12-06
 **適用範圍**：所有準備進行生產環境發布的軟體專案
 **Scope**：universal
 **業界標準**：ISO/IEC 25010（產品品質）、ISTQB Advanced Test Manager
@@ -63,7 +64,7 @@ source_hash: 622d8cb59abb
 | 3 | **無障礙（Accessibility, a11y）** | 2 | 自動化 + 人工 | axe-core critical > 0；鍵盤導覽路徑中斷 | axe 報告、screen reader 紀錄 | `accessibility-standards.md` §Release-Blocking Threshold | QA + UX |
 | 4 | **API / 合約測試（Contract Testing）** | 3 | 自動化 | 上游 consumer contract 為紅；N-1 相容性中斷 | Pact broker 報告 | `contract-testing-standards.md` | API owner |
 | 5 | **資料庫遷移（Database Migration）** | 1 | 自動化 | up/rollback/idempotency 測試失敗；資料保存測試失敗 | `data-migration-testing.md` 閘門結果 | `data-migration-testing.md` | DB Lead |
-| 6 | **跨流程回歸（Cross-flow Regression）** | 2 | 自動化 | 關鍵 user journey 通過率 < 95%；business-critical flow 組合失敗 | 跨流程回歸報告 | `cross-flow-regression.md` | QA Lead |
+| 6 | **跨流程回歸（Cross-flow Regression）** | 2 | 自動化 | 關鍵 user journey 通過率 < 95%；business-critical flow 組合失敗；任何關鍵旅程被跳過（見關鍵旅程證據） | 跨流程回歸報告 | `cross-flow-regression.md` | QA Lead |
 | 7 | **營運就緒（Operational Readiness）** | 1 | 人工 | 缺少 Runbook；alerting 未設定；無 rollback 程序 | Runbook 連結、alert rule 審查 | `runbook-standards.md`、`alerting-standards.md` | SRE / Ops |
 | 8 | **在地化 / i18n（Localization）** | 2 | 自動化 | 發布中有 MISSING 或 MAJOR i18n 落差（semver 落差） | `check-translation-sync.sh` 輸出 | `translation-lifecycle-standards.md` | i18n Lead |
 | 9 | **瀏覽器 / 裝置相容性（Browser / Device Compatibility）** | 3 | 自動化 | Tier-1 瀏覽器/裝置通過率 < 100% | Playwright matrix 報告 | `browser-compatibility-standards.md` | Frontend QA |
@@ -76,6 +77,21 @@ source_hash: 622d8cb59abb
 | 16 | **多閘門流程驗證（Multi-Gate Flow Verification）** | 2 | 自動化 + 人工 | 任何 ≥ 3 步驟的流程缺少 Gate 0；Gate 3 CI 失敗；缺少 Gate 4 UAT sign-off | `flow_gate_report.json`；UAT sign-off 表 | `flow-based-testing.md` §Multi-Gate | QA Lead + Business |
 
 > **關於 Tier-3 的說明**：不適用時標記為 `N/A`（例如：CLI 工具的瀏覽器 matrix；無 API consumer 的獨立服務的合約測試）。`N/A` 在 sign-off 中需附上理由註解。
+
+---
+
+## 關鍵旅程證據（Critical Journey Evidence）
+
+維度 6 計算的是通過**率**，而通過率可以是「零個旅程的 100%」。旅程測試套件若沒設環境變數，會依設計被略過（`user-journey-testing` 的 `graceful-skip`），不回報任何失敗，看起來就是綠燈。本節補上這個缺口。它適用於所有有使用者旅程（有畫面，或有多步驟使用者流程）的專案，是硬性阻擋，任何 Tier 評級都不能放寬它。純函式庫沒有使用者旅程：若仍採用本標準，就寫規則 4 的 `N/A` 列。`uds init` 只在偵測到有畫面或多步驟使用者流程時才安裝本標準（被漏掉的專案可用 `uds update --apply --add-standard release-readiness-gate` 自行加入）。
+
+**規則**
+
+1. **實際執行且通過。** 每條關鍵旅程（`TESTPLAN` 的一個 `T-NNN` 群組，見 `user-journey-testing.md`）MUST 有一筆針對該發布候選版的實際執行紀錄，且結果通過：執行時間、指令或工作名稱、輸出連結。
+2. **被跳過不算通過。** 被跳過的旅程（缺環境變數、觸發了 `[SKIP-if]`、測試被停用或標為 `skip`）並沒有被執行，因此計為**未通過**。sign-off MUST 逐條點名這些旅程，在它跑過且通過之前，該發布為 NO-GO。跳過永遠不能評為 `WARN` 或 `N/A`。
+3. **經過人工關卡。** 產品若有人工關卡（核准、審查、UAT sign-off），關鍵旅程 MUST 經過人工同樣使用的那個畫面或 API。自動化腳本可以代替人去操作該畫面或 API；但直接寫入資料、或呼叫內部函式來達到同一個終態，不算數。sign-off 要記錄旅程經過了哪個畫面或 API。
+4. **沒有旅程就明說。** 真的沒有使用者旅程的專案，寫一列狀態為 `N/A` 並附理由。空白或缺少本節不等於 `N/A`。
+
+**機器檢查。** UDS 原始碼倉庫帶有 `scripts/check-release-readiness-signoff.ts`（以 `npm run check:release-signoff` 執行；`uds init` 不會安裝它）。它讀最新 sign-off 的 `Critical User Journeys` 表，對每條狀態不是 `PASS` 的旅程（或 `PASS` 卻沒有證據連結、沒有畫面／API 欄位的旅程）點名並判為失敗；專案想在自己的流水線得到同樣的強制，可複製該腳本。規則 3（人工關卡）屬於審查項目：腳本讀的是 sign-off，並不會觀察旅程實際經過了哪個畫面或 API。
 
 ---
 
@@ -122,10 +138,16 @@ source_hash: 622d8cb59abb
 | 10 | Capacity Sign-off | PASS / WARN / N/A | [link] | | [name] |
 | 11 | Compliance / Privacy | PASS / WARN / N/A | [link] | | [name] |
 
+## Critical User Journeys (ALL must be PASS; SKIPPED is not a pass)
+
+| Journey (T-NNN) | Status | Executed at | Evidence (link) / N/A reason | Human gate crossed via (screen or API; `none` if no human gate) |
+|-----------------|--------|-------------|------------------------------|---------------------------------------------------------------|
+| [T-001 name] | PASS / FAIL / SKIPPED / N/A | [YYYY-MM-DD HH:MM] | [link] | [screen or API] |
+
 ## Overall Decision
 
 - [ ] **GO** — All Tier-1 PASS; all WARN documented; all N/A have rationale
-- [ ] **NO-GO** — One or more Tier-1 FAIL, or undocumented WARN
+- [ ] **NO-GO** — One or more Tier-1 FAIL, undocumented WARN, or a critical journey that is not `PASS`
 
 **Decision made by**: [name, role]
 **Date**: [YYYY-MM-DD]
@@ -163,6 +185,8 @@ Sign-off **不是**事後補做的——Gate 0（PRD 完整性）與 Gate 1（PR
 - **未附理由就標記 WARN** — 沒有記錄理由的 WARN，在功能上等同於無視該閘門
 - **完全略過 Tier-3 而未附 N/A 理由** — 若 web app 省略瀏覽器測試，必須明確說明理由
 - **把 Sign-off 當成橡皮圖章** — 每一列都需要一位具名的 sign-off 負責人；匿名的集體所有權代表沒有真正的責任歸屬
+- **把被跳過的旅程套件算成綠燈** — 沒有跑的套件什麼也證明不了；把被跳過的旅程逐條點名並跑完
+- **讓旅程繞過人工關卡** — 直接寫入「已核准」狀態的自動化旅程，從未走過人工實際使用的畫面或 API
 - **多個發布共用一份 sign-off** — 每個發布 tag 一份 sign-off；不可跨版本重複使用
 
 ---
@@ -171,6 +195,7 @@ Sign-off **不是**事後補做的——Gate 0（PRD 完整性）與 Gate 1（PR
 
 - `release-quality-manifest.md` — 機器可讀的 RQM（本 sign-off 的自動化對應物）
 - `flow-based-testing.md` — Multi-Gate Flow Model（維度 16）
+- `user-journey-testing.md` — 關鍵旅程證據一節要求必須跑過的 TESTPLAN 旅程
 - `branch-completion.md` — 分支層級閘門（前置條件；不等同於發布就緒）
 - `verification-evidence.md` — 證據標準（所有證據連結都必須符合此標準）
 - `deployment-standards.md` — 部署後閘門整合
@@ -182,6 +207,7 @@ Sign-off **不是**事後補做的——Gate 0（PRD 完整性）與 Gate 1（PR
 | 版本 | 日期 | 變更 |
 |---------|------|---------|
 | 1.0.0 | 2026-05-05 | 首次發布：16 維度矩陣、分級 sign-off 範本、RQM 整合 |
+| 1.1.0 | 2026-12-06 | 新增關鍵旅程證據：關鍵旅程需有一筆實際執行且通過的紀錄；被跳過計為未通過並須點名；有人工關卡的旅程要經過同一個畫面或 API；sign-off 範本新增 Critical User Journeys 表（XSPEC-498 R7） |
 
 ---
 

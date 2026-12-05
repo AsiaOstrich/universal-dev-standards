@@ -2,8 +2,8 @@
 source: ../../../docs/AVAILABLE-STANDARDS.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-30
-source_hash: 2fb441aba7b2
+last_synced: 2026-12-06
+source_hash: 981edefc238c
 status: current
 ---
 
@@ -33,10 +33,13 @@ status: current
 | `reference` | 是 | `uds init` 會把它裝進 `.standards/`。 |
 | `skill` | 是 | `uds init` 會把它裝進 `.standards/`。 |
 | `core` | **否，但會計數、可用 id 安裝** | 2026 年 3 月才加進登記表，晚於安裝程式「只裝 reference 或 skill」的過濾（2025 年 12 月）。`uds init` 從來沒裝過它，所以對專案而言它從來不是「新的」。這是歷史意外，不是設計決定。 |
-| `testing`、`security`、`deployment`、`operations` | **否，但會計數、可用 id 安裝** | 與 `core` 相同：後來才加，init 從沒裝過。 |
+| `testing`、`security`、`deployment`、`operations` | **否，但會計數、可用 id 安裝** | 與 `core` 相同：後來才加，init 從沒裝過。有一個例外，見下。 |
 | `extension` | 否，**`--add-standard` 也不安裝** | 由 init 的語言／框架／語系選項（`--lang`、`--framework`、`--locale`）安裝。 |
 | `integration` | 否，`--add-standard` 也不安裝 | 每個 AI 工具各一個整合檔，由 init 的 AI 工具選項安裝。 |
 | `template` | 否，`--add-standard` 也不安裝 | 要複製使用的文件範本，不是標準檔。 |
+
+**唯一的例外：`release-readiness-gate`**（類別 `deployment`，registry 欄位 `installWhen: "user-flow"`）。
+`uds init` 在專案裡找到有畫面或多步驟使用者流程的證據時會安裝它（`package.json` 的 `dependencies` 有 UI 或 HTTP 框架、有 `index.html`、有 Python 或 PHP 的 web 框架、.NET web 專案、Flutter 應用；規則是 `cli/src/utils/detector.js` 的 `detectUserFlow`），並印出它用了哪些證據。純函式庫，或沒有任何可判斷依據的資料夾，不會裝：一道問「關鍵使用者旅程有沒有通過」的關卡，在那裡沒有東西可問。`uds init` 會明說沒裝，並寫出加入它的指令（`uds update --apply --add-standard release-readiness-gate`）。
 
 其他類別不會被悄悄丟掉：`uds update --plan` 結尾會有一行說明有幾個、在哪些類別；可安裝的類別都能用 id 指名安裝
 （見下）。它們是否該像 `reference`／`skill` 一樣被**列出**，是還沒決定的事（XSPEC-458 OQ1）。

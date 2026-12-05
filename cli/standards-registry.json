@@ -2700,6 +2700,7 @@
         "ai": "ai/standards/release-readiness-gate.ai.yaml"
       },
       "category": "deployment",
+      "installWhen": "user-flow",
       "description": "Single aggregated release gate covering 16 quality dimensions (Security, a11y, Performance, Contract, DB Migration, Cross-flow Regression, Operational Readiness, i18n, Browser Compat, Capacity, Compliance, Docs, Rollback, Smoke, Feature Flags, Multi-Gate Flow). Tiered sign-off template with RQM integration."
     },
     {

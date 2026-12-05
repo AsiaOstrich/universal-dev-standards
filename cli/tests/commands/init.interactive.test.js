@@ -68,7 +68,7 @@ describe('Init Command Interactive', () => {
 
     // Mock Detector
     vi.mocked(detector.detectAll).mockReturnValue({
-      languages: {}, frameworks: {}, aiTools: { claudeCode: true }
+      languages: {}, frameworks: {}, aiTools: { claudeCode: true }, userFlow: { hasUserFlow: false, signals: [] }
     });
 
     // Mock Messages with Proxy for robustness

@@ -112,6 +112,110 @@ export function detectFramework(projectPath) {
 }
 
 /**
+ * Runtime dependencies (package.json `dependencies`, NOT `devDependencies` / `peerDependencies`) that make a
+ * project an application with a screen or an HTTP surface users go through.
+ *
+ * Why only `dependencies`: a library lists the framework it renders for under `peerDependencies` and tests
+ * against it under `devDependencies`, while an application ships it as a runtime dependency. This is the one cheap
+ * signal that tells a React component library from a React app. `detectFramework()` above cannot be reused for
+ * this: it merges `devDependencies` in, so a pure library with `react` as a dev dependency would count as an app.
+ */
+const USER_FLOW_NPM_DEPS = [
+  // screen
+  'react', 'react-dom', 'vue', '@angular/core', 'svelte', '@sveltejs/kit', 'solid-js', 'preact',
+  'next', 'nuxt', 'astro', '@remix-run/react', 'electron', 'react-native', 'expo',
+  // HTTP surface (the journey goes through an API)
+  'express', 'fastify', 'koa', 'hono', '@nestjs/core'
+];
+const USER_FLOW_PYTHON_RE = /(^|["'\s])(django|flask|fastapi|streamlit|gradio)(?=[\s<>=~!;[\]"',]|$)/im;
+const USER_FLOW_COMPOSER_DEPS = [
+  'laravel/framework', 'symfony/framework-bundle', 'slim/slim', 'cakephp/cakephp', 'bcosca/fatfree', 'bcosca/fatfree-core'
+];
+
+/**
+ * Does the project have a screen or a multi-step user flow? (XSPEC-498 R7)
+ *
+ * `uds init` uses this to decide whether to install `release-readiness-gate`: a gate that asks "did the critical
+ * user journeys run and pass" has nothing to ask of a project with no user journey (a pure library), where it
+ * would sit as a permanent "N/A".
+ *
+ * A project counts only on POSITIVE evidence, listed in `signals`. No evidence is "no" and the caller says how
+ * to add the standard anyway: installing a hard-blocking release gate on a project that cannot satisfy it is the
+ * worse mistake, and a missed project recovers with one command.
+ *
+ * Evidence (each one a file the project itself carries):
+ *   - package.json `dependencies` names a UI or HTTP framework (USER_FLOW_NPM_DEPS)
+ *   - an `index.html` at the root, `public/` or `src/`
+ *   - requirements.txt / pyproject.toml names django, flask, fastapi, streamlit or gradio
+ *   - composer.json `require` names a PHP web framework (USER_FLOW_COMPOSER_DEPS)
+ *   - a `.csproj` (root or one folder down) using `Microsoft.NET.Sdk.Web`
+ *   - pubspec.yaml with `sdk: flutter`
+ * Not evidence: a language alone (TypeScript, Python, C# say nothing about a screen), `bin` in package.json (a
+ * CLI is not a multi-step flow by itself), anything in `devDependencies`.
+ *
+ * @param {string} projectPath - Path to the project
+ * @returns {{ hasUserFlow: boolean, signals: string[] }}
+ */
+export function detectUserFlow(projectPath) {
+  const signals = [];
+  const readJson = (file) => {
+    try {
+      return JSON.parse(readFileSync(join(projectPath, file), 'utf-8'));
+    } catch {
+      return null; // absent or not JSON: no evidence from this file
+    }
+  };
+  const readText = (file) => {
+    try {
+      return readFileSync(file, 'utf-8');
+    } catch {
+      return '';
+    }
+  };
+
+  const pkg = readJson('package.json');
+  for (const dep of USER_FLOW_NPM_DEPS) {
+    if (pkg?.dependencies && dep in pkg.dependencies) signals.push(`package.json dependency: ${dep}`);
+  }
+
+  for (const dir of ['.', 'public', 'src']) {
+    if (existsSync(join(projectPath, dir, 'index.html'))) signals.push(`${dir === '.' ? '' : `${dir}/`}index.html`);
+  }
+
+  for (const file of ['requirements.txt', 'pyproject.toml']) {
+    const m = USER_FLOW_PYTHON_RE.exec(readText(join(projectPath, file)));
+    if (m) signals.push(`${file}: ${m[2].toLowerCase()}`);
+  }
+
+  const composer = readJson('composer.json');
+  for (const dep of USER_FLOW_COMPOSER_DEPS) {
+    if (composer?.require && dep in composer.require) signals.push(`composer.json require: ${dep}`);
+  }
+
+  const csprojDirs = [projectPath];
+  try {
+    for (const e of readdirSync(projectPath, { withFileTypes: true })) {
+      if (e.isDirectory() && !e.name.startsWith('.') && e.name !== 'node_modules') csprojDirs.push(join(projectPath, e.name));
+    }
+  } catch {
+    // unreadable folder: no evidence from it
+  }
+  for (const dir of csprojDirs) {
+    try {
+      for (const f of readdirSync(dir).filter(n => n.endsWith('.csproj'))) {
+        if (readText(join(dir, f)).includes('Microsoft.NET.Sdk.Web')) signals.push(`${f}: Microsoft.NET.Sdk.Web`);
+      }
+    } catch {
+      // unreadable folder: no evidence from it
+    }
+  }
+
+  if (/^\s*sdk:\s*flutter\s*$/m.test(readText(join(projectPath, 'pubspec.yaml')))) signals.push('pubspec.yaml: flutter');
+
+  return { hasUserFlow: signals.length > 0, signals };
+}
+
+/**
  * Files and directories under `.agents/` that Antigravity (agy) owns.
  *
  * 🔴 Detection used to be `.agents/AGENTS.md` alone (2026-09-08). That file is one
@@ -224,6 +328,7 @@ export function detectAll(projectPath) {
   return {
     languages: detectLanguage(projectPath),
     frameworks: detectFramework(projectPath),
-    aiTools: detectAITools(projectPath)
+    aiTools: detectAITools(projectPath),
+    userFlow: detectUserFlow(projectPath)
   };
 }
