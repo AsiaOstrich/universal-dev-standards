@@ -1,7 +1,7 @@
 # UDS 功能參考手冊
 
 > Universal Development Standards - 完整功能文件
-> Auto-generated | Last updated: 2026-12-03
+> Auto-generated | Last updated: 2026-12-05
 
 **Language**: [English](../../../docs/reference/FEATURE-REFERENCE.md) | 繁體中文 | [简体中文](../../zh-CN/docs/FEATURE-REFERENCE.md)
 
@@ -466,7 +466,7 @@
 | `ai-agreement-standards` | 1.0.0 | This standard formalizes the interaction between Human (Acquirer) and AI (Suppli |
 | `ai-command-behavior` | 1.0.0 | This standard defines a structure for specifying AI Agent runtime behavior in co |
 | `ai-friendly-architecture` | 1.0.0 | This standard defines architecture and documentation practices that maximize the |
-| `ai-instruction-standards` | 1.2.0 | This standard defines best practices for creating and maintaining AI instruction |
+| `ai-instruction-standards` | 1.3.0 | This standard defines best practices for creating and maintaining AI instruction |
 | `ai-response-navigation` | 1.4.0 | This standard defines navigation behavior for AI responses: every substantive AI |
 | `alerting-standards` | 1.0.0 |  |
 | `anti-hallucination` | 1.5.1 | This standard defines strict guidelines for AI assistants to prevent hallucinati |
@@ -561,7 +561,7 @@
 | `recovery-recipe-registry` | - |  |
 | `refactoring-standards` | 2.3.0 | This standard defines comprehensive guidelines for code refactoring, covering ev |
 | `release-quality-manifest` | - |  |
-| `release-readiness-gate` | 1.0.0 | This standard defines a **single, aggregated Release Readiness Gate** that unifi |
+| `release-readiness-gate` | 1.1.0 | This standard defines a **single, aggregated Release Readiness Gate** that unifi |
 | `replay-test` | - |  |
 | `requirement-engineering` | 1.1.0 |  |
 | `resource-cost-boundary` | 1.0.0 | **Status**: Active | **Updated**: 2026-06-17 |  |
@@ -576,7 +576,7 @@
 | `secret-management-standards` | 1.1.0 | **Status**: Active | **Updated**: 2026-10-12 |  |
 | `secure-op` | - |  |
 | `security-decision` | - |  |
-| `security-standards` | 1.1.0 | This standard defines comprehensive security guidelines for software development |
+| `security-standards` | 1.2.0 | This standard defines comprehensive security guidelines for software development |
 | `security-testing` | 1.1.0 | This document defines the security testing methodology for software projects. It |
 | `self-review-protocol` | 1.1.0 | This standard mandates a **self-review pass** on large markdown edits before com |
 | `server-ops-security` | - |  |

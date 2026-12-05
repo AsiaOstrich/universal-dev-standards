@@ -3,8 +3,8 @@
 
 id: release-readiness-gate
 meta:
-  version: "1.0.0"
-  updated: "2026-05-05"
+  version: "1.1.0"
+  updated: "2026-12-06"
   source: core/release-readiness-gate.md
   description: Single aggregated release gate covering 16 quality dimensions with tiered sign-off template and RQM integration
 
@@ -69,9 +69,41 @@ requirements:
       Last-minute sign-offs are rubber stamps; evidence collected late cannot
       be acted upon without delaying the release.
 
+  REQ-6:
+    id: REQ-RRG-006
+    title: Critical Journey Executed and Passed
+    rule: >
+      Every critical user journey (a T-NNN group of a TESTPLAN, see
+      core/user-journey-testing.md) MUST have a record of one actual execution
+      against the release candidate that passed (run time, command or job, output
+      link). A skipped journey (missing environment variable, a fired [SKIP-if],
+      a disabled test) was not executed and counts as NOT passed: the sign-off
+      MUST name it and the release is NO-GO until it has run and passed. A skip
+      is never WARN or N/A. A project with no user journey writes one N/A row with
+      the reason; an empty or missing "Critical User Journeys" section is not N/A.
+    rationale: >
+      A pass RATE (Dimension 6) can be 100% of nothing. A journey suite skipped by
+      design (graceful-skip) reports no failure and looks green, so "skipped"
+      must be read as "unverified", and the journey must be named.
+
+  REQ-7:
+    id: REQ-RRG-007
+    title: Journey Crosses the Human Gate
+    rule: >
+      If the product has a human gate (approval, review, UAT sign-off), the
+      critical journey MUST go through the same screen or API that the human uses.
+      An automated script may drive that screen or API on the human's behalf;
+      reaching the same end state by writing data directly or calling an internal
+      function does not count. The sign-off records the screen or API crossed.
+    rationale: >
+      An end-to-end test that only walks the automated path leaves out the segment
+      users actually use, which is where it breaks.
+
 quick_reference:
   tier_1_dimensions: "Security, DB Migration, Operational Readiness, Rollback/DR, Production Smoke"
   tier_2_dimensions: "Performance, a11y, Cross-flow Regression, i18n, Docs, Feature Flags, Multi-Gate Flow"
   tier_3_dimensions: "Contract Testing, Browser Compat, Capacity, Compliance/Privacy"
   sign_off_location: ".release-readiness/<version>.md"
+  critical_journeys: "sign-off table Critical User Journeys: every row PASS (with evidence + screen/API crossed); SKIPPED/FAIL = NO-GO; checked by scripts/check-release-readiness-signoff.ts"
+  installed_by_init: "only when a screen or multi-step user flow is detected; else uds update --apply --add-standard release-readiness-gate"
   rqm_integration: "flow_gate_report.json → release-quality-manifest.yaml field flow_gate_report"
