@@ -77,6 +77,12 @@ describe('layer files', () => {
     expect(metaError).toBeNull();
   });
 
+  it('cut front matter off a file saved with Windows line endings and a byte order mark', () => {
+    const { body, meta } = splitLayerFile('\ufeff---\r\nevidence:\r\n  - section: a\r\n    before: 0.5\r\n---\r\nthe text\r\n');
+    expect(body).toBe('the text\r\n');
+    expect(meta).toEqual({ evidence: [{ section: 'a', before: 0.5 }] });
+  });
+
   it('keep a file without front matter whole, and a horizontal rule inside the text is not front matter', () => {
     expect(splitLayerFile('plain\n')).toEqual({ body: 'plain\n', meta: null, metaError: null });
     const text = 'intro\n\n---\n\nafter the rule\n';

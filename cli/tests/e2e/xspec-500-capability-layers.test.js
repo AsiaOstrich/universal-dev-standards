@@ -331,6 +331,10 @@ describe('XSPEC-500 R4 (storage): the adopter\'s own overlay is never overwritte
     expect(text).not.toContain('evidence:'); // metadata is not sent to the model
     expect(text.indexOf(FAST_TDD)).toBeGreaterThan(0);
     expect(text.indexOf(LOCAL_TEXT)).toBeGreaterThan(text.indexOf(FAST_TDD)); // local comes last
+    // the plan hashes what the installer wrote: asked again, it has nothing to rewrite
+    const replan = run(['update', '--plan'], dir);
+    expect(replan.status, replan.text).toBe(0);
+    expect(replan.text).toContain('No changes needed. Everything is up to date.');
   });
 
   const paths = [
@@ -362,6 +366,19 @@ describe('XSPEC-500 R4 (storage): the adopter\'s own overlay is never overwritte
       expect(text).toContain(FAST_TDD);
     });
   }
+
+  it('a skill added back with update --add-skill (an install path outside the reconciler) is composed with the tier layer and the local overlay', () => {
+    const dir = withLocalOverlay('local-add-skill', 'fast');
+    expect(run(['update', '--remove-skill', TDD, '--yes'], dir).status).toBe(0);
+    expect(existsSync(join(dir, '.claude', 'skills', TDD, 'SKILL.md'))).toBe(false);
+    const r = run(['update', '--add-skill', TDD, '--yes'], dir);
+    expect(r.status, r.text).toBe(0);
+    const text = skillMd(dir, TDD);
+    expect(text).toContain(FAST_TDD);
+    expect(text).toContain(LOCAL_TEXT);
+    expect(text.indexOf(LOCAL_TEXT)).toBeGreaterThan(text.indexOf(FAST_TDD));
+    expect(readFileSync(localOverlayFile(dir), 'utf8')).toBe(LOCAL_FILE);
+  });
 
   it('a tier change keeps the local overlay and still puts it last', () => {
     const dir = withLocalOverlay('local-with-tier-change', 'fast');
