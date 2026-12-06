@@ -34,6 +34,12 @@ export const BUNDLED_DIR = join(CLI_ROOT, 'bundled');
  * @returns {string} Absolute path to the skills source directory
  */
 export function getSkillsSourceDir() {
+  // A tree of skills to install instead of the one shipped with this copy of UDS. A seam for maintainers and
+  // tests: it lets a run of the real CLI use skills that carry capability-layer overlays (XSPEC-500) without
+  // putting overlay text into `skills/`. Unset in normal use; when set it is used as given, so a wrong path fails
+  // loudly ("skills source directory is empty or unreadable") instead of quietly installing the shipped skills.
+  const override = process.env.UDS_SKILLS_SOURCE_DIR;
+  if (override) return override;
   const bundledPath = join(BUNDLED_DIR, 'skills');
   if (existsSync(bundledPath)) {
     return bundledPath;

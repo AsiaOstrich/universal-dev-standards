@@ -347,7 +347,7 @@ describe('PlanExecutor', () => {
       await executePlan(TEST_DIR, plan, manifest, { backup: false });
 
       expect(installSkillsToMultipleAgents).toHaveBeenCalledWith(
-        manifest.skills.installations, ['tdd-assistant'], TEST_DIR, 'zh-TW'
+        manifest.skills.installations, ['tdd-assistant'], TEST_DIR, 'zh-TW', { capabilityTier: 'standard' }
       );
     });
 
@@ -368,7 +368,7 @@ describe('PlanExecutor', () => {
       await executePlan(TEST_DIR, plan, manifest, { backup: false });
 
       expect(installSkillsToMultipleAgents).toHaveBeenCalledWith(
-        manifest.skills.installations, ['tdd-assistant'], TEST_DIR, 'zh-TW'
+        manifest.skills.installations, ['tdd-assistant'], TEST_DIR, 'zh-TW', { capabilityTier: 'standard' }
       );
     });
   });

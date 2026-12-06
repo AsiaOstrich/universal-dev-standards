@@ -44,6 +44,7 @@ import {
 } from '../utils/skills-installer.js';
 import { MARKETPLACE_NAMES_SENTINEL } from '../core/manifest.js';
 import { selectSkillNames } from '../utils/skill-selection.js';
+import { capabilityTierOfManifest, localOverlayRoot } from '../utils/capability-layers.js';
 
 /**
  * @typedef {Object} FileEntry
@@ -537,7 +538,13 @@ function calculateSkills(state, projectPath, manifest) {
         // subdirectories skipped), and a planner that computes it differently
         // from the installer reports every skill as changed on every upgrade.
         // (XSPEC-382 R1)
-        const resolved = resolveSkillFiles(skillName, skillsLocale);
+        // XSPEC-500: composed with the tier the manifest records (the plan works from a copy of the manifest that
+        // already carries a tier change, so a plan for a new tier hashes what that tier WOULD install) and the
+        // adopter's local overlay, exactly as the installer composes them.
+        const resolved = resolveSkillFiles(skillName, skillsLocale, { // wire:plan-composes-layers
+          capabilityTier: capabilityTierOfManifest(manifest),
+          localOverlayRoot: localOverlayRoot({ projectPath, level })
+        });
         state.skills.set(`skill:${agent}:${level}:${skillName}`, {
           relativePath: relativeBase,
           hash: resolved.error ? null : computeSkillContentHash(resolved.files),

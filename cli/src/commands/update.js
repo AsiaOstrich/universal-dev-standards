@@ -51,6 +51,9 @@ import {
 } from '../utils/skills-installer.js';
 import { displayLanguageToLocale, isLocalizedLocale, detectLocaleFromStandards } from '../utils/locale.js';
 import { readInstallYaml } from '../utils/config-manager.js';
+import { capabilityTierOfManifest, CAPABILITY_TIERS } from '../utils/capability-layers.js';
+import { resolveCapabilityTier } from '../utils/capability-tier-source.js';
+import { skillsAffectedByTierChange, printCapabilityTierPlan, describeTierSource, describeTierNotes } from '../utils/capability-tier-plan.js';
 import {
   getAgentDisplayName,
   getAgentConfig,
@@ -608,12 +611,16 @@ export async function updateCommand(options) {
     return;
   }
 
+  // XSPEC-500 R3: the capability tier this run asks for (null: nothing asks, the project keeps its own).
+  const tierChoice = resolveTierChoice(projectPath, manifest, options);
+  if (tierChoice?.abort) return;
+
   // Handle --plan option (DSR dry-run). Nothing below this line writes.
   if (options.plan) {
     if (!scopedToSkills && !scopedToCommands) {
-      await handlePlan(projectPath, options, manifest, addStandards);
+      await handlePlan(projectPath, options, manifest, addStandards, tierChoice);
     }
-    if (scopedToSkills) await planSkills(projectPath, manifest, options);
+    if (scopedToSkills) await planSkills(projectPath, manifest, options, tierChoice);
     if (scopedToCommands) await planCommands(projectPath, manifest, options);
     return;
   }
@@ -624,13 +631,24 @@ export async function updateCommand(options) {
   // files only when the manifest records them, so `--skills` is not redundant.
   if (options.apply || options.force) {
     if (!scopedToSkills && !scopedToCommands) {
-      await handleReconcile(projectPath, options, { force: !!options.force, addStandards });
+      await handleReconcile(projectPath, options, { force: !!options.force, addStandards, tierChoice });
       return;
     }
-    await handleReconcile(projectPath, options, { force: !!options.force, addStandards });
+    await handleReconcile(projectPath, options, { force: !!options.force, addStandards, tierChoice });
     // A single scope exits the process on completion; two are chained and exit once.
     await runScopes(projectPath, manifest, options, { skills: scopedToSkills, commands: scopedToCommands });
     return;
+  }
+
+  // XSPEC-500 R3: a plain `uds update` (and the scope shortcuts) never executes a plan, so a pending change of
+  // capability tier is named here, not applied behind the adopter's back.
+  if (tierChoice?.change) {
+    const msg = t().commands.capabilityTier;
+    console.log(chalk.yellow(msg.pending
+      .replace('{from}', tierChoice.change.from).replace('{to}', tierChoice.change.to)
+      .replace('{source}', describeTierSource(tierChoice.change.source))));
+    for (const line of describeTierNotes(tierChoice.notes)) console.log(chalk.yellow(`  ${line}`));
+    console.log();
   }
 
   // Scope without a mode: the original shortcuts. Both flags mean both scopes —
@@ -3076,7 +3094,7 @@ async function applySkillChoices(projectPath, manifest, options, addNames, remov
   return { carryOn };
 }
 
-async function planSkills(projectPath, manifest, options) {
+async function planSkills(projectPath, manifest, options, tierChoice = null) {
   const repoInfo = getRepositoryInfo();
   const latestVersion = repoInfo.skills.version;
   const installations = (manifest.skills?.installations || []).filter(i => i.level !== 'marketplace');
@@ -3097,7 +3115,16 @@ async function planSkills(projectPath, manifest, options) {
 
   // XSPEC-482 R7: "unchanged" needs the files to agree too, as `uds update --plan` judges them - a recorded version
   // equal to the shipped one says nothing about a skill file that was deleted or edited.
-  const skillActions = await skillActionsOf(projectPath);
+  const skillActions = await skillActionsOf(projectPath, tierOptionsOf(tierChoice));
+
+  // XSPEC-500 R3: `--plan --skills` says it too (it plans the same install `--apply --skills` carries out).
+  if (tierChoice?.change) {
+    printCapabilityTierPlan(
+      tierChoice.change,
+      skillsAffectedByTierChange({ manifest: withTierOf(manifest, tierChoice), projectPath, from: tierChoice.change.from, to: tierChoice.change.to }),
+      tierChoice.notes
+    );
+  }
 
   let changed = 0;
   for (const inst of installations) {
@@ -3172,8 +3199,8 @@ async function commandActionsOf(projectPath) {
   return plan.actions.filter((a) => a.category === 'command');
 }
 
-async function skillActionsOf(projectPath) {
-  const { plan } = await reconcilerPlan(projectPath, {});
+async function skillActionsOf(projectPath, planOptions = {}) {
+  const { plan } = await reconcilerPlan(projectPath, planOptions);
   return plan.actions.filter((a) => a.category === 'skill');
 }
 
@@ -4259,10 +4286,60 @@ async function handleRollback(projectPath, options = {}) {
 /**
  * Handle --plan: show what the reconciler would do without executing.
  */
-async function handlePlan(projectPath, options, manifest, addStandards = []) {
+/**
+ * XSPEC-500 R3: which capability tier does this update ask for, and is that a change?
+ *
+ * The tier comes from `--capability-tier`, then `.uds/install.yaml`, then a calibration label (see
+ * capability-tier-source.js). Nothing else changes a tier: a project with none of those keeps the tier it
+ * recorded, so an existing project's `--plan` says nothing new. The flag only takes effect with `--plan` /
+ * `--apply` (a plain `uds update` never executes a plan, so a change it could not apply is reported, not hidden).
+ *
+ * @returns {{abort: true}|{tier: string, source: string, change: Object|null, notes: Object[]}|null}
+ *   null when the project holds no skills on disk, or nothing asks for a tier
+ */
+function resolveTierChoice(projectPath, manifest, options) {
+  const msg = t().commands.capabilityTier;
+  const planning = Boolean(options.plan || options.apply || options.force);
+  const holdsSkills = Boolean(manifest.skills?.installed) && manifest.skills?.location !== 'marketplace';
+  const flag = options.capabilityTier;
+  if (flag !== undefined && !planning) {
+    console.log(chalk.yellow(`  ${msg.ignoredFlag}`));
+    console.log();
+  }
+  if (!holdsSkills) return null;
+
+  const resolved = resolveCapabilityTier({ flag: planning ? flag : null, projectPath });
+  if (resolved.error) {
+    const source = describeTierSource(resolved.error.source);
+    console.log(chalk.red(msg.invalidTier.replace('{value}', resolved.error.value).replace('{source}', source)));
+    process.exitCode = 1;
+    return { abort: true };
+  }
+  if (!resolved.tier) return null;
+  const from = capabilityTierOfManifest(manifest);
+  const change = resolved.tier === from ? null : { from, to: resolved.tier, source: resolved.source };
+  return { tier: resolved.tier, source: resolved.source, change, notes: resolved.notes };
+}
+
+/** The reconciler options that carry a tier choice: only a CHANGE is passed on, so an unchanged project plans as it always did. */
+function tierOptionsOf(tierChoice) {
+  return tierChoice?.change ? { capabilityTier: tierChoice.tier, capabilityTierSource: tierChoice.source } : {};
+}
+
+/** The manifest as it would be with the chosen tier recorded (for answering "which skills would change"). */
+function withTierOf(manifest, tierChoice) {
+  return tierChoice?.change ? { ...manifest, skills: { ...manifest.skills, capabilityTier: tierChoice.tier } } : manifest;
+}
+
+/** The `--apply` command line that applies exactly the tier a `--plan` showed (the flag is needed only when the flag chose it). */
+function tierApplyFlag(tierChoice) {
+  return tierChoice?.change && tierChoice.source === 'flag' ? ` --capability-tier ${tierChoice.tier}` : '';
+}
+
+async function handlePlan(projectPath, options, manifest, addStandards = [], tierChoice = null) {
   const spinner = createSpinner('Calculating reconciliation plan...').start();
 
-  const result = await reconcilerPlan(projectPath, { force: false, addStandards });
+  const result = await reconcilerPlan(projectPath, { force: false, addStandards, ...tierOptionsOf(tierChoice) });
 
   spinner.stop();
 
@@ -4276,13 +4353,22 @@ async function handlePlan(projectPath, options, manifest, addStandards = []) {
   console.log(formatPlan(result.plan));
   console.log();
 
+  // XSPEC-500 R3: a change of capability tier, and which skills it rewrites, listed before anything is applied.
+  if (result.capabilityTierChange) {
+    printCapabilityTierPlan(
+      result.capabilityTierChange,
+      skillsAffectedByTierChange({ manifest: result.manifest, projectPath, ...result.capabilityTierChange }),
+      tierChoice?.notes
+    );
+  }
+
   // XSPEC adopter-report Q3: the reconciliation plan above never covers
   // Skills/Commands version staleness — only --plan --skills/--commands did.
   if (manifest) {
     reportStaleSkillsCommandsHint(projectPath, manifest);
   }
 
-  if (result.plan.actions.length > 0) {
+  if (result.plan.actions.length > 0 || result.capabilityTierChange) {
     // NOT `uds update`. That runs the legacy path, which never executes this
     // plan — it refreshes existing standards and reports success for having done
     // so, which reads exactly like the plan was applied. Upgrading one project it
@@ -4291,7 +4377,7 @@ async function handlePlan(projectPath, options, manifest, addStandards = []) {
     // afterwards. Nor is `--force` the answer for "apply what I just read": it
     // recomputes with force:true, a larger plan that rewrites every managed file.
     // A plan made with --add-standard is only applied exactly by an --apply that names the same standards.
-    const addFlags = addStandards.map(id => ` --add-standard ${id}`).join('');
+    const addFlags = addStandards.map(id => ` --add-standard ${id}`).join('') + tierApplyFlag(tierChoice);
     console.log(chalk.gray(`Run \`uds update --apply${addFlags}\` to apply exactly these changes.`));
     console.log(chalk.gray('Run `uds update --force` to rewrite every managed file (a larger plan than the one above).'));
     console.log();
@@ -4316,7 +4402,7 @@ async function handlePlan(projectPath, options, manifest, addStandards = []) {
  * @param {Object} options - Command options (uses `yes`)
  * @param {{ force: boolean }} mode
  */
-async function handleReconcile(projectPath, options, { force, addStandards = [] }) {
+async function handleReconcile(projectPath, options, { force, addStandards = [], tierChoice = null }) {
   // Decision 212甲: the hook scripts in scripts/hooks/ are part of what --apply brings up to date (a run narrowed
   // to --skills/--commands is not: see hookStepApplies).
   const replacesHooks = hookStepApplies(options);
@@ -4328,9 +4414,10 @@ async function handleReconcile(projectPath, options, { force, addStandards = [] 
   console.log();
 
   // First show the plan
-  const planResult = await reconcilerPlan(projectPath, { force, addStandards });
+  const planResult = await reconcilerPlan(projectPath, { force, addStandards, ...tierOptionsOf(tierChoice) });
 
-  if (planResult.plan.actions.length === 0) {
+  // XSPEC-500 R3: a change of capability tier is a change even when no skill text differs: the choice is recorded.
+  if (planResult.plan.actions.length === 0 && !planResult.capabilityTierChange) {
     // XSPEC-454 R2: nothing to apply, but the manifest may still list skill files UDS never installed
     // (they only ever get corrected by a write, and an up-to-date project has none coming).
     const current = readManifest(projectPath);
@@ -4364,8 +4451,17 @@ async function handleReconcile(projectPath, options, { force, addStandards = [] 
     return;
   }
 
-  console.log(formatPlan(planResult.plan));
-  console.log();
+  if (planResult.plan.actions.length > 0) {
+    console.log(formatPlan(planResult.plan));
+    console.log();
+  }
+  if (planResult.capabilityTierChange) {
+    printCapabilityTierPlan(
+      planResult.capabilityTierChange,
+      skillsAffectedByTierChange({ manifest: planResult.manifest, projectPath, ...planResult.capabilityTierChange }),
+      tierChoice?.notes
+    );
+  }
   // Not in the reconciler's plan, but part of what the confirmation below agrees to.
   if (replacesHooks) {
     const hookStale = diffHookScriptsQuietly(projectPath).stale;
@@ -4377,8 +4473,11 @@ async function handleReconcile(projectPath, options, { force, addStandards = [] 
 
   // Confirm unless --yes
   {
+    const tierMsg = t().commands.capabilityTier;
     const confirmed = await confirmOrFail({
-      message: `Apply ${planResult.plan.actions.length} changes?`,
+      message: planResult.plan.actions.length > 0
+        ? `Apply ${planResult.plan.actions.length} changes?`
+        : tierMsg.confirmRecord.replace('{from}', planResult.capabilityTierChange.from).replace('{to}', planResult.capabilityTierChange.to),
       options
     });
 
@@ -4395,6 +4494,7 @@ async function handleReconcile(projectPath, options, { force, addStandards = [] 
     force,
     backup: true,
     addStandards,
+    ...tierOptionsOf(tierChoice),
     onAction: (action, index, total) => {
       spinner.text = `[${index + 1}/${total}] ${action.type} ${action.path || action.category}`;
     }

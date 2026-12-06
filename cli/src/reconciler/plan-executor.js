@@ -36,6 +36,7 @@ import { bookkeepingFiles } from './install-roots.js';
 import { alignRecordedVersions } from './recorded-versions.js';
 import { shouldRecordShipped } from '../utils/downgrade-guard.js';
 import { replaceSkillHashesForInstalled } from '../utils/skill-hash-ownership.js';
+import { capabilityTierOfManifest } from '../utils/capability-layers.js';
 
 /**
  * @typedef {Object} ExecutionResult
@@ -599,7 +600,10 @@ async function executeSkillBatch(projectPath, skillActions, manifest) {
           manifest.skills.installations,
           skillNames,
           projectPath,
-          skillLocale
+          skillLocale,
+          // XSPEC-500: the manifest in hand is the plan's copy, so it carries a tier change the one on disk
+          // does not have yet.
+          { capabilityTier: capabilityTierOfManifest(manifest) } // wire:executor-passes-tier
         );
 
         // Replace, not merge: files the installer pruned from a rewritten skill must lose their records (#46).

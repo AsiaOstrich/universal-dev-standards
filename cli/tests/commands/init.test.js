@@ -173,6 +173,11 @@ vi.mock('../../src/prompts/init.js', () => ({
   promptProjectContractStep: vi.fn(() => Promise.resolve())
 }));
 
+// XSPEC-500: the capability-tier question is part of the interactive flow now; these tests answer it.
+vi.mock('../../src/prompts/capability-tier.js', () => ({
+  promptCapabilityTier: vi.fn(() => 'standard')
+}));
+
 vi.mock('../../src/prompts/integrations.js', () => ({
   promptIntegrationConfig: vi.fn(() => ({
     mergeStrategy: 'replace',

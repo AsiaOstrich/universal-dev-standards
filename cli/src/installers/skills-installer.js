@@ -123,7 +123,8 @@ export async function installSkills(skillsConfig, projectPath, messages, results
       skillsConfig.skillsInstallations,
       null, // Install all skills
       projectPath,
-      skillsConfig.locale || 'en'
+      skillsConfig.locale || 'en',
+      { capabilityTier: skillsConfig.capabilityTier } // wire:init-passes-tier
     );
 
     // Collect results
@@ -206,7 +207,8 @@ async function installSkillsLegacy(skillsConfig, projectPath, messages, results)
         [{ agent: 'claude-code', level }],
         null,
         level === 'project' ? projectPath : null,
-        skillsConfig.locale || 'en'
+        skillsConfig.locale || 'en',
+        { capabilityTier: skillsConfig.capabilityTier }
       );
       for (const agentResult of installResult.installations) {
         for (const skillName of agentResult.installed) {

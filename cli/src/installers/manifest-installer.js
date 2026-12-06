@@ -49,6 +49,10 @@ export function writeFinalManifest(config, results, projectPath) {
       installed: config.skillsConfig?.installed || false,
       location: config.skillsConfig?.location || null,
       locale: config.skillsConfig?.locale || 'en',
+      // XSPEC-500 R3: present only when someone chose a tier, so a project that did not has the manifest it always had.
+      ...(config.skillsConfig?.capabilityTier && config.skillsConfig?.capabilityTierSource
+        ? { capabilityTier: config.skillsConfig.capabilityTier, capabilityTierSource: config.skillsConfig.capabilityTierSource }
+        : {}),
       names: config.skillsConfig?.location === 'marketplace' ? ['all-via-plugin'] : (results.skills || []),
       version: config.skillsConfig?.installed ? repoInfo.skills.version : null,
       installations: config.skillsConfig?.skillsInstallations || []

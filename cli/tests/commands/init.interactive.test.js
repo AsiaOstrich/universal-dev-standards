@@ -30,6 +30,10 @@ vi.mock('../../src/utils/copier.js');
 vi.mock('../../src/core/manifest.js');
 vi.mock('../../src/prompts/init.js');
 vi.mock('../../src/prompts/integrations.js');
+// XSPEC-500: the capability-tier question is part of the interactive flow now; these tests answer it.
+vi.mock('../../src/prompts/capability-tier.js', () => ({
+  promptCapabilityTier: vi.fn(() => Promise.resolve('standard'))
+}));
 vi.mock('../../src/i18n/messages.js');
 vi.mock('../../src/utils/detector.js');
 vi.mock('../../src/utils/registry.js');

@@ -29,6 +29,7 @@ import { computeDiff, createEmptyPlan } from './diff-engine.js';
 import { executePlan } from './plan-executor.js';
 import { rollback } from './backup-manager.js';
 import { pruneForeignSkillHashes } from '../utils/skill-hash-ownership.js';
+import { withCapabilityTier, capabilityTierOfManifest } from '../utils/capability-layers.js';
 import { pruneForeignCommandHashes } from '../utils/command-hash-ownership.js';
 import { pruneForeignSkillNames, pruneForeignCommandNames } from '../utils/installed-names-ownership.js';
 
@@ -160,13 +161,30 @@ export function withAddedStandards(manifest, ids = []) {
   return { ...manifest, standards: migrateStandardsPathsToIds([...(manifest.standards || []), ...added]) };
 }
 
+/**
+ * The change of capability tier a run makes (XSPEC-500 R3): what the manifest on disk records, and what the
+ * manifest this run works from records. null when they are the same.
+ *
+ * @param {Object|null} before - manifest as read from disk
+ * @param {Object|null} after - manifest the run works from
+ * @returns {{from: string, to: string, source: string|null}|null}
+ */
+export function capabilityTierChangeBetween(before, after) {
+  if (!before || !after) return null;
+  const from = capabilityTierOfManifest(before);
+  const to = capabilityTierOfManifest(after);
+  return from === to ? null : { from, to, source: after.skills?.capabilityTierSource || null };
+}
+
 export async function reconcile(projectPath, options = {}) {
-  const { force = false, backup = true, onAction, addStandards = [] } = options;
+  const { force = false, backup = true, onAction, addStandards = [], capabilityTier = null, capabilityTierSource } = options;
   const errors = [];
 
   // Step 1: Get manifest (migrate if needed, or discover from legacy)
   const { manifest: diskManifest, migrationErrors } = await getManifest(projectPath);
-  const manifest = withAddedStandards(diskManifest, addStandards);
+  // XSPEC-500 R3: a change of capability tier is carried by this copy, like a standard added with --add-standard.
+  const manifest = withCapabilityTier(withAddedStandards(diskManifest, addStandards), capabilityTier, capabilityTierSource);
+  const capabilityTierChange = capabilityTierChangeBetween(diskManifest, manifest);
   if (migrationErrors.length > 0) errors.push(...migrationErrors);
   if (!manifest) {
     return {
@@ -208,6 +226,12 @@ export async function reconcile(projectPath, options = {}) {
   if (addStandards.length > 0 && !hashFix && manifest !== diskManifest && reconciliationPlan.actions.length === 0) {
     writeManifest(effectiveManifest, projectPath);
   }
+  // XSPEC-500 R3: the same for a change of capability tier. Today no skill ships a tier overlay, so a change of
+  // tier usually rewrites nothing; with no action the executor never writes the manifest, and the choice would be
+  // lost and offered again by the next run.
+  if (capabilityTierChange && !hashFix && reconciliationPlan.actions.length === 0) {
+    writeManifest(effectiveManifest, projectPath); // wire:tier-change-recorded
+  }
 
   // Step 5: Execute plan
   if (reconciliationPlan.actions.length === 0) {
@@ -216,6 +240,7 @@ export async function reconcile(projectPath, options = {}) {
       plan: reconciliationPlan,
       execution: null,
       manifest: effectiveManifest,
+      capabilityTierChange,
       hashesCorrected: hashFix?.count ?? 0,
       errors
     };
@@ -231,6 +256,7 @@ export async function reconcile(projectPath, options = {}) {
     plan: reconciliationPlan,
     execution,
     manifest: execution.updatedManifest,
+    capabilityTierChange,
     hashesCorrected: hashFix?.count ?? 0,
     errors: [
       ...errors,
@@ -252,12 +278,14 @@ export async function reconcile(projectPath, options = {}) {
  * }>}
  */
 export async function plan(projectPath, options = {}) {
-  const { force = false, addStandards = [] } = options;
+  const { force = false, addStandards = [], capabilityTier = null, capabilityTierSource } = options;
   const errors = [];
 
   const { manifest: diskManifest, migrationErrors } = await getManifest(projectPath);
   // XSPEC-458 R3: `--plan --add-standard X` plans from the manifest as it would be with X listed.
-  const manifest = withAddedStandards(diskManifest, addStandards);
+  // XSPEC-500 R3: and `--plan` for a new capability tier plans from the manifest as it would be with that tier.
+  const manifest = withCapabilityTier(withAddedStandards(diskManifest, addStandards), capabilityTier, capabilityTierSource);
+  const capabilityTierChange = capabilityTierChangeBetween(diskManifest, manifest);
   if (migrationErrors.length > 0) errors.push(...migrationErrors);
   if (!manifest) {
     return {
@@ -271,7 +299,7 @@ export async function plan(projectPath, options = {}) {
   const actual = scanActualState(projectPath, manifest);
   const reconciliationPlan = computeDiff(desired, actual, { force });
 
-  return { plan: reconciliationPlan, manifest, errors };
+  return { plan: reconciliationPlan, manifest, capabilityTierChange, errors };
 }
 
 /**

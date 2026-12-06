@@ -1,9 +1,9 @@
 ---
 source: ../../../docs/CLI-INIT-OPTIONS.md
-source_version: 3.7.1
-translation_version: 3.7.1
-last_synced: 2026-11-04
-source_hash: b78b34a0b8cf
+source_version: 3.8.0
+translation_version: 3.8.0
+last_synced: 2026-12-06
+source_hash: 30c66c715933
 status: current
 ---
 
@@ -11,8 +11,8 @@ status: current
 
 > **语言**: [English](../../../docs/CLI-INIT-OPTIONS.md) | [繁體中文](../../zh-TW/docs/CLI-INIT-OPTIONS.md) | 简体中文
 >
-> **版本**: 3.7.1
-> **最后更新**: 2026-09-29
+> **版本**: 3.8.0
+> **最后更新**: 2026-12-06
 
 本文档详细说明 `uds init` 命令的每一个选项，包含使用情境、影响范围和建议选择。
 
@@ -826,6 +826,7 @@ uds init --experimental
 | Framework | `promptFramework()` | `--framework` | 自动检测 |
 | Locale | `promptLocale()` | `--locale` | - |
 | Content Mode | `promptContentMode()` | `--content-mode` | `index` |
+| Capability layer（能力层） | `promptCapabilityTier()` | `--capability-tier` | `standard`（没有任何设置时询问；见 [Skill 能力层](SKILL-CAPABILITY-LAYERS.md)） |
 | Methodology | `promptMethodology()` | - | `null` (需 `-E`) |
 
 ### 控制标志

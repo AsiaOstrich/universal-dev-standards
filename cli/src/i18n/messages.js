@@ -743,6 +743,36 @@ export const messages = {
 
     // Command output messages
     commands: {
+      // XSPEC-500: the capability tier a skill is composed for (fast / standard / capable)
+      capabilityTier: {
+        tierDescriptions: {
+          fast: 'fast: a model that follows instructions literally and needs the steps written out',
+          standard: 'standard: a general-purpose model (the default)',
+          capable: 'capable: a high-ceiling model that does better with the goal and the constraints than with a step list'
+        },
+        sources: {
+          flag: '--capability-tier',
+          'install-yaml': '.uds/install.yaml',
+          calibration: 'calibration label',
+          asked: 'your answer',
+          default: 'default'
+        },
+        askTitle: 'Which capability layer matches the model you use with these skills? (not decided by a model name: only a calibration measures that)',
+        modelDetected: 'ℹ {tool} is set to the model "{model}". That tells UDS which model you use; it does not decide the layer.',
+        initNonInteractive: 'ℹ Capability layer: standard (the default: nothing says otherwise). Choose another with --capability-tier <fast|standard|capable>, or put a calibration label in .uds/model-calibration.yaml.',
+        initChosen: 'Capability layer: {tier} ({source})',
+        invalidTier: '✗ Unknown capability layer "{value}" (from {source}). Use one of: fast, standard, capable.',
+        ignoredFlag: '! --capability-tier only takes effect with --plan or --apply; it is ignored here.',
+        pending: '! Capability layer change pending: {from} → {to} ({source}). Run `uds update --plan` to see which skills it rewrites, then `uds update --apply`.',
+        planHeader: 'Capability layer: {from} → {to}  (from {source})',
+        planRewrites: '  Will rewrite {count} skill(s): {skills}',
+        planRewritesNone: '  No skill text changes: no skill ships a different {to} layer. Only the choice is recorded in the manifest.',
+        planLocalKept: '  Your own overlays in .uds/skill-overlays/ are kept and added last.',
+        confirmRecord: 'Record the capability layer change ({from} → {to})?',
+        labelStale: '! The calibration label {file} is {days} days old (model: {model}). Measure again after {max} days.',
+        labelMismatch: '! The calibration label {file} was measured on "{labelModel}", but {tool} is set to "{model}". Measure again if you changed models.',
+        labelInvalid: '! Calibration label {file} was not used: {reason}'
+      },
       // Common messages used across commands
       common: {
         // git commit-msg hook (decision 659甲, board #225): what `uds init` / `uds update` / `uds check` say about it
@@ -2269,6 +2299,36 @@ export const messages = {
 
     // Command output messages
     commands: {
+      // XSPEC-500：skill 依哪一個能力層組合（fast／standard／capable）
+      capabilityTier: {
+        tierDescriptions: {
+          fast: 'fast：照字面執行的模型，需要把步驟寫出來',
+          standard: 'standard：一般用途的模型（預設）',
+          capable: 'capable：上限高的模型，給目標與約束比給步驟清單做得更好'
+        },
+        sources: {
+          flag: '--capability-tier',
+          'install-yaml': '.uds/install.yaml',
+          calibration: '校準標籤',
+          asked: '你的回答',
+          default: '預設'
+        },
+        askTitle: '你搭配這些 skill 使用的模型屬於哪個能力層？（不由型號名稱決定，只有校準量得出來）',
+        modelDetected: 'ℹ {tool} 設定的模型是「{model}」。這只告訴 UDS 你用哪個模型，不決定能力層。',
+        initNonInteractive: 'ℹ 能力層：standard（預設：沒有任何設定說要別的）。要選別的，用 --capability-tier <fast|standard|capable>，或在 .uds/model-calibration.yaml 放校準標籤。',
+        initChosen: '能力層：{tier}（{source}）',
+        invalidTier: '✗ 不認得的能力層「{value}」（來源：{source}）。請用 fast、standard、capable 其中之一。',
+        ignoredFlag: '! --capability-tier 只在搭配 --plan 或 --apply 時生效；這裡被忽略。',
+        pending: '! 有一項能力層變更待處理：{from} → {to}（{source}）。執行 `uds update --plan` 看會改寫哪些 skill，再執行 `uds update --apply`。',
+        planHeader: '能力層：{from} → {to}（來源：{source}）',
+        planRewrites: '  將改寫 {count} 個 skill：{skills}',
+        planRewritesNone: '  skill 內容沒有變動：沒有任何 skill 出貨不同的 {to} 層。只把這個選擇記進 manifest。',
+        planLocalKept: '  你放在 .uds/skill-overlays/ 的自訂覆蓋層會保留，並排在最後。',
+        confirmRecord: '要記錄這項能力層變更（{from} → {to}）嗎？',
+        labelStale: '! 校準標籤 {file} 已有 {days} 天（模型：{model}）。超過 {max} 天請重新量測。',
+        labelMismatch: '! 校準標籤 {file} 是在「{labelModel}」上量的，但 {tool} 現在設的是「{model}」。換過模型請重新量測。',
+        labelInvalid: '! 校準標籤 {file} 沒有採用：{reason}'
+      },
       // Common messages used across commands
       common: {
         // git commit-msg hook（決策 659甲，看板 #225）：`uds init` / `uds update` / `uds check` 對它的說明
@@ -3718,6 +3778,36 @@ export const messages = {
 
     // Command output messages
     commands: {
+      // XSPEC-500：skill 按哪一个能力层组合（fast／standard／capable）
+      capabilityTier: {
+        tierDescriptions: {
+          fast: 'fast：照字面执行的模型，需要把步骤写出来',
+          standard: 'standard：一般用途的模型（默认）',
+          capable: 'capable：上限高的模型，给目标与约束比给步骤清单做得更好'
+        },
+        sources: {
+          flag: '--capability-tier',
+          'install-yaml': '.uds/install.yaml',
+          calibration: '校准标签',
+          asked: '你的回答',
+          default: '默认'
+        },
+        askTitle: '你搭配这些 skill 使用的模型属于哪个能力层？（不由型号名称决定，只有校准量得出来）',
+        modelDetected: 'ℹ {tool} 设置的模型是“{model}”。这只告诉 UDS 你用哪个模型，不决定能力层。',
+        initNonInteractive: 'ℹ 能力层：standard（默认：没有任何设置说要别的）。要选别的，用 --capability-tier <fast|standard|capable>，或在 .uds/model-calibration.yaml 放校准标签。',
+        initChosen: '能力层：{tier}（{source}）',
+        invalidTier: '✗ 不认识的能力层“{value}”（来源：{source}）。请用 fast、standard、capable 其中之一。',
+        ignoredFlag: '! --capability-tier 只在搭配 --plan 或 --apply 时生效；这里被忽略。',
+        pending: '! 有一项能力层变更待处理：{from} → {to}（{source}）。执行 `uds update --plan` 看会改写哪些 skill，再执行 `uds update --apply`。',
+        planHeader: '能力层：{from} → {to}（来源：{source}）',
+        planRewrites: '  将改写 {count} 个 skill：{skills}',
+        planRewritesNone: '  skill 内容没有变动：没有任何 skill 出货不同的 {to} 层。只把这个选择记进 manifest。',
+        planLocalKept: '  你放在 .uds/skill-overlays/ 的自定义覆盖层会保留，并排在最后。',
+        confirmRecord: '要记录这项能力层变更（{from} → {to}）吗？',
+        labelStale: '! 校准标签 {file} 已有 {days} 天（模型：{model}）。超过 {max} 天请重新量测。',
+        labelMismatch: '! 校准标签 {file} 是在“{labelModel}”上量的，但 {tool} 现在设的是“{model}”。换过模型请重新量测。',
+        labelInvalid: '! 校准标签 {file} 没有采用：{reason}'
+      },
       // Common messages used across commands
       common: {
         // git commit-msg hook（决策 659甲，看板 #225）：`uds init` / `uds update` / `uds check` 对它的说明
