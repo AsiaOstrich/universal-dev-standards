@@ -27,6 +27,15 @@ import { getSkillsSourceDir } from './skills-source.js';
 import { rewriteOutsideLinks, createRepoPathProbe } from './skill-link-rewriter.js';
 import { t } from '../i18n/messages.js';
 import { selectSkillNamesForInstall } from './skill-selection.js';
+import {
+  composeSkillText,
+  readTierOverlay,
+  readLocalOverlay,
+  localOverlayRoot,
+  capabilityTierOfManifest,
+  parseCapabilityTier
+} from './capability-layers.js';
+import { readManifest } from '../core/manifest.js';
 
 // Get the CLI package root directory
 const __filename = fileURLToPath(import.meta.url);
@@ -197,9 +206,12 @@ export function getAvailableCommandNames() {
  * @param {string[]} skillNames - Array of skill names to install (null = the project's default set, see skill-selection.js)
  * @param {string} projectPath - Project root path (required for project level)
  * @param {string} locale - Locale for skill content (default: 'en')
+ * @param {Object} [options]
+ * @param {string} [options.capabilityTier] - the capability tier to compose the skills for (XSPEC-500). Without it
+ *        the tier the project's manifest records is used, and a project that records none gets the default.
  * @returns {Object} Installation result
  */
-export async function installSkillsForAgent(agent, level, skillNames = null, projectPath = null, locale = 'en') {
+export async function installSkillsForAgent(agent, level, skillNames = null, projectPath = null, locale = 'en', options = {}) {
   const config = getAgentConfig(agent);
   if (!config || !config.skills) {
     return {
@@ -254,8 +266,13 @@ export async function installSkillsForAgent(agent, level, skillNames = null, pro
     localeFallbacks: []
   };
 
+  // XSPEC-500 R3: the tier is decided once per run, by the caller (init, the reconciler) when it has just chosen
+  // one, otherwise by what the project recorded. Never by the name of a model.
+  const capabilityTier = tierForInstall(options.capabilityTier, projectPath);
+  const overlayRoot = localOverlayRoot({ projectPath, level });
+
   for (const skillName of toInstall) {
-    const result = installSingleSkill(skillName, targetDir, locale);
+    const result = installSingleSkill(skillName, targetDir, locale, { capabilityTier, localOverlayRoot: overlayRoot }); // wire:install-composes-layers
     if (result.success) {
       results.installed.push(skillName);
       if (result.fallbackToEn) {
@@ -376,9 +393,14 @@ function mergeSkillFrontmatter(enSourceDir, targetDir) {
  *
  * @param {string} skillName
  * @param {string} locale
+ * @param {Object} [options] XSPEC-500: what is composed onto the skill body
+ * @param {string} [options.capabilityTier] - add this tier's overlay (`tiers/<tier>.md`) after the body. Without it
+ *        no tier overlay is added.
+ * @param {string|null} [options.localOverlayRoot] - a `.uds` folder; the adopter's own overlay for this skill
+ *        (`skill-overlays/<skill>.md`) is added last. UDS reads it and never writes it.
  * @returns {{files: Array<{name: string, content: string}>, fallbackToEn: boolean, error: string|null}}
  */
-export function resolveSkillFiles(skillName, locale = 'en') {
+export function resolveSkillFiles(skillName, locale = 'en', options = {}) {
   const enSourceDir = join(SKILLS_LOCAL_DIR, skillName);
 
   let sourceDir = enSourceDir;
@@ -445,6 +467,15 @@ export function resolveSkillFiles(skillName, locale = 'en') {
     }
   }
 
+  // XSPEC-500 R1: the tier overlay joins the body here, BEFORE the link rewrite below, because it is UDS's own text
+  // and its links are written the way the body's are. Nothing is added when the skill ships no overlay for the tier,
+  // so such a skill resolves to exactly what it did before capability layers existed.
+  const skillFile = files.find((f) => f.name === 'SKILL.md');
+  if (skillFile && options.capabilityTier) {
+    const tierText = readTierOverlay(options.capabilityTier, sourceDir !== enSourceDir ? [sourceDir, enSourceDir] : [enSourceDir]);
+    skillFile.content = composeSkillText(skillFile.content, [{ label: `capability-layer ${options.capabilityTier}`, text: tierText }]);
+  }
+
   // Links that point out of the skill folder at places this install does not create (the UDS repo's `core/`,
   // `locales/`, another language's copy of the skill ...) become GitHub addresses; links that still land on a file
   // this install writes stay as they are. Done here, on the final content, so the installer writes it, the planner
@@ -471,9 +502,39 @@ export function resolveSkillFiles(skillName, locale = 'en') {
     });
   }
 
+  // XSPEC-500 R4: the adopter's own overlay goes on last and AFTER the link rewrite: it is their text, and a link
+  // in it that points into their own project must not be turned into a GitHub address of the UDS repo.
+  if (skillFile && options.localOverlayRoot) {
+    const local = readLocalOverlay(options.localOverlayRoot, skillName); // wire:local-overlay-composed
+    skillFile.content = composeSkillText(skillFile.content, [{ label: 'local-overlay', text: local.text }]);
+  }
+
   // Sorted so a hash over this list depends on content, not on directory order.
   files.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   return { files: files.map(({ name, content }) => ({ name, content })), fallbackToEn, error: null, linkRewrites };
+}
+
+/**
+ * The tier an install composes for: the one the caller just chose, else the one the project's manifest records,
+ * else the default. A project path that has no readable manifest (a first `uds init`) gets the default; `uds init`
+ * passes its choice explicitly because the manifest is written after the skills.
+ *
+ * @param {string|undefined} explicit
+ * @param {string|null} projectPath
+ * @returns {'fast'|'standard'|'capable'}
+ */
+function tierForInstall(explicit, projectPath) {
+  const chosen = parseCapabilityTier(explicit);
+  if (chosen) return chosen;
+  let manifest = null;
+  if (projectPath) {
+    try {
+      manifest = readManifest(projectPath);
+    } catch {
+      manifest = null;
+    }
+  }
+  return capabilityTierOfManifest(manifest);
 }
 
 /**
@@ -566,10 +627,10 @@ function mergeFrontmatterContent(enSourceDir, targetContent) {
   return rebuildWithFrontmatter(targetContent, fieldsToMerge);
 }
 
-function installSingleSkill(skillName, targetBaseDir, locale = 'en') {
+function installSingleSkill(skillName, targetBaseDir, locale = 'en', composeOptions = {}) {
   const targetDir = join(targetBaseDir, skillName);
 
-  const resolved = resolveSkillFiles(skillName, locale);
+  const resolved = resolveSkillFiles(skillName, locale, composeOptions);
   const { fallbackToEn } = resolved;
 
   if (resolved.error) {
@@ -1198,9 +1259,11 @@ function printLocalePackMissing(locale) {
  * @param {string[]} skillNames - Skills to install (null = the project's default set, see skill-selection.js)
  * @param {string} projectPath - Project root path
  * @param {string} locale - Locale for skill content (default: 'en')
+ * @param {Object} [options]
+ * @param {string} [options.capabilityTier] - see installSkillsForAgent
  * @returns {Object} Combined results
  */
-export async function installSkillsToMultipleAgents(installations, skillNames = null, projectPath = null, locale = 'en') {
+export async function installSkillsToMultipleAgents(installations, skillNames = null, projectPath = null, locale = 'en', options = {}) {
   // Deduplicate: same agent at both levels → keep project
   const uniqueInstallations = deduplicateInstallations(installations);
 
@@ -1225,7 +1288,7 @@ export async function installSkillsToMultipleAgents(installations, skillNames = 
   }
 
   for (const { agent, level } of uniqueInstallations) {
-    const result = await installSkillsForAgent(agent, level, skillNames, projectPath, locale);
+    const result = await installSkillsForAgent(agent, level, skillNames, projectPath, locale, options);
     results.installations.push(result);
 
     if (!result.success) {

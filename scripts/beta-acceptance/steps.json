@@ -14738,6 +14738,176 @@
           "Update in two steps"
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "capability-layer-init-fast",
+      "workspace": "capability-layer",
+      "title": "uds init --capability-tier fast installs the skills for the fast layer and records the choice in the manifest",
+      "titleZh": "uds init --capability-tier fast 依 fast 層安裝 skill，並把選擇記進 manifest",
+      "changelog": [
+        "A skill is now a shared body plus an optional overlay for each capability layer"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--mode",
+        "skills",
+        "--format",
+        "ai",
+        "--capability-tier",
+        "fast"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully",
+          "Capability layer: fast (--capability-tier)"
+        ],
+        "files": [
+          {
+            "path": ".standards/manifest.json",
+            "contains": [
+              "\"capabilityTier\": \"fast\"",
+              "\"capabilityTierSource\": \"flag\""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "capability-layer-plan-change",
+      "workspace": "capability-layer",
+      "title": "uds update --plan --capability-tier capable lists the change of layer, says no skill text changes, and writes nothing",
+      "titleZh": "uds update --plan --capability-tier capable 列出能力層變更、說明 skill 內容沒有變動，且不寫任何東西",
+      "changelog": [
+        "A skill is now a shared body plus an optional overlay for each capability layer"
+      ],
+      "uds": [
+        "update",
+        "--plan",
+        "--offline",
+        "--capability-tier",
+        "capable"
+      ],
+      "expect": {
+        "contains": [
+          "Capability layer: fast → capable  (from --capability-tier)",
+          "No skill text changes",
+          "uds update --apply --capability-tier capable"
+        ],
+        "files": [
+          {
+            "path": ".standards/manifest.json",
+            "contains": [
+              "\"capabilityTier\": \"fast\""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "capability-layer-unknown-tier",
+      "workspace": "capability-layer",
+      "title": "uds update --capability-tier with a layer that does not exist exits 1 and names it",
+      "titleZh": "uds update --capability-tier 給不存在的能力層時以 1 結束並點名它",
+      "changelog": [
+        "A skill is now a shared body plus an optional overlay for each capability layer"
+      ],
+      "uds": [
+        "update",
+        "--plan",
+        "--offline",
+        "--capability-tier",
+        "turbo"
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "Unknown capability layer \"turbo\""
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "capability-layer-apply-change",
+      "workspace": "capability-layer",
+      "title": "uds update --apply --capability-tier capable records the new layer in the manifest",
+      "titleZh": "uds update --apply --capability-tier capable 把新的能力層記進 manifest",
+      "changelog": [
+        "A skill is now a shared body plus an optional overlay for each capability layer"
+      ],
+      "uds": [
+        "update",
+        "--apply",
+        "--yes",
+        "--offline",
+        "--capability-tier",
+        "capable"
+      ],
+      "expect": {
+        "contains": [
+          "Capability layer: fast → capable"
+        ],
+        "files": [
+          {
+            "path": ".standards/manifest.json",
+            "contains": [
+              "\"capabilityTier\": \"capable\""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "capability-layer-local-overlay-kept",
+      "workspace": "capability-layer",
+      "title": "your own overlay in .uds/skill-overlays/ is added last to the installed skill by uds update --apply, and the overlay file is left as written",
+      "titleZh": ".uds/skill-overlays/ 裡你自己的覆蓋層，會由 uds update --apply 加到已安裝 skill 的最後，且覆蓋層檔案維持原樣",
+      "changelog": [
+        "A skill is now a shared body plus an optional overlay for each capability layer"
+      ],
+      "prepare": [
+        {
+          "writeFile": ".uds/skill-overlays/tdd-assistant.md",
+          "content": "MY-OWN-RULE-FOR-MY-MODEL: always answer in two sentences.\n"
+        }
+      ],
+      "uds": [
+        "update",
+        "--apply",
+        "--yes",
+        "--offline"
+      ],
+      "expect": {
+        "files": [
+          {
+            "path": ".claude/skills/tdd-assistant/SKILL.md",
+            "contains": [
+              "<!-- uds:local-overlay -->",
+              "MY-OWN-RULE-FOR-MY-MODEL: always answer in two sentences."
+            ]
+          },
+          {
+            "path": ".uds/skill-overlays/tdd-assistant.md",
+            "contains": [
+              "MY-OWN-RULE-FOR-MY-MODEL: always answer in two sentences."
+            ]
+          }
+        ]
+      }
     }
   ]
 }

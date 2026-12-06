@@ -2,8 +2,8 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/docs/CLI-INIT-OPTIONS.md) | [简体中文](../locales/zh-CN/docs/CLI-INIT-OPTIONS.md)
 >
-> **Version**: 3.7.1
-> **Last Updated**: 2026-09-29
+> **Version**: 3.8.0
+> **Last Updated**: 2026-12-06
 
 This document provides detailed explanations for every option in the `uds init` command, including use cases, effects, and recommended choices.
 
@@ -820,6 +820,7 @@ uds init --experimental
 | Framework | `promptFramework()` | `--framework` | Auto-detect |
 | Locale | `promptLocale()` | `--locale` | - |
 | Content Mode | `promptContentMode()` | `--content-mode` | `index` |
+| Capability layer | `promptCapabilityTier()` | `--capability-tier` | `standard` (asked when nothing says; see [Skill Capability Layers](SKILL-CAPABILITY-LAYERS.md)) |
 | Methodology | `promptMethodology()` | - | `null` (requires `-E`) |
 
 ### Control Flags

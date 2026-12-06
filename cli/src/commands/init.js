@@ -12,6 +12,9 @@ import { resolveLanguage } from '../i18n/resolve-language.js';
 import { getAllStandards } from '../utils/registry.js';
 import { detectAll } from '../utils/detector.js';
 import { promptConfirm } from '../prompts/init.js';
+import { promptCapabilityTier } from '../prompts/capability-tier.js';
+import { resolveCapabilityTier } from '../utils/capability-tier-source.js';
+import { describeTierSource, describeTierNotes } from '../utils/capability-tier-plan.js';
 import { runInitFlow } from '../flows/init-flow.js';
 import { installStandards } from '../installers/standards-installer.js';
 import { installIntegrations, generateUniversalAgentsMd } from '../installers/integration-installer.js';
@@ -51,6 +54,61 @@ import { formatGroupedErrors } from '../utils/group-errors.js';
 export function supportedOutputLanguages() {
   const commitMessage = getAllStandards().find((s) => s.id === 'commit-message');
   return (commitMessage?.options?.output_language?.choices || []).map((c) => c.id);
+}
+
+/**
+ * XSPEC-500 R3: decide the capability tier the skills are composed for, before anything is written.
+ *
+ * Order: `--capability-tier`, `.uds/install.yaml` `capability_tier:`, a calibration label, then the question (an
+ * interactive run) or `standard` with a line saying so (`-y`). A model that a tool's settings name is shown as
+ * context for the question and never becomes the answer.
+ *
+ * Only runs when this init installs skills into folders; otherwise no skill text is composed here.
+ *
+ * @param {Object} config - installation config; `config.skillsConfig.capabilityTier` is set on success
+ * @param {Object} options - command options
+ * @param {string} projectPath
+ * @returns {Promise<boolean>} false when the run must stop (an unknown tier was asked for)
+ */
+export async function decideCapabilityTier(config, options, projectPath) {
+  const skills = config.skillsConfig;
+  const installsSkills = Boolean(skills?.installed && skills.needsInstall && skills.location !== 'marketplace');
+  if (!installsSkills) return true;
+  const msg = t().commands.capabilityTier;
+
+  const resolved = resolveCapabilityTier({ flag: options.capabilityTier, projectPath });
+  if (resolved.error) {
+    console.log(chalk.red(msg.invalidTier
+      .replace('{value}', resolved.error.value)
+      .replace('{source}', describeTierSource(resolved.error.source))));
+    process.exitCode = 1;
+    return false;
+  }
+  for (const line of describeTierNotes(resolved.notes)) console.log(chalk.yellow(`  ${line}`));
+
+  let tier = resolved.tier;
+  let source = resolved.source;
+  if (!tier) {
+    if (options.yes) {
+      tier = 'standard';
+      source = 'default';
+      console.log(chalk.gray(`  ${msg.initNonInteractive}`));
+    } else {
+      for (const m of resolved.models) {
+        console.log(chalk.gray(`  ${msg.modelDetected.replace('{tool}', m.tool).replace('{model}', m.model)}`));
+      }
+      tier = await promptCapabilityTier();
+      source = 'asked';
+    }
+  } else {
+    console.log(chalk.gray(`  ${msg.initChosen.replace('{tier}', tier).replace('{source}', describeTierSource(source))}`));
+  }
+
+  skills.capabilityTier = tier;
+  // A default nobody chose is not recorded, so a project initialised with `-y` has the manifest it always had.
+  if (source !== 'default') skills.capabilityTierSource = source;
+  console.log();
+  return true;
 }
 
 /**
@@ -121,6 +179,10 @@ export async function initCommand(options) {
     // Non-interactive Mode (Defaults/Flags)
     config = buildNonInteractiveConfig(options, detected, projectPath);
   }
+
+  // XSPEC-500 R3: which capability tier the skills are composed for. Decided here, before the summary and before
+  // anything is written, so an unknown tier stops the run with nothing to roll back.
+  if (!(await decideCapabilityTier(config, options, projectPath))) return; // wire:init-decides-tier
 
   // What the project looks like decides whether release-readiness-gate is installed (XSPEC-498 R7). Passed to the
   // installer through the config, so both the interactive and the non-interactive path carry it. Said on screen
