@@ -1,7 +1,7 @@
 # UDS Feature Reference
 
 > Universal Development Standards - Complete Feature Documentation
-> Auto-generated | Last updated: 2026-12-05
+> Auto-generated | Last updated: 2026-12-06
 
 **Language**: English | [繁體中文](../../locales/zh-TW/docs/FEATURE-REFERENCE.md) | [简体中文](../../locales/zh-CN/docs/FEATURE-REFERENCE.md)
 
@@ -49,6 +49,7 @@
 | `--framework` | Framework extension (fat-free) |
 | `--locale` | Locale extension (zh-tw) |
 | `--skills-location` | Skills location (project, user, marketplace, none) [default: project] |
+| `--capability-tier` | Capability layer the installed skills are composed for: fast, standard or capable. Without it: .uds/install.yaml capability_tier, a calibration label in .uds/model-calibration.yaml, then a question (interactive) or standard |
 | `--content-mode` | Content mode for integration files (minimal, index) [default: index]; full is retired and resolves to index |
 | `--agents-md` | Generate AGENTS.md universal summary |
 | `--no-agents-md` | Skip AGENTS.md generation |
@@ -166,6 +167,7 @@
 | `--add-skill` | Add one skill to every AI tool folder this project has, and record it so updates keep it (repeatable). Takes the skill name (open-work) or its folder name (open-work-assistant). Optional skills such as open-work are installed only this way; combine with --apply/--skills to run that too, with --plan to preview |
 | `--remove-skill` | Remove one skill from every AI tool folder this project has, and record it so no update installs it again (repeatable; any skill, not only optional ones). Undo with --add-skill. Combine with --apply/--skills to run that too, with --plan to preview |
 | `--claude-target` | Switch an existing install to a different Claude Code integration target: project (CLAUDE.md) or local (CLAUDE.local.md) — moves the UDS block, keeps your content, no reinstall |
+| `--capability-tier` | With --plan or --apply: move the installed skills to this capability layer (fast, standard, capable); the plan lists which skills are rewritten. Without it: .uds/install.yaml capability_tier, then a calibration label in .uds/model-calibration.yaml, else the layer the project recorded |
 | `--locale` | Override locale for skills install (zh-tw, zh-cn, en). Without it: .uds/install.yaml, UDS_LOCALE env, the language the project recorded, then ~/.udsrc ui.language (update never switches a project that recorded a language, and does not read LANG) |
 | `--with-hooks` | Install the enforcement hooks that are missing from this already-initialized project (re-detects tools; hooks already there and your own hooks are not touched; a hook script that is an unmodified copy from an older UDS is replaced, an edited one is kept; with --plan, writes nothing; --force also overwrites edited hook scripts; every script it rewrites is copied to .uds-backups/ first, and `uds update --rollback` puts it back) |
 | `--ai-tool` | With --with-hooks: comma-separated tools to install hooks for (claude-code, codex, gemini-cli, antigravity) instead of detecting them |
