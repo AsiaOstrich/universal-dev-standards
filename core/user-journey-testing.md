@@ -20,6 +20,7 @@ A journey is described once in a human-readable `TESTPLAN-NNN.md` and mapped one
 | journey-test-assistant (skill) | Generates TESTPLAN and journey E2E skeletons |
 | flow-based-testing | Flow archetypes that journeys instantiate |
 | e2e-testing (option) | End-to-end execution layer journeys map onto |
+| release-readiness-gate | Requires an executed, passed record per critical journey; a skipped journey blocks the release |
 
 ---
 
@@ -30,6 +31,7 @@ A journey is described once in a human-readable `TESTPLAN-NNN.md` and mapped one
 - Every TESTPLAN MUST define personas before test steps.
 - TESTPLAN and automated E2E tests MUST use the same `T-NNN` identifiers.
 - Journey E2E tests MUST skip gracefully when the environment is unavailable.
+- A critical journey that was skipped counts as not passed: it MUST NOT be released until it has executed and passed (see `release-readiness-gate`).
 - Journey tests cover what AC tests cannot: cross-story state continuity.
 
 ---

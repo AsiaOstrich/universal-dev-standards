@@ -29,7 +29,7 @@ vi.mock('../../src/core/manifest.js', () => ({
 
 vi.mock('../../src/utils/detector.js', () => ({
   detectAll: vi.fn(() => ({
-    languages: { javascript: true }, frameworks: {}, aiTools: {}
+    languages: { javascript: true }, frameworks: {}, aiTools: {}, userFlow: { hasUserFlow: false, signals: [] }
   }))
 }));
 

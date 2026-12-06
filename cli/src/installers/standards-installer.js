@@ -40,8 +40,11 @@ export async function installStandards(config, projectPath) {
   // Get all standards (level system removed — install everything)
   const standards = getAllStandards();
 
-  // Copy all reference and skill standards
-  const standardsToCopy = standards.filter(s => s.category === 'reference' || s.category === 'skill');
+  // Copy all reference and skill standards, plus the ones a registry entry installs only for a project with a screen
+  // or a multi-step user flow (`installWhen: "user-flow"`, XSPEC-498 R7). `config.userFlow` is what init detected;
+  // a caller that did not detect anything gets none of them, which is what init did before.
+  const installsForUserFlow = (s) => s.installWhen === 'user-flow' && config.userFlow?.hasUserFlow === true; // wire:init-installs-user-flow-standards
+  const standardsToCopy = standards.filter(s => s.category === 'reference' || s.category === 'skill' || installsForUserFlow(s));
 
   // Helper to copy standard with format awareness
   const copyStandardWithFormat = async (std, targetFormat) => {

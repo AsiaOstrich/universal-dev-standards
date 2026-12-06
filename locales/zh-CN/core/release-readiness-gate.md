@@ -1,9 +1,9 @@
 ---
 source: ../../../core/release-readiness-gate.md
-source_version: 1.0.0
-translation_version: 1.0.0
-last_synced: 2026-06-10
-source_hash: 622d8cb59abb
+source_version: 1.1.0
+translation_version: 1.1.0
+last_synced: 2026-12-06
+source_hash: 93617993bd7f
 status: current
 ---
 
@@ -11,8 +11,8 @@ status: current
 
 > **语言**：[English](../../../core/release-readiness-gate.md) | [繁體中文](../../zh-TW/core/release-readiness-gate.md) | 简体中文
 
-**版本**：1.0.0
-**最后更新**：2026-05-05
+**版本**：1.1.0
+**最后更新**：2026-12-06
 **适用范围**：所有准备进行生产环境发布的软件项目
 **Scope**：universal
 **业界标准**：ISO/IEC 25010（产品质量）、ISTQB Advanced Test Manager
@@ -64,7 +64,7 @@ status: current
 | 3 | **无障碍（Accessibility, a11y）** | 2 | 自动化 + 人工 | axe-core critical > 0；键盘导航路径中断 | axe 报告、screen reader 记录 | `accessibility-standards.md` §Release-Blocking Threshold | QA + UX |
 | 4 | **API / 合约测试（Contract Testing）** | 3 | 自动化 | 上游 consumer contract 为红；N-1 兼容性中断 | Pact broker 报告 | `contract-testing-standards.md` | API owner |
 | 5 | **数据库迁移（Database Migration）** | 1 | 自动化 | up/rollback/idempotency 测试失败；数据保存测试失败 | `data-migration-testing.md` 闸门结果 | `data-migration-testing.md` | DB Lead |
-| 6 | **跨流程回归（Cross-flow Regression）** | 2 | 自动化 | 关键 user journey 通过率 < 95%；business-critical flow 组合失败 | 跨流程回归报告 | `cross-flow-regression.md` | QA Lead |
+| 6 | **跨流程回归（Cross-flow Regression）** | 2 | 自动化 | 关键 user journey 通过率 < 95%；business-critical flow 组合失败；任何关键旅程被跳过（见关键旅程证据） | 跨流程回归报告 | `cross-flow-regression.md` | QA Lead |
 | 7 | **运营就绪（Operational Readiness）** | 1 | 人工 | 缺少 Runbook；alerting 未设置；无 rollback 程序 | Runbook 链接、alert rule 审查 | `runbook-standards.md`、`alerting-standards.md` | SRE / Ops |
 | 8 | **本地化 / i18n（Localization）** | 2 | 自动化 | 发布中有 MISSING 或 MAJOR i18n 落差（semver 落差） | `check-translation-sync.sh` 输出 | `translation-lifecycle-standards.md` | i18n Lead |
 | 9 | **浏览器 / 设备兼容性（Browser / Device Compatibility）** | 3 | 自动化 | Tier-1 浏览器/设备通过率 < 100% | Playwright matrix 报告 | `browser-compatibility-standards.md` | Frontend QA |
@@ -77,6 +77,21 @@ status: current
 | 16 | **多闸门流程验证（Multi-Gate Flow Verification）** | 2 | 自动化 + 人工 | 任何 ≥ 3 步骤的流程缺少 Gate 0；Gate 3 CI 失败；缺少 Gate 4 UAT sign-off | `flow_gate_report.json`；UAT sign-off 表 | `flow-based-testing.md` §Multi-Gate | QA Lead + Business |
 
 > **关于 Tier-3 的说明**：不适用时标记为 `N/A`（例如：CLI 工具的浏览器 matrix；无 API consumer 的独立服务的合约测试）。`N/A` 在 sign-off 中需附上理由注释。
+
+---
+
+## 关键旅程证据（Critical Journey Evidence）
+
+维度 6 计算的是通过**率**，而通过率可以是“零个旅程的 100%”。旅程测试套件若没设环境变量，会按设计被跳过（`user-journey-testing` 的 `graceful-skip`），不报告任何失败，看起来就是绿灯。本节补上这个缺口。它适用于所有有用户旅程（有界面，或有多步骤用户流程）的项目，是硬性阻断，任何 Tier 评级都不能放宽它。纯函数库没有用户旅程：若仍采用本标准，就写规则 4 的 `N/A` 行。`uds init` 只在检测到有界面或多步骤用户流程时才安装本标准（被漏掉的项目可用 `uds update --apply --add-standard release-readiness-gate` 自行加入）。
+
+**规则**
+
+1. **实际执行且通过。** 每条关键旅程（`TESTPLAN` 的一个 `T-NNN` 分组，见 `user-journey-testing.md`）MUST 有一条针对该发布候选版的实际执行记录，且结果通过：执行时间、命令或作业名称、输出链接或文件路径（“ok”这类文字不算证据）。
+2. **被跳过不算通过。** 被跳过的旅程（缺环境变量、触发了 `[SKIP-if]`、测试被停用或标为 `skip`）并没有被执行，因此计为**未通过**。sign-off MUST 逐条点名这些旅程，在它跑过且通过之前，该发布为 NO-GO。跳过永远不能评为 `WARN` 或 `N/A`。
+3. **经过人工关卡。** 产品若有人工关卡（审批、评审、UAT sign-off），关键旅程 MUST 经过人工同样使用的那个界面或 API。自动化脚本可以代替人去操作该界面或 API；但直接写入数据、或调用内部函数来达到同一个终态，不算数。sign-off 要记录旅程经过了哪个界面或 API。
+4. **没有旅程就明说。** 真的没有用户旅程的项目，写一行状态为 `N/A` 并附理由。空白或缺少本节不等于 `N/A`。
+
+**机器检查。** UDS 源码仓库带有 `scripts/check-release-readiness-signoff.ts`（以 `npm run check:release-signoff` 运行；`uds init` 不会安装它）。它读最新 sign-off 的 `Critical User Journeys` 表，对每条状态不是 `PASS` 的旅程（或 `PASS` 却没有执行时间、证据不是链接或文件路径、没有界面／API 字段的旅程）点名并判为失败；项目想在自己的流水线得到同样的强制，可复制该脚本。规则 3（人工关卡）属于评审项：脚本读的是 sign-off，并不会观察旅程实际经过了哪个界面或 API。
 
 ---
 
@@ -123,10 +138,18 @@ status: current
 | 10 | Capacity Sign-off | PASS / WARN / N/A | [link] | | [name] |
 | 11 | Compliance / Privacy | PASS / WARN / N/A | [link] | | [name] |
 
+## Critical User Journeys (ALL must be PASS; SKIPPED is not a pass)
+
+> Status is exactly one of `PASS`, `FAIL`, `SKIPPED`, `N/A`. A `PASS` needs "Executed at" and evidence that is a link or file path.
+
+| Journey (T-NNN) | Status | Executed at | Evidence (link) / N/A reason | Human gate crossed via (screen or API; `none` if no human gate) |
+|-----------------|--------|-------------|------------------------------|---------------------------------------------------------------|
+| [T-001 name] | PASS / FAIL / SKIPPED / N/A | [YYYY-MM-DD HH:MM] | [link] | [screen or API] |
+
 ## Overall Decision
 
 - [ ] **GO** — All Tier-1 PASS; all WARN documented; all N/A have rationale
-- [ ] **NO-GO** — One or more Tier-1 FAIL, or undocumented WARN
+- [ ] **NO-GO** — One or more Tier-1 FAIL, undocumented WARN, or a critical journey that is not `PASS`
 
 **Decision made by**: [name, role]
 **Date**: [YYYY-MM-DD]
@@ -164,6 +187,8 @@ Sign-off **不是**事后补做的——Gate 0（PRD 完整性）与 Gate 1（PR
 - **未附理由就标记 WARN** — 没有记录理由的 WARN，在功能上等同于无视该闸门
 - **完全略过 Tier-3 而未附 N/A 理由** — 若 web app 省略浏览器测试，必须明确说明理由
 - **把 Sign-off 当成橡皮图章** — 每一列都需要一位具名的 sign-off 负责人；匿名的集体所有权代表没有真正的责任归属
+- **把被跳过的旅程套件算成绿灯** — 没有跑的套件什么也证明不了；把被跳过的旅程逐条点名并跑完
+- **让旅程绕过人工关卡** — 直接写入“已批准”状态的自动化旅程，从未走过人工实际使用的界面或 API
 - **多个发布共用一份 sign-off** — 每个发布 tag 一份 sign-off；不可跨版本复用
 
 ---
@@ -172,6 +197,7 @@ Sign-off **不是**事后补做的——Gate 0（PRD 完整性）与 Gate 1（PR
 
 - `release-quality-manifest.md` — 机器可读的 RQM（本 sign-off 的自动化对应物）
 - `flow-based-testing.md` — Multi-Gate Flow Model（维度 16）
+- `user-journey-testing.md` — 关键旅程证据一节要求必须跑过的 TESTPLAN 旅程
 - `branch-completion.md` — 分支层级闸门（前置条件；不等同于发布就绪）
 - `verification-evidence.md` — 证据标准（所有证据链接都必须符合此标准）
 - `deployment-standards.md` — 部署后闸门集成
@@ -183,6 +209,7 @@ Sign-off **不是**事后补做的——Gate 0（PRD 完整性）与 Gate 1（PR
 | 版本 | 日期 | 变更 |
 |---------|------|---------|
 | 1.0.0 | 2026-05-05 | 首次发布：16 维度矩阵、分级 sign-off 模板、RQM 集成 |
+| 1.1.0 | 2026-12-06 | 新增关键旅程证据：关键旅程需有一条实际执行且通过的记录；被跳过计为未通过并须点名；有人工关卡的旅程要经过同一个界面或 API；sign-off 模板新增 Critical User Journeys 表（XSPEC-498 R7） |
 
 ---
 

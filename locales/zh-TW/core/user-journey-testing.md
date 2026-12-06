@@ -2,8 +2,8 @@
 source: ../../../core/user-journey-testing.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-07-30
-source_hash: 11e0a5b9971d
+last_synced: 2026-12-06
+source_hash: 537d90ab68bf
 status: current
 ---
 
@@ -29,6 +29,7 @@ status: current
 | journey-test-assistant（skill） | 產生 TESTPLAN 與旅程 E2E 骨架 |
 | flow-based-testing | 旅程所實例化的流程原型 |
 | e2e-testing（option） | 旅程對應到的端對端執行層 |
+| release-readiness-gate | 要求每條關鍵旅程有實際執行且通過的紀錄；被跳過的旅程會擋下發布 |
 
 ---
 
@@ -39,6 +40,7 @@ status: current
 - 每份 TESTPLAN MUST 在測試步驟之前先定義 personas。
 - TESTPLAN 與自動化 E2E 測試 MUST 使用相同的 `T-NNN` 識別碼。
 - 旅程 E2E 測試 MUST 在環境不可用時優雅略過（skip gracefully）。
+- 被跳過的關鍵旅程計為未通過：在它實際執行且通過之前，MUST NOT 發布（見 `release-readiness-gate`）。
 - 旅程測試涵蓋 AC 測試無法涵蓋的：跨 story 的狀態連續性。
 
 ---

@@ -7,8 +7,8 @@ standard:
   description: Defines TESTPLAN format for connected, sequential user journey tests
 
   meta:
-    version: "1.0.0"
-    updated: "2026-05-03"
+    version: "1.1.0"
+    updated: "2026-12-06"
     source: core/user-journey-testing.md
     description: TESTPLAN format for connected, sequential user journey tests
 
@@ -18,6 +18,7 @@ standard:
     - "Every TESTPLAN MUST define personas before test steps"
     - "TESTPLAN and automated E2E tests MUST use the same T-NNN identifiers"
     - "Journey E2E tests MUST skip gracefully when environment is unavailable"
+    - "A critical journey that was skipped counts as not passed: it MUST NOT be released until it has executed and passed (see release-readiness-gate)"
     - "Journey tests cover what AC tests cannot: cross-story state continuity"
 
   testplan_format:

@@ -198,6 +198,108 @@
     },
     {
       "platform": "all",
+      "id": "init-screen-project-installs-release-gate",
+      "title": "uds init in a project with a screen (react as a runtime dependency) installs release-readiness-gate and says which evidence it used",
+      "titleZh": "uds init 在有畫面的專案（react 為執行期相依）安裝 release-readiness-gate，並說出用了哪個證據",
+      "changelog": [
+        "uds init installs release-readiness-gate for a project with a screen or a multi-step user flow"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        },
+        {
+          "writeFile": "package.json",
+          "content": "{\"name\":\"screen-app\",\"version\":\"1.0.0\",\"dependencies\":{\"react\":\"^19.0.0\"}}\n"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--mode",
+        "skills",
+        "--format",
+        "ai"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully",
+          "installing release-readiness-gate",
+          "package.json dependency: react"
+        ],
+        "files": [
+          {
+            "path": ".standards/release-readiness-gate.ai.yaml",
+            "contains": [
+              "REQ-RRG-006"
+            ]
+          },
+          {
+            "path": ".standards/manifest.json",
+            "contains": [
+              "release-readiness-gate"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "init-library-project-skips-release-gate",
+      "title": "uds init in a pure library (react only as a dev and peer dependency) does not install release-readiness-gate, and prints the command that adds it",
+      "titleZh": "uds init 在純函式庫（react 只是開發與 peer 相依）不安裝 release-readiness-gate，並印出加入它的指令",
+      "changelog": [
+        "uds init installs release-readiness-gate for a project with a screen or a multi-step user flow"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        },
+        {
+          "writeFile": "package.json",
+          "content": "{\"name\":\"a-library\",\"version\":\"1.0.0\",\"main\":\"index.js\",\"peerDependencies\":{\"react\":\">=18\"},\"devDependencies\":{\"react\":\"^19.0.0\"}}\n"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--mode",
+        "skills",
+        "--format",
+        "ai"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully",
+          "release-readiness-gate is not installed",
+          "uds update --apply --add-standard release-readiness-gate"
+        ],
+        "files": [
+          {
+            "path": ".standards/release-readiness-gate.ai.yaml",
+            "exists": false
+          },
+          {
+            "path": ".standards/manifest.json",
+            "notContains": [
+              "release-readiness-gate"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
       "id": "std-memory-boundary",
       "workspace": "available",
       "title": "The installed developer-memory and project-context-memory standards carry the boundary section",

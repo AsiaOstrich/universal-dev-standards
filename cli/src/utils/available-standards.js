@@ -66,7 +66,7 @@ export const CATEGORY_NOTES = Object.freeze({
   core: 'added to the registry after the installer\'s reference/skill filter was written; never installed by init',
   testing: 'same as core: added later, never installed by init',
   security: 'same as core: added later, never installed by init',
-  deployment: 'same as core: added later, never installed by init',
+  deployment: 'same as core: added later, never installed by init (one exception: release-readiness-gate, installed when init detects a screen or user flow)',
   operations: 'same as core: added later, never installed by init',
   extension: 'installed by a language/framework/locale choice at init, not as a standard',
   integration: 'a per-tool integration file, installed through the AI-tool choice at init',

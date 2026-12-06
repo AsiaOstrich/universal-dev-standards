@@ -466,6 +466,9 @@ if [ -f "$SCRIPT_DIR/check-release-readiness-signoff.ts" ]; then
     if [ $signoff_exit -ne 0 ]; then
         echo -e "      ${YELLOW}⚠ Release readiness sign-off incomplete (advisory) | 釋出準備簽核不完整（僅警告）${NC}"
         echo "$signoff_output" | head -5 | sed 's/^/      /'
+        if echo "$signoff_output" | grep -q 'no "Critical User Journeys" section'; then
+            echo -e "      ${YELLOW}ℹ New rule (release-readiness-gate 1.1.0, XSPEC-498 R7): a sign-off written from the older template has no Critical User Journeys table; add it to the sign-off for this release. | 新規則：舊範本寫的簽核沒有關鍵旅程表，本次發布的簽核請補上${NC}"
+        fi
         PASSED=$((PASSED + 1))  # warning-only: does not count as failure
     else
         echo -e "      ${GREEN}✓ Release readiness sign-off present${NC}"

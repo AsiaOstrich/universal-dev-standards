@@ -26,10 +26,17 @@ ask it, so they cannot disagree.
 | `reference` | yes | `uds init` installs it into `.standards/`. |
 | `skill` | yes | `uds init` installs it into `.standards/`. |
 | `core` | **no, but counted and installable by id** | Added to the registry (March 2026) after the installer's "reference or skill" filter was written (December 2025). `uds init` has never installed it, so for a project it was never "new". This is a historical accident, not a design decision. |
-| `testing`, `security`, `deployment`, `operations` | **no, but counted and installable by id** | Same as `core`: added later, never installed by init. |
+| `testing`, `security`, `deployment`, `operations` | **no, but counted and installable by id** | Same as `core`: added later, never installed by init. One exception, below. |
 | `extension` | no, and **not installable with `--add-standard`** | Installed through a language / framework / locale choice at init (`--lang`, `--framework`, `--locale`). |
 | `integration` | no, and not installable with `--add-standard` | A per-tool integration file, installed through the AI-tool choice at init. |
 | `template` | no, and not installable with `--add-standard` | A document template to copy, not a standard file. |
+
+**The one exception: `release-readiness-gate`** (category `deployment`, registry field `installWhen: "user-flow"`).
+`uds init` installs it when it finds evidence of a screen or a multi-step user flow in the project (a UI or HTTP framework
+in `package.json` `dependencies`, an `index.html`, a Python or PHP web framework, a .NET web project, a Flutter app; the rule is
+`detectUserFlow` in `cli/src/utils/detector.js`), and prints the evidence it used. A pure library, or a folder with nothing to
+decide from, does not get it: a gate that asks whether the critical user journeys passed has nothing to ask there. `uds init` says so
+and names the command that adds it (`uds update --apply --add-standard release-readiness-gate`).
 
 The other categories are never dropped silently: `uds update --plan` ends with a line saying how many there
 are and in which categories, and any of the installable ones can be chosen by id (below). Whether they should
