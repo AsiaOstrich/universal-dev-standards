@@ -14359,8 +14359,8 @@
     {
       "platform": "all",
       "id": "std-ai-instruction-pruning-compliance",
-      "title": "The shipped ai-instruction-standards is 1.2.0 and says what to delete from an instruction file and requires a before-and-after compliance check judged by the final state",
-      "titleZh": "套件附的 ai-instruction-standards 為 1.2.0，說明指令檔案該刪什麼，並要求刪減前後各跑一次以最後狀態判定的遵守度檢查",
+      "title": "The shipped ai-instruction-standards keeps what 1.2.0 added: it says what to delete from an instruction file and requires a before-and-after compliance check judged by the final state",
+      "titleZh": "套件附的 ai-instruction-standards 保有 1.2.0 加入的內容：說明指令檔案該刪什麼，並要求刪減前後各跑一次以最後狀態判定的遵守度檢查",
       "changelog": [
         "ai-instruction-standards 1.2.0: what to delete from an AI instruction file, and measure the compliance before and after you delete"
       ],
@@ -14370,7 +14370,6 @@
           {
             "path": "{shipped}/ai/standards/ai-instruction-standards.ai.yaml",
             "contains": [
-              "version: \"2.2.0\"",
               "instruction_pruning:",
               "end_state_compliance_check:",
               "id: measure-before-and-after-pruning",
