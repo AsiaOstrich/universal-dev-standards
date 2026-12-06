@@ -75,11 +75,11 @@ Run this once on each machine you test on — Windows (PowerShell, cmd or Git Ba
 在你測試的每一台機器上執行一次——Windows（PowerShell、cmd 或 Git Bash）、macOS、Linux。需要 Node 22.13 以上與網路。在 repository 的複本裡執行：
 
 ```bash
-node scripts/beta-acceptance/run.mjs --version 6.16.1
+node scripts/beta-acceptance/run.mjs --version 7.0.0-beta.1
 ```
 
-It installs the published 6.16.1 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
-它把已發布的 6.16.1 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
+It installs the published 7.0.0-beta.1 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
+它把已發布的 7.0.0-beta.1 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
 This list is generated from `scripts/beta-acceptance/steps.json`: 441 steps (433 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
 本清單由 `scripts/beta-acceptance/steps.json` 產生：共 441 步（433 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
@@ -93,10 +93,10 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 441 steps (433
 3. `available-init` — uds init sets up a project (the project the next steps use): the open-work-tracking standard is not installed, and neither is the optional open-work skill.
    uds init 建立專案（後續步驟使用）：沒裝 open-work-tracking 標準，選用的 open-work 技能也沒裝。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-4. `init-screen-project-installs-release-gate` (**new 新**) — uds init in a project with a screen (react as a runtime dependency) installs release-readiness-gate and says which evidence it used.
+4. `init-screen-project-installs-release-gate` — uds init in a project with a screen (react as a runtime dependency) installs release-readiness-gate and says which evidence it used.
    uds init 在有畫面的專案（react 為執行期相依）安裝 release-readiness-gate，並說出用了哪個證據。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully", "installing release-readiness-gate" (+1)
-5. `init-library-project-skips-release-gate` (**new 新**) — uds init in a pure library (react only as a dev and peer dependency) does not install release-readiness-gate, and prints the command that adds it.
+5. `init-library-project-skips-release-gate` — uds init in a pure library (react only as a dev and peer dependency) does not install release-readiness-gate, and prints the command that adds it.
    uds init 在純函式庫（react 只是開發與 peer 相依）不安裝 release-readiness-gate，並印出加入它的指令。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully", "release-readiness-gate is not installed" (+1)
 6. `std-memory-boundary` — The installed developer-memory and project-context-memory standards carry the boundary section.
@@ -135,7 +135,7 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 441 steps (433
 17. `psg-add-standard` — pipeline-security-gates 1.1.0 installs with the scanner behaviours PSG-1 to PSG-3.
    pipeline-security-gates 1.1.0 可安裝，並含掃描器行為 PSG-1～PSG-3。
    `uds update --apply --yes --offline --add-standard pipeline-security-gates` → exit 0; output has "Reconciliation complete"
-18. `flow-audit-add-standard` (**new 新**) — flow-audit 1.0.0 installs with --add-standard and carries the seven questions in two layers.
+18. `flow-audit-add-standard` — flow-audit 1.0.0 installs with --add-standard and carries the seven questions in two layers.
    flow-audit 1.0.0 可用 --add-standard 安裝，並含兩層七問。
    `uds update --apply --yes --offline --add-standard flow-audit` → exit 0; output has "Reconciliation complete"
 19. `legacy-update-init` — uds init sets up a project (the project the next step uses).
@@ -171,10 +171,10 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 441 steps (433
 29. `owt-self-test` — uds open-work self-test passes (its own red and green samples).
    uds open-work self-test 通過（內建的紅綠樣本）。
    `uds open-work self-test` → exit 0; output has "self-test: OK"
-30. `owt-triage` (**new 新**) — uds open-work triage puts each open item in exactly one of workable, decide and blocked, and a due date does not block.
+30. `owt-triage` — uds open-work triage puts each open item in exactly one of workable, decide and blocked, and a due date does not block.
    uds open-work triage 把每個未完成項目只歸入可推進、要決定、卡在別人其中一類，期限不擋工。
    `uds open-work triage w.md --now 2026-01-12` → exit 0; output has "TRIAGE workable=1 decide=1 blocked=2 | visible open items: 4", "w.md table row (line 3, row "a due ahead") | due 2026-02-01"
-31. `owt-triage-own-identifier` (**new 新**) — uds open-work triage reads your own identifier pattern, so an item that waits for an open INC item is blocked and not read as free text.
+31. `owt-triage-own-identifier` — uds open-work triage reads your own identifier pattern, so an item that waits for an open INC item is blocked and not read as free text.
    uds open-work triage 讀你自己的識別碼樣式：等一個未完成 INC 項目的項目算卡在別人，不被當成自由文字。
    `uds open-work triage w.md --now 2026-01-12 --root . --id-pattern INC\d{7}` → exit 0; output has "TRIAGE workable=0 decide=0 blocked=2 | visible open items: 2", "waits for INC0000001, which is not done"
 32. `owt-waiting-states` — uds open-work waiting tells "not yet asked" from "asked, awaiting a reply" and shows the age.
@@ -1314,7 +1314,7 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 441 steps (433
 410. `beta2-6161-allow-downgrade-check-restore` — uds check --restore-missing --allow-downgrade restores a deleted standard in a project recorded as installed by UDS 99.0.0, and says --allow-downgrade is on.
    專案記錄為由 UDS 99.0.0 安裝時，uds check --restore-missing --allow-downgrade 補回刪掉的標準，並說 --allow-downgrade 已開啟。
    `uds check --restore-missing --allow-downgrade` → exit 0; output has "--allow-downgrade is on", "Restored 1 file(s)"
-411. `git-commit-msg-hook-init` (**new 新**) — uds init in a git project installs git's commit-msg hook (the project the next steps use).
+411. `git-commit-msg-hook-init` — uds init in a git project installs git's commit-msg hook (the project the next steps use).
    uds init 在 git 專案裡安裝 git 的 commit-msg hook（後續步驟使用的專案）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully", "Installed the git commit-msg hook"
 412. `git-commit-msg-hook-check-refuses-bad` — uds check --commit-msg exits 1 on a malformed message and names it.
@@ -1335,19 +1335,19 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 441 steps (433
 417. `git-commit-msg-hook-init-off` — uds init --no-git-hooks installs no commit-msg hook and records the choice in the manifest.
    uds init --no-git-hooks 不安裝 commit-msg hook，並把選擇記在 manifest。
    `uds init -y --skills-location project --mode skills --format ai --no-git-hooks` → exit 0; output has "Standards initialized successfully", "git commit-msg hook: off"
-418. `sec-findings-ranks-confirmed-only` (**new 新**) — uds security check-findings accepts a report whose only severity is on a confirmed finding, ranks that finding and keeps the refuted one apart.
+418. `sec-findings-ranks-confirmed-only` — uds security check-findings accepts a report whose only severity is on a confirmed finding, ranks that finding and keeps the refuted one apart.
    uds security check-findings 接受只有已確認發現帶嚴重度的報告，只排序該發現，並把被推翻的另列。
    `uds security check-findings report.json` → exit 0; output has "1 confirmed, 1 unverified, 1 refuted", "1. [high] F-1" (+2)
-419. `sec-findings-refuses-severity-on-unverified` (**new 新**) — uds security check-findings refuses a severity on an unverified finding and names the finding.
+419. `sec-findings-refuses-severity-on-unverified` — uds security check-findings refuses a severity on an unverified finding and names the finding.
    uds security check-findings 拒絕待驗證發現上的嚴重度，並點名該發現。
    `uds security check-findings report.json` → exit 1; output has "SF-002 F-2:", "1 violation(s)"
-420. `std-verification-evidence-non-author` (**new 新**) — The shipped verification-evidence standard is 1.4.0 and carries the non-author rules VE-013 to VE-020.
+420. `std-verification-evidence-non-author` — The shipped verification-evidence standard is 1.4.0 and carries the non-author rules VE-013 to VE-020.
    套件附的 verification-evidence 標準為 1.4.0，含非作者裁決規則 VE-013 至 VE-020。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/verification-evidence.ai.yaml`, `{shipped}/core/verification-evidence.md`
-421. `std-test-governance-held-out` (**new 新**) — The shipped test-governance standard is 1.3.0 and requires held-out tests split by behavior family when a generator sees tests.
+421. `std-test-governance-held-out` — The shipped test-governance standard is 1.3.0 and requires held-out tests split by behavior family when a generator sees tests.
    套件附的 test-governance 標準為 1.3.0，要求生成者看得到測試時另留依行為類別切分的保留測試。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/test-governance.ai.yaml`, `{shipped}/core/test-governance.md`
-422. `hooks-trust-boundary-init` (**new 新**) — uds init --with-hooks tells you a project hook can be overridden by a mod you install and points to managed settings (DEC-129).
+422. `hooks-trust-boundary-init` — uds init --with-hooks tells you a project hook can be overridden by a mod you install and points to managed settings (DEC-129).
    uds init --with-hooks 告知專案層 hook 可被你自己裝的 mod 推翻，並指向受管設定（DEC-129）。
    `uds init -y --skills-location project --mode skills --format ai --with-hooks` → exit 0; output has "Enforcement hooks installed", "not an enforcement boundary" (+3)
 423. `hooks-trust-boundary-update-init` — uds init without --with-hooks installs no hook and prints no trust-boundary notice (the project the next step adds hooks to).
@@ -1356,55 +1356,55 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 441 steps (433
 424. `hooks-trust-boundary-update` — uds update --with-hooks installs the Claude Code hook and tells you a project hook can be overridden by a mod you install (DEC-129).
    uds update --with-hooks 裝上 Claude Code hook，並告知專案層 hook 可被你自己裝的 mod 推翻（DEC-129）。
    `uds update --with-hooks` → exit 0; output has "claude-code: installed", "not an enforcement boundary" (+3)
-425. `std-ai-instruction-pruning-compliance` (**new 新**) — The shipped ai-instruction-standards is 1.2.0 and says what to delete from an instruction file and requires a before-and-after compliance check judged by the final state.
-   套件附的 ai-instruction-standards 為 1.2.0，說明指令檔案該刪什麼，並要求刪減前後各跑一次以最後狀態判定的遵守度檢查。
+425. `std-ai-instruction-pruning-compliance` — The shipped ai-instruction-standards keeps what 1.2.0 added: it says what to delete from an instruction file and requires a before-and-after compliance check judged by the final state.
+   套件附的 ai-instruction-standards 保有 1.2.0 加入的內容：說明指令檔案該刪什麼，並要求刪減前後各跑一次以最後狀態判定的遵守度檢查。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/ai-instruction-standards.ai.yaml`, `{shipped}/core/ai-instruction-standards.md`
-426. `std-core-catches-up-with-ai-yaml` (**new 新**) — The shipped test-completeness-dimensions is 1.3.0 with dimensions 9, 10 and 11, and testing-standards has migration testing and the test runner configuration check.
+426. `std-core-catches-up-with-ai-yaml` — The shipped test-completeness-dimensions is 1.3.0 with dimensions 9, 10 and 11, and testing-standards has migration testing and the test runner configuration check.
    套件附的 test-completeness-dimensions 為 1.3.0 並含維度 9、10、11，testing-standards 含遷移測試與測試執行器設定檢查。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/core/test-completeness-dimensions.md`, `{shipped}/core/testing-standards.md`
-427. `std-testing-candidate-tools-by-platform` (**new 新**) — The shipped testing-standards is 3.4.0 and lists candidate test tools by platform, including Appium and Maestro for mobile, as candidates and not as defaults.
+427. `std-testing-candidate-tools-by-platform` — The shipped testing-standards is 3.4.0 and lists candidate test tools by platform, including Appium and Maestro for mobile, as candidates and not as defaults.
    套件附的 testing-standards 為 3.4.0，列出各平台候選測試工具，手機含 Appium 與 Maestro，並寫明是候選而非預設。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/core/testing-standards.md`
-428. `opt-e2e-testing-no-recommended-tool` (**new 新**) — The shipped E2E testing option no longer marks Playwright as recommended, in the AI yaml and the zh-TW document.
+428. `opt-e2e-testing-no-recommended-tool` — The shipped E2E testing option no longer marks Playwright as recommended, in the AI yaml and the zh-TW document.
    套件附的 E2E 測試選項不再把 Playwright 標成推薦（AI yaml 與 zh-TW 文件）。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/options/testing/e2e-testing.ai.yaml`, `{shipped}/locales/zh-TW/options/testing/e2e-testing.md`
-429. `sdd-skill-spec-review-loop` (**new 新**) — uds init installs the sdd skill with its Spec Review Loop section (isolated reviewer, degraded is never a pass).
+429. `sdd-skill-spec-review-loop` — uds init installs the sdd skill with its Spec Review Loop section (isolated reviewer, degraded is never a pass).
    uds init 安裝的 sdd 技能含 Spec Review Loop 段落（隔離審查者，降級絕不算通過）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-430. `std-refactoring-tests-unchanged` (**new 新**) — The shipped refactoring-standards is 2.3.0 and says a refactor change leaves test files and test data unmodified and a diff touching them is flagged for human review.
+430. `std-refactoring-tests-unchanged` — The shipped refactoring-standards is 2.3.0 and says a refactor change leaves test files and test data unmodified and a diff touching them is flagged for human review.
    套件附的 refactoring-standards 為 2.3.0，說明 refactor 變更讓測試檔與測試資料維持不變，diff 碰到它們就標為待人工審查。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/refactoring-standards.ai.yaml`, `{shipped}/core/refactoring-standards.md`
-431. `std-security-reachable-code` (**new 新**) — The shipped security-standards is 1.2.0 and lists the three reachability passes and requires that a gate added for a finding leaves the project's tests and a black-box baseline unchanged.
+431. `std-security-reachable-code` — The shipped security-standards is 1.2.0 and lists the three reachability passes and requires that a gate added for a finding leaves the project's tests and a black-box baseline unchanged.
    套件附的 security-standards 為 1.2.0，列出三輪可達性檢查，並要求為發現加的閘讓專案的測試與黑箱基線結果不變。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/security-standards.ai.yaml`, `{shipped}/core/security-standards.md`
-432. `std-skill-effect-not-invocation` (**new 新**) — The shipped ai-instruction-standards is 1.3.0 and says a skill is judged by findings acted on, not by how often it was invoked.
+432. `std-skill-effect-not-invocation` — The shipped ai-instruction-standards is 1.3.0 and says a skill is judged by findings acted on, not by how often it was invoked.
    套件附的 ai-instruction-standards 為 1.3.0，說明技能以被處理的發現評量，不以被呼叫的次數評量。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/ai-instruction-standards.ai.yaml`, `{shipped}/core/ai-instruction-standards.md`
-433. `std-behavior-snapshot-source-fingerprint` (**new 新**) — The shipped behavior-snapshot standard has the optional recorded_from field and says a comparison fails when the source has changed.
+433. `std-behavior-snapshot-source-fingerprint` — The shipped behavior-snapshot standard has the optional recorded_from field and says a comparison fails when the source has changed.
    套件附的 behavior-snapshot 標準有選填的 recorded_from 欄位，並說明來源變了，比對就失敗。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/behavior-snapshot.ai.yaml`, `{shipped}/core/behavior-snapshot.md`
-434. `pkg-min-node-22` (**new 新**) — The installed package declares Node 22.13 as the minimum, and ora in the dependency list is 10.
+434. `pkg-min-node-22` — The installed package declares Node 22.13 as the minimum, and ora in the dependency list is 10.
    安裝後的套件宣告最低 Node 22.13，相依清單裡的 ora 為 10。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{pkg}/package.json`
 435. `check-one-target-init` — uds init sets up a project for the one-update-target check.
    uds init 建立專案，供單一更新目標的檢查使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-436. `check-one-target-names-it` (**new 新**) — uds check on a project at an older release names the update target, the version uds update installs, and compares the standards with it.
+436. `check-one-target-names-it` — uds check on a project at an older release names the update target, the version uds update installs, and compares the standards with it.
    專案停在較舊版本時，uds check 印出更新目標（uds update 會裝的版本），並拿標準跟它比。
    `uds check --offline` → exit 0; output has "Update target (what `uds update` installs; this CLI ships it):", "Your installed standards are behind the update target: 6.0.0 →"
-437. `capability-layer-init-fast` (**new 新**) — uds init --capability-tier fast installs the skills for the fast layer and records the choice in the manifest.
+437. `capability-layer-init-fast` — uds init --capability-tier fast installs the skills for the fast layer and records the choice in the manifest.
    uds init --capability-tier fast 依 fast 層安裝 skill，並把選擇記進 manifest。
    `uds init -y --skills-location project --mode skills --format ai --capability-tier fast` → exit 0; output has "Standards initialized successfully", "Capability layer: fast (--capability-tier)"
-438. `capability-layer-plan-change` (**new 新**) — uds update --plan --capability-tier capable lists the change of layer, says no skill text changes, and writes nothing.
+438. `capability-layer-plan-change` — uds update --plan --capability-tier capable lists the change of layer, says no skill text changes, and writes nothing.
    uds update --plan --capability-tier capable 列出能力層變更、說明 skill 內容沒有變動，且不寫任何東西。
    `uds update --plan --offline --capability-tier capable` → exit 0; output has "Capability layer: fast → capable (from --capability-tier)", "No skill text changes" (+1)
-439. `capability-layer-unknown-tier` (**new 新**) — uds update --capability-tier with a layer that does not exist exits 1 and names it.
+439. `capability-layer-unknown-tier` — uds update --capability-tier with a layer that does not exist exits 1 and names it.
    uds update --capability-tier 給不存在的能力層時以 1 結束並點名它。
    `uds update --plan --offline --capability-tier turbo` → exit 1; output has "Unknown capability layer "turbo""
-440. `capability-layer-apply-change` (**new 新**) — uds update --apply --capability-tier capable records the new layer in the manifest.
+440. `capability-layer-apply-change` — uds update --apply --capability-tier capable records the new layer in the manifest.
    uds update --apply --capability-tier capable 把新的能力層記進 manifest。
    `uds update --apply --yes --offline --capability-tier capable` → exit 0; output has "Capability layer: fast → capable"
-441. `capability-layer-local-overlay-kept` (**new 新**) — your own overlay in .uds/skill-overlays/ is added last to the installed skill by uds update --apply, and the overlay file is left as written.
+441. `capability-layer-local-overlay-kept` — your own overlay in .uds/skill-overlays/ is added last to the installed skill by uds update --apply, and the overlay file is left as written.
    .uds/skill-overlays/ 裡你自己的覆蓋層，會由 uds update --apply 加到已安裝 skill 的最後，且覆蓋層檔案維持原樣。
    `uds update --apply --yes --offline` → exit 0
 <!-- BETA-ACCEPTANCE-TEST:END -->
@@ -1414,14 +1414,14 @@ Report anything wrong as a GitHub issue. | 有問題請開 GitHub issue。
 ### Verified on | 已在哪些機器驗過
 
 <!-- BETA-ACCEPTANCE-VERIFIED:START — generated by scripts/beta-acceptance/generate-pre-release.mjs; edit its inputs, not this block -->
-Filled only from the acceptance reports in `scripts/beta-acceptance/reports/6.16.1/` (published package, this version). A platform without a report says "not yet verified".
-只由 `scripts/beta-acceptance/reports/6.16.1/` 裡的驗收報告填入（已發布的套件、這個版本）。沒有報告的平台寫「尚未驗證」。
+Filled only from the acceptance reports in `scripts/beta-acceptance/reports/7.0.0-beta.1/` (published package, this version). A platform without a report says "not yet verified".
+只由 `scripts/beta-acceptance/reports/7.0.0-beta.1/` 裡的驗收報告填入（已發布的套件、這個版本）。沒有報告的平台寫「尚未驗證」。
 
 | Platform 平台 | Status 狀態 | Details 細節 |
 |---|---|---|
-| Windows | Not yet verified 尚未驗證 | no report for 6.16.1 沒有 6.16.1 的報告 |
-| macOS | Not yet verified 尚未驗證 | no report for 6.16.1 沒有 6.16.1 的報告 |
-| Linux | Not yet verified 尚未驗證 | no report for 6.16.1 沒有 6.16.1 的報告 |
+| Windows | Not yet verified 尚未驗證 | no report for 7.0.0-beta.1 沒有 7.0.0-beta.1 的報告 |
+| macOS | Not yet verified 尚未驗證 | no report for 7.0.0-beta.1 沒有 7.0.0-beta.1 的報告 |
+| Linux | Not yet verified 尚未驗證 | no report for 7.0.0-beta.1 沒有 7.0.0-beta.1 的報告 |
 <!-- BETA-ACCEPTANCE-VERIFIED:END -->
 
 ### Known limitations | 已知限制

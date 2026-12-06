@@ -1,9 +1,9 @@
 ---
 source: ../../CHANGELOG.md
-source_version: 6.16.1
-translation_version: 6.16.1
+source_version: 7.0.0-beta.1
+translation_version: 7.0.0-beta.1
 last_synced: 2026-12-06
-source_hash: 598e3584e21e
+source_hash: 6476fa211ba3
 status: current
 ---
 
@@ -17,6 +17,10 @@ status: current
 并且本项目遵循[语义化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+## [7.0.0-beta.1] - 2026-12-06
+
+*预览版，以 `npm install -g universal-dev-standards@beta` 安装。升主版本号是因为一项破坏性变更：**`uds` 现在需要 Node.js 22.13 以上**（升级前请先读“变更 — 破坏性变更”第一条；还在 Node 20 的话，请留在 `universal-dev-standards@6`）。最大的新行为：技能改成共享本体加上依你使用的模型能力层而定的覆盖层，`uds init` 会问你是哪一层（`--capability-tier`，或用 `-y` 取标准层）。另外：`uds init` 会安装 git 自己的 `commit-msg` 钩子、新增 `flow-audit` 标准、`uds check` 一律与 `uds update` 会安装的那一个版本比较。*
 
 ### 变更 — 破坏性变更
 
