@@ -81,8 +81,8 @@ node scripts/beta-acceptance/run.mjs --version 6.16.1
 It installs the published 6.16.1 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
 它把已發布的 6.16.1 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
-This list is generated from `scripts/beta-acceptance/steps.json`: 436 steps (428 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
-本清單由 `scripts/beta-acceptance/steps.json` 產生：共 436 步（428 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
+This list is generated from `scripts/beta-acceptance/steps.json`: 441 steps (433 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
+本清單由 `scripts/beta-acceptance/steps.json` 產生：共 441 步（433 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
 
 1. `smoke-version` — The installed uds command starts and prints its version.
    已安裝的 uds 指令能啟動並印出版本。
@@ -1392,6 +1392,21 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 436 steps (428
 436. `check-one-target-names-it` (**new 新**) — uds check on a project at an older release names the update target, the version uds update installs, and compares the standards with it.
    專案停在較舊版本時，uds check 印出更新目標（uds update 會裝的版本），並拿標準跟它比。
    `uds check --offline` → exit 0; output has "Update target (what `uds update` installs; this CLI ships it):", "Your installed standards are behind the update target: 6.0.0 →"
+437. `capability-layer-init-fast` (**new 新**) — uds init --capability-tier fast installs the skills for the fast layer and records the choice in the manifest.
+   uds init --capability-tier fast 依 fast 層安裝 skill，並把選擇記進 manifest。
+   `uds init -y --skills-location project --mode skills --format ai --capability-tier fast` → exit 0; output has "Standards initialized successfully", "Capability layer: fast (--capability-tier)"
+438. `capability-layer-plan-change` (**new 新**) — uds update --plan --capability-tier capable lists the change of layer, says no skill text changes, and writes nothing.
+   uds update --plan --capability-tier capable 列出能力層變更、說明 skill 內容沒有變動，且不寫任何東西。
+   `uds update --plan --offline --capability-tier capable` → exit 0; output has "Capability layer: fast → capable (from --capability-tier)", "No skill text changes" (+1)
+439. `capability-layer-unknown-tier` (**new 新**) — uds update --capability-tier with a layer that does not exist exits 1 and names it.
+   uds update --capability-tier 給不存在的能力層時以 1 結束並點名它。
+   `uds update --plan --offline --capability-tier turbo` → exit 1; output has "Unknown capability layer "turbo""
+440. `capability-layer-apply-change` (**new 新**) — uds update --apply --capability-tier capable records the new layer in the manifest.
+   uds update --apply --capability-tier capable 把新的能力層記進 manifest。
+   `uds update --apply --yes --offline --capability-tier capable` → exit 0; output has "Capability layer: fast → capable"
+441. `capability-layer-local-overlay-kept` (**new 新**) — your own overlay in .uds/skill-overlays/ is added last to the installed skill by uds update --apply, and the overlay file is left as written.
+   .uds/skill-overlays/ 裡你自己的覆蓋層，會由 uds update --apply 加到已安裝 skill 的最後，且覆蓋層檔案維持原樣。
+   `uds update --apply --yes --offline` → exit 0
 <!-- BETA-ACCEPTANCE-TEST:END -->
 
 Report anything wrong as a GitHub issue. | 有問題請開 GitHub issue。
