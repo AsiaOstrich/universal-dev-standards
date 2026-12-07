@@ -132,4 +132,6 @@ if (JSON_OUT) {
   for (const p of verdict.problems) console.log(`  ✗ ${p}`);
   if (verdict.ok) console.log('  ✓ no orphan outside the allowlist, no stale entry');
 }
-process.exit(verdict.ok ? 0 : 1);
+// exitCode, not process.exit(): on a pipe, stdout is asynchronous, and process.exit() cut the --json
+// output at 65,536 bytes once it grew past that (2026-12-07, the 7.0.0 release bump), so CI's JSON.parse failed.
+process.exitCode = verdict.ok ? 0 : 1;
