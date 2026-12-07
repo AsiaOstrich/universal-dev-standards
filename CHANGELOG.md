@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [7.0.0-beta.2] - 2026-12-07
+
+*Pre-release, install with `npm install -g universal-dev-standards@beta`. The package is the same as 7.0.0-beta.1 apart from its version number: beta.1 was accepted on Windows, macOS and Linux, and this preview exists only because a repository check changed after it (below), and a stable release must be a preview that was accepted. Everything in 7.0.0-beta.1, including the Node.js 22.13 requirement, still applies.*
+
+### Fixed
+
+- The standards orphan matrix (`cli/scripts/check-standards-orphan-matrix.mjs --json`, repository tooling, not in the npm package) cut its JSON at 65,536 bytes when read through a pipe, because it called `process.exit()` before stdout finished writing; the 7.0.0 version bump made the output just long enough to hit it, and the end-to-end test that parses it failed. It now sets `process.exitCode` instead.
+
 ## [7.0.0-beta.1] - 2026-12-06
 
 *Pre-release, install with `npm install -g universal-dev-standards@beta`. A major version because of one breaking change: **`uds` now needs Node.js 22.13 or later** (read the first entry under Changed — BREAKING before you upgrade; on Node 20, stay on `universal-dev-standards@6`). The largest new behaviour: a skill is now a shared body plus an overlay for the capability layer of the model you use, and `uds init` asks which layer that is (`--capability-tier`, or `-y` for standard). Also: `uds init` installs git's own `commit-msg` hook, a new `flow-audit` standard, and `uds check` compares everything with the one version `uds update` would install.*

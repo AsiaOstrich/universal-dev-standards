@@ -1,9 +1,9 @@
 ---
 source: ../../CHANGELOG.md
-source_version: 7.0.0-beta.1
-translation_version: 7.0.0-beta.1
-last_synced: 2026-12-06
-source_hash: 6476fa211ba3
+source_version: 7.0.0-beta.2
+translation_version: 7.0.0-beta.2
+last_synced: 2026-12-07
+source_hash: 8bdd1fff9e7a
 status: current
 ---
 
@@ -17,6 +17,14 @@ status: current
 並遵循[語意化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+## [7.0.0-beta.2] - 2026-12-07
+
+*預覽版，以 `npm install -g universal-dev-standards@beta` 安裝。套件內容與 7.0.0-beta.1 相同，只差版本號：beta.1 已在 Windows、macOS、Linux 驗收過，這個預覽版只是因為之後改了一支 repo 檢查（見下方），而正式版必須是驗收過的預覽版。7.0.0-beta.1 的所有內容（包括需要 Node.js 22.13）照樣適用。*
+
+### 修正
+
+- 標準孤兒矩陣（`cli/scripts/check-standards-orphan-matrix.mjs --json`，repo 工具，不在 npm 套件內）經由管線讀取時，會把 JSON 截在 65,536 位元組，因為它在 stdout 寫完之前就呼叫 `process.exit()`；升版到 7.0.0 讓輸出剛好超過這個長度，解析它的端對端測試因此失敗。現在改設 `process.exitCode`。
 
 ## [7.0.0-beta.1] - 2026-12-06
 
