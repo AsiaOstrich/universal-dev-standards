@@ -60,7 +60,7 @@ it('uds update --apply --add-standard pipeline-security-gates installs the 1.1.0
 
   const doc = yaml.load(readFileSync(file, 'utf8'));
   expect(doc.standard.meta.version).toBe('1.1.0');
-  expect(doc.standard.meta.updated).toBe('2026-10-07');
+  expect(doc.standard.meta.updated).toBe('2026-12-08');
 
   const pre = doc.gate_positions.pre_commit;
   expect(pre.never_skip, 'the existing rule is still there').toBe(true);
