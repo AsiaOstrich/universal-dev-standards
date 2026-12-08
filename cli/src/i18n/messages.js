@@ -74,6 +74,25 @@ export const messages = {
       frictionSuggestion: 'Run `uds update --plan` to see them; install one with `uds update --apply --add-standard <id>`'
     },
 
+    // dev-platform #310: an enforcement hook a standard declares, and whether it is wired in this project
+    hookWiring: {
+      entryLine: '{event}{matcher} -> {script}   (standard: {standard}, severity: {severity})',
+      shortLine: '{tool}: {event}{matcher} -> {script}, severity: {severity}',
+      planTitle: '    Hooks that would be wired ({count}):',
+      applyTitle: '    Hooks wired ({count}):',
+      noteAlreadyWired: ' [already wired, not touched]',
+      noteStandardNotInstalled: ' [that standard is not installed in this project]',
+      severityUnknown: 'not declared',
+      checkTitle: 'ℹ [hooks] {count} installed standard(s) declare an enforcement hook that is not wired in this project:',
+      checkLine: '  - {tool}: {line} — {reason}',
+      reasonNoConfig: 'no such entry in {config}',
+      reasonNoScript: '{script} is not installed',
+      reasonBoth: 'no such entry in {config}, and {script} is not installed',
+      checkFix: '  Until the hook runs, the standard is an instruction, not enforcement. Install: uds update --with-hooks   (preview: uds update --plan --with-hooks). This line does not change the verdict.',
+      checkAllWired: 'Enforcement hooks declared by installed standards: all {count} wired',
+      addHint: 'ℹ {standard} declares an enforcement hook: {hooks}. --add-standard installs the standard file only; the hook is NOT installed, so until it is the standard is an instruction, not enforcement. Install it: uds update --with-hooks   (preview: uds update --plan --with-hooks)'
+    },
+
     // Sweep Command
     sweep: {
       title: 'Auto-Sweep: Code Cleanup',
@@ -1630,6 +1649,25 @@ export const messages = {
       frictionSuggestion: '執行 `uds update --plan` 查看；用 `uds update --apply --add-standard <id>` 安裝其中一個'
     },
 
+    // dev-platform #310：標準宣告的強制掛鉤，以及它在這個專案有沒有接上
+    hookWiring: {
+      entryLine: '{event}{matcher} -> {script}   （標準：{standard}，severity：{severity}）',
+      shortLine: '{tool}：{event}{matcher} -> {script}，severity：{severity}',
+      planTitle: '    將接上的掛鉤（{count} 條）：',
+      applyTitle: '    已接上的掛鉤（{count} 條）：',
+      noteAlreadyWired: ' [已接上，不動]',
+      noteStandardNotInstalled: ' [該標準沒裝在這個專案]',
+      severityUnknown: '未宣告',
+      checkTitle: 'ℹ [hooks] 有 {count} 個已安裝的標準宣告了強制掛鉤，但在這個專案沒有接上：',
+      checkLine: '  - {tool}: {line} — {reason}',
+      reasonNoConfig: '{config} 裡沒有這一條',
+      reasonNoScript: '{script} 沒有安裝',
+      reasonBoth: '{config} 裡沒有這一條，{script} 也沒有安裝',
+      checkFix: '  掛鉤沒跑之前，這個標準只是一段說明，不是強制。安裝：uds update --with-hooks（先預覽：uds update --plan --with-hooks）。這一行不影響合規判定。',
+      checkAllWired: '已安裝標準宣告的強制掛鉤：{count} 條全部已接上',
+      addHint: 'ℹ {standard} 宣告了強制掛鉤：{hooks}。--add-standard 只安裝標準檔；掛鉤沒有裝，所以在它裝上之前，這個標準只是一段說明，不是強制。安裝掛鉤：uds update --with-hooks（先預覽：uds update --plan --with-hooks）'
+    },
+
     // Sweep Command
     sweep: {
       title: '自動清理：程式碼整理',
@@ -3176,6 +3214,25 @@ export const messages = {
       reportHeldBack: '没有要发送的内容：上面“可用标准未安装”那一项是给你自己处理的，不是给 UDS 维护者的反馈。',
       frictionStandard: '{count} 个可用标准未安装',
       frictionSuggestion: '执行 `uds update --plan` 查看；用 `uds update --apply --add-standard <id>` 安装其中一个'
+    },
+
+    // dev-platform #310：标准声明的强制钩子，以及它在这个项目有没有接上
+    hookWiring: {
+      entryLine: '{event}{matcher} -> {script}   （标准：{standard}，severity：{severity}）',
+      shortLine: '{tool}：{event}{matcher} -> {script}，severity：{severity}',
+      planTitle: '    将接上的钩子（{count} 条）：',
+      applyTitle: '    已接上的钩子（{count} 条）：',
+      noteAlreadyWired: ' [已接上，不动]',
+      noteStandardNotInstalled: ' [该标准没装在这个项目]',
+      severityUnknown: '未声明',
+      checkTitle: 'ℹ [hooks] 有 {count} 个已安装的标准声明了强制钩子，但在这个项目没有接上：',
+      checkLine: '  - {tool}: {line} — {reason}',
+      reasonNoConfig: '{config} 里没有这一条',
+      reasonNoScript: '{script} 没有安装',
+      reasonBoth: '{config} 里没有这一条，{script} 也没有安装',
+      checkFix: '  钩子没跑之前，这个标准只是一段说明，不是强制。安装：uds update --with-hooks（先预览：uds update --plan --with-hooks）。这一行不影响合规判定。',
+      checkAllWired: '已安装标准声明的强制钩子：{count} 条全部已接上',
+      addHint: 'ℹ {standard} 声明了强制钩子：{hooks}。--add-standard 只安装标准文件；钩子没有装，所以在它装上之前，这个标准只是一段说明，不是强制。安装钩子：uds update --with-hooks（先预览：uds update --plan --with-hooks）'
     },
 
     // Sweep Command

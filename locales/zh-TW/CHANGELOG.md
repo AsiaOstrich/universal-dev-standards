@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.0.0
 translation_version: 7.0.0
 last_synced: 2026-12-08
-source_hash: e85238da7c3e
+source_hash: b7ec9d346706
 status: current
 ---
 
@@ -17,6 +17,10 @@ status: current
 並遵循[語意化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+### 新增
+
+- **`uds update --plan --with-hooks` 逐條列出它會接上的每個 hook（事件、腳本、來源標準、severity）；`uds update --add-standard` 在標準的 hook 沒裝時會明說；`uds check` 對「已安裝、但 hook 沒接上」的標準印一行資訊（dev-platform #310，第 2、3 項）。** 有採用者把一個 C# 專案從 6.14.1 升到 6.16.0，回報了兩個缺口。第一，`uds update --plan --with-hooks` 只印 `+ claude-code: would install - .claude/settings.json`，看不出會接上哪些 hook，所以沒人敢跑。計畫與實際執行現在都會在每個工具那一行底下，逐條列出每個 hook：事件（限定工具的 matcher 放在方括號裡，例如 `PreToolUse [Bash]`）、腳本、它來自哪個標準，以及該標準宣告的 severity。已經接上的 hook 會標明並且不動；它的標準沒有裝在這個專案的 hook 也會標明（`--with-hooks` 一直都會接上 UDS 出貨的每個標準的 hook，不管專案有沒有裝；以前沒有說出來）。第二，`uds update --apply --add-standard turn-completion-integrity` 只複製標準檔，它和 `uds check` 都沒說這個標準的 `enforcement:` hook（`scripts/hooks/check-turn-completion.mjs`，`.claude/settings.json` 裡的 `Stop` 項目）缺著，所以專案可以在標準只是一段說明、不是強制的情況下，讓 `uds check` 以「Project is compliant」結束；這正是 turn-completion-integrity R3 要避免的狀態。`--add-standard`（`--plan` 與 `--apply`）現在會明說這個 hook 沒有裝，並印出 `uds update --with-hooks`；`uds check` 印一個 `ℹ [hooks]` 區塊，列出每個「已安裝、但它的 hook 在專案所用工具裡沒有接上」的標準（hook 設定裡沒有這一條，或腳本不在 `scripts/hooks/`），全部接上時印一行灰字說明。這個區塊和「標準未安裝」那一行一樣只是資訊：不計入合規判定，`uds check --ci` 的結束碼不變，`uds check --json` 在 `hooks.notWired` 帶同一份清單（已接上的數量在 `hooks.wired`）。**誰會感受到差異：**沒有跑過 `uds init --with-hooks` 或 `uds update --with-hooks` 的每個專案，它們的 `uds check` 輸出會多這個區塊（git `pre-commit` hook 會跑 `uds check --ci`，所以 commit 時也會印出）；已經接好 hook 的專案只多一行灰字。只使用沒有 hook 安裝器的工具（例如 Cursor）的專案看不到任何新東西。**如何檢查：**在有 `.claude/` 資料夾的專案執行 `uds init --yes`，再執行 `uds check`：`ℹ [hooks]` 區塊會點名 commit-message、logging 與 security-standards 的 hook；`uds update --plan --with-hooks --ai-tool claude-code` 會連同 severity 列出它們且不寫入任何東西；執行 `uds update --with-hooks` 後再 `uds check` 一次：有一行說它們全部已接上。
 
 ## [7.0.0] - 2026-12-08
 

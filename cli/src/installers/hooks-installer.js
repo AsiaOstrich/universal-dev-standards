@@ -70,13 +70,16 @@ export function normalizeMatcher(matcher) {
  *
  * @param {string|null} stdDir - directory of *.ai.yaml standards
  * @param {string|null} hookDir - directory the hook scripts live in
- * @returns {{ configs: Object, scripts: string[], skipped: Array<{id: string, why: string}> }}
+ * @returns {{ configs: Object, scripts: string[], skipped: Array<{id: string, why: string}>, entries: Array<{standard: string, event: string, matcher: string, script: string, scriptPath: string, severity: string|null}> }}
  */
 export function collectHookConfigs(stdDir, hookDir) {
   const configs = {};
   const scripts = [];
   const skipped = [];
-  if (!stdDir) return { configs, scripts, skipped: [{ id: '*', why: 'standards directory not found' }] };
+  // One row per standard that declares a usable hook, for the places that have to SAY what would be wired
+  // (`uds update --plan --with-hooks`, `uds check`): which standard, which event, which script, how severe.
+  const entries = [];
+  if (!stdDir) return { configs, scripts, skipped: [{ id: '*', why: 'standards directory not found' }], entries };
 
   for (const file of readdirSync(stdDir).filter((f) => f.endsWith('.ai.yaml')).sort()) {
     let std;
@@ -108,8 +111,16 @@ export function collectHookConfigs(stdDir, hookDir) {
       hooks: [{ type: 'command', command: `node scripts/hooks/${rel}` }],
     });
     scripts.push(rel);
+    entries.push({
+      standard: file.replace(/\.ai\.yaml$/, ''),
+      event: e.trigger,
+      matcher: normalizeMatcher(e.matcher),
+      script: rel,
+      scriptPath: `scripts/hooks/${rel}`,
+      severity: typeof e.severity === 'string' ? e.severity : null,
+    });
   }
-  return { configs, scripts, skipped };
+  return { configs, scripts, skipped, entries };
 }
 
 /** The command string an entry runs, whatever shape it is stored in. */
@@ -586,6 +597,65 @@ export function hookStatus(projectPath, tool) {
     return { status: 'present', path };
   }
   return { status: 'blocked', path: '', why: `no hook installer for ${tool}` };
+}
+
+/**
+ * The standard whose `enforcement:` block the Codex / Gemini CLI / Antigravity adapters realise. Those three tools have
+ * no `enforcement:` block of their own: each adapter is the same turn-completion check in that tool's own config and
+ * output contract (see `supported_harnesses` in the standard).
+ */
+const ADAPTER_STANDARD = 'turn-completion-integrity';
+const HARNESS_ADAPTERS = {
+  codex: { event: 'Stop', script: CODEX_HOOK_SCRIPT },
+  'gemini-cli': { event: 'AfterAgent', script: GEMINI_HOOK_SCRIPT },
+  antigravity: { event: 'Stop', script: AGY_HOOK_SCRIPT },
+};
+
+/**
+ * What installing the hooks of `tool` would wire, one row per hook: the event, the script, the standard it comes from
+ * and the severity that standard declares. Read-only; the same walk of the shipped standards the installer does, so the
+ * rows cannot say something the installer would not do.
+ *
+ * @param {string} tool - one of HOOK_CAPABLE_TOOLS
+ * @returns {Array<{tool: string, standard: string, event: string, matcher: string, script: string, scriptPath: string, severity: string|null}>}
+ */
+export function describeHooks(tool) {
+  const { entries } = collectHookConfigs(standardsSourceDir(), hooksSourceDir());
+  if (tool === 'claude-code') return entries.map((e) => ({ tool, ...e }));
+  const adapter = HARNESS_ADAPTERS[tool];
+  if (!adapter) return [];
+  const base = entries.find((e) => e.standard === ADAPTER_STANDARD);
+  return [{
+    tool,
+    standard: ADAPTER_STANDARD,
+    event: adapter.event,
+    matcher: '',
+    script: adapter.script,
+    scriptPath: `scripts/hooks/${adapter.script}`,
+    severity: base ? base.severity : null,
+  }];
+}
+
+/**
+ * Is one row of describeHooks() live in the project? Needs BOTH halves: the hook config names it, and the script it runs
+ * is on disk. A config entry with no script beside it fails at the first event; a script with no config entry never runs.
+ * Read-only.
+ *
+ * @returns {{ configured: boolean, scriptPresent: boolean, wired: boolean }}
+ */
+export function hookEntryWired(projectPath, entry) {
+  const scriptPresent = existsSync(join(projectPath, ...entry.scriptPath.split('/')));
+  let configured;
+  if (entry.tool === 'claude-code') {
+    const j = readJson(join(projectPath, '.claude', 'settings.json'));
+    const existing = j.state === 'ok' ? j.value.hooks?.[entry.event] : null;
+    // The same identity the installer merges on (command + matcher), so "wired" and "would be added" agree.
+    configured = Array.isArray(existing)
+      && existing.some((e) => commandOf(e) === `node ${entry.scriptPath}` && e.matcher === entry.matcher);
+  } else {
+    configured = hookStatus(projectPath, entry.tool).status === 'present';
+  }
+  return { configured, scriptPresent, wired: configured && scriptPresent };
 }
 
 /**
