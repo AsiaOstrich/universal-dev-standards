@@ -14,6 +14,7 @@ import { configCommand } from '../src/commands/config.js';
 import { hitlCommand } from '../src/commands/hitl.js';
 import { skillsCommand } from '../src/commands/skills.js';
 import { skillRewriteCommand } from '../src/commands/skill-rewrite.js';
+import { calibrateCommand } from '../src/commands/calibrate.js';
 import { agentListCommand, agentInstallCommand, agentInfoCommand } from '../src/commands/agent.js';
 import { aiContextInitCommand, aiContextValidateCommand, aiContextGraphCommand } from '../src/commands/ai-context.js';
 import { auditCommand } from '../src/commands/audit.js';
@@ -248,6 +249,19 @@ program
   .command('skills')
   .description('List installed Claude Code skills')
   .action(skillsCommand);
+
+// XSPEC-500 R2: the calibration result rows become the model's capability-layer label. Calls no model.
+program
+  .command('calibrate')
+  .description('Turn the result rows of the calibration questions (eval:ablation --calibration --results) into .uds/model-calibration.yaml, the label uds init and uds update read to choose the capability layer. The layer comes from the score alone, never from the model name. Exit 0 labelled, 1 refused (a run could not be decided), 2 cannot decide (bad input). It calls no model')
+  .requiredOption('--results <file>', 'Result rows, one JSON object per line, as eval:ablation --results writes them')
+  .option('--model <name>', 'Which model the label is for; may be left out when the rows hold exactly one')
+  .option('--date <date>', 'Date of the measurement (YYYY-MM-DD); default today')
+  .option('--user', 'Write to ~/.uds instead of this project\'s .uds')
+  .option('--dry-run', 'Score and say the layer; write nothing')
+  .option('--fast-below <n>', 'A score below this is fast (default 0.95; an initial judgment, not calibrated)')
+  .option('--capable-at <n>', 'A score at or above this is capable (default 0.99; an initial judgment, not calibrated)')
+  .action(calibrateCommand); // wire:cli-calibrate
 
 // XSPEC-500 R4, R5: adopt a rewritten skill as the local overlay, or refuse it. Calls no model: the scores are a file.
 program
