@@ -115,6 +115,23 @@ describe('pinnedRepoWorkspace', () => {
     expect(existsSync(join(c.workdir, 'docs'))).toBe(false);
   });
 
+  it('extracts the bytes of the commit even where git is set to turn line endings into CRLF (Git for Windows)', (ctx_) => {
+    if (!hasTar) ctx_.skip('no tar on this machine');
+    const { dir, commit } = tinyRepo({ 'pkg/a.py': 'A = 1\n' });
+    const c = ctx();
+    // Git for Windows sets core.autocrlf=true in its system config; emulate it for the git the executor runs.
+    const saved = { n: process.env.GIT_CONFIG_COUNT, k: process.env.GIT_CONFIG_KEY_0, v: process.env.GIT_CONFIG_VALUE_0 };
+    Object.assign(process.env, { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'core.autocrlf', GIT_CONFIG_VALUE_0: 'true' });
+    try {
+      pinnedRepoWorkspace({ repoDir: dir, commit, paths: ['pkg'] })(c.workdir);
+    } finally {
+      for (const [key, val] of [['GIT_CONFIG_COUNT', saved.n], ['GIT_CONFIG_KEY_0', saved.k], ['GIT_CONFIG_VALUE_0', saved.v]]) {
+        if (val === undefined) delete process.env[key]; else process.env[key] = val;
+      }
+    }
+    expect(readFileSync(join(c.workdir, 'pkg', 'a.py'), 'utf8')).toBe('A = 1\n');
+  });
+
   it('refuses a checkout at another commit, and a folder that is not a checkout, and names the problem', () => {
     const { dir } = tinyRepo({ 'pkg/a.py': 'A = 1\n' });
     const c = ctx();

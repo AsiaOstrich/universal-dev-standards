@@ -76,7 +76,8 @@ export function pinnedRepoWorkspace({ repoDir, commit, paths = ['pydantic'] }) {
     const head = spawnSync('git', ['-C', repoDir, 'rev-parse', 'HEAD'], { encoding: 'utf8' });
     if (head.error || head.status !== 0) throw new Error(`cannot read the commit of ${repoDir}: ${head.error?.message ?? head.stderr.trim()}`);
     if (head.stdout.trim() !== commit) throw new Error(`${repoDir} is at ${head.stdout.trim()}, the questions are pinned to ${commit}`);
-    const archive = spawnSync('git', ['-C', repoDir, 'archive', '--format=tar', commit, '--', ...paths], { maxBuffer: 256 * 1024 * 1024 });
+    // core.autocrlf=false: the bytes of the commit, not CRLF from a Windows git's system config.
+    const archive = spawnSync('git', ['-C', repoDir, '-c', 'core.autocrlf=false', 'archive', '--format=tar', commit, '--', ...paths], { maxBuffer: 256 * 1024 * 1024 });
     if (archive.error || archive.status !== 0) throw new Error(`git archive failed: ${archive.error?.message ?? String(archive.stderr).trim()}`);
     const extract = spawnSync('tar', ['-x', '-C', workdir], { input: archive.stdout });
     if (extract.error || extract.status !== 0) throw new Error(`tar could not extract the archive: ${extract.error?.message ?? String(extract.stderr).trim()}`);
