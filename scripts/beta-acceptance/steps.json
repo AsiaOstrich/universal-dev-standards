@@ -14907,6 +14907,371 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "skill-rewrite-adopt",
+      "workspace": "skill-rewrite",
+      "title": "uds skill-rewrite adopts a candidate whose every section has a measured gain, and writes the overlay with the evidence per section",
+      "titleZh": "uds skill-rewrite 採用每一段都有量到進步的候選檔，並寫出附逐段證據的覆蓋層",
+      "changelog": [
+        "uds skill-rewrite <skill> --candidate <file> --measurements <file> adopts a rewritten skill as your own overlay, or refuses it"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        },
+        {
+          "writeFile": "candidate.md",
+          "content": "## two-sentence-answers\n\nREWRITE-TEXT-A: answer in at most two sentences.\n\n## name-the-file-first\n\nREWRITE-TEXT-B: name the file before you describe the change.\n"
+        },
+        {
+          "writeFile": "measurements.json",
+          "content": "{\n  \"skill\": \"tdd-assistant\",\n  \"tier\": \"fast\",\n  \"model\": \"made-up-basement-7b\",\n  \"measured_at\": \"2026-12-02\",\n  \"original\": 0.6,\n  \"rewritten\": 0.8,\n  \"sections\": {\n    \"two-sentence-answers\": {\n      \"before\": 0.6,\n      \"after\": 0.7\n    },\n    \"name-the-file-first\": {\n      \"before\": 0.6,\n      \"after\": 0.72\n    }\n  }\n}\n"
+        },
+        {
+          "writeFile": "measurements-worse.json",
+          "content": "{\n  \"skill\": \"tdd-assistant\",\n  \"tier\": \"fast\",\n  \"model\": \"made-up-basement-7b\",\n  \"measured_at\": \"2026-12-02\",\n  \"original\": 0.9,\n  \"rewritten\": 0.85,\n  \"sections\": {\n    \"two-sentence-answers\": {\n      \"before\": 0.6,\n      \"after\": 0.7\n    },\n    \"name-the-file-first\": {\n      \"before\": 0.6,\n      \"after\": 0.72\n    }\n  }\n}\n"
+        }
+      ],
+      "uds": [
+        "skill-rewrite",
+        "tdd-assistant",
+        "--candidate",
+        "candidate.md",
+        "--measurements",
+        "measurements.json"
+      ],
+      "expect": {
+        "contains": [
+          "adopted",
+          "two-sentence-answers",
+          "name-the-file-first"
+        ],
+        "files": [
+          {
+            "path": ".uds/skill-overlays/tdd-assistant.md",
+            "contains": [
+              "evidence:",
+              "REWRITE-TEXT-A: answer in at most two sentences.",
+              "REWRITE-TEXT-B: name the file before you describe the change.",
+              "before: 0.6",
+              "after: 0.72",
+              "made-up-basement-7b"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "skill-rewrite-worse-rejected",
+      "workspace": "skill-rewrite",
+      "title": "uds skill-rewrite rejects a rewrite that scores 85% against the original's 90%, keeps the original and lists both scores",
+      "titleZh": "uds skill-rewrite 拒絕分數 85% 低於原版 90% 的改寫，保留原版並列出兩個分數",
+      "changelog": [
+        "uds skill-rewrite <skill> --candidate <file> --measurements <file> adopts a rewritten skill as your own overlay, or refuses it"
+      ],
+      "uds": [
+        "skill-rewrite",
+        "tdd-assistant",
+        "--candidate",
+        "candidate.md",
+        "--measurements",
+        "measurements-worse.json",
+        "--min-gain",
+        "0"
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "rejected",
+          "85%",
+          "90%",
+          "below the original",
+          "the original is kept"
+        ],
+        "notContains": [
+          "did not raise the score"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "skill-rewrite-existing-kept",
+      "workspace": "skill-rewrite",
+      "title": "uds skill-rewrite never replaces an overlay that is already there unless --replace is given",
+      "titleZh": "uds skill-rewrite 除非加 --replace，否則絕不取代已存在的覆蓋層",
+      "changelog": [
+        "uds skill-rewrite <skill> --candidate <file> --measurements <file> adopts a rewritten skill as your own overlay, or refuses it"
+      ],
+      "uds": [
+        "skill-rewrite",
+        "tdd-assistant",
+        "--candidate",
+        "candidate.md",
+        "--measurements",
+        "measurements.json"
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "already exists",
+          "--replace"
+        ],
+        "files": [
+          {
+            "path": ".uds/skill-overlays/tdd-assistant.md",
+            "contains": [
+              "REWRITE-TEXT-A: answer in at most two sentences."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "skill-rewrite-replace-dry-run",
+      "workspace": "skill-rewrite",
+      "title": "uds skill-rewrite --replace --dry-run says it would adopt and leaves the overlay as it is",
+      "titleZh": "uds skill-rewrite --replace --dry-run 說明會採用，並保持覆蓋層原狀",
+      "changelog": [
+        "uds skill-rewrite <skill> --candidate <file> --measurements <file> adopts a rewritten skill as your own overlay, or refuses it"
+      ],
+      "uds": [
+        "skill-rewrite",
+        "tdd-assistant",
+        "--candidate",
+        "candidate.md",
+        "--measurements",
+        "measurements.json",
+        "--replace",
+        "--dry-run"
+      ],
+      "expect": {
+        "contains": [
+          "would adopt"
+        ],
+        "files": [
+          {
+            "path": ".uds/skill-overlays/tdd-assistant.md",
+            "notContains": [
+              "bak"
+            ],
+            "contains": [
+              "evidence:"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "skill-rewrite-user-level",
+      "workspace": "skill-rewrite",
+      "title": "uds skill-rewrite --user --dry-run judges for the user-level overlay folder (~/.uds) and writes nothing",
+      "titleZh": "uds skill-rewrite --user --dry-run 針對使用者層級的覆蓋層資料夾（~/.uds）判定，且不寫任何東西",
+      "changelog": [
+        "uds skill-rewrite <skill> --candidate <file> --measurements <file> adopts a rewritten skill as your own overlay, or refuses it"
+      ],
+      "uds": [
+        "skill-rewrite",
+        "tdd-assistant",
+        "--candidate",
+        "candidate.md",
+        "--measurements",
+        "measurements.json",
+        "--user",
+        "--dry-run"
+      ],
+      "expect": {
+        "contains": [
+          "would adopt",
+          "skill-overlays"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "calibrate-fast-label",
+      "workspace": "calibrate",
+      "title": "uds calibrate labels a model that passed 14 of 18 calibration runs (77.8%) as fast, by the score and not by the name",
+      "titleZh": "uds calibrate 把 18 次校準執行通過 14 次（77.8%）的模型標為 fast，依分數而不是名稱",
+      "changelog": [
+        "uds calibrate --results <rows.jsonl> turns the results of the calibration questions into the model's capability-layer label"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        },
+        {
+          "writeFile": "rows.jsonl",
+          "content": "{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q1\", \"rep\": 0, \"passed\": true, \"status\": \"pass\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q2\", \"rep\": 0, \"passed\": true, \"status\": \"pass\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q3\", \"rep\": 0, \"passed\": true, \"status\": \"pass\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q4\", \"rep\": 0, \"passed\": true, \"status\": \"pass\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q5\", \"rep\": 0, \"passed\": true, \"status\": \"pass\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q6\", \"rep\": 0, \"passed\": true, \"status\": \"pass\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q1\", \"rep\": 1, \"passed\": true, \"status\": \"pass\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q2\", \"rep\": 1, \"passed\": true, \"status\": \"pass\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q3\", \"rep\": 1, \"passed\": true, \"status\": \"pass\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q4\", \"rep\": 1, \"passed\": true, \"status\": \"pass\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q5\", \"rep\": 1, \"passed\": true, \"status\": \"pass\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q6\", \"rep\": 1, \"passed\": true, \"status\": \"pass\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q1\", \"rep\": 2, \"passed\": true, \"status\": \"pass\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q2\", \"rep\": 2, \"passed\": true, \"status\": \"pass\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q3\", \"rep\": 2, \"passed\": false, \"status\": \"fail\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q4\", \"rep\": 2, \"passed\": false, \"status\": \"fail\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q5\", \"rep\": 2, \"passed\": false, \"status\": \"fail\", \"tokens\": null, \"seconds\": 1}\n{\"skill\": \"calibration\", \"model\": \"made-up-basement-7b\", \"arm\": \"without-skill\", \"task\": \"q6\", \"rep\": 2, \"passed\": false, \"status\": \"fail\", \"tokens\": null, \"seconds\": 1}\n"
+        }
+      ],
+      "uds": [
+        "calibrate",
+        "--results",
+        "rows.jsonl",
+        "--model",
+        "made-up-basement-7b",
+        "--date",
+        "2026-12-08"
+      ],
+      "expect": {
+        "contains": [
+          "77.8%",
+          "14 of 18",
+          "fast"
+        ],
+        "files": [
+          {
+            "path": ".uds/model-calibration.yaml",
+            "contains": [
+              "tier: fast",
+              "model: made-up-basement-7b",
+              "calibrated_at: '2026-12-08'",
+              "runs: 18"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "calibrate-thresholds-dry-run",
+      "workspace": "calibrate",
+      "title": "uds calibrate --fast-below --capable-at move the thresholds, and --dry-run says the layer without writing the label",
+      "titleZh": "uds calibrate --fast-below、--capable-at 調整門檻，--dry-run 只說明能力層、不寫標籤",
+      "changelog": [
+        "uds calibrate --results <rows.jsonl> turns the results of the calibration questions into the model's capability-layer label"
+      ],
+      "uds": [
+        "calibrate",
+        "--results",
+        "rows.jsonl",
+        "--model",
+        "made-up-basement-7b",
+        "--date",
+        "2026-12-09",
+        "--fast-below",
+        "0.5",
+        "--capable-at",
+        "0.7",
+        "--dry-run"
+      ],
+      "expect": {
+        "contains": [
+          "would label it capable",
+          "below 50% is fast",
+          "70% and above is capable"
+        ],
+        "files": [
+          {
+            "path": ".uds/model-calibration.yaml",
+            "contains": [
+              "calibrated_at: '2026-12-08'"
+            ],
+            "notContains": [
+              "2026-12-09"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "calibrate-user-level",
+      "workspace": "calibrate",
+      "title": "uds calibrate --user --dry-run judges for the user-level label (~/.uds) and writes nothing",
+      "titleZh": "uds calibrate --user --dry-run 針對使用者層級的標籤（~/.uds）判定，且不寫任何東西",
+      "changelog": [
+        "uds calibrate --results <rows.jsonl> turns the results of the calibration questions into the model's capability-layer label"
+      ],
+      "uds": [
+        "calibrate",
+        "--results",
+        "rows.jsonl",
+        "--user",
+        "--date",
+        "2026-12-08",
+        "--dry-run"
+      ],
+      "expect": {
+        "contains": [
+          "would label it fast",
+          "model-calibration.yaml"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "skill-stamps-init",
+      "workspace": "skill-stamps",
+      "title": "uds init installs the skills in a project that will keep skill verification stamps",
+      "titleZh": "uds init 為將保存 skill 驗證戳的專案安裝 skill",
+      "changelog": [
+        "Skill verification stamps: uds check names the ones older than 90 days"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--mode",
+        "skills",
+        "--format",
+        "ai"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "skill-stamps-stale-line",
+      "workspace": "skill-stamps",
+      "title": "uds check --now 2026-12-08 names a skill verification stamp 91 days old and not one that is 90 days old",
+      "titleZh": "uds check --now 2026-12-08 點名 91 天前的 skill 驗證戳，不點名 90 天前的",
+      "changelog": [
+        "Skill verification stamps: uds check names the ones older than 90 days"
+      ],
+      "prepare": [
+        {
+          "writeFile": ".uds/skill-verification-stamps.json",
+          "content": "{\n  \"version\": 1,\n  \"stamps\": [\n    {\n      \"skill\": \"tdd-assistant\",\n      \"tier\": \"fast\",\n      \"model\": \"made-up-basement-7b\",\n      \"verified_at\": \"2026-09-08\",\n      \"with_rate\": 0.9,\n      \"without_rate\": 0.6,\n      \"noise_band\": 0.05,\n      \"verdict\": \"effective\"\n    },\n    {\n      \"skill\": \"commit-standards\",\n      \"tier\": \"standard\",\n      \"model\": \"made-up-basement-7b\",\n      \"verified_at\": \"2026-09-09\",\n      \"with_rate\": 0.9,\n      \"without_rate\": 0.9,\n      \"noise_band\": 0.05,\n      \"verdict\": \"within-noise\"\n    }\n  ]\n}\n"
+        }
+      ],
+      "uds": [
+        "check",
+        "--offline",
+        "--now",
+        "2026-12-08"
+      ],
+      "expect": {
+        "contains": [
+          "verification stamp of tdd-assistant on the fast layer is 91 days old"
+        ],
+        "notContains": [
+          "verification stamp of commit-standards"
+        ]
+      }
     }
   ]
 }

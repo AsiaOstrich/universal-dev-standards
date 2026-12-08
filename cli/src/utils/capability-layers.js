@@ -10,7 +10,7 @@
  *
  *   body           the skill's SKILL.md (locale file where there is one, the English one otherwise)
  *   tier overlay   `tiers/<tier>.md` beside it (locale pack first, English otherwise); UDS ships it
- *   local overlay  the adopter's own rewrite, `.uds/skill-overlays/<skill>.md`; UDS NEVER writes or deletes it
+ *   local overlay  the adopter's own rewrite, `.uds/skill-overlays/<skill>.md`; the installer (`uds init`, `uds update`) NEVER replaces or deletes it. Only `uds skill-rewrite` writes it, when the adopter runs it, and not over a file that is there without `--replace`
  *
  * Why the local overlay lives under `.uds/` and not in the installed skill folder: the installer prunes every
  * top-level file in an installed skill folder it does not ship (`installSingleSkill`), so a file kept there would be
