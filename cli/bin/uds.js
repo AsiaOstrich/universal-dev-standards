@@ -13,6 +13,7 @@ import { configureCommand } from '../src/commands/configure.js';
 import { configCommand } from '../src/commands/config.js';
 import { hitlCommand } from '../src/commands/hitl.js';
 import { skillsCommand } from '../src/commands/skills.js';
+import { skillRewriteCommand } from '../src/commands/skill-rewrite.js';
 import { agentListCommand, agentInstallCommand, agentInfoCommand } from '../src/commands/agent.js';
 import { aiContextInitCommand, aiContextValidateCommand, aiContextGraphCommand } from '../src/commands/ai-context.js';
 import { auditCommand } from '../src/commands/audit.js';
@@ -246,6 +247,18 @@ program
   .command('skills')
   .description('List installed Claude Code skills')
   .action(skillsCommand);
+
+// XSPEC-500 R4, R5: adopt a rewritten skill as the local overlay, or refuse it. Calls no model: the scores are a file.
+program
+  .command('skill-rewrite <skill>')
+  .description('Adopt a rewritten skill as your local overlay (.uds/skill-overlays/<skill>.md, which uds update never replaces), only when the calibration scores show it beat the original: it is rejected when the rewrite scores lower than the original (or the same), or when a section has no measurement record. Exit 0 adopted, 1 rejected, 2 cannot judge (bad input). It calls no model: the scores come from --measurements')
+  .requiredOption('--candidate <file>', 'The rewritten passages: Markdown whose "## " sections are the passages added for your model')
+  .requiredOption('--measurements <file>', 'Calibration scores as JSON or YAML: tier, model, measured_at, original, rewritten, and sections: { "<heading>": { before, after } } (see docs/SKILL-CAPABILITY-LAYERS.md)')
+  .option('--user', 'Write to ~/.uds (skills installed at the user level) instead of this project\'s .uds')
+  .option('--replace', 'Replace the overlay that is already there (a .bak copy is kept); without it an existing overlay is never touched')
+  .option('--dry-run', 'Judge and say what would be written; write nothing')
+  .option('--min-gain <n>', 'A gain has to be larger than this (0 to under 1, default 0) for the whole rewrite and for each section')
+  .action(skillRewriteCommand); // wire:cli-skill-rewrite
 
 program
   .command('audit')
