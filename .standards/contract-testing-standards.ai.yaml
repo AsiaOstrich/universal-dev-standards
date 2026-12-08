@@ -4,7 +4,7 @@
 id: contract-testing-standards
 meta:
   version: "1.0.0"
-  updated: "2026-05-05"
+  updated: "2026-12-08"
   source: core/contract-testing-standards.md
   description: Consumer-driven contract testing standard with release gate integration; applies to projects with API consumers
 

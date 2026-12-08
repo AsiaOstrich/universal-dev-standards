@@ -4,7 +4,7 @@
 id: slo-standards
 meta:
   version: "1.0.0"
-  updated: "2026-03-31"
+  updated: "2026-12-08"
   source: core/slo-standards.md
   description: SLI/SLO/Error Budget definitions, setting methodology, and service templates
 

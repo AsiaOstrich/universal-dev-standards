@@ -4,7 +4,7 @@
 id: ai-instruction-standards
 meta:
   version: "2.3.0"
-  updated: "2026-12-04"
+  updated: "2026-12-08"
   source: core/ai-instruction-standards.md
   description: Best practices for creating AI instruction files (root and skill level) with universal/project-specific separation, i18n strategy, pruning criteria with a before-and-after compliance check, judging a skill by its effect, and a detailed cross-tool support matrix
 

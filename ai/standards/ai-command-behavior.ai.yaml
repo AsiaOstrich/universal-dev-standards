@@ -4,7 +4,7 @@
 id: ai-command-behavior
 meta:
   version: "1.0.0"
-  updated: "2026-03-24"
+  updated: "2026-12-08"
   source: core/ai-command-behavior.md
   description: Standard structure for specifying AI Agent runtime behavior in command/skill definition files
 

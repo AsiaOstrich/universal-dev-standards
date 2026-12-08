@@ -16,7 +16,7 @@ standard:
 
   meta:
     version: "1.0.0"
-    updated: "2026-03-20"
+    updated: "2026-12-08"
     source: core/agent-dispatch.md
     description: "並行派遣、獨立域判準、狀態回報協定、prompt 設計原則"
     inspired_by: superpowers/dispatching-parallel-agents

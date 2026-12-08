@@ -14,7 +14,7 @@ standard:
 
   meta:
     version: "2.0.0"
-    updated: "2026-03-04"
+    updated: "2026-12-08"
     source: core/project-structure.md
     description: Conventions for project directory structure
 

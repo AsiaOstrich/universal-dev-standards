@@ -8,7 +8,7 @@ standard:
 
   meta:
     version: "1.2.0"
-    updated: "2026-08-24"
+    updated: "2026-12-08"
     source: core/acceptance-criteria-traceability.md
     references:
       - "ISO/IEC/IEEE 29119-3 (Test Documentation — Traceability Matrix)"

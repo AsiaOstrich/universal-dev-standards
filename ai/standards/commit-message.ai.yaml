@@ -14,7 +14,7 @@ standard:
 
   meta:
     version: "2.1.0"
-    updated: "2026-10-12"
+    updated: "2026-12-08"
     source: core/commit-message-guide.md
     description: Conventional Commits format for standardized git commit messages
 

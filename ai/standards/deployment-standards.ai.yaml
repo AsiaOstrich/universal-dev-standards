@@ -13,7 +13,7 @@ standard:
 
   meta:
     version: "1.2.0"
-    updated: "2026-05-26"
+    updated: "2026-12-08"
     source: core/deployment-standards.md
     description: >
       Safe deployment strategies, feature flags, rollback, environment parity, and DORA metrics.

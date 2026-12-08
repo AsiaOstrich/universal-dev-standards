@@ -13,7 +13,7 @@ standard:
 
   meta:
     version: "2.3.0"
-    updated: "2026-10-08"
+    updated: "2026-12-08"
     source: core/code-review-checklist.md
     description: Systematic checklist for reviewing code quality and security
 

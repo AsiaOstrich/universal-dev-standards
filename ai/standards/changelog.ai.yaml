@@ -13,7 +13,7 @@ standard:
 
   meta:
     version: "2.0.0"
-    updated: "2026-02-09"
+    updated: "2026-12-08"
     source: core/changelog-standards.md
     description: Keep a Changelog format for documenting notable changes
 

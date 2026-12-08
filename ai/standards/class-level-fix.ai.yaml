@@ -8,7 +8,7 @@ standard:
 
   meta:
     version: "1.1.0"
-    updated: "2026-08-14"
+    updated: "2026-12-08"
     source: core/class-level-fix.md
     description: >
       一個缺陷幾乎從不孤單，它是某個集合的一員。修掉被指出的那一員，

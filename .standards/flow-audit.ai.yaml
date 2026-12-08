@@ -4,7 +4,7 @@
 id: flow-audit
 meta:
   version: "1.0.0"
-  updated: "2026-12-04"
+  updated: "2026-12-08"
   source: core/flow-audit.md
   description: Audit a process for dead steps (nothing starts them) and blocked hold points (items go in and nothing takes them out), with seven questions in two layers
   related:

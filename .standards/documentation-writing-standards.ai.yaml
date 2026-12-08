@@ -4,7 +4,7 @@
 id: documentation-writing-standards
 meta:
   version: "1.2.0"
-  updated: "2026-07-08"
+  updated: "2026-12-08"
   source: core/documentation-writing-standards.md
   description: Documentation requirements based on project types (enhanced ADR, LLM writing, quality metrics, translation-friendly)
 

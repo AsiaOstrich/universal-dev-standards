@@ -9,7 +9,7 @@ standard:
 
   meta:
     version: "1.4.0"
-    updated: "2026-11-28"
+    updated: "2026-12-08"
     source: core/verification-evidence.md
     description: >
       驗證證據標準 — Iron Law: 無驗證證據不可聲稱完成。

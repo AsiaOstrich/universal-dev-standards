@@ -6,7 +6,7 @@
 id: frontend-design-standards
 meta:
   version: "1.1.0"
-  updated: "2026-07-10"
+  updated: "2026-12-08"
   source: core/frontend-design-standards.md
   description: |
     DESIGN.md 前端設計標準：9 段結構、語義色彩 token、字體角色、
