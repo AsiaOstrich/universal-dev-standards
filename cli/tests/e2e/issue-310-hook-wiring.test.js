@@ -21,6 +21,11 @@
  *   cli/src/commands/check.js   printHookWiringCheck(...)        // wire:check-prints-hook-wiring
  * and a weakening: cli/src/installers/hooks-installer.js `hookEntryWired` returning `wired: true` always.
  *
+ * dev-platform #545 changed what `--with-hooks` wires: only the hooks of standards the project has installed. The tests
+ * here that list or wire all four hooks therefore start from a project that has all four standards
+ * (`projectWithTurnStandard`); what the install does for a standard the project lacks is in
+ * issue-545-with-hooks-installed-only.test.js.
+ *
  * Every test builds its own project, so each passes when selected on its own.
  */
 
@@ -62,7 +67,7 @@ async function projectWithTurnStandard() {
 }
 
 it('uds update --plan --with-hooks lists every hook it would wire with event, script, source standard and severity, and writes nothing (#310 item 3)', async () => {
-  const dir = makeUpgradeProject(h);
+  const dir = await projectWithTurnStandard();
   const plan = await h.runCli(['update', '--plan', '--offline', '--with-hooks', '--ai-tool', 'claude-code'], dir);
   expect(plan.code, out(plan)).toBe(0);
   expect(plan.stdout).toContain('would install');
@@ -70,18 +75,14 @@ it('uds update --plan --with-hooks lists every hook it would wire with event, sc
   for (const e of CLAUDE_HOOKS) {
     expect(plan.stdout, `one row for ${e.standard}`).toContain(row(e));
   }
-  // The 6.11.0 manifest lists commit-message, security-standards and logging but not turn-completion-integrity: only that row says its standard is not installed here.
-  const marked = plan.stdout.split('\n').filter((l) => l.includes('not installed in this project'));
-  expect(marked, 'exactly one row is marked').toHaveLength(1);
-  expect(marked[0]).toContain(`standard: ${TURN_STANDARD}`);
+  expect(plan.stdout, 'all four standards are installed here, so none is left out').not.toContain('Not wired:');
 
-  // A plan writes nothing.
   // A plan writes nothing.
   expect(existsSync(settingsPath(dir)), 'no settings.json was written').toBe(false);
   expect(existsSync(join(dir, 'scripts', 'hooks')), 'no script was copied').toBe(false);
 });
 
-it('uds update --plan --with-hooks marks the row of every hook whose standard the project does not have, and no other row (#310 item 3)', async () => {
+it('uds update --plan --with-hooks lists only the hooks of installed standards and names the standards it leaves out, once (#310 item 3, changed by #545)', async () => {
   const dir = makeUpgradeProject(h);
   const manifestFile = join(dir, '.standards', 'manifest.json');
   const manifest = JSON.parse(readFileSync(manifestFile, 'utf-8'));
@@ -90,15 +91,20 @@ it('uds update --plan --with-hooks marks the row of every hook whose standard th
 
   const plan = await h.runCli(['update', '--plan', '--offline', '--with-hooks', '--ai-tool', 'claude-code'], dir);
   expect(plan.code, out(plan)).toBe(0);
-  const marked = plan.stdout.split('\n').filter((l) => l.includes('not installed in this project'));
-  expect(marked, 'logging (taken out above) and turn-completion-integrity (never in the manifest)').toHaveLength(2);
-  expect(marked.join('\n')).toContain('standard: logging, severity: warning');
-  expect(marked.join('\n')).toContain(`standard: ${TURN_STANDARD}`);
-  expect(marked.join('\n'), 'the other two standards are in the manifest').not.toContain('standard: commit-message');
+  expect(plan.stdout).toContain('Hooks that would be wired (2):');
+  expect(plan.stdout).toContain(row(CLAUDE_HOOKS[0]));
+  expect(plan.stdout).toContain(row(CLAUDE_HOOKS[1]));
+  expect(plan.stdout, 'logging was taken out above, so its hook is not listed as wired').not.toContain('standard: logging');
+  expect(plan.stdout, 'turn-completion-integrity was never in the manifest').not.toContain(`standard: ${TURN_STANDARD}`);
+  const left = plan.stdout.split('\n').filter((l) => l.includes('Not wired:'));
+  expect(left, 'one line names what is left out').toHaveLength(1);
+  expect(left[0]).toContain('2 standard(s)');
+  expect(left[0]).toContain('logging');
+  expect(left[0]).toContain(TURN_STANDARD);
 });
 
 it('uds update --plan --with-hooks --ai-tool codex describes the Codex adapter: event Stop, its own script, the same standard and severity (#310 item 3)', async () => {
-  const dir = makeUpgradeProject(h);
+  const dir = await projectWithTurnStandard();
   const plan = await h.runCli(['update', '--plan', '--offline', '--with-hooks', '--ai-tool', 'codex'], dir);
   expect(plan.code, out(plan)).toBe(0);
   expect(plan.stdout).toContain(row({ standard: TURN_STANDARD, event: 'Stop', matcher: '', script: 'scripts/hooks/check-turn-completion-codex.mjs', severity: 'warning' }));
@@ -106,7 +112,7 @@ it('uds update --plan --with-hooks --ai-tool codex describes the Codex adapter: 
 });
 
 it('what uds update --plan --with-hooks lists is what uds update --with-hooks writes: the same scripts in .claude/settings.json and on disk; a second plan has nothing left to list (#310 item 3)', async () => {
-  const dir = makeUpgradeProject(h);
+  const dir = await projectWithTurnStandard();
   const args = ['update', '--offline', '--with-hooks', '--ai-tool', 'claude-code'];
   const plan = await h.runCli([...args, '--plan'], dir);
   const listed = [...plan.stdout.matchAll(/-> (scripts\/hooks\/\S+)/g)].map((m) => m[1]).sort();
@@ -152,9 +158,14 @@ it('uds update --apply --add-standard turn-completion-integrity installs the fil
 
 it('uds update --plan --add-standard does not say "not installed" for a hook that is already wired (#310 item 2)', async () => {
   const dir = makeUpgradeProject(h);
+  // `--with-hooks` no longer wires a standard the project lacks (#545), so a project that has this hook wired while the
+  // standard is not installed is what an older UDS left behind: wire the other three with the CLI, the Stop hook by hand.
   const wire = await h.runCli(['update', '--offline', '--with-hooks', '--ai-tool', 'claude-code'], dir);
   expect(wire.code, out(wire)).toBe(0);
-  expect(JSON.stringify(readSettings(dir))).toContain(TURN_SCRIPT);
+  const settings = readSettings(dir);
+  settings.hooks.Stop = [{ matcher: '', hooks: [{ type: 'command', command: `node ${TURN_SCRIPT}` }] }];
+  writeFileSync(settingsPath(dir), JSON.stringify(settings, null, 2));
+  expect(existsSync(join(dir, TURN_SCRIPT)), 'the script was copied with the others').toBe(true);
   const plan = await h.runCli(['update', '--plan', '--offline', '--add-standard', TURN_STANDARD, '--ai-tool', 'claude-code'], dir);
   expect(plan.code, out(plan)).toBe(0);
   expect(plan.stdout).not.toContain('declares an enforcement hook');

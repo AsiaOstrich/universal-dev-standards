@@ -68,6 +68,7 @@ export function installedStandardIds(manifest) {
 /**
  * `uds update --with-hooks`: under a tool's result line, the hooks that go with it. With `plan` they are the ones that
  * WOULD be wired; without it, the ones that were. A hook already wired is marked and not counted as a change.
+ * Hooks of standards the project has not installed are not wired; one line names those standards.
  *
  * @param {string} projectPath
  * @param {string} tool
@@ -76,16 +77,20 @@ export function installedStandardIds(manifest) {
  */
 export function printHookEntries(projectPath, tool, manifest, { plan }) {
   const msg = t().hookWiring;
-  const entries = describeHooks(tool);
-  if (entries.length === 0) return;
   const installed = installedStandardIds(manifest);
-  console.log(chalk.bold(fill(plan ? msg.planTitle : msg.applyTitle, { count: entries.length })));
-  for (const entry of entries) {
-    const notes = [];
-    if (plan && hookEntryWired(projectPath, entry).wired) notes.push(msg.noteAlreadyWired);
-    if (!installed.has(entry.standard)) notes.push(msg.noteStandardNotInstalled);
-    console.log(`      ${formatHookEntry(entry)}${chalk.gray(notes.join(''))}`);
+  // dev-platform #545: only the hooks of installed standards are wired, so only those are listed as wired.
+  // The others are named once below, so nobody wonders why a hook UDS ships is missing.
+  const declared = describeHooks(tool);
+  const entries = declared.filter((entry) => installed.has(entry.standard));
+  const left = [...new Set(declared.filter((entry) => !installed.has(entry.standard)).map((entry) => entry.standard))];
+  if (entries.length > 0) {
+    console.log(chalk.bold(fill(plan ? msg.planTitle : msg.applyTitle, { count: entries.length })));
+    for (const entry of entries) {
+      const note = plan && hookEntryWired(projectPath, entry).wired ? msg.noteAlreadyWired : '';
+      console.log(`      ${formatHookEntry(entry)}${chalk.gray(note)}`);
+    }
   }
+  if (left.length > 0) console.log(chalk.gray(fill(msg.notWiredStandards, { count: left.length, standards: left.join(', ') })));
 }
 
 /**
