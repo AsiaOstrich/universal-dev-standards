@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { spawnSync } from 'child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
-import { devNull, tmpdir } from 'os';
+import { tmpdir } from 'os';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { ANSWER_FILE, createAnswerFileExecutor, pinnedRepoWorkspace } from '../../../scripts/lib/calibration-executor.mjs';
@@ -85,7 +85,10 @@ describe('createAnswerFileExecutor', () => {
 function tinyRepo(files) {
   const dir = join(root, 'repo');
   mkdirSync(dir, { recursive: true });
-  const env = { ...process.env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' };
+  // An empty file, not os.devNull: on Windows git cannot open '\\.\nul' as a config file.
+  const emptyGitConfig = join(root, 'empty-gitconfig');
+  writeFileSync(emptyGitConfig, '');
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: emptyGitConfig, GIT_CONFIG_NOSYSTEM: '1' };
   const git = (...args) => {
     const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: dir, encoding: 'utf8', env });
     expect(r.status, r.stderr).toBe(0);
