@@ -1,6 +1,6 @@
 # UDS 速查表
 
-> Quick reference for all UDS features | Last updated: 2026-12-06
+> Quick reference for all UDS features | Last updated: 2026-12-08
 
 **Language**: [English](../../../docs/user/CHEATSHEET.md) | [繁體中文](../../zh-TW/docs/CHEATSHEET.md) | 简体中文
 
@@ -21,6 +21,8 @@
 | `uds fix` | Auto-fix standard violations (Self-Healing) |
 | `uds update` | Update standards to latest version |
 | `uds skills` | List installed Claude Code skills |
+| `uds calibrate` | Turn the result rows of the calibration questions (eval:ablation --calibration --results) into .uds/model-calibration.yaml, the label uds init and uds update read to choose the capability layer. The layer comes from the score alone, never from the model name. Exit 0 labelled, 1 refused (a run could not be decided), 2 cannot decide (bad input). It calls no model |
+| `uds skill-rewrite` | Adopt a rewritten skill as your local overlay (.uds/skill-overlays/<skill>.md, which uds update never replaces), only when the calibration scores show it beat the original: it is rejected when the rewrite scores lower than the original (or the same), or when a section has no measurement record. Exit 0 adopted, 1 rejected, 2 cannot judge (bad input). It calls no model: the scores come from --measurements |
 | `uds audit` | Deep health diagnosis with pattern detection and feedback (strategic). For quick file check, use "uds check" |
 | `uds deps` | Compare the versions you test against the versions your declared ranges resolve to |
 | `uds uninstall` | Remove UDS standards, integrations, skills, and hooks |
