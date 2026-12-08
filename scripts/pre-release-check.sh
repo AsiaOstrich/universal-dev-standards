@@ -74,7 +74,7 @@ done
 PASSED=0
 FAILED=0
 SKIPPED=0
-TOTAL=31
+TOTAL=32
 
 # `tsx` is not on PATH in every shell (nvm-managed installs, non-login shells).
 # Three checks invoked it bare, so a missing binary was reported as "✗ Failed" —
@@ -93,7 +93,7 @@ else
 fi
 
 if [ "$SKIP_TESTS" = true ]; then
-    TOTAL=25
+    TOTAL=26
 fi
 
 # Function to run a check
@@ -680,6 +680,13 @@ if [ "$SKIP_TESTS" = true ]; then
     CI_PARITY_ARGS=" --skip-tests"
 fi
 run_check "30" "Running the checks CI runs (read from .github/workflows) | 執行 CI 會跑的檢查（從 workflow 檔讀取）" "node $SCRIPT_DIR/run-ci-checks-locally.mjs --self-test && node $SCRIPT_DIR/run-ci-checks-locally.mjs$CI_PARITY_ARGS"
+
+# Step 31: the skill verification stamps file keeps its shape (XSPEC-500 R8, point 3c: "a broken stamps file
+# goes red before a release"). `uds check` reads a stamp file in an adopter's project; this reads the one of
+# the skills UDS ships (skills/verification-stamps.json). No file is not an error (no stamp has been recorded
+# yet); a file with a wrong field, a repeated skill and layer, or invalid JSON exits 1. Stale and slimmable
+# stamps are listed and are not a failure: a person decides what to do with them. Fast, so --skip-tests keeps it.
+run_check "31" "Running skill verification stamps check | Skill 驗證戳檔格式檢查" "node $CLI_DIR/scripts/skill-verification-stamps.mjs check"
 
 # Show summary
 show_summary

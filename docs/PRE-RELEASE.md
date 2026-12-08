@@ -81,8 +81,8 @@ node scripts/beta-acceptance/run.mjs --version 7.0.0
 It installs the published 7.0.0 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
 它把已發布的 7.0.0 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
-This list is generated from `scripts/beta-acceptance/steps.json`: 441 steps (433 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
-本清單由 `scripts/beta-acceptance/steps.json` 產生：共 441 步（433 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
+This list is generated from `scripts/beta-acceptance/steps.json`: 451 steps (443 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
+本清單由 `scripts/beta-acceptance/steps.json` 產生：共 451 步（443 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
 
 1. `smoke-version` — The installed uds command starts and prints its version.
    已安裝的 uds 指令能啟動並印出版本。
@@ -1407,6 +1407,36 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 441 steps (433
 441. `capability-layer-local-overlay-kept` — your own overlay in .uds/skill-overlays/ is added last to the installed skill by uds update --apply, and the overlay file is left as written.
    .uds/skill-overlays/ 裡你自己的覆蓋層，會由 uds update --apply 加到已安裝 skill 的最後，且覆蓋層檔案維持原樣。
    `uds update --apply --yes --offline` → exit 0
+442. `skill-rewrite-adopt` (**new 新**) — uds skill-rewrite adopts a candidate whose every section has a measured gain, and writes the overlay with the evidence per section.
+   uds skill-rewrite 採用每一段都有量到進步的候選檔，並寫出附逐段證據的覆蓋層。
+   `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json` → exit 0; output has "adopted", "two-sentence-answers" (+1)
+443. `skill-rewrite-worse-rejected` (**new 新**) — uds skill-rewrite rejects a rewrite that scores 85% against the original's 90%, keeps the original and lists both scores.
+   uds skill-rewrite 拒絕分數 85% 低於原版 90% 的改寫，保留原版並列出兩個分數。
+   `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements-worse.json --min-gain 0` → exit 1; output has "rejected", "85%" (+3)
+444. `skill-rewrite-existing-kept` (**new 新**) — uds skill-rewrite never replaces an overlay that is already there unless --replace is given.
+   uds skill-rewrite 除非加 --replace，否則絕不取代已存在的覆蓋層。
+   `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json` → exit 1; output has "already exists", "--replace"
+445. `skill-rewrite-replace-dry-run` (**new 新**) — uds skill-rewrite --replace --dry-run says it would adopt and leaves the overlay as it is.
+   uds skill-rewrite --replace --dry-run 說明會採用，並保持覆蓋層原狀。
+   `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json --replace --dry-run` → exit 0; output has "would adopt"
+446. `skill-rewrite-user-level` (**new 新**) — uds skill-rewrite --user --dry-run judges for the user-level overlay folder (~/.uds) and writes nothing.
+   uds skill-rewrite --user --dry-run 針對使用者層級的覆蓋層資料夾（~/.uds）判定，且不寫任何東西。
+   `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json --user --dry-run` → exit 0; output has "would adopt", "skill-overlays"
+447. `calibrate-fast-label` (**new 新**) — uds calibrate labels a model that passed 14 of 18 calibration runs (77.8%) as fast, by the score and not by the name.
+   uds calibrate 把 18 次校準執行通過 14 次（77.8%）的模型標為 fast，依分數而不是名稱。
+   `uds calibrate --results rows.jsonl --model made-up-basement-7b --date 2026-12-08` → exit 0; output has "77.8%", "14 of 18" (+1)
+448. `calibrate-thresholds-dry-run` (**new 新**) — uds calibrate --fast-below --capable-at move the thresholds, and --dry-run says the layer without writing the label.
+   uds calibrate --fast-below、--capable-at 調整門檻，--dry-run 只說明能力層、不寫標籤。
+   `uds calibrate --results rows.jsonl --model made-up-basement-7b --date 2026-12-09 --fast-below 0.5 --capable-at 0.7 --dry-run` → exit 0; output has "would label it capable", "below 50% is fast" (+1)
+449. `calibrate-user-level` (**new 新**) — uds calibrate --user --dry-run judges for the user-level label (~/.uds) and writes nothing.
+   uds calibrate --user --dry-run 針對使用者層級的標籤（~/.uds）判定，且不寫任何東西。
+   `uds calibrate --results rows.jsonl --user --date 2026-12-08 --dry-run` → exit 0; output has "would label it fast", "model-calibration.yaml"
+450. `skill-stamps-init` (**new 新**) — uds init installs the skills in a project that will keep skill verification stamps.
+   uds init 為將保存 skill 驗證戳的專案安裝 skill。
+   `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
+451. `skill-stamps-stale-line` (**new 新**) — uds check --now 2026-12-08 names a skill verification stamp 91 days old and not one that is 90 days old.
+   uds check --now 2026-12-08 點名 91 天前的 skill 驗證戳，不點名 90 天前的。
+   `uds check --offline --now 2026-12-08` → exit 0; output has "verification stamp of tdd-assistant on the fast layer is 91 days old"
 <!-- BETA-ACCEPTANCE-TEST:END -->
 
 Report anything wrong as a GitHub issue. | 有問題請開 GitHub issue。

@@ -254,7 +254,7 @@ program
 program
   .command('calibrate')
   .description('Turn the result rows of the calibration questions (eval:ablation --calibration --results) into .uds/model-calibration.yaml, the label uds init and uds update read to choose the capability layer. The layer comes from the score alone, never from the model name. Exit 0 labelled, 1 refused (a run could not be decided), 2 cannot decide (bad input). It calls no model')
-  .requiredOption('--results <file>', 'Result rows, one JSON object per line, as eval:ablation --results writes them')
+  .option('--results <file>', 'Required. Result rows, one JSON object per line, as eval:ablation --results writes them')
   .option('--model <name>', 'Which model the label is for; may be left out when the rows hold exactly one')
   .option('--date <date>', 'Date of the measurement (YYYY-MM-DD); default today')
   .option('--user', 'Write to ~/.uds instead of this project\'s .uds')
@@ -267,8 +267,8 @@ program
 program
   .command('skill-rewrite <skill>')
   .description('Adopt a rewritten skill as your local overlay (.uds/skill-overlays/<skill>.md, which uds update never replaces), only when the calibration scores show it beat the original: it is rejected when the rewrite scores lower than the original (or the same), or when a section has no measurement record. Exit 0 adopted, 1 rejected, 2 cannot judge (bad input). It calls no model: the scores come from --measurements')
-  .requiredOption('--candidate <file>', 'The rewritten passages: Markdown whose "## " sections are the passages added for your model')
-  .requiredOption('--measurements <file>', 'Calibration scores as JSON or YAML: tier, model, measured_at, original, rewritten, and sections: { "<heading>": { before, after } } (see docs/SKILL-CAPABILITY-LAYERS.md)')
+  .option('--candidate <file>', 'Required. The rewritten passages: Markdown whose "## " sections are the passages added for your model')
+  .option('--measurements <file>', 'Required. Calibration scores as JSON or YAML: tier, model, measured_at, original, rewritten, and sections: { "<heading>": { before, after } } (see docs/SKILL-CAPABILITY-LAYERS.md)')
   .option('--user', 'Write to ~/.uds (skills installed at the user level) instead of this project\'s .uds')
   .option('--replace', 'Replace the overlay that is already there (a .bak copy is kept); without it an existing overlay is never touched')
   .option('--dry-run', 'Judge and say what would be written; write nothing')
