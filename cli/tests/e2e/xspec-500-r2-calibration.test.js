@@ -209,6 +209,13 @@ describe('XSPEC-500 R2 / R7: the calibration questions run on the same machinery
     expect(r.text).toContain('= 18 runs');
   });
 
+  it('the same question-set file is a valid input of the skill evaluation too: one format, not two', () => {
+    const { dir, work } = setup('one-format');
+    const r = run(ABLATION_SCRIPT, ['--tasks', join(work, 'questions.json'), '--skill', 'tdd-assistant', '--models', MODEL, '--repeats', '3'], dir);
+    expect(r.status, r.text).toBe(0);
+    expect(r.text).toContain('6 tasks x 3 arms x 1 models x 3 repeats = 54 runs');
+  });
+
   it('runs the questions with no skill, then uds calibrate labels the model from the rows it wrote', () => {
     const { dir, work } = setup('chain');
     const rows = join(work, 'rows.jsonl');

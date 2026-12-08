@@ -397,7 +397,7 @@ function mergeSkillFrontmatter(enSourceDir, targetDir) {
  * @param {string} [options.capabilityTier] - add this tier's overlay (`tiers/<tier>.md`) after the body. Without it
  *        no tier overlay is added.
  * @param {string|null} [options.localOverlayRoot] - a `.uds` folder; the adopter's own overlay for this skill
- *        (`skill-overlays/<skill>.md`) is added last. UDS reads it and never writes it.
+ *        (`skill-overlays/<skill>.md`) is added last. The installer reads it and never writes it (only `uds skill-rewrite` does, when run).
  * @returns {{files: Array<{name: string, content: string}>, fallbackToEn: boolean, error: string|null}}
  */
 export function resolveSkillFiles(skillName, locale = 'en', options = {}) {
