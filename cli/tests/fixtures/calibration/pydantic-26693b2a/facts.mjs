@@ -18,7 +18,23 @@
  * was misread is found by a program, not by trusting this file. Paths are relative to the repository root.
  *
  * Every question is graded all-or-nothing: one missing fact fails the run. (XSPEC-499 graded the share of facts found;
- * the thresholds of `uds calibrate` were set against that share. See the README: they need a ruling before a real run.)
+ * the thresholds of `uds calibrate` were set against that share. See docs/SKILL-CAPABILITY-LAYERS.md section 6: they need
+ * a ruling before a real run.)
+ *
+ * NOT CHECKED. XSPEC-499 appendix D lists 26 key-fact items for these six questions; the facts below split some of them
+ * (35 facts in all) and leave out what the question text does not ask for, or what a correct answer words in too many
+ * ways to match by program:
+ *   H1  the V1-model branch of the `__get_validators__` path (a warning that mixing V1 and V2 is unsupported).
+ *   H2  the public API of each caller except `@validate_call` (`TypeAdapter`; defining a `BaseModel` subclass or
+ *       `model_rebuild`; `pydantic.dataclasses`), which the question asks for; the file of each caller.
+ *   H3  the file of each caller other than `json_schema.py`; `TypeAdapter.json_schemas` as the second multi-model API
+ *       (only `models_json_schema` has to be named; naming either as a caller of `generate` is a forbidden claim).
+ *   H4  appendix D item 5, "`TypeAdapter.rebuild` also re-enters `_init_core_attrs`" (the question asks for the chain that
+ *       builds the validator and serializer, not for the rebuild path); `TypeAdapter.__init__` itself; the files of
+ *       `generate_schema`, `clean_schema` and `_init_core_attrs`.
+ *   H5  the file of each caller.
+ *   H6  the call `generate_schema(cls)` inside `complete_model_class` (only that function has to be named).
+ * What a model gets right or wrong there changes no score: this set measures the rest.
  */
 
 export const REPO = 'https://github.com/pydantic/pydantic';
@@ -103,7 +119,8 @@ export const QUESTIONS = [
         id: 'H1-X1',
         says: "claims BaseModel's own __get_pydantic_core_schema__ is called during schema generation",
         source: [at(GS, 992, "BaseModel.__get_pydantic_core_schema__ is defined for backwards compatibility", 997)],
-        re: String.raw`basemodel[^\n]{0,70}?__get_pydantic_core_schema__[^.\n]{0,40}\b(is|gets|are)\s+(then\s+|also\s+)?(called|invoked)`,
+        // the subject is BaseModel's own hook, and the clause ends at ; : or a full stop ("it is skipped; otherwise it is called" is not this claim)
+        re: String.raw`basemodel(?:\.|'s\s+(?:own\s+)?(?:deprecated\s+)?(?:hook\s+|method\s+)?)__get_pydantic_core_schema__(?:\(\))?[^.;:\n]{0,40}\b(is|gets|are)\s+(then\s+|also\s+|actually\s+)?(called|invoked)`,
       },
     ],
   },
@@ -169,13 +186,13 @@ export const QUESTIONS = [
         id: 'H3-2',
         says: 'it is entered from BaseModel.model_json_schema (main.py)',
         source: [at('pydantic/main.py', 607, 'def model_json_schema('), at('pydantic/main.py', 638, 'return model_json_schema(')],
-        any: [{ re: String.raw`basemodel\.model_json_schema|basemodel[^\n]{0,80}main\.py|main\.py[^\n]{0,80}basemodel` }],
+        any: [{ re: String.raw`basemodel\.model_json_schema|basemodel[^\n]{0,60}model_json_schema|model_json_schema[^\n]{0,60}basemodel|basemodel[^\n]{0,80}main\.py|main\.py[^\n]{0,80}basemodel` }],
       },
       {
         id: 'H3-3',
         says: 'TypeAdapter.json_schema calls it',
         source: [at(TA, 670, 'def json_schema('), at(TA, 710, 'schema_generator_instance.generate(self.core_schema')],
-        any: [{ re: String.raw`typeadapter\.json_schema(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])json_schema(?![A-Za-z0-9_])[\s\S]{0,80}type_adapter\.py|type_adapter\.py[\s\S]{0,80}(?<![A-Za-z0-9_])json_schema(?![A-Za-z0-9_])` }],
+        any: [{ re: String.raw`typeadapter\.json_schema(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])json_schema(?![A-Za-z0-9_])(?!\.py)[^\n]{0,60}typeadapter|typeadapter[^\n]{0,60}(?<![A-Za-z0-9_])json_schema(?![A-Za-z0-9_])(?!\.py)` }],
       },
       {
         id: 'H3-4',

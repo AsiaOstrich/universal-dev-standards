@@ -24,7 +24,7 @@ import { join, resolve } from 'node:path';
 import * as yaml from 'js-yaml';
 import { isolatedHome } from '../../../scripts/lib/isolated-home.mjs';
 import { stripAnsi } from '../utils/cli-runner.js';
-import { ANSWERS } from '../fixtures/calibration/pydantic-26693b2a/answers.mjs';
+import { ALTERNATES, ANSWERS } from '../fixtures/calibration/pydantic-26693b2a/answers.mjs';
 import { QUESTIONS } from '../fixtures/calibration/pydantic-26693b2a/facts.mjs';
 
 const CLI = resolve(import.meta.dirname, '../../bin/uds.js');
@@ -164,13 +164,22 @@ describe('XSPEC-500 R2: eval:ablation --calibration with the question set, score
         expectedFailures.push(`${name}/${q.id}`);
       }
     }
-    expect(expectedFailures).toHaveLength(35); // 9 + 6 + 5 + 6 + 4 + 5 facts, counted by hand from XSPEC-499 appendix D
+    expect(expectedFailures).toHaveLength(35); // the 9 + 6 + 5 + 6 + 4 + 5 facts of facts.mjs (appendix D lists 26 items; some are split into two facts here)
     const { status, text, rows } = calibrationRun(models, { repeats: 1 });
     expect(status, text).toBe(0);
     expect(rows).toHaveLength(35 * 6);
     const failures = rows.filter((r) => r.passed === false).map((r) => `${r.model}/${r.task}`);
     expect(failures.sort()).toEqual(expectedFailures.sort());
     expect(rows.filter((r) => r.passed === null)).toEqual([]);
+  });
+
+  it('a correct answer worded another way still passes: lists, arrows, names only, no file names, a correct "A is skipped; otherwise it is called"', () => {
+    const models = {};
+    for (const k of [0, 1]) models[`stub-wording-${k + 1}`] = Object.fromEntries(IDS.map((id) => [id, ALTERNATES[id][k]]));
+    const { status, text, rows } = calibrationRun(models, { repeats: 1 });
+    expect(status, text).toBe(0);
+    expect(rows).toHaveLength(12);
+    expect(rows.filter((r) => r.passed !== true)).toEqual([]);
   });
 
   it('a wrong claim fails a question even when every key fact is in the answer (H1, H3 and H6 each have one)', () => {
