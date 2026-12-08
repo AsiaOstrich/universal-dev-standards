@@ -387,7 +387,7 @@ uds sandbox test
 
 - [Agents & Workflows System](./agents-workflows-system.md)
 - [HITL Protocol](./hitl-protocol.md)
-- [Node.js Security Best Practices](https://nodejs.org/en/docs/guides/security/)
+- [Node.js Security Best Practices](https://nodejs.org/en/learn/getting-started/security-best-practices/)
 
 ---
 
