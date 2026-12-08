@@ -28,6 +28,10 @@ import {
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 
+// The standards that declare an enforcement hook. `uds update --with-hooks` wires only the hooks of standards the
+// project has installed (dev-platform #545), so a project that is meant to have hooks must list them.
+const HOOK_STANDARDS = ['commit-message', 'security-standards', 'turn-completion-integrity', 'logging'].map((id) => `.standards/${id}.ai.yaml`);
+
 const CLI_ROOT = join(import.meta.dirname, '..', '..', '..');
 const REPO_ROOT = join(CLI_ROOT, '..');
 const UDS = join(CLI_ROOT, 'bin', 'uds.js');
@@ -72,7 +76,7 @@ function projectWithInstalledHooks(replaceWith) {
   put(root, '.standards/manifest.json', JSON.stringify({
     version: '3.3.0',
     upstream: { repo: 'AsiaOstrich/universal-dev-standards', version: '6.14.0', installed: '2026-10-01T00:00:00.000Z' },
-    format: 'ai', standards: [], extensions: [], integrations: ['claude-code'], aiTools: [], options: {},
+    format: 'ai', standards: HOOK_STANDARDS, extensions: [], integrations: ['claude-code'], aiTools: [], options: {},
   }, null, 2));
   put(root, 'CLAUDE.md', '# project\n');
   const first = uds(root, ['--with-hooks', '--yes']);

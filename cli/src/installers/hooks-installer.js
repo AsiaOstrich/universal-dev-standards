@@ -70,9 +70,11 @@ export function normalizeMatcher(matcher) {
  *
  * @param {string|null} stdDir - directory of *.ai.yaml standards
  * @param {string|null} hookDir - directory the hook scripts live in
+ * @param {{ installedStandards?: Set<string>|null }} [opts] - only the standards in this set (their file name without
+ *   `.ai.yaml`, e.g. `logging`) contribute a hook; `null` / omitted means every shipped standard
  * @returns {{ configs: Object, scripts: string[], skipped: Array<{id: string, why: string}>, entries: Array<{standard: string, event: string, matcher: string, script: string, scriptPath: string, severity: string|null}> }}
  */
-export function collectHookConfigs(stdDir, hookDir) {
+export function collectHookConfigs(stdDir, hookDir, { installedStandards = null } = {}) {
   const configs = {};
   const scripts = [];
   const skipped = [];
@@ -82,6 +84,8 @@ export function collectHookConfigs(stdDir, hookDir) {
   if (!stdDir) return { configs, scripts, skipped: [{ id: '*', why: 'standards directory not found' }], entries };
 
   for (const file of readdirSync(stdDir).filter((f) => f.endsWith('.ai.yaml')).sort()) {
+    // `--with-hooks` wires the hooks of the standards THIS project installed, not of every standard UDS ships (dev-platform #545).
+    if (installedStandards && !installedStandards.has(file.replace(/\.ai\.yaml$/, ''))) continue; // wire:with-hooks-installed-standards-only
     let std;
     try {
       std = parseYaml(readFileSync(join(stdDir, file), 'utf-8'));
@@ -241,14 +245,14 @@ function copyTreeRecorded(srcDir, destDir, ctx) {
   }
 }
 
-export function installHooks(projectPath, { overwriteScripts = true, recorder = newRecorder() } = {}) {
+export function installHooks(projectPath, { overwriteScripts = true, recorder = newRecorder(), installedStandards = null } = {}) {
   const claudeDir = join(projectPath, '.claude');
   const settingsPath = join(claudeDir, 'settings.json');
   const hooksDir = join(projectPath, 'scripts', 'hooks');
 
   const stdDir = standardsSourceDir();
   const hookDir = hooksSourceDir();
-  const { configs, scripts, skipped } = collectHookConfigs(stdDir, hookDir);
+  const { configs, scripts, skipped } = collectHookConfigs(stdDir, hookDir, { installedStandards });
   const events = Object.keys(configs);
 
   if (events.length === 0) {
@@ -558,7 +562,7 @@ const hasCommand = (entries, cmd) =>
  *   stale    agy's pre-fix command is there (does not resolve from agy's cwd)
  *   blocked  the config file exists but cannot be merged safely (invalid JSON)
  */
-export function hookStatus(projectPath, tool) {
+export function hookStatus(projectPath, tool, { installedStandards = null } = {}) {
   if (tool === 'antigravity') {
     const path = join(projectPath, '.agents', 'hooks.json');
     const j = readJson(path);
@@ -585,7 +589,7 @@ export function hookStatus(projectPath, tool) {
   }
   if (tool === 'claude-code') {
     const path = join(projectPath, '.claude', 'settings.json');
-    const { configs } = collectHookConfigs(standardsSourceDir(), hooksSourceDir());
+    const { configs } = collectHookConfigs(standardsSourceDir(), hooksSourceDir(), { installedStandards });
     if (Object.keys(configs).length === 0) return { status: 'blocked', path, why: 'no standard produced a usable hook' };
     const j = readJson(path);
     if (j.state === 'absent') return { status: 'missing', path };
@@ -778,6 +782,8 @@ const INSTALLERS = {
  * Add the hooks that are missing to an already-initialized project.
  *
  * - A hook that is already there is not touched, and nothing is written for it.
+ * - Only hooks of standards the project has installed are added (`installedStandards`); a tool none of whose hooks
+ *   qualifies comes back `skipped`, which is not a failure.
  * - The adopter's own hooks are never touched: every installer merges (Claude,
  *   Codex, Gemini) or writes only under the key UDS owns (agy).
  * - A hook script the project already has and that differs from this version is
@@ -789,23 +795,35 @@ const INSTALLERS = {
  *
  * @param {string} projectPath
  * @param {string[]} tools
- * @param {{ plan?: boolean, overwriteScripts?: boolean }} [opts]
- * @returns {{ results: Array<{tool:string, outcome:'installed'|'unchanged'|'would-install'|'blocked'|'failed', path:string, why?:string, repaired?:boolean}>, scripts: {added:number, identical:number, stale:Array<{path:string, since:string}>, kept:string[], replaced?:string[], overwritten?:string[]}, artifacts: object }}
+ * @param {{ plan?: boolean, overwriteScripts?: boolean, installedStandards?: Set<string>|null }} [opts]
+ *   `installedStandards`: the standards this project has (file name without `.ai.yaml`); only their hooks are added.
+ *   `null` / omitted keeps the old behaviour of every shipped standard (direct callers; the CLI always passes the set).
+ * @returns {{ results: Array<{tool:string, outcome:'installed'|'unchanged'|'would-install'|'blocked'|'failed'|'skipped', path:string, why?:string, repaired?:boolean}>, scripts: {added:number, identical:number, stale:Array<{path:string, since:string}>, kept:string[], replaced?:string[], overwritten?:string[]}, artifacts: object }}
  *   `scripts.stale` / `scripts.kept` are measured before anything is written; with `plan` they are
  *   what WOULD be replaced / kept. Without `plan`, `replaced` / `overwritten` are what was written.
  *   `artifacts` is the recorder of what this call wrote (see core/install-records.js);
  *   the caller persists it into the manifest so `uds uninstall` can remove exactly that.
  */
-export function installMissingHooks(projectPath, tools, { plan = false, overwriteScripts = false, recorder = newRecorder() } = {}) {
+export function installMissingHooks(projectPath, tools, { plan = false, overwriteScripts = false, recorder = newRecorder(), installedStandards = null } = {}) {
   // Measured BEFORE anything is copied: afterwards every script would read "identical".
   const scripts = diffHookScripts(projectPath);
   const results = [];
   for (const tool of tools) {
-    const st = hookStatus(projectPath, tool);
+    // dev-platform #545: only the hooks of standards this project installed are added. A hook that is already wired is
+    // never removed (nothing here removes anything), whether or not its standard is installed.
+    if (installedStandards) {
+      const declared = describeHooks(tool);
+      if (declared.length > 0 && !declared.some((e) => installedStandards.has(e.standard))) {
+        const names = [...new Set(declared.map((e) => e.standard))].join(', ');
+        results.push({ tool, outcome: 'skipped', path: '', why: `none of the standards that declare a hook for ${tool} is installed in this project (${names})` });
+        continue;
+      }
+    }
+    const st = hookStatus(projectPath, tool, { installedStandards });
     if (st.status === 'present') { results.push({ tool, outcome: 'unchanged', path: st.path }); continue; }
     if (st.status === 'blocked') { results.push({ tool, outcome: 'blocked', path: st.path, why: st.why }); continue; }
     if (plan) { results.push({ tool, outcome: 'would-install', path: st.path, repaired: st.status === 'stale' }); continue; }
-    const r = INSTALLERS[tool](projectPath, { overwriteScripts, recorder });
+    const r = INSTALLERS[tool](projectPath, { overwriteScripts, recorder, installedStandards });
     if (r.installed) results.push({ tool, outcome: 'installed', path: r.settingsPath ?? st.path, repaired: st.status === 'stale' });
     else results.push({ tool, outcome: 'failed', path: r.settingsPath ?? st.path, why: r.reason ?? 'no standard produced a usable hook' });
   }

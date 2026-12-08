@@ -49,7 +49,7 @@ it('uds compile after init --with-hooks keeps the user\'s own hooks and writes t
   const dir = await projectWithHooks();
   const initSettings = readSettings(dir);
   const fromInit = udsEntries(initSettings);
-  expect(fromInit.length, 'fixture: several UDS hooks installed').toBeGreaterThan(3);
+  expect(fromInit.length, 'fixture: several UDS hooks installed').toBeGreaterThanOrEqual(3);
   // The user adds an Edit hook (an event UDS also uses) and a Bash hook next to UDS's.
   initSettings.hooks.PreToolUse.push(MINE_EDIT, MINE_BASH);
   // `init --with-hooks` has already written every UDS entry, so a compile that merged nothing would leave the file as it

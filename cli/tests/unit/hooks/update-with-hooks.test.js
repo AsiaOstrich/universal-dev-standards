@@ -26,6 +26,10 @@ import {
   resolveHookTools, hookStatus,
 } from '../../../src/installers/hooks-installer.js';
 
+// The standards that declare an enforcement hook. `uds update --with-hooks` wires only the hooks of standards the
+// project has installed (dev-platform #545), so a project that is meant to have hooks must list them.
+const HOOK_STANDARDS = ['commit-message', 'security-standards', 'turn-completion-integrity', 'logging'].map((id) => `.standards/${id}.ai.yaml`);
+
 const CLI_ROOT = join(import.meta.dirname, '..', '..', '..');
 const UDS = join(CLI_ROOT, 'bin', 'uds.js');
 
@@ -48,7 +52,7 @@ function initializedProject(files = [], { integrations = [], aiTools = [] } = {}
   put(root, '.standards/manifest.json', JSON.stringify({
     version: '3.3.0',
     upstream: { repo: 'AsiaOstrich/universal-dev-standards', version: '6.13.1', installed: '2026-09-01T00:00:00.000Z' },
-    format: 'ai', standards: [], extensions: [], integrations, aiTools, options: {},
+    format: 'ai', standards: HOOK_STANDARDS, extensions: [], integrations, aiTools, options: {},
   }, null, 2));
   for (const f of files) put(root, f);
   return root;

@@ -108,6 +108,10 @@
     {
       "changelog": "Maintainer tooling: `npm run eval:ablation` runs a skill with it, without it, and with only its description's trigger wording removed",
       "reason": "Maintainer tooling in cli/scripts/, which is not in the npm package (cli/package.json \"files\" lists bin, src, bundled, standards-registry.json and README.md only); uds init, uds update, uds check and everything an adopter installs behave as before, so there is no behavior in the acceptance runner's installed CLI to observe. Tested from the entry by cli/tests/unit/scripts/skill-ablation-eval.test.js, which runs the command written in package.json \"scripts\" with a stub executor module (never a real agent or model), reads the results file and the JSON report back and compares them with hand-worked rates, and goes red when the noise band is cut out of the verdict, when an arm is not run, when the cap is ignored, when the verifier files are written before the agent runs, and when the stripped arm keeps the trigger lines."
+    },
+    {
+      "changelog": "The calibration questions exist, and a program checks every answer",
+      "reason": "Maintainer test data and tooling in the repository (cli/tests/fixtures/calibration/pydantic-26693b2a/ and cli/scripts/lib/calibration-executor.mjs); nothing of it is in the npm package, and uds calibrate and eval:ablation behave as before. Tested from the entry by cli/tests/e2e/xspec-500-r2-calibration-questions.test.js, which runs eval:ablation --calibration --run with a stub executor over the question set, reads the result rows back, runs uds calibrate on them, and cuts the verifier, the hand-over of the facts and the answer file."
     }
   ],
   "steps": [
@@ -14449,7 +14453,8 @@
       "title": "uds update --plan --with-hooks lists each hook with event, script, source standard and severity, and writes nothing",
       "titleZh": "uds update --plan --with-hooks 逐條列出每個 hook 的事件、腳本、來源標準與 severity，並且不寫入任何東西",
       "changelog": [
-        "`uds update --plan --with-hooks` lists every hook it would wire (event, script, source standard, severity)"
+        "`uds update --plan --with-hooks` lists every hook it would wire (event, script, source standard, severity)",
+        "Behaviour change: `uds update --with-hooks` and `uds init --with-hooks` now wire only the hooks of the standards your project has installed"
       ],
       "uds": [
         "update",
@@ -14463,11 +14468,11 @@
         "exit": 0,
         "contains": [
           "would install",
-          "Hooks that would be wired (4):",
+          "Hooks that would be wired (3):",
           "PreToolUse [Bash] -> scripts/hooks/validate-commit-msg.mjs   (standard: commit-message, severity: error)",
           "PostToolUse [Write] -> scripts/hooks/check-logging-standard.mjs   (standard: logging, severity: warning)",
           "PreToolUse [Bash] -> scripts/hooks/check-dangerous-cmd.mjs   (standard: security-standards, severity: error)",
-          "Stop -> scripts/hooks/check-turn-completion.mjs   (standard: turn-completion-integrity, severity: warning)"
+          "Not wired: 1 standard(s) that declare a hook are not installed in this project (turn-completion-integrity)."
         ],
         "files": [
           {
@@ -14478,6 +14483,9 @@
             "path": "scripts/hooks/check-turn-completion.mjs",
             "exists": false
           }
+        ],
+        "notContains": [
+          "Stop -> scripts/hooks/check-turn-completion.mjs   (standard: turn-completion-integrity, severity: warning)"
         ]
       }
     },
@@ -14511,10 +14519,11 @@
       "platform": "all",
       "id": "hook-wiring-310-wire",
       "workspace": "hook-wiring-310",
-      "title": "uds update --with-hooks wires the hooks and lists them as wired",
-      "titleZh": "uds update --with-hooks 接上 hook，並把它們列為已接上",
+      "title": "uds update --with-hooks wires the hooks of the installed standards, lists them as wired, and names the standard that is not installed",
+      "titleZh": "uds update --with-hooks 只接已安裝標準的 hook、列為已接上，並點名沒安裝的標準",
       "changelog": [
-        "`uds update --plan --with-hooks` lists every hook it would wire (event, script, source standard, severity)"
+        "`uds update --plan --with-hooks` lists every hook it would wire (event, script, source standard, severity)",
+        "Behaviour change: `uds update --with-hooks` and `uds init --with-hooks` now wire only the hooks of the standards your project has installed"
       ],
       "uds": [
         "update",
@@ -14527,20 +14536,22 @@
         "exit": 0,
         "contains": [
           "claude-code: installed",
-          "Hooks wired (4):",
-          "Stop -> scripts/hooks/check-turn-completion.mjs   (standard: turn-completion-integrity, severity: warning)"
+          "Hooks wired (3):",
+          "Not wired: 1 standard(s) that declare a hook are not installed in this project (turn-completion-integrity)."
         ],
         "files": [
           {
             "path": ".claude/settings.json",
             "contains": [
-              "node scripts/hooks/check-turn-completion.mjs",
               "node scripts/hooks/validate-commit-msg.mjs"
+            ],
+            "notContains": [
+              "check-turn-completion"
             ]
-          },
-          {
-            "path": "scripts/hooks/check-turn-completion.mjs"
           }
+        ],
+        "notContains": [
+          "Stop -> scripts/hooks/check-turn-completion.mjs   (standard: turn-completion-integrity, severity: warning)"
         ]
       }
     },

@@ -1367,13 +1367,13 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 458 steps (450
    `uds check --offline` → exit 0; output has "ℹ [hooks]", "(standard: commit-message, severity: error)" (+3)
 428. `hook-wiring-310-plan` (**new 新**) — uds update --plan --with-hooks lists each hook with event, script, source standard and severity, and writes nothing.
    uds update --plan --with-hooks 逐條列出每個 hook 的事件、腳本、來源標準與 severity，並且不寫入任何東西。
-   `uds update --plan --with-hooks --ai-tool claude-code --offline` → exit 0; output has "would install", "Hooks that would be wired (4):" (+4)
+   `uds update --plan --with-hooks --ai-tool claude-code --offline` → exit 0; output has "would install", "Hooks that would be wired (3):" (+4)
 429. `hook-wiring-310-add-standard-hint` (**new 新**) — uds update --plan --add-standard turn-completion-integrity says the standard brings a hook that is not installed, and how to install it.
    uds update --plan --add-standard turn-completion-integrity 說明這個標準帶有一個沒裝的 hook，以及怎麼裝。
    `uds update --plan --offline --add-standard turn-completion-integrity` → exit 0; output has "turn-completion-integrity declares an enforcement hook:", "claude-code: Stop -> scripts/hooks/check-turn-completion.mjs, severity: warning" (+2)
-430. `hook-wiring-310-wire` (**new 新**) — uds update --with-hooks wires the hooks and lists them as wired.
-   uds update --with-hooks 接上 hook，並把它們列為已接上。
-   `uds update --with-hooks --ai-tool claude-code --offline` → exit 0; output has "claude-code: installed", "Hooks wired (4):" (+1)
+430. `hook-wiring-310-wire` (**new 新**) — uds update --with-hooks wires the hooks of the installed standards, lists them as wired, and names the standard that is not installed.
+   uds update --with-hooks 只接已安裝標準的 hook、列為已接上，並點名沒安裝的標準。
+   `uds update --with-hooks --ai-tool claude-code --offline` → exit 0; output has "claude-code: installed", "Hooks wired (3):" (+1)
 431. `hook-wiring-310-check-wired` (**new 新**) — uds check then says the hooks of the installed standards are all wired and prints no hooks block.
    uds check 之後說已安裝標準的 hook 全部已接上，不再印 hooks 區塊。
    `uds check --offline` → exit 0; output has "Enforcement hooks declared by installed standards: all", "Project is compliant with standards"

@@ -3,7 +3,7 @@ source: ../../../docs/CLI-INIT-OPTIONS.md
 source_version: 3.9.0
 translation_version: 3.9.0
 last_synced: 2026-12-08
-source_hash: d2ad602b8db7
+source_hash: 3d274cff77c1
 status: current
 ---
 
@@ -941,7 +941,10 @@ uds update --with-hooks --ai-tool antigravity    # 直接指定工具，不做�
   `--sync-refs` 或 `--claude-target` 的執行不會動它們，並會明說。
 - **計畫會列出什麼。** `--plan`（以及實際執行）會在每個工具那一行底下，逐條列出每個 hook：事件（限定工具的 matcher 放在方括號裡，
   例如 `PreToolUse [Bash]`）、腳本、它來自哪個標準，以及該標準宣告的 severity。已經接上的 hook 會標明並且不動；
-  它的標準沒有裝在這個專案的 hook 也會標明（`--with-hooks` 會接上 UDS 出貨的每個標準的 hook，不管專案有沒有裝）。
+  只有這個專案已安裝的標準（`.standards/manifest.json` 的 `standards` 清單）的 hook 會被接上並列出；
+  列表下面有一行點名「宣告了 hook 但沒安裝」的標準，hook 屬於這種標準的工具會回報「未接上」（結束碼 0）。
+  已經接上的 hook 一律不移除，不管它的標準有沒有裝。`uds init --with-hooks` 對 `init` 安裝的標準遵守同一條規則。
+  要接上你沒裝的標準的 hook，先安裝標準（`uds update --add-standard <id>`），再跑 `--with-hooks`。
   Codex、Gemini CLI 與 Antigravity 各有一條，是它們對 `turn-completion-integrity` 檢查的轉接。
 - **標準在 hook 接上之前只是文字。** `uds update --apply --add-standard <id>` 只安裝標準檔；當該標準宣告了 hook（`enforcement:` 區塊），
   `--plan` 與 `--apply` 會明說這個 hook 沒有裝，並印出 `uds update --with-hooks`。`uds check` 對每個「已安裝、但它的 hook 在專案所用工具裡沒有接上」的標準，

@@ -1,9 +1,9 @@
 ---
 source: ../../../docs/SKILL-CAPABILITY-LAYERS.md
-source_version: 1.1.0
-translation_version: 1.1.0
+source_version: 1.2.0
+translation_version: 1.2.0
 last_synced: 2026-12-08
-source_hash: 3c6098c04177
+source_hash: 1bd3242e27e2
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **Language**: [English](../../../docs/SKILL-CAPABILITY-LAYERS.md) | 繁體中文 | [简体中文](../../zh-CN/docs/SKILL-CAPABILITY-LAYERS.md)
 >
-> **版本**: 1.1.0
+> **版本**: 1.2.0
 > **最後更新**: 2026-12-08
 > **適用於**: UDS 7.0 及之後（dev-platform XSPEC-500 的 R1、R2、R3、R4、R5、R7、R8；UDS issue #278）。`uds skill-rewrite`、`uds calibrate`、驗證戳與 `uds check --now` 隨 7.0.0 之後的 7.x 版推出
 
@@ -174,6 +174,19 @@ uds calibrate --results rows.jsonl --model my-local-model-7b
 
 `--calibration` 讓每題在**不帶任何 skill** 的情況下執行（只跑 without-skill 這一臂），所以 6 題乘 3 次是 18 次呼叫（決策 839甲）。`uds calibrate` 用程式為結果列計分（各次執行自己的驗證指令通過的比例；不用模型評模型），並寫出 `.uds/model-calibration.yaml`，內含能力層、模型、日期、分數與所用門檻。**能力層只看分數**：低於 0.95 為 `fast`，0.99 以上為 `capable`，其間為 `standard`。模型的名稱或廠商不決定任何事。這兩個數字是**初始判斷、尚未校準**（背後只有 XSPEC-499 附錄 H 的量測）；可用 `--fast-below` 與 `--capable-at` 調整。若有任何一次執行無法判定（壞的是環境，不是模型），`uds calibrate` 會拒絕：用比預定少的執行次數做出的標籤，看起來和完整的一樣確定。之後用 `uds update --plan` 列出能力層的變更。
 
+### 倉庫裡的題組
+
+六道題在倉庫的 `cli/tests/fixtures/calibration/pydantic-26693b2a/questions.json`（測試資料：不在 npm 套件裡）。它們就是 XSPEC-499 附錄 D 的六道題（H1 到 H6），針對 pydantic 函式庫的 `26693b2a` 這個 commit，逐字照抄，用上面那種題組格式，所以 `eval:ablation --calibration --tasks <該檔>` 算出 18 次呼叫。XSPEC-499 原本由兩個模型評每份答案，這裡改由**程式**檢查：
+
+- 每題有關鍵事實（函式名稱、檔案、行為），取自固定的那個 commit，另有幾條具體的錯誤說法（例如「多模型的 JSON Schema 函式會呼叫 `generate`」）；
+- 一次執行只有在答案含有每一條關鍵事實、而且不含任何錯誤說法時才通過：全有或全無。名稱只有以完整識別字出現才算（`_generate_schema_inner` 不是 `generate_schema`），不分大小寫、不受 markdown 影響；
+- `node cli/tests/fixtures/calibration/pydantic-26693b2a/verify-source.mjs --repo <位於 26693b2a 的 pydantic checkout>` 會重新讀每條事實所在的檔案與行數，讀錯的事實由程式找出來；
+- `questions.json` 由 `build.mjs` 從 `facts.mjs` 與 `check-answer.mjs` 產生；不要手動編輯。
+
+執行器要把那個 commit 的 pydantic 原始碼放進工作區，並把模型的最終答案寫到工作區的 `answer.txt`，驗證指令就是從那裡讀答案。`cli/scripts/lib/calibration-executor.mjs` 做了除了「問模型」以外的全部事情（`createAnswerFileExecutor({ ask })` 與 `pinnedRepoWorkspace`）；測試用替身代替模型。**真的去呼叫模型的 `ask` 還沒寫**（第 8 節）。
+
+真正校準之前有兩件事需要裁決。第一，計分是全有或全無，所以 18 次裡錯一次就是 17／18 = 94.4%，低於 0.95：用預設門檻，18 次執行只可能得到 `fast` 或 `capable`，不可能是 `standard`。第二，XSPEC-499 計的是找到的事實比例，所以 0.95 與 0.99 這兩個門檻並不是對照這種計分訂的。
+
 ## 7. 驗證戳
 
 一個 skill 只有在模型帶它比不帶它做得更好時，才值得帶；而模型變強會讓 skill 變多餘。**驗證戳**記錄某個 skill 在某一層上的模型、日期，以及帶與不帶該 skill 的通過率，來源是 `eval:ablation` 的報告：
@@ -187,6 +200,6 @@ node cli/scripts/skill-verification-stamps.mjs check --file .uds/skill-verificat
 
 ## 8. 這個版本的限制
 
-- **沒做**：校準題組本身（指令與格式在這裡，六道題與逐題檢查答案的程式還沒有）、「何時該用」指引（R6，它屬於 EngramGraph 的工具說明）、真的去呼叫模型的執行器（`eval:ablation` 沒有 `--executor` 就拒絕執行，也沒有出貨任何執行器）、雲端排程與接手它結果的一切（R8），以及 R3 的 VibeOps 部分。目前沒有任何 skill 有覆蓋層，也還沒有記錄任何驗證戳。`uds skill-rewrite` 不產生候選檔、也不量測：候選檔與分數都來自你。
+- **沒做**：「何時該用」指引（R6，它屬於 EngramGraph 的工具說明）、執行器裡真的去問模型的那一步（`eval:ablation` 沒有 `--executor` 就拒絕執行，也沒有出貨任何執行器；校準題組與執行器的其餘部分在這裡，但從未在真的模型上跑過，所以沒有任何量到的分數）、雲端排程與接手它結果的一切（R8），以及 R3 的 VibeOps 部分。目前沒有任何 skill 有覆蓋層，也還沒有記錄任何驗證戳。`uds skill-rewrite` 不產生候選檔、也不量測：候選檔與分數都來自你。
 - 透過 **Claude Code 外掛市集**安裝的 skill，`uds init` 與 `uds update` 不會組合它：只拿到本體。
 - `UDS_SKILLS_SOURCE_DIR` 讓 UDS 改用另一棵 skill 目錄來安裝。它存在是為了讓測試與維護者能試覆蓋層，而不必把覆蓋層放進 `skills/`；其他情況請不要設。
