@@ -3,7 +3,7 @@ source: ../../../core/developer-memory.md
 source_version: 1.2.1
 translation_version: 1.2.1
 last_synced: 2026-10-30
-source_hash: e0ef1ff960bb
+source_hash: ad4260102293
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > [English](../../../core/developer-memory.md) | **繁體中文**
 
 **版本**: 1.2.1
-**最後更新**: 2026-10-07
 **適用範圍**: 所有使用 AI 助手的軟體專案
 **範圍**: 通用 (Universal)
 **負責規格**: XSPEC-291（developer-memory 沒有專屬的功能 XSPEC；由 XSPEC-291 負責）

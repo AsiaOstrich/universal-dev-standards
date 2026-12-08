@@ -3,7 +3,7 @@ source: ../../../core/sast-advanced.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-06-10
-source_hash: aa3d9f9ad760
+source_hash: 43ae4d50dfba
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/sast-advanced.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-05-05
 **適用範圍**: TypeScript / JavaScript 專案
 **Scope**: universal
 **參考資料**: [CodeQL 文件](https://codeql.github.com/)、[gitleaks](https://github.com/gitleaks/gitleaks)、[Biome linter](https://biomejs.dev/)

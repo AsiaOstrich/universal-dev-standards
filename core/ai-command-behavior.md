@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/ai-command-behavior.md) | [简体中文](../locales/zh-CN/core/ai-command-behavior.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-03-24
 **Applicability**: All projects using AI-assisted commands or skills
 **Scope**: universal
 **Industry Standards**: None (Emerging AI tool practice)

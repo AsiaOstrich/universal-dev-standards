@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/agent-dispatch.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-03-20
 **Applicability**: AI-assisted development with multi-agent orchestration
 **Scope**: universal
 **Inspired by**: [Superpowers](https://github.com/obra/superpowers) — dispatching-parallel-agents, subagent-driven-development (MIT)

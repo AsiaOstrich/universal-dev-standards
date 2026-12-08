@@ -3,7 +3,7 @@ source: ../../../core/behavior-driven-development.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: d6b5a50a5e9b
+source_hash: 6c9b43a76c15
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/behavior-driven-development.md) | 繁體中文
 
 **版本**: 1.1.0
-**最後更新**: 2026-01-25
 **適用性**: 所有採用行為驅動開發的專案
 **範圍**: 通用 (Universal)
 **業界標準**: 無（Dan North 實踐，2006）

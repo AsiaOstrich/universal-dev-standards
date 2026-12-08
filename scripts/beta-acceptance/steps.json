@@ -11136,6 +11136,30 @@
     },
     {
       "platform": "all",
+      "id": "std-md-carries-no-handwritten-date",
+      "workspace": "xspec483-both",
+      "title": "The human (.md) copy of an installed standard has its version line and no hand-typed Last Updated line (dev-platform decision 972)",
+      "titleZh": "安裝後的標準人類版（.md）有版本行、沒有手寫的 Last Updated 行（dev-platform 決策 972）",
+      "changelog": [
+        "Standards no longer carry a hand-typed last-updated line"
+      ],
+      "inspect": true,
+      "expect": {
+        "files": [
+          {
+            "path": ".standards/checkin-standards.md",
+            "contains": [
+              "**Version**: "
+            ],
+            "notContains": [
+              "Last Updated"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
       "id": "xspec483-both-plan-no-changes",
       "workspace": "xspec483-both",
       "title": "A project uds init --format both just made previews as \"No changes needed\", with no deletion of the AI copies (XSPEC-483 R1, R2)",

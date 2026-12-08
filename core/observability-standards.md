@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/observability-standards.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-03-31
 **Applicability**: All software projects
 **Scope**: universal
 **Industry Standards**: OpenTelemetry, W3C Trace Context, Google SRE (Golden Signals)

@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/project-context-memory.md) | [繁體中文](../../zh-TW/core/project-context-memory.md) | 简体中文
 
 **版本**: 1.2.1
-**最后更新**: 2026-10-07
 **适用范围**: 所有使用 AI 助手的软件项目
 **范围**: uds-specific
 

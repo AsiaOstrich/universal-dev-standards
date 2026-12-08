@@ -3,7 +3,7 @@ source: ../../../core/deployment-standards.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-06-10
-source_hash: ede6223c8aba
+source_hash: 0c9809f80269
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/deployment-standards.md) | 繁體中文
 
 **版本**: 1.1.0
-**最後更新**: 2026-05-26
 **適用性**: 所有具有部署管線的軟體專案
 **範圍**: 通用 (Universal)
 **業界標準**: Twelve-Factor App、Google SRE — Release Engineering、DORA State of DevOps

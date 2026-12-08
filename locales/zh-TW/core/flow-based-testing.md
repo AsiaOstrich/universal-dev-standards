@@ -3,7 +3,7 @@ source: ../../../core/flow-based-testing.md
 source_version: 1.3.2
 translation_version: 1.3.2
 last_synced: 2026-11-29
-source_hash: 8933f30a6e49
+source_hash: 1c01b946f008
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **Language**: [English](../../../core/flow-based-testing.md) | 繁體中文
 
 **版本**: 1.3.2
-**最後更新**: 2026-11-29
 **適用範圍**: 所有具備多步驟工作流程的軟體專案
 **Scope**: universal
 **產業標準**: ISO/IEC/IEEE 29119-4（測試技術）、ISTQB Foundation Syllabus

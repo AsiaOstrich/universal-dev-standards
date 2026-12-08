@@ -3,7 +3,7 @@ source: ../../../core/documentation-lifecycle.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 3b074ed1b0bb
+source_hash: b73561290837
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/documentation-lifecycle.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-03-27
 **適用範圍**: 所有具有文件的軟體專案
 **範圍**: universal
 **業界標準**: ISO/IEC 26514（系統與軟體工程 — 使用者資訊的設計與開發）、ISO/IEC 26515（敏捷文件）、Docs as Code

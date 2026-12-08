@@ -3,7 +3,7 @@ source: ../../../core/virtual-organization-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 4694212aa518
+source_hash: 4a1a79277900
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # 虚拟组织标准
 
 **版本**: 1.0.0
-**最后更新**: 2026-01-29
 **适用范围**: 项目设置和 AI 工具配置
 **范围**: universal
 **行业标准**: ISO 12207 §6.2

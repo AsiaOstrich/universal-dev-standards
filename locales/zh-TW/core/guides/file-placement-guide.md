@@ -3,7 +3,7 @@ source: ../../../../core/guides/file-placement-guide.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: ed790154a974
+source_hash: 95e7c3cb3729
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../../core/guides/file-placement-guide.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-03-04
 **適用範圍**: 所有軟體專案
 **範圍**: universal
 **上層規範**: [專案結構](../project-structure.md)、[文件結構](../documentation-structure.md)

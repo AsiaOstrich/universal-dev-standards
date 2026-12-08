@@ -3,7 +3,7 @@ source: ../../../core/ai-instruction-standards.md
 source_version: 1.3.0
 translation_version: 1.3.0
 last_synced: 2026-12-04
-source_hash: 66cef3b154b0
+source_hash: 23092dd031cb
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/ai-instruction-standards.md) | [繁體中文](../../zh-TW/core/ai-instruction-standards.md) | 简体中文
 
 **版本**: 1.3.0
-**最后更新**: 2026-12-04
 **适用范围**: 所有使用 AI 编码助手的项目
 **范围**: partial
 **行业标准**: 无（新兴 AI 工具实践）

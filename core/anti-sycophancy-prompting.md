@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/anti-sycophancy-prompting.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-04-15
 **Applicability**: All AI agent implementations and LLM prompt design
 **Scope**: universal
 **Industry Standards**: None (UDS original, informed by RLHF sycophancy research)

@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/git-workflow.md)
 
 **Version**: 1.4.0
-**Last Updated**: 2026-01-29
 **Applicability**: All projects using Git for version control
 **Scope**: universal
 **Industry Standards**: None (Industry common practice)

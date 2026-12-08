@@ -3,7 +3,7 @@ source: ../../../core/project-context-memory.md
 source_version: 1.2.1
 translation_version: 1.2.1
 last_synced: 2026-10-30
-source_hash: 2d7135188919
+source_hash: 1af799b0fc43
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/project-context-memory.md) | 繁體中文
 
 **版本**: 1.2.1
-**最後更新**: 2026-10-07
 **適用性**: 所有使用 AI 助手的軟體專案
 **範圍**: uds-specific
 

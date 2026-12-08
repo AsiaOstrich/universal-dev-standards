@@ -3,14 +3,13 @@ source: ../../../core/project-structure.md
 source_version: 1.2.0
 translation_version: 1.2.0
 last_synced: 2026-10-11
-source_hash: d7c93796b9e4
+source_hash: 1aeabf2b645a
 status: current
 ---
 
 # 專案結構標準
 
 **版本**: 1.2.0
-**最後更新**: 2026-03-04
 **適用範圍**: 所有軟體專案
 **範圍**: partial
 **業界標準**: Maven Standard Directory Layout

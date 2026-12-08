@@ -3,7 +3,7 @@ source: ../../../core/server-ops-security.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-06-10
-source_hash: 5d929d539853
+source_hash: b1ae8f40a7e7
 status: current
 ---
 
@@ -13,7 +13,6 @@ status: current
 
 > **標準 ID**: server-ops-security
 > **版本**: 1.0.0
-> **更新日期**: 2026-05-04
 > **AI 優化格式**: `ai/standards/server-ops-security.ai.yaml`
 
 ---

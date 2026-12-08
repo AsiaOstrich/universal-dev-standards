@@ -3,7 +3,7 @@ source: ../../../../core/guides/anti-hallucination-guide.md
 source_version: 1.0.0
 translation_version: 1.4.0
 last_synced: 2026-10-16
-source_hash: 884f338dfc76
+source_hash: d69cb287b36d
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../../core/guides/anti-hallucination-guide.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-01-29
 **相關標準**: [防幻覺標準](../anti-hallucination.md)
 
 ---

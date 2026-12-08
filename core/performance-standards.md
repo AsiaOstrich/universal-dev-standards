@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/performance-standards.md)
 
 **Version**: 1.2.0
-**Last Updated**: 2026-06-17
 **Applicability**: All software projects
 **Scope**: universal
 **Industry Standards**: ISO/IEC 25010 Performance Efficiency

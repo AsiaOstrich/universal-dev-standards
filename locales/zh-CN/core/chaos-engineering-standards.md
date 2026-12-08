@@ -3,7 +3,7 @@ source: ../../../core/chaos-engineering-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: 20b92ddacd4c
+source_hash: a5e0882b0072
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-31
 **适用范围**: 所有软件项目
 **范围**: universal
 **许可**: CC BY 4.0

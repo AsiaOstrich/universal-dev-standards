@@ -3,7 +3,7 @@ source: ../../../core/agent-dispatch.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: d18ca22786b3
+source_hash: b0f9bfefe171
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # 代理派遣与并行协调
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-20
 **适用范围**: 使用多代理编排的 AI 辅助开发
 **范围**: universal
 **灵感来源**: [Superpowers](https://github.com/obra/superpowers) — dispatching-parallel-agents, subagent-driven-development (MIT)

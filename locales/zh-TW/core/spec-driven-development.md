@@ -3,7 +3,7 @@ source: ../../../core/spec-driven-development.md
 source_version: 2.5.0
 translation_version: 2.3.0
 last_synced: 2026-10-15
-source_hash: 66eefffe8309
+source_hash: 4b30c2305bc0
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/spec-driven-development.md) | 繁體中文
 
 **版本**: 2.5.0
-**最後更新**: 2026-08-24
 **適用性**: 所有採用規格驅動開發的專案
 **範圍**: 通用 (Universal)
 

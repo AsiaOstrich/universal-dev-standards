@@ -3,7 +3,7 @@ source: ../../../core/database-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: b21566b7d853
+source_hash: ae2269563d67
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/database-standards.md) | [繁體中文](../../zh-TW/core/database-standards.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-18
 **适用性**: 所有软件项目
 **范围**: universal
 **产业标准**: ISO/IEC 9075 (SQL)、ACID 特性、BASE 定理

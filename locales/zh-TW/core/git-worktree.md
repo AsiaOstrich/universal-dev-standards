@@ -3,7 +3,7 @@ source: ../../../core/git-worktree.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 12acb15a4884
+source_hash: c6f9b78993f3
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/git-worktree.md) | 繁體中文
 
 **版本**: 1.1.0
-**最後更新**: 2026-06-18
 **適用性**: 所有使用 Git 進行版本控制的專案
 **範圍**: universal（通用）
 **靈感來源**: [Superpowers](https://github.com/obra/superpowers) — using-git-worktrees (MIT)

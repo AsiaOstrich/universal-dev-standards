@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/ai-friendly-architecture.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-01-21
 **Applicability**: All software projects collaborating with AI assistants
 **Scope**: universal
 **Industry Standards**: None (Emerging AI collaboration practice)

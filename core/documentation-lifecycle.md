@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/documentation-lifecycle.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-03-27
 **Applicability**: All software projects with documentation
 **Scope**: universal
 **Industry Standards**: ISO/IEC 26514 (Systems and software engineering — Design and development of information for users), ISO/IEC 26515 (Agile documentation), Docs as Code

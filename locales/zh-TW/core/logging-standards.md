@@ -3,7 +3,7 @@ source: ../../../core/logging-standards.md
 source_version: 1.4.0
 translation_version: 1.4.0
 last_synced: 2026-07-08
-source_hash: 732277ef939f
+source_hash: 2986c26991ea
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/logging-standards.md) | 繁體中文
 
 **版本**: 1.4.0
-**最後更新**: 2026-06-17
 **適用性**: 所有軟體專案
 **範圍**: 通用 (Universal)
 **業界標準**: RFC 5424、OpenTelemetry、W3C Trace Context

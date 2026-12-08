@@ -3,7 +3,7 @@ source: ../../../core/anti-sycophancy-prompting.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 860d9e77855b
+source_hash: c7b977b1ccaa
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/anti-sycophancy-prompting.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-04-15
 **适用范围**: 所有 AI Agent 实现与 LLM Prompt 设计
 **Scope**: universal
 **业界标准**: 无（UDS 原创，参考 RLHF 迎合性研究）

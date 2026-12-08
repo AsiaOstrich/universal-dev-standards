@@ -3,7 +3,7 @@ source: ../../../core/refactoring-standards.md
 source_version: 2.3.0
 translation_version: 2.3.0
 last_synced: 2026-11-29
-source_hash: 0e24e17b8611
+source_hash: 7e2199e17aae
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/refactoring-standards.md) | 繁體中文
 
 **版本**: 2.3.0
-**最後更新**: 2026-11-29
 **適用性**: 所有進行程式碼改善工作的軟體專案
 **範圍**: 部分通用 (Partial)
 **業界標準**: ISO/IEC 25010 可維護性

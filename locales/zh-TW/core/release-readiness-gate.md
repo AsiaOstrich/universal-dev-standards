@@ -3,7 +3,7 @@ source: ../../../core/release-readiness-gate.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-12-06
-source_hash: 93617993bd7f
+source_hash: 4be87da94ce5
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**：[English](../../../core/release-readiness-gate.md) | 繁體中文
 
 **版本**：1.1.0
-**最後更新**：2026-12-06
 **適用範圍**：所有準備進行生產環境發布的軟體專案
 **Scope**：universal
 **業界標準**：ISO/IEC 25010（產品品質）、ISTQB Advanced Test Manager

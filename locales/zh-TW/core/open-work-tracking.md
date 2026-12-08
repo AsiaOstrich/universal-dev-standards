@@ -3,7 +3,7 @@ source: ../../../core/open-work-tracking.md
 source_version: 1.4.0
 translation_version: 1.4.0
 last_synced: 2026-10-30
-source_hash: 5babb5536216
+source_hash: 25586ec9a0ee
 status: current
 ---
 
@@ -23,7 +23,6 @@ status: current
 > **Language**: [English](../../../core/open-work-tracking.md) | 繁體中文
 
 **版本**: 1.4.0
-**最後更新**: 2026-10-07
 **適用**: 任何跨越一個以上工作階段承載工作、有可能在階段之間遺失項目的專案
 **範圍**: universal
 

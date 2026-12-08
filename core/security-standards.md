@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/security-standards.md)
 
 **Version**: 1.2.0
-**Last Updated**: 2026-12-04
 **Applicability**: All software projects
 **Scope**: universal
 **Industry Standards**: OWASP Top 10 (2021), OWASP ASVS v4.0, NIST SP 800-53

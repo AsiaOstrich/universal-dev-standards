@@ -3,7 +3,7 @@ source: ../../../core/test-governance.md
 source_version: 1.3.0
 translation_version: 1.3.0
 last_synced: 2026-11-28
-source_hash: a332dda4e09b
+source_hash: 5078f969452c
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/test-governance.md) | 繁體中文
 
 **版本**: 1.3.0
-**最後更新**: 2026-11-28
 **適用性**: 所有軟體專案
 **範圍**: 通用 (Universal)
 

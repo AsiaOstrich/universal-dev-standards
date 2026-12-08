@@ -3,7 +3,7 @@ source: ../../../core/security-standards.md
 source_version: 1.2.0
 translation_version: 1.2.0
 last_synced: 2026-12-04
-source_hash: 1829db2cd4b9
+source_hash: 5f70cdb9d388
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/security-standards.md) | [繁體中文](../../zh-TW/core/security-standards.md) | 简体中文
 
 **版本**: 1.2.0
-**最后更新**: 2026-12-04
 **适用范围**: 所有软件项目
 **范围**: universal
 **行业标准**: OWASP Top 10 (2021), OWASP ASVS v4.0, NIST SP 800-53

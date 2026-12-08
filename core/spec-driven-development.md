@@ -1,7 +1,6 @@
 # Spec-Driven Development (SDD) Standards
 
 **Version**: 2.5.0
-**Last Updated**: 2026-08-24
 **Applicability**: All projects adopting Spec-Driven Development
 **Scope**: universal
 **Industry Standards**: None (Emerging 2025+ methodology)

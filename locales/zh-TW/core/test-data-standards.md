@@ -3,7 +3,7 @@ source: ../../../core/test-data-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 67bb6b804e50
+source_hash: a0fc8e294b07
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/test-data-standards.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-03-31
 **適用性**: 所有軟體專案
 **範圍**: 通用 (Universal)
 **參考**: [測試標準](testing-standards.md)、[安全標準](security-standards.md)

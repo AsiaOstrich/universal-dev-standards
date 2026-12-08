@@ -1,7 +1,6 @@
 # Flow-Based Testing
 
 **Version**: 1.3.2
-**Last Updated**: 2026-11-29
 **Applicability**: All software projects with multi-step workflows
 **Scope**: universal
 **Industry Standards**: ISO/IEC/IEEE 29119-4 (Test Techniques), ISTQB Foundation Syllabus

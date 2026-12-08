@@ -3,7 +3,7 @@ source: ../../../core/code-review-checklist.md
 source_version: 1.6.0
 translation_version: 1.6.0
 last_synced: 2026-10-11
-source_hash: 405318729fc5
+source_hash: 35ffcf4e97da
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/code-review-checklist.md) | 繁體中文
 
 **版本**: 1.6.0
-**最後更新**: 2026-10-08
 **適用範圍**: 所有進行程式碼審查的軟體專案
 **範圍**: universal
 **業界標準**: SWEBOK v4.0 第 10 章

@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/virtual-organization-standards.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-01-29
 **Applicability**: Project setup and AI tool configuration
 **Scope**: universal
 **Industry Standards**: ISO 12207 §6.2

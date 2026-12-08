@@ -3,7 +3,7 @@ source: ../../../core/model-selection.md
 source_version: 2.1.0
 translation_version: 2.1.0
 last_synced: 2026-08-11
-source_hash: a843a9052a2d
+source_hash: d6ac391510b6
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # AI 模型选择策略
 
 **版本**: 2.1.0
-**最后更新**: 2026-08-11
 **适用性**: 使用多模型分级的 AI 辅助开发
 **范围**: 通用 (Universal)
 **灵感来源**: [Superpowers](https://github.com/obra/superpowers) — subagent-driven-development (MIT)

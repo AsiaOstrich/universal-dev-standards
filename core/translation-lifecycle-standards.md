@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/translation-lifecycle-standards.md)
 
 **Version**: 1.0.1
-**Last Updated**: 2026-08-12
 **Status**: Trial (expires 2026-10-20)
 **Applicability**: All projects with multi-language documentation
 **Scope**: universal

@@ -3,7 +3,7 @@ source: ../../../core/performance-standards.md
 source_version: 1.2.0
 translation_version: 1.2.0
 last_synced: 2026-10-16
-source_hash: b678e96a3ff1
+source_hash: d3a31e626ab8
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/performance-standards.md) | 繁體中文
 
 **版本**: 1.2.0
-**最後更新**: 2026-06-17
 **適用性**: 所有軟體專案
 **範圍**: 通用 (Universal)
 **業界標準**: ISO/IEC 25010 效能效率

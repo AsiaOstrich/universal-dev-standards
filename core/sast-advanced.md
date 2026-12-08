@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/sast-advanced.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-05-05
 **Applicability**: TypeScript / JavaScript projects
 **Scope**: universal
 **References**: [CodeQL documentation](https://codeql.github.com/), [gitleaks](https://github.com/gitleaks/gitleaks), [Biome linter](https://biomejs.dev/)

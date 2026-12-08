@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/deprecation-standards.md)
 
 **Version**: 1.1.0
-**Last Updated**: 2026-06-24
 **Applicability**: All software projects
 **Scope**: universal
 **Industry Standards**: RFC 8594 (Sunset Header), RFC 8288 (Web Linking)

@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/test-data-standards.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-03-31
 **Applicability**: All software projects
 **Scope**: universal
 **References**: [Testing Standards](testing-standards.md), [Security Standards](security-standards.md)

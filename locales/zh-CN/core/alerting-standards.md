@@ -3,7 +3,7 @@ source: ../../../core/alerting-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: ca900b3c312b
+source_hash: 1825f740c607
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/alerting-standards.md) | [繁體中文](../../zh-TW/core/alerting-standards.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-31
 **适用范围**: 所有包含生产服务的软件项目
 **范围**: 通用
 **行业标准**: Google SRE, PagerDuty Best Practices

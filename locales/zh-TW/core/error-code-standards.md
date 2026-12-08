@@ -3,7 +3,7 @@ source: ../../../core/error-code-standards.md
 source_version: 1.2.1
 translation_version: 1.2.1
 last_synced: 2026-10-11
-source_hash: 52ddb355e07f
+source_hash: 8378d9e6cf9c
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/error-code-standards.md) | 繁體中文
 
 **版本**: 1.2.1
-**最後更新**: 2026-06-18
 **適用範圍**: 所有軟體專案
 **範疇**: universal
 **Owning Spec**: XSPEC-291（無專屬功能 XSPEC；本標準由 XSPEC-291 負責）

@@ -3,7 +3,7 @@ source: ../../../core/ai-command-behavior.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: d110d30416fc
+source_hash: d1b1251e8ed1
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/ai-command-behavior.md) | [繁體中文](../../zh-TW/core/ai-command-behavior.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-24
 **适用范围**: 所有使用 AI 辅助命令或技能的项目
 **范围**: universal
 **行业标准**: 无（新兴 AI 工具实践）

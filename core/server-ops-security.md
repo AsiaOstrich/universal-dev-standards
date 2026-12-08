@@ -2,7 +2,6 @@
 
 > **標準 ID**: server-ops-security
 > **版本**: 1.0.0
-> **更新日期**: 2026-05-04
 > **AI 優化格式**: `ai/standards/server-ops-security.ai.yaml`
 
 ---

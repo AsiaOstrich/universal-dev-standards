@@ -3,7 +3,7 @@ source: ../../../core/self-review-protocol.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 35603d9b6211
+source_hash: fb0b6d3e286b
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/self-review-protocol.md) | 繁體中文
 
 **版本**: 1.1.0
-**最後更新**: 2026-07-09
 **適用範圍**: 所有軟體專案（新建、重構、遷移、維護）
 **範圍**: partial
 **業界標準**: ISO/IEC 25010（文件可維護性）、IEEE 1063-2001（軟體使用者文件）

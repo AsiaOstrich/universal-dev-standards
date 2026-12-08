@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/knowledge-graph-memory.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-05-30
 **Applicability**: Projects using AI assistants across code + specification/decision corpora
 **Scope**: uds-specific
 

@@ -11,7 +11,7 @@ status: current
 
 > **Language**: [English](../../../core/pii-classification.md) | 繁體中文
 
-> **版本**: 1.1.0 | **狀態**: Active | **更新日期**: 2026-06-19
+> **版本**: 1.1.0 | **狀態**: Active
 > **AI 最佳化版本**: `ai/standards/pii-classification.ai.yaml`
 > **規格**: XSPEC-066（cross-project/specs/XSPEC-066-uds-compliance-audit-pack.md）
 

@@ -3,7 +3,7 @@ source: ../../../core/requirement-engineering.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: e8d346f82f79
+source_hash: 1a27fd7bf449
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/requirement-engineering.md) | 繁體中文
 
 **版本**: 1.1.0
-**最後更新**: 2026-07-10
 **適用性**: 所有軟體專案
 **範圍**: 通用 (Universal)
 **業界標準**: IEEE 830-1998、IEEE 29148-2018、SWEBOK v4.0

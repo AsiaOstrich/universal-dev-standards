@@ -3,7 +3,7 @@ source: ../../../core/requirement-engineering.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: e8d346f82f79
+source_hash: 1a27fd7bf449
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # 需求工程标准
 
 **版本**: 1.1.0
-**最后更新**: 2026-07-10
 **适用范围**: 所有软件项目
 **范围**: universal
 **行业标准**: IEEE 830-1998, IEEE 29148-2018, SWEBOK v4.0

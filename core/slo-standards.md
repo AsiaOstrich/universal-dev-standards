@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/slo-standards.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-03-31
 **Applicability**: All software projects with production services
 **Scope**: universal
 **Industry Standards**: Google SRE, ISO/IEC 20000

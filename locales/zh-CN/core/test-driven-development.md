@@ -3,14 +3,13 @@ source: ../../../core/test-driven-development.md
 source_version: 1.2.0
 translation_version: 1.2.0
 last_synced: 2026-10-11
-source_hash: 1e7fecd7c0f3
+source_hash: fc997fe8c614
 status: current
 ---
 
 # 测试驱动开发 (TDD) 标准
 
 **版本**: 1.2.0
-**最后更新**: 2026-01-25
 **适用范围**: 所有采用测试驱动开发的项目
 **范围**: universal
 **业界标准**: 无（Kent Beck 实践，1999）

@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/adr-standards.md)
 
 **Version**: 1.1.0
-**Last Updated**: 2026-08-24
 **Applicability**: All software projects making architectural decisions
 **Scope**: universal
 **Industry Standards**: ISO/IEC/IEEE 42010 (Architecture Description), TOGAF ADR

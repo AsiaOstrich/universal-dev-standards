@@ -3,7 +3,7 @@ source: ../../../core/privacy-standards.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 2f216c008c09
+source_hash: bb155d76b768
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/privacy-standards.md) | 繁體中文
 
 **版本**: 1.1.0
-**最後更新**: 2026-06-18
 **適用範圍**: 所有處理個人資料的軟體專案
 **Scope**: universal
 **業界標準**: GDPR、CCPA、Privacy by Design（Ann Cavoukian）

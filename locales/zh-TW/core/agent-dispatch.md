@@ -3,7 +3,7 @@ source: ../../../core/agent-dispatch.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: d18ca22786b3
+source_hash: b0f9bfefe171
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/agent-dispatch.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-03-20
 **適用性**: 使用多代理編排的 AI 輔助開發
 **範圍**: 通用 (Universal)
 **靈感來源**: [Superpowers](https://github.com/obra/superpowers) — dispatching-parallel-agents、subagent-driven-development (MIT)

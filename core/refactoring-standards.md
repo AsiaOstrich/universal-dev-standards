@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/refactoring-standards.md)
 
 **Version**: 2.3.0
-**Last Updated**: 2026-11-29
 **Applicability**: All software projects undertaking code improvement initiatives
 **Scope**: partial
 **Industry Standards**: ISO/IEC 25010 Maintainability

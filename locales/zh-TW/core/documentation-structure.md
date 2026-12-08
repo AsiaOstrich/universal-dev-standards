@@ -3,7 +3,7 @@ source: ../../../core/documentation-structure.md
 source_version: 1.5.0
 translation_version: 1.5.0
 last_synced: 2026-10-11
-source_hash: 453295968842
+source_hash: f908a54408b1
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/documentation-structure.md) | 繁體中文
 
 **版本**: 1.5.0
-**最後更新**: 2026-03-17
 **適用範圍**: 所有需要文件的軟體專案
 **範圍**: partial
 **業界標準**: Diátaxis Framework (diataxis.fr)

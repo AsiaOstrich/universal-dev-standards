@@ -3,7 +3,7 @@ source: ../../../core/contract-testing-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-07-23
-source_hash: b2b6acbac739
+source_hash: 8dcfd9425604
 ---
 
 # 合約測試標準（Contract Testing Standards）
@@ -11,7 +11,6 @@ source_hash: b2b6acbac739
 > **語言**：[English](../../../core/contract-testing-standards.md) | 繁體中文
 
 **版本**：1.0.0
-**最後更新**：2026-05-05
 **適用範圍**：具有 API 消費者（服務對服務、前端對後端、公開 API）的專案
 **範疇**：universal
 **業界標準**：消費者驅動合約測試（Consumer-Driven Contract Testing, CDCT）、Pact Specification v3

@@ -3,7 +3,7 @@ source: ../../../core/knowledge-graph-memory.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 6a5372029069
+source_hash: 00b80619dbd8
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/knowledge-graph-memory.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-05-30
 **適用範圍**: 在「程式碼 + 規格／決策」語料上使用 AI 助手的專案
 **Scope**: uds-specific
 

@@ -3,7 +3,7 @@ source: ../../../core/acceptance-criteria-traceability.md
 source_version: 1.2.0
 translation_version: 1.2.0
 last_synced: 2026-10-11
-source_hash: 06ca6a77af24
+source_hash: ba2da2fdc82e
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/acceptance-criteria-traceability.md) | [繁體中文](../../zh-TW/core/acceptance-criteria-traceability.md) | 简体中文
 
 **版本**: 1.2.0
-**最后更新**: 2026-08-24
 **适用范围**: 所有使用规格驱动或测试驱动工作流程的软件项目
 **范围**: universal
 

@@ -3,7 +3,7 @@ source: ../../../core/governance-layer.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-08-20
-source_hash: 15ca18717240
+source_hash: 28601061c885
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/governance-layer.md) | 繁體中文
 
 **版本**: 1.1.0
-**最後更新**: 2026-08-20
 **適用範圍**: 所有具有多 Agent 或多角色 AI 工作流程的軟體專案
 **範疇**: universal
 **產業標準**: 無（UDS 原創）

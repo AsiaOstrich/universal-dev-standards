@@ -54,6 +54,7 @@
     "docs:adoption-skills": "node scripts/generate-adoption-skills.mjs",
     "check:adoption-skills": "node scripts/generate-adoption-skills.mjs --check",
     "check:adoption-skills:self-test": "node scripts/generate-adoption-skills.mjs --self-test",
+    "check:no-handwritten-updated": "node scripts/check-no-handwritten-updated.mjs",
     "check:shipped-stamp": "tsx scripts/check-shipped-stamp-consistency.ts",
     "check:shipped-stamp:self-test": "tsx scripts/check-shipped-stamp-consistency.ts --self-test",
     "check:hash-ratchet": "bash scripts/check-translation-hash-ratchet.sh",

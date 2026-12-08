@@ -3,7 +3,7 @@ source: ../../../core/security-testing.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-07-08
-source_hash: 242e9016416c
+source_hash: 4068335e6687
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **Language**: [English](../../../core/security-testing.md) | 繁體中文
 
 **版本**: 1.1.0
-**最後更新**: 2026-06-19
 **適用範圍**: 所有軟體專案
 **Scope**: universal
 **產業標準**: OWASP Testing Guide v4, NIST SP 800-115, ISO/IEC 27001

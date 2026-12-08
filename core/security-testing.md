@@ -1,7 +1,6 @@
 # Security Testing Standards
 
 **Version**: 1.1.0
-**Last Updated**: 2026-06-19
 **Applicability**: All software projects
 **Scope**: universal
 **Industry Standards**: OWASP Testing Guide v4, NIST SP 800-115, ISO/IEC 27001

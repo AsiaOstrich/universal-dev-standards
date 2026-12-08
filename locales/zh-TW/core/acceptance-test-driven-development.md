@@ -3,7 +3,7 @@ source: ../../../core/acceptance-test-driven-development.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: c3209a2e8e02
+source_hash: 4ef1c9782a53
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/acceptance-test-driven-development.md) | 繁體中文
 
 **版本**: 1.1.0
-**最後更新**: 2026-01-25
 **適用性**: 所有採用驗收測試驅動開發的專案
 **範圍**: 通用 (Universal)
 **業界標準**: 無（2003-2006 實踐）

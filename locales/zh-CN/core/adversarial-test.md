@@ -3,7 +3,7 @@ source: ../../../core/adversarial-test.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-06-10
-source_hash: 36a769ad35e0
+source_hash: 3e2511494c92
 status: current
 ---
 
@@ -13,7 +13,6 @@ status: current
 
 > 标准 ID：`adversarial-test`
 > 版本：v1.0.0
-> 最后更新：2026-05-05
 
 ---
 

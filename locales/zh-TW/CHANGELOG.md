@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.0.0
 translation_version: 7.0.0
 last_synced: 2026-12-08
-source_hash: 8a82fd045edf
+source_hash: 58bcfbad205d
 status: current
 ---
 
@@ -24,6 +24,10 @@ status: current
 - **`uds skill-rewrite <skill> --candidate <檔案> --measurements <檔案>` 把改寫過的 skill 採用為你自己的覆蓋層，或拒絕它（dev-platform XSPEC-500 R4 與 R5，issue #278）。** 覆蓋層是 `.uds/skill-overlays/<skill>.md`，也就是 `uds update` 絕不取代的那個檔案。只有量測檔裡的校準分數顯示改寫版贏過原版才會採用：改寫版分數低於原版就拒絕並保留原版，兩個分數都會列出（分數相同也拒絕：覆蓋層只為量到的進步而存在）；任何一段沒有量測紀錄、或分數沒有上升，整份改寫都會被拒絕，因為寫出去的必須正是被量過的；已經存在的覆蓋層除非加 `--replace` 否則絕不取代（並保留 `.bak` 副本）。證據逐段放在安裝器本來就會切掉的 front matter。它不呼叫任何模型：產生候選檔、並在你的模型上量測，是你自己的工作，見 `docs/SKILL-CAPABILITY-LAYERS.md`。
 - **`uds calibrate --results <rows.jsonl>` 把校準題的結果轉成模型的能力層標籤，`eval:ablation --calibration` 負責執行題目（XSPEC-500 R2 與 R7）。** 校準題使用 `eval:ablation` 的題組格式與結果列，並且不帶任何 skill 執行；乾跑會算出呼叫次數（6 題 x 3 次 = 18）。分數是各次執行自己的驗證指令通過的比例，能力層只看分數、從不看模型名稱：低於 0.95 為 `fast`，0.99 以上為 `capable`，其間為 `standard`。**這兩個門檻是初始判斷、尚未校準**（XSPEC-500 沒有訂門檻）；`--fast-below` 與 `--capable-at` 可以調整，標籤會記錄所用的門檻。有任何一次執行無法判定，`uds calibrate` 就拒絕。**這個版本沒有**：六道校準題本身，以及真的去呼叫模型的執行器（沒有 `--executor`，`eval:ablation` 仍然拒絕執行）。
 - **Skill 驗證戳：`uds check` 點名逾 90 天的戳（XSPEC-500 R8 第 3c、4 點）。** 驗證戳記錄一個 skill 在一個能力層上的模型、日期，以及帶與不帶該 skill 的通過率。`cli/scripts/skill-verification-stamps.mjs record` 從 `eval:ablation --report` 檔案產生驗證戳，`check` 驗證檔案並列出過期與可精簡的戳。`uds check` 讀 `.uds/skill-verification-stamps.json`，逾 90 天的戳各印一行；沒有該檔的專案，文字與 `--json` 的輸出與以前相同。新增選項 `uds check --now <YYYY-MM-DD>`，為測試與 CI 固定今天的日期。
+
+### 變更
+
+- **標準不再帶手寫的「最後更新」行（dev-platform 決策 972，XSPEC-392 R2 第 3 點與 R4）。** 每份 `core/*.md` 標準與它的 zh-TW、zh-CN 翻譯，原本開頭都有 `**Last Updated**:`、`**最後更新**:`、`**最后更新**:` 或 `**更新日期**:`，後面接一個人手打的日期。`core/` 有 98 份用英文 `**Last Updated**:` 寫法，其中 26 份比檔案最後一次內容變更還舊，最多差 149 天，讀者會以為標準比實際更舊。這一行已從 320 個檔案移除（`版本 | 狀態 | 更新日期` 的標頭保留版本與狀態）。標準的更新日期以 git 為準：`git log -1 -- <檔案>`。以 `--format human` 或 `--format both` 設定的專案，在 `uds update` 後拿到的 `.md` 副本不再有這一行；`.ai.yaml` 副本不受影響，因為它的 `meta.updated` 早已取自 git（XSPEC-392 R2），沒有任何東西讀過那行手寫日期。`cli/src/utils/md-parser.js` 與 `scripts/transform/md-parser.js` 不再解析它，`scripts/check-no-handwritten-updated.mjs`（`npm run check:no-handwritten-updated`）會在 `core/`、`options/` 或其語系資料夾的任何標準再次出現這一行時失敗。技能、整合、方法論與 `docs/` 仍有這一行；不在本次變更範圍。
 
 ## [7.0.0] - 2026-12-08
 

@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/systematic-debugging.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-03-20
 **Applicability**: All software projects using AI-assisted development
 **Scope**: universal
 **Inspired by**: [Superpowers](https://github.com/obra/superpowers) — systematic-debugging (MIT)

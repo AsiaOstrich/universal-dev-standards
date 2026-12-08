@@ -3,7 +3,7 @@ source: ../../../core/frontend-design-standards.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: c9dc85d8ce95
+source_hash: 15294073336f
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/frontend-design-standards.md) | 繁體中文
 
 **版本**: 1.1.0
-**最後更新**: 2026-07-10
 **適用範圍**: 所有具備前端使用者介面的專案
 **範圍**: 通用 (Universal)
 **參考**: [DEC-029](https://github.com/VoltAgent/awesome-design-md)（awesome-design-md, MIT）、DEC-030（OpenAI Frontend Guide）

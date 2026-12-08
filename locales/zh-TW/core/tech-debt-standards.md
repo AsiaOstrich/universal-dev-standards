@@ -3,7 +3,7 @@ source: ../../../core/tech-debt-standards.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 85337eebbcf4
+source_hash: 512db68dcbed
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/tech-debt-standards.md) | 繁體中文
 
 **版本**: 1.1.0
-**最後更新**: 2026-08-20
 **適用性**: 所有軟體專案
 **範圍**: universal
 **產業標準**: Martin Fowler's Technical Debt Quadrant, Ward Cunningham's Debt Metaphor

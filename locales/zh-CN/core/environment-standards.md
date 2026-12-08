@@ -3,7 +3,7 @@ source: ../../../core/environment-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: d96f447e1080
+source_hash: 9130058f7e3b
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/environment-standards.md) | [繁體中文](../../zh-TW/core/environment-standards.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-31
 **适用范围**: 所有软件项目
 **范畴**: universal
 **行业标准**: The Twelve-Factor App, NIST SP 800-123, CIS Benchmarks

@@ -3,7 +3,7 @@ source: core/guides/security-guide.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: efb5c611807a
+source_hash: bc329f4ea5c2
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../../core/guides/security-guide.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-01-29
 **相关标准**: [Security Standards](../security-standards.md)
 
 ---

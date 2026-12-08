@@ -3,7 +3,7 @@ source: ../../../core/structured-task-definition.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 8dae927b8e17
+source_hash: 357bfc05caa0
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/structured-task-definition.md) | [繁體中文](../../zh-TW/core/structured-task-definition.md)
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-17
 **适用范围**: 所有使用 AI 辅助开发的项目
 **范围**: universal
 **行业标准**: 灵感来自 GSD (Get Shit Done) 任务结构

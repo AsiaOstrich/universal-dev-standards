@@ -3,7 +3,7 @@ source: ../../../core/translation-lifecycle-standards.md
 source_version: 1.0.1
 translation_version: 1.0.1
 last_synced: 2026-10-11
-source_hash: cac9ee7d0cc3
+source_hash: 6c24140b4fc8
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/translation-lifecycle-standards.md) | 繁體中文
 
 **版本**: 1.0.1
-**最後更新**: 2026-08-12
 **狀態**: Trial（到期 2026-10-20）
 **適用範圍**: 所有具備多語言文件的專案
 **Scope**: universal

@@ -3,7 +3,7 @@ source: ../../../core/observability-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: d6bf74a0b5be
+source_hash: e9c4e6173fef
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/observability-standards.md) | [繁體中文](../../zh-TW/core/observability-standards.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-31
 **适用范围**: 所有软件项目
 **范围**: 通用
 **行业标准**: OpenTelemetry, W3C Trace Context, Google SRE (Golden Signals)

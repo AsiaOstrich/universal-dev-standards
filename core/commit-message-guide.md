@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/commit-message-guide.md)
 
 **Version**: 1.4.0
-**Last Updated**: 2026-10-12
 **Applicability**: All projects using Git version control
 **Scope**: universal
 **Industry Standards**: Conventional Commits 1.0.0

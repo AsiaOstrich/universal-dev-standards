@@ -3,7 +3,7 @@ source: ../../../core/versioning.md
 source_version: 1.5.0
 translation_version: 1.5.0
 last_synced: 2026-10-16
-source_hash: 5c995171e2a4
+source_hash: a839bd42eb4e
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/versioning.md) | [繁體中文](../../zh-TW/core/versioning.md) | 简体中文
 
 **版本**: 1.5.0
-**最后更新**: 2026-07-01
 **适用范围**: 所有具有版本发布的软件项目
 **范围**: universal
 **行业标准**: Semantic Versioning 2.0.0

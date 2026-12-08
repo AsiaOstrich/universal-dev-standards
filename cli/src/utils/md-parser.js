@@ -31,14 +31,16 @@ export function parseMarkdown(content) {
  *   Line 1: # Title
  *   Line 3: > **Language**: English | [繁體中文](...)
  *   Line 5: **Version**: X.Y.Z
- *   Line 6: **Last Updated**: YYYY-MM-DD
- *   Line 7: **Applicability**: ...
+ *   Line 6: **Applicability**: ...
+ *
+ * There is deliberately no "last updated" field: standards no longer carry a
+ * hand-typed date line (see scripts/check-no-handwritten-updated.mjs). The date
+ * a standard changed is read from git by yaml-generator.js.
  */
 function extractMetadata(lines) {
   const metadata = {
     title: '',
     version: '',
-    updated: '',
     applicability: '',
     languageLink: null
   };
@@ -67,12 +69,6 @@ function extractMetadata(lines) {
     const versionMatch = line.match(/\*\*Version\*\*:\s*(.+)/);
     if (versionMatch) {
       metadata.version = versionMatch[1].trim();
-    }
-
-    // Last Updated: **Last Updated**: YYYY-MM-DD
-    const updatedMatch = line.match(/\*\*Last Updated\*\*:\s*(.+)/);
-    if (updatedMatch) {
-      metadata.updated = updatedMatch[1].trim();
     }
 
     // Applicability: **Applicability**: ...

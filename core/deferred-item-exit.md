@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/deferred-item-exit.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-08-24
 **Applicability**: Any document a standard requires, in which an item can be recorded as deferred
 **Scope**: universal
 

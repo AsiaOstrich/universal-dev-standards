@@ -3,7 +3,7 @@ source: ../../../core/mock-boundary.md
 source_version: 1.3.0
 translation_version: 1.3.0
 last_synced: 2026-10-28
-source_hash: b95f3da59a8e
+source_hash: 810a0bbc607e
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/mock-boundary.md) | [繁體中文](../../zh-TW/core/mock-boundary.md) | 简体中文
 
 **版本**: 1.3.0
-**最后更新**: 2026-10-28
 **适用性**: 所有具备单元测试与集成测试的软件项目
 **范围**: universal
 **行业标准**: ISTQB Foundation（Test Doubles）, xUnit Patterns（Gerard Meszaros）

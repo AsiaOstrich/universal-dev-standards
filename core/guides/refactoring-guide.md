@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../../locales/zh-TW/core/guides/refactoring-guide.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-01-29
 **Related Standard**: [Refactoring Standards](../refactoring-standards.md)
 
 ---

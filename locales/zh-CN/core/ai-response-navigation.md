@@ -3,7 +3,7 @@ source: ../../../core/ai-response-navigation.md
 source_version: 1.4.0
 translation_version: 1.4.0
 last_synced: 2026-10-11
-source_hash: 1439c64bce23
+source_hash: 76a4b53c5eb8
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/ai-response-navigation.md) | [繁體中文](../../zh-TW/core/ai-response-navigation.md) | 简体中文
 
 **版本**: 1.4.0
-**最后更新**: 2026-10-05
 **适用范围**: 所有使用 AI 辅助开发的项目
 **范围**: universal
 **行业标准**: 无（新兴 AI 工具实践）

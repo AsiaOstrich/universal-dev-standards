@@ -3,7 +3,7 @@ source: ../../../core/verification-evidence.md
 source_version: 1.4.0
 translation_version: 1.4.0
 last_synced: 2026-11-28
-source_hash: d13fbd4ae23e
+source_hash: 4fe3c71c93c9
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/verification-evidence.md) | 繁體中文
 
 **版本**: 1.4.0
-**最後更新**: 2026-11-28
 **適用性**: 所有 AI 輔助開發工作流
 **範圍**: 通用 (Universal)
 **靈感來源**: [Superpowers](https://github.com/obra/superpowers) — verification-before-completion (MIT)

@@ -3,7 +3,7 @@ source: ../../../core/secure-op.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-06-10
-source_hash: 7ef0c2e3a2c2
+source_hash: a654d40d14f7
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [繁體中文（原文）](../../../core/secure-op.md) | [繁體中文](../../zh-TW/core/secure-op.md) | 简体中文
 
 **版本**：1.0.0
-**最后更新**：2026-05-04
 **适用范围**：所有部署 AI Agent 的系统
 **范围**：AI Agent 安全操作
 **行业标准**：ISO/IEC 27001:2022、NIST SP 800-207、OWASP LLM Top 10 2025

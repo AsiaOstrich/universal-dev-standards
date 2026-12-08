@@ -3,7 +3,7 @@ source: ../../../core/cross-flow-regression.md
 source_version: 1.0.1
 translation_version: 1.0.1
 last_synced: 2026-07-23
-source_hash: 33da58d89648
+source_hash: 8d757e9a1769
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**：[English](../../../core/cross-flow-regression.md) | 繁體中文
 
 **版本**：1.0.1
-**最後更新**：2026-06-18
 **適用範圍**：所有具有多個 user flow 或業務流程的軟體專案
 **Scope**：universal
 **Owning Spec**：XSPEC-294（與 flow-based-testing 互補；不重疊）

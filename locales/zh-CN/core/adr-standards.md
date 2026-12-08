@@ -3,7 +3,7 @@ source: ../../../core/adr-standards.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 929da01fb617
+source_hash: 6e0cbef13075
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/adr-standards.md) | [繁體中文](../../zh-TW/core/adr-standards.md) | 简体中文
 
 **版本**: 1.1.0
-**最后更新**: 2026-08-24
 **适用范围**: 所有进行架构决策的软件项目
 **范畴**: universal
 **行业标准**: ISO/IEC/IEEE 42010（架构描述）、TOGAF ADR

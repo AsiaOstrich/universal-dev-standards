@@ -11,7 +11,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/agent-communication-protocol.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-03-30
 **Applicability**: Cross-adoption-layer AI agent orchestration (any Adapter / Pipeline / Agent runtime that consumes UDS standards)
 **Scope**: universal
 **Related Standards**: [Agent Dispatch](./agent-dispatch.md), [Model Selection](./model-selection.md)

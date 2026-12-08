@@ -3,7 +3,7 @@ source: ../../../core/self-review-protocol.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-07-09
-source_hash: 35603d9b6211
+source_hash: fb0b6d3e286b
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/self-review-protocol.md) | [繁體中文](../../zh-TW/core/self-review-protocol.md) | 简体中文
 
 **版本**: 1.1.0
-**最后更新**: 2026-07-09
 **适用范围**: 所有软件项目（新建、重构、迁移、维护）
 **范围**: partial
 **业界标准**: ISO/IEC 25010（文档可维护性）、IEEE 1063-2001（软件用户文档）

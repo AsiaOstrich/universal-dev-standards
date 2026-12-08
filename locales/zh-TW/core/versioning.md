@@ -3,7 +3,7 @@ source: ../../../core/versioning.md
 source_version: 1.5.0
 translation_version: 1.5.0
 last_synced: 2026-10-11
-source_hash: 5c995171e2a4
+source_hash: a839bd42eb4e
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # 語義化版本標準
 
 **版本**: 1.5.0
-**最後更新**: 2026-07-01
 **適用範圍**: 所有有版本發布的軟體專案
 **範圍**: universal
 **業界標準**: Semantic Versioning 2.0.0

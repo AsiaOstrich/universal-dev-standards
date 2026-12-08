@@ -3,7 +3,7 @@ source: ../../../core/knowledge-transfer-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 7d994f996240
+source_hash: 9f659a9c50e2
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/knowledge-transfer-standards.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-03-31
 **適用性**: 所有軟體專案
 **範圍**: universal（通用）
 **參考資料**: [Atlassian Knowledge Transfer](https://www.atlassian.com/work-management/knowledge-sharing), [Google re:Work](https://rework.withgoogle.com/)

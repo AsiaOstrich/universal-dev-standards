@@ -3,7 +3,7 @@ source: ../../../core/accessibility-standards.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-16
-source_hash: 31c9a2ac18c2
+source_hash: c7bcaf25a2e0
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/accessibility-standards.md) | [繁體中文](../../zh-TW/core/accessibility-standards.md) | 简体中文
 
 **版本**: 1.1.0
-**最后更新**: 2026-06-18
 **适用范围**: 所有包含用户界面的软件项目
 **范围**: universal
 **行业标准**: WCAG 2.1/2.2, WAI-ARIA 1.2, Section 508

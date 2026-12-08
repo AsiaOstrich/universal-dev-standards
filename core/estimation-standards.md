@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/estimation-standards.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-04-01
 **Applicability**: All software projects
 **Scope**: universal
 **Industry Standards**: Agile Estimation, PERT, Wideband Delphi

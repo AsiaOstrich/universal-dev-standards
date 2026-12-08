@@ -3,7 +3,7 @@ source: ../../../core/mutation-testing.md
 source_version: 1.1.0
 translation_version: 1.0.0
 last_synced: 2026-10-15
-source_hash: 8eeaea8d9cc3
+source_hash: 458a0854b76d
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/mutation-testing.md) | [繁體中文](../../zh-TW/core/mutation-testing.md) | 简体中文
 
 **版本**: 1.1.0
-**最后更新**: 2026-08-14
 **适用性**: 所有具备单元/集成测试的软件项目
 **范围**: universal
 **行业标准**: ISTQB Foundation Syllabus（测试有效性指标）

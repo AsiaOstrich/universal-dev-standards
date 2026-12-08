@@ -3,7 +3,6 @@
 > **Language**: English
 
 **Version**: 1.0.0
-**Last Updated**: 2026-03-31
 **Applicability**: All software projects
 **Scope**: universal
 **License**: CC BY 4.0

@@ -3,7 +3,7 @@ source: ../../../core/changelog-standards.md
 source_version: 1.0.2
 translation_version: 1.0.2
 last_synced: 2026-10-11
-source_hash: bb36e2ce7d8f
+source_hash: ca37ee0df7b1
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # 變更日誌標準
 
 **版本**: 1.0.2
-**最後更新**: 2025-12-24
 **適用範圍**: 所有有版本發布的軟體專案
 **範圍**: universal
 **產業標準**: Keep a Changelog 1.1.0

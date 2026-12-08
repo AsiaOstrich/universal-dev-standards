@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/git-worktree.md)
 
 **Version**: 1.1.0
-**Last Updated**: 2026-06-18
 **Applicability**: All projects using Git for version control
 **Scope**: universal
 **Inspired by**: [Superpowers](https://github.com/obra/superpowers) — using-git-worktrees (MIT)

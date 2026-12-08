@@ -3,7 +3,7 @@ source: ../../../core/agent-behavior-discipline.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-06-10
-source_hash: cba231b5622f
+source_hash: 48f75193c877
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/agent-behavior-discipline.md) | [繁體中文](../../zh-TW/core/agent-behavior-discipline.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-04-24
 **适用性**: 所有使用符合 UDS 规范 harness 的 AI agent 实现
 **范围**: universal
 **行业标准**: 参考 Karpathy 2026-01 观察 + andrej-karpathy-skills（MIT）

@@ -3,7 +3,7 @@ source: ../../../core/estimation-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: be01a57d3a53
+source_hash: 94364b3b4f67
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/estimation-standards.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-04-01
 **適用範圍**: 所有軟體專案
 **範疇**: universal
 **產業標準**: Agile Estimation, PERT, Wideband Delphi

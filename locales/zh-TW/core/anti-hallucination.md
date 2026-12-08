@@ -3,7 +3,7 @@ source: ../../../core/anti-hallucination.md
 source_version: 1.5.1
 translation_version: 1.5.1
 last_synced: 2026-10-16
-source_hash: 7fa06b7d5665
+source_hash: 69f3707320ee
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/anti-hallucination.md) | 繁體中文
 
 **版本**: 1.5.1
-**最後更新**: 2026-04-13
 **適用性**: 所有使用 AI 助理的軟體專案
 **範圍**: 通用 (universal)
 **業界標準**: 無（UDS 原創）
