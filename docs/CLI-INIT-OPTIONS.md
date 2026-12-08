@@ -2,8 +2,8 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/docs/CLI-INIT-OPTIONS.md) | [简体中文](../locales/zh-CN/docs/CLI-INIT-OPTIONS.md)
 >
-> **Version**: 3.8.0
-> **Last Updated**: 2026-12-06
+> **Version**: 3.9.0
+> **Last Updated**: 2026-12-08
 
 This document provides detailed explanations for every option in the `uds init` command, including use cases, effects, and recommended choices.
 
@@ -949,6 +949,20 @@ uds update --with-hooks --ai-tool antigravity    # name the tool(s) instead of d
   use `--force`'s overwrite; that stays here). `--plan` says which scripts it would replace.
   A run narrowed to `--skills`, `--commands`, `--standards-only`, `--integrations-only`,
   `--sync-refs` or `--claude-target` leaves them alone and says so.
+- **What the plan lists.** `--plan` (and the run itself) prints, under each tool's line, one row
+  per hook: the event (with the tool matcher in brackets, e.g. `PreToolUse [Bash]`), the script,
+  the standard it comes from and the severity that standard declares. A hook that is already
+  wired is marked and not touched, and a hook whose standard is not installed in this project
+  is marked too (`--with-hooks` wires the hooks of every standard UDS ships, installed or not).
+  Codex, Gemini CLI and Antigravity each get one row for their adapter of the
+  `turn-completion-integrity` check.
+- **A standard is text until its hook is wired.** `uds update --apply --add-standard <id>` installs the
+  standard file only; when that standard declares a hook (an `enforcement:` block), `--plan` and
+  `--apply` say the hook is NOT installed and print `uds update --with-hooks`. `uds check` prints one
+  information line (`ℹ [hooks]`) for every installed standard whose hook is not wired in the tools the
+  project uses (the hook config has no such entry, or the script is not in `scripts/hooks/`); it does not
+  change the verdict or the exit code of `uds check --ci`, and `uds check --json` carries the same
+  list in `hooks.notWired`.
 - **What it does not do.** It does not update standards, skills or integration files (that
   is plain `uds update`) and it does not add a tool to the manifest. It does not compose with
   `--skills`, `--commands` and the other update modes, and says so if you combine them.

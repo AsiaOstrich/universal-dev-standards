@@ -81,8 +81,8 @@ node scripts/beta-acceptance/run.mjs --version 7.0.0
 It installs the published 7.0.0 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
 它把已發布的 7.0.0 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
-This list is generated from `scripts/beta-acceptance/steps.json`: 451 steps (443 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
-本清單由 `scripts/beta-acceptance/steps.json` 產生：共 451 步（443 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
+This list is generated from `scripts/beta-acceptance/steps.json`: 457 steps (449 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
+本清單由 `scripts/beta-acceptance/steps.json` 產生：共 457 步（449 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
 
 1. `smoke-version` — The installed uds command starts and prints its version.
    已安裝的 uds 指令能啟動並印出版本。
@@ -1356,85 +1356,103 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 451 steps (443
 424. `hooks-trust-boundary-update` — uds update --with-hooks installs the Claude Code hook and tells you a project hook can be overridden by a mod you install (DEC-129).
    uds update --with-hooks 裝上 Claude Code hook，並告知專案層 hook 可被你自己裝的 mod 推翻（DEC-129）。
    `uds update --with-hooks` → exit 0; output has "claude-code: installed", "not an enforcement boundary" (+3)
-425. `std-ai-instruction-pruning-compliance` — The shipped ai-instruction-standards keeps what 1.2.0 added: it says what to delete from an instruction file and requires a before-and-after compliance check judged by the final state.
+425. `hook-wiring-310-init` — uds init without --with-hooks wires no hook (the project the next steps look at).
+   uds init 不加 --with-hooks 不接任何 hook（後面幾步檢視的專案）。
+   `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
+426. `hook-wiring-310-check-unwired` (**new 新**) — uds check names every installed standard whose hook is not wired, as information and not as a failure.
+   uds check 點名每個「已安裝、但 hook 沒接上」的標準，只是資訊，不是失敗。
+   `uds check --offline` → exit 0; output has "ℹ [hooks]", "(standard: commit-message, severity: error)" (+3)
+427. `hook-wiring-310-plan` (**new 新**) — uds update --plan --with-hooks lists each hook with event, script, source standard and severity, and writes nothing.
+   uds update --plan --with-hooks 逐條列出每個 hook 的事件、腳本、來源標準與 severity，並且不寫入任何東西。
+   `uds update --plan --with-hooks --ai-tool claude-code --offline` → exit 0; output has "would install", "Hooks that would be wired (4):" (+4)
+428. `hook-wiring-310-add-standard-hint` (**new 新**) — uds update --plan --add-standard turn-completion-integrity says the standard brings a hook that is not installed, and how to install it.
+   uds update --plan --add-standard turn-completion-integrity 說明這個標準帶有一個沒裝的 hook，以及怎麼裝。
+   `uds update --plan --offline --add-standard turn-completion-integrity` → exit 0; output has "turn-completion-integrity declares an enforcement hook:", "claude-code: Stop -> scripts/hooks/check-turn-completion.mjs, severity: warning" (+2)
+429. `hook-wiring-310-wire` (**new 新**) — uds update --with-hooks wires the hooks and lists them as wired.
+   uds update --with-hooks 接上 hook，並把它們列為已接上。
+   `uds update --with-hooks --ai-tool claude-code --offline` → exit 0; output has "claude-code: installed", "Hooks wired (4):" (+1)
+430. `hook-wiring-310-check-wired` (**new 新**) — uds check then says the hooks of the installed standards are all wired and prints no hooks block.
+   uds check 之後說已安裝標準的 hook 全部已接上，不再印 hooks 區塊。
+   `uds check --offline` → exit 0; output has "Enforcement hooks declared by installed standards: all", "Project is compliant with standards"
+431. `std-ai-instruction-pruning-compliance` — The shipped ai-instruction-standards keeps what 1.2.0 added: it says what to delete from an instruction file and requires a before-and-after compliance check judged by the final state.
    套件附的 ai-instruction-standards 保有 1.2.0 加入的內容：說明指令檔案該刪什麼，並要求刪減前後各跑一次以最後狀態判定的遵守度檢查。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/ai-instruction-standards.ai.yaml`, `{shipped}/core/ai-instruction-standards.md`
-426. `std-core-catches-up-with-ai-yaml` — The shipped test-completeness-dimensions is 1.3.0 with dimensions 9, 10 and 11, and testing-standards has migration testing and the test runner configuration check.
+432. `std-core-catches-up-with-ai-yaml` — The shipped test-completeness-dimensions is 1.3.0 with dimensions 9, 10 and 11, and testing-standards has migration testing and the test runner configuration check.
    套件附的 test-completeness-dimensions 為 1.3.0 並含維度 9、10、11，testing-standards 含遷移測試與測試執行器設定檢查。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/core/test-completeness-dimensions.md`, `{shipped}/core/testing-standards.md`
-427. `std-testing-candidate-tools-by-platform` — The shipped testing-standards is 3.4.0 and lists candidate test tools by platform, including Appium and Maestro for mobile, as candidates and not as defaults.
+433. `std-testing-candidate-tools-by-platform` — The shipped testing-standards is 3.4.0 and lists candidate test tools by platform, including Appium and Maestro for mobile, as candidates and not as defaults.
    套件附的 testing-standards 為 3.4.0，列出各平台候選測試工具，手機含 Appium 與 Maestro，並寫明是候選而非預設。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/core/testing-standards.md`
-428. `opt-e2e-testing-no-recommended-tool` — The shipped E2E testing option no longer marks Playwright as recommended, in the AI yaml and the zh-TW document.
+434. `opt-e2e-testing-no-recommended-tool` — The shipped E2E testing option no longer marks Playwright as recommended, in the AI yaml and the zh-TW document.
    套件附的 E2E 測試選項不再把 Playwright 標成推薦（AI yaml 與 zh-TW 文件）。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/options/testing/e2e-testing.ai.yaml`, `{shipped}/locales/zh-TW/options/testing/e2e-testing.md`
-429. `sdd-skill-spec-review-loop` — uds init installs the sdd skill with its Spec Review Loop section (isolated reviewer, degraded is never a pass).
+435. `sdd-skill-spec-review-loop` — uds init installs the sdd skill with its Spec Review Loop section (isolated reviewer, degraded is never a pass).
    uds init 安裝的 sdd 技能含 Spec Review Loop 段落（隔離審查者，降級絕不算通過）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-430. `std-refactoring-tests-unchanged` — The shipped refactoring-standards is 2.3.0 and says a refactor change leaves test files and test data unmodified and a diff touching them is flagged for human review.
+436. `std-refactoring-tests-unchanged` — The shipped refactoring-standards is 2.3.0 and says a refactor change leaves test files and test data unmodified and a diff touching them is flagged for human review.
    套件附的 refactoring-standards 為 2.3.0，說明 refactor 變更讓測試檔與測試資料維持不變，diff 碰到它們就標為待人工審查。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/refactoring-standards.ai.yaml`, `{shipped}/core/refactoring-standards.md`
-431. `std-security-reachable-code` — The shipped security-standards is 1.2.0 and lists the three reachability passes and requires that a gate added for a finding leaves the project's tests and a black-box baseline unchanged.
+437. `std-security-reachable-code` — The shipped security-standards is 1.2.0 and lists the three reachability passes and requires that a gate added for a finding leaves the project's tests and a black-box baseline unchanged.
    套件附的 security-standards 為 1.2.0，列出三輪可達性檢查，並要求為發現加的閘讓專案的測試與黑箱基線結果不變。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/security-standards.ai.yaml`, `{shipped}/core/security-standards.md`
-432. `std-skill-effect-not-invocation` — The shipped ai-instruction-standards is 1.3.0 and says a skill is judged by findings acted on, not by how often it was invoked.
+438. `std-skill-effect-not-invocation` — The shipped ai-instruction-standards is 1.3.0 and says a skill is judged by findings acted on, not by how often it was invoked.
    套件附的 ai-instruction-standards 為 1.3.0，說明技能以被處理的發現評量，不以被呼叫的次數評量。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/ai-instruction-standards.ai.yaml`, `{shipped}/core/ai-instruction-standards.md`
-433. `std-behavior-snapshot-source-fingerprint` — The shipped behavior-snapshot standard has the optional recorded_from field and says a comparison fails when the source has changed.
+439. `std-behavior-snapshot-source-fingerprint` — The shipped behavior-snapshot standard has the optional recorded_from field and says a comparison fails when the source has changed.
    套件附的 behavior-snapshot 標準有選填的 recorded_from 欄位，並說明來源變了，比對就失敗。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/behavior-snapshot.ai.yaml`, `{shipped}/core/behavior-snapshot.md`
-434. `pkg-min-node-22` — The installed package declares Node 22.13 as the minimum, and ora in the dependency list is 10.
+440. `pkg-min-node-22` — The installed package declares Node 22.13 as the minimum, and ora in the dependency list is 10.
    安裝後的套件宣告最低 Node 22.13，相依清單裡的 ora 為 10。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{pkg}/package.json`
-435. `check-one-target-init` — uds init sets up a project for the one-update-target check.
+441. `check-one-target-init` — uds init sets up a project for the one-update-target check.
    uds init 建立專案，供單一更新目標的檢查使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-436. `check-one-target-names-it` — uds check on a project at an older release names the update target, the version uds update installs, and compares the standards with it.
+442. `check-one-target-names-it` — uds check on a project at an older release names the update target, the version uds update installs, and compares the standards with it.
    專案停在較舊版本時，uds check 印出更新目標（uds update 會裝的版本），並拿標準跟它比。
    `uds check --offline` → exit 0; output has "Update target (what `uds update` installs; this CLI ships it):", "Your installed standards are behind the update target: 6.0.0 →"
-437. `capability-layer-init-fast` — uds init --capability-tier fast installs the skills for the fast layer and records the choice in the manifest.
+443. `capability-layer-init-fast` — uds init --capability-tier fast installs the skills for the fast layer and records the choice in the manifest.
    uds init --capability-tier fast 依 fast 層安裝 skill，並把選擇記進 manifest。
    `uds init -y --skills-location project --mode skills --format ai --capability-tier fast` → exit 0; output has "Standards initialized successfully", "Capability layer: fast (--capability-tier)"
-438. `capability-layer-plan-change` — uds update --plan --capability-tier capable lists the change of layer, says no skill text changes, and writes nothing.
+444. `capability-layer-plan-change` — uds update --plan --capability-tier capable lists the change of layer, says no skill text changes, and writes nothing.
    uds update --plan --capability-tier capable 列出能力層變更、說明 skill 內容沒有變動，且不寫任何東西。
    `uds update --plan --offline --capability-tier capable` → exit 0; output has "Capability layer: fast → capable (from --capability-tier)", "No skill text changes" (+1)
-439. `capability-layer-unknown-tier` — uds update --capability-tier with a layer that does not exist exits 1 and names it.
+445. `capability-layer-unknown-tier` — uds update --capability-tier with a layer that does not exist exits 1 and names it.
    uds update --capability-tier 給不存在的能力層時以 1 結束並點名它。
    `uds update --plan --offline --capability-tier turbo` → exit 1; output has "Unknown capability layer "turbo""
-440. `capability-layer-apply-change` — uds update --apply --capability-tier capable records the new layer in the manifest.
+446. `capability-layer-apply-change` — uds update --apply --capability-tier capable records the new layer in the manifest.
    uds update --apply --capability-tier capable 把新的能力層記進 manifest。
    `uds update --apply --yes --offline --capability-tier capable` → exit 0; output has "Capability layer: fast → capable"
-441. `capability-layer-local-overlay-kept` — your own overlay in .uds/skill-overlays/ is added last to the installed skill by uds update --apply, and the overlay file is left as written.
+447. `capability-layer-local-overlay-kept` — your own overlay in .uds/skill-overlays/ is added last to the installed skill by uds update --apply, and the overlay file is left as written.
    .uds/skill-overlays/ 裡你自己的覆蓋層，會由 uds update --apply 加到已安裝 skill 的最後，且覆蓋層檔案維持原樣。
    `uds update --apply --yes --offline` → exit 0
-442. `skill-rewrite-adopt` (**new 新**) — uds skill-rewrite adopts a candidate whose every section has a measured gain, and writes the overlay with the evidence per section.
+448. `skill-rewrite-adopt` (**new 新**) — uds skill-rewrite adopts a candidate whose every section has a measured gain, and writes the overlay with the evidence per section.
    uds skill-rewrite 採用每一段都有量到進步的候選檔，並寫出附逐段證據的覆蓋層。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json` → exit 0; output has "adopted", "two-sentence-answers" (+1)
-443. `skill-rewrite-worse-rejected` (**new 新**) — uds skill-rewrite rejects a rewrite that scores 85% against the original's 90%, keeps the original and lists both scores.
+449. `skill-rewrite-worse-rejected` (**new 新**) — uds skill-rewrite rejects a rewrite that scores 85% against the original's 90%, keeps the original and lists both scores.
    uds skill-rewrite 拒絕分數 85% 低於原版 90% 的改寫，保留原版並列出兩個分數。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements-worse.json --min-gain 0` → exit 1; output has "rejected", "85%" (+3)
-444. `skill-rewrite-existing-kept` (**new 新**) — uds skill-rewrite never replaces an overlay that is already there unless --replace is given.
+450. `skill-rewrite-existing-kept` (**new 新**) — uds skill-rewrite never replaces an overlay that is already there unless --replace is given.
    uds skill-rewrite 除非加 --replace，否則絕不取代已存在的覆蓋層。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json` → exit 1; output has "already exists", "--replace"
-445. `skill-rewrite-replace-dry-run` (**new 新**) — uds skill-rewrite --replace --dry-run says it would adopt and leaves the overlay as it is.
+451. `skill-rewrite-replace-dry-run` (**new 新**) — uds skill-rewrite --replace --dry-run says it would adopt and leaves the overlay as it is.
    uds skill-rewrite --replace --dry-run 說明會採用，並保持覆蓋層原狀。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json --replace --dry-run` → exit 0; output has "would adopt"
-446. `skill-rewrite-user-level` (**new 新**) — uds skill-rewrite --user --dry-run judges for the user-level overlay folder (~/.uds) and writes nothing.
+452. `skill-rewrite-user-level` (**new 新**) — uds skill-rewrite --user --dry-run judges for the user-level overlay folder (~/.uds) and writes nothing.
    uds skill-rewrite --user --dry-run 針對使用者層級的覆蓋層資料夾（~/.uds）判定，且不寫任何東西。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json --user --dry-run` → exit 0; output has "would adopt", "skill-overlays"
-447. `calibrate-fast-label` (**new 新**) — uds calibrate labels a model that passed 14 of 18 calibration runs (77.8%) as fast, by the score and not by the name.
+453. `calibrate-fast-label` (**new 新**) — uds calibrate labels a model that passed 14 of 18 calibration runs (77.8%) as fast, by the score and not by the name.
    uds calibrate 把 18 次校準執行通過 14 次（77.8%）的模型標為 fast，依分數而不是名稱。
    `uds calibrate --results rows.jsonl --model made-up-basement-7b --date 2026-12-08` → exit 0; output has "77.8%", "14 of 18" (+1)
-448. `calibrate-thresholds-dry-run` (**new 新**) — uds calibrate --fast-below --capable-at move the thresholds, and --dry-run says the layer without writing the label.
+454. `calibrate-thresholds-dry-run` (**new 新**) — uds calibrate --fast-below --capable-at move the thresholds, and --dry-run says the layer without writing the label.
    uds calibrate --fast-below、--capable-at 調整門檻，--dry-run 只說明能力層、不寫標籤。
    `uds calibrate --results rows.jsonl --model made-up-basement-7b --date 2026-12-09 --fast-below 0.5 --capable-at 0.7 --dry-run` → exit 0; output has "would label it capable", "below 50% is fast" (+1)
-449. `calibrate-user-level` (**new 新**) — uds calibrate --user --dry-run judges for the user-level label (~/.uds) and writes nothing.
+455. `calibrate-user-level` (**new 新**) — uds calibrate --user --dry-run judges for the user-level label (~/.uds) and writes nothing.
    uds calibrate --user --dry-run 針對使用者層級的標籤（~/.uds）判定，且不寫任何東西。
    `uds calibrate --results rows.jsonl --user --date 2026-12-08 --dry-run` → exit 0; output has "would label it fast", "model-calibration.yaml"
-450. `skill-stamps-init` (**new 新**) — uds init installs the skills in a project that will keep skill verification stamps.
+456. `skill-stamps-init` (**new 新**) — uds init installs the skills in a project that will keep skill verification stamps.
    uds init 為將保存 skill 驗證戳的專案安裝 skill。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-451. `skill-stamps-stale-line` (**new 新**) — uds check --now 2026-12-08 names a skill verification stamp 91 days old and not one that is 90 days old.
+457. `skill-stamps-stale-line` (**new 新**) — uds check --now 2026-12-08 names a skill verification stamp 91 days old and not one that is 90 days old.
    uds check --now 2026-12-08 點名 91 天前的 skill 驗證戳，不點名 90 天前的。
    `uds check --offline --now 2026-12-08` → exit 0; output has "verification stamp of tdd-assistant on the fast layer is 91 days old"
 <!-- BETA-ACCEPTANCE-TEST:END -->

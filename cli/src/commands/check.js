@@ -49,6 +49,7 @@ import { lintAll as lintI18nAll, partitionFindings as partitionI18nFindings } fr
 import { resolveIntegrationFile } from '../core/constants.js';
 import { checkPreCommitHookWiring } from '../utils/git-hooks.js';
 import { runCommitMsgCheck, commitMsgHookStatus } from '../utils/commit-msg-hook.js';
+import { printHookWiringCheck } from '../utils/hook-wiring-report.js';
 import { runTestChangeCheck } from '../utils/test-change-check.js';
 import { runTestQualityGates } from '../utils/gate-scripts.js';
 import { pruneForeignSkillHashes, skillIssuesOf } from '../utils/skill-hash-ownership.js';
@@ -640,6 +641,10 @@ export async function checkCommand(options = {}) {
   // it is not part of `allGood` below, so it can change neither the verdict nor the exit code.
   printAvailableStandardsCheckLine(manifest);
 
+  // dev-platform #310: a standard that declares an enforcement hook is text until the hook is wired. Information only,
+  // for the same reason as the line above: it is not part of `allGood`, so verdict and exit code do not change.
+  const hookWiring = printHookWiringCheck(projectPath, manifest); // wire:check-prints-hook-wiring
+
   // XSPEC-178: Full coverage compliance check
   checkFullCoverageCompliance(manifest, projectPath);
 
@@ -705,7 +710,8 @@ export async function checkCommand(options = {}) {
         ambiguous: integrationBlockStatus.ambiguous
       },
       testChangeBlocked: !!testChange.blocked,
-      testGatesBlocked: !!testGates.blocked
+      testGatesBlocked: !!testGates.blocked,
+      hooks: { wired: hookWiring.wired, notWired: hookWiring.unwired.map(({ tool, standard, event, matcher, scriptPath, severity, configured, scriptPresent }) => ({ tool, standard, event, matcher, script: scriptPath, severity, configured, scriptPresent })) }
     });
     if (stampReport) options._report.verificationStamps = stampReport;
   }

@@ -71,6 +71,7 @@ import { persistRecorder, mergeRecorderInto, newRecorder } from '../core/install
 import { installGateScripts, gateStandardInstalled, GATE_SCRIPTS } from '../utils/gate-scripts.js';
 import { migrateLegacyHuskyHook, migrateHuskyBlockWithoutCi, migrateOlderNativeHook } from '../utils/legacy-hook-migration.js';
 import { ensureCommitMsgHook, recordGitHooksChoice, reportCommitMsgHook } from '../utils/commit-msg-hook.js';
+import { printHookEntries, printAddStandardHookHint } from '../utils/hook-wiring-report.js';
 import {
   promptSkillsInstallLocation,
   promptCommandsInstallation
@@ -2206,6 +2207,8 @@ export async function updateHooksOnly(projectPath, manifest, options = {}) {
     else if (r.outcome === 'would-install') console.log(chalk.cyan(`  + ${r.tool}: would install${r.repaired ? ' (replacing an out-of-date UDS entry)' : ''} — ${rel}`));
     else if (r.outcome === 'unchanged') console.log(chalk.gray(`  · ${r.tool}: already installed, not touched — ${rel}`));
     else { failed = true; console.log(chalk.yellow(`  ⚠ ${r.tool}: not installed — ${r.why}`)); }
+    // dev-platform #310: which hooks go with that line (event, script, standard, severity), so the plan can be judged before it is run.
+    if (r.outcome === 'installed' || r.outcome === 'would-install') printHookEntries(projectPath, r.tool, manifest, { plan: !!options.plan }); // wire:update-with-hooks-lists-entries
   }
   // Scripts are judged apart from the hook config: a config that is already there says nothing about
   // whether the script beside it is current (6.14.1-beta.1 shipped a security fix to exactly such a script).
@@ -4385,6 +4388,8 @@ async function handlePlan(projectPath, options, manifest, addStandards = [], tie
 
   // XSPEC-458 R2: what UDS ships that this project does not have. Information only — it is printed after
   // the plan is final and nothing above reads it.
+  // dev-platform #310: a standard chosen with --add-standard that declares a hook gets the standard file only; say so here.
+  printAddStandardHookHint(projectPath, result.manifest || manifest, addStandards); // wire:add-standard-plan-hook-hint
   printAvailableStandardsSection(result.manifest || manifest, { phase: 'plan' });
   console.log();
   // Issue #298: which skills the plan leaves out on purpose (optional, or removed by the project), and how to change that.
@@ -4541,6 +4546,8 @@ async function handleReconcile(projectPath, options, { force, addStandards = [],
     process.exitCode = 1; // wire:apply-fails-exit-1
   }
 
+  // dev-platform #310: same hint as --plan, after the file is written: the hook is the part this did not install.
+  if (result.success) printAddStandardHookHint(projectPath, result.manifest || planResult.manifest, addStandards); // wire:add-standard-apply-hook-hint
   // XSPEC-458 R2: the count of what UDS ships and this project lacks, with the command that installs one.
   printAvailableStandardsSection(result.manifest || planResult.manifest, { phase: 'apply' });
   console.log();

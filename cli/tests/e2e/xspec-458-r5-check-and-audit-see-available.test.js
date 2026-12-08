@@ -49,7 +49,10 @@ it('uds check prints 1 upstream standard(s) not installed and points at uds upda
     expect(verdict(real.stdout)).toEqual(verdict(twin.stdout));
     // Everything else is the same too: the only added text is that line (the twin prints its "none" line).
     // (XSPEC-475 R9 adds one more line of the same kind for the recommended core standards; the twin has none.)
-    const strip = (out) => withoutLine(out, /upstream standard\(s\) not installed|Upstream standards not installed|recommended core standard\(s\) not installed/);
+    // (dev-platform #310 adds the `ℹ [hooks]` block, which reads the installed-standards list this twin empties; it is its own
+    // information-only feature with its own tests, so it is cut out of both sides here.)
+    const withoutHooksBlock = (out) => out.replace(/^ *ℹ \[hooks\][^\n]*\n(?: *- [^\n]*\n)* *Until the hook runs[^\n]*\n/m, '');
+    const strip = (out) => withoutHooksBlock(withoutLine(out, /upstream standard\(s\) not installed|Upstream standards not installed|recommended core standard\(s\) not installed|Enforcement hooks declared by installed standards/));
     expect(strip(real.stdout)).toBe(strip(twin.stdout));
   }
 });

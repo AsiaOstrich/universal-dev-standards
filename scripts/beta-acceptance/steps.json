@@ -14358,6 +14358,194 @@
     },
     {
       "platform": "all",
+      "id": "hook-wiring-310-init",
+      "workspace": "hook-wiring-310",
+      "title": "uds init without --with-hooks wires no hook (the project the next steps look at)",
+      "titleZh": "uds init 不加 --with-hooks 不接任何 hook（後面幾步檢視的專案）",
+      "smoke": true,
+      "changelog": [],
+      "prepare": [
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--mode",
+        "skills",
+        "--format",
+        "ai"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ],
+        "files": [
+          {
+            "path": ".standards/manifest.json"
+          },
+          {
+            "path": ".claude/settings.json",
+            "exists": false
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "hook-wiring-310-check-unwired",
+      "workspace": "hook-wiring-310",
+      "title": "uds check names every installed standard whose hook is not wired, as information and not as a failure",
+      "titleZh": "uds check 點名每個「已安裝、但 hook 沒接上」的標準，只是資訊，不是失敗",
+      "changelog": [
+        "`uds update --plan --with-hooks` lists every hook it would wire (event, script, source standard, severity)"
+      ],
+      "uds": [
+        "check",
+        "--offline"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "ℹ [hooks]",
+          "(standard: commit-message, severity: error)",
+          "(standard: security-standards, severity: error)",
+          "no such entry in .claude/settings.json",
+          "Project is compliant with standards"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "hook-wiring-310-plan",
+      "workspace": "hook-wiring-310",
+      "title": "uds update --plan --with-hooks lists each hook with event, script, source standard and severity, and writes nothing",
+      "titleZh": "uds update --plan --with-hooks 逐條列出每個 hook 的事件、腳本、來源標準與 severity，並且不寫入任何東西",
+      "changelog": [
+        "`uds update --plan --with-hooks` lists every hook it would wire (event, script, source standard, severity)"
+      ],
+      "uds": [
+        "update",
+        "--plan",
+        "--with-hooks",
+        "--ai-tool",
+        "claude-code",
+        "--offline"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "would install",
+          "Hooks that would be wired (4):",
+          "PreToolUse [Bash] -> scripts/hooks/validate-commit-msg.mjs   (standard: commit-message, severity: error)",
+          "PostToolUse [Write] -> scripts/hooks/check-logging-standard.mjs   (standard: logging, severity: warning)",
+          "PreToolUse [Bash] -> scripts/hooks/check-dangerous-cmd.mjs   (standard: security-standards, severity: error)",
+          "Stop -> scripts/hooks/check-turn-completion.mjs   (standard: turn-completion-integrity, severity: warning)"
+        ],
+        "files": [
+          {
+            "path": ".claude/settings.json",
+            "exists": false
+          },
+          {
+            "path": "scripts/hooks/check-turn-completion.mjs",
+            "exists": false
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "hook-wiring-310-add-standard-hint",
+      "workspace": "hook-wiring-310",
+      "title": "uds update --plan --add-standard turn-completion-integrity says the standard brings a hook that is not installed, and how to install it",
+      "titleZh": "uds update --plan --add-standard turn-completion-integrity 說明這個標準帶有一個沒裝的 hook，以及怎麼裝",
+      "changelog": [
+        "`uds update --plan --with-hooks` lists every hook it would wire (event, script, source standard, severity)"
+      ],
+      "uds": [
+        "update",
+        "--plan",
+        "--offline",
+        "--add-standard",
+        "turn-completion-integrity"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "turn-completion-integrity declares an enforcement hook:",
+          "claude-code: Stop -> scripts/hooks/check-turn-completion.mjs, severity: warning",
+          "the hook is NOT installed",
+          "uds update --with-hooks"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "hook-wiring-310-wire",
+      "workspace": "hook-wiring-310",
+      "title": "uds update --with-hooks wires the hooks and lists them as wired",
+      "titleZh": "uds update --with-hooks 接上 hook，並把它們列為已接上",
+      "changelog": [
+        "`uds update --plan --with-hooks` lists every hook it would wire (event, script, source standard, severity)"
+      ],
+      "uds": [
+        "update",
+        "--with-hooks",
+        "--ai-tool",
+        "claude-code",
+        "--offline"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "claude-code: installed",
+          "Hooks wired (4):",
+          "Stop -> scripts/hooks/check-turn-completion.mjs   (standard: turn-completion-integrity, severity: warning)"
+        ],
+        "files": [
+          {
+            "path": ".claude/settings.json",
+            "contains": [
+              "node scripts/hooks/check-turn-completion.mjs",
+              "node scripts/hooks/validate-commit-msg.mjs"
+            ]
+          },
+          {
+            "path": "scripts/hooks/check-turn-completion.mjs"
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "hook-wiring-310-check-wired",
+      "workspace": "hook-wiring-310",
+      "title": "uds check then says the hooks of the installed standards are all wired and prints no hooks block",
+      "titleZh": "uds check 之後說已安裝標準的 hook 全部已接上，不再印 hooks 區塊",
+      "changelog": [
+        "`uds update --plan --with-hooks` lists every hook it would wire (event, script, source standard, severity)"
+      ],
+      "uds": [
+        "check",
+        "--offline"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "Enforcement hooks declared by installed standards: all",
+          "Project is compliant with standards"
+        ],
+        "notContains": [
+          "ℹ [hooks]"
+        ]
+      }
+    },
+    {
+      "platform": "all",
       "id": "std-ai-instruction-pruning-compliance",
       "title": "The shipped ai-instruction-standards keeps what 1.2.0 added: it says what to delete from an instruction file and requires a before-and-after compliance check judged by the final state",
       "titleZh": "套件附的 ai-instruction-standards 保有 1.2.0 加入的內容：說明指令檔案該刪什麼，並要求刪減前後各跑一次以最後狀態判定的遵守度檢查",

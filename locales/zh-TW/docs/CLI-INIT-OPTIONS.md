@@ -1,9 +1,9 @@
 ---
 source: ../../../docs/CLI-INIT-OPTIONS.md
-source_version: 3.8.0
-translation_version: 3.8.0
-last_synced: 2026-12-06
-source_hash: 30c66c715933
+source_version: 3.9.0
+translation_version: 3.9.0
+last_synced: 2026-12-08
+source_hash: d2ad602b8db7
 status: current
 ---
 
@@ -11,8 +11,8 @@ status: current
 
 > **語言**: [English](../../../docs/CLI-INIT-OPTIONS.md) | 繁體中文 | [简体中文](../../zh-CN/docs/CLI-INIT-OPTIONS.md)
 >
-> **版本**: 3.8.0
-> **最後更新**: 2026-12-06
+> **版本**: 3.9.0
+> **最後更新**: 2026-12-08
 
 本文件詳細說明 `uds init` 命令的每一個選項，包含使用情境、影響範圍和建議選擇。
 
@@ -939,6 +939,14 @@ uds update --with-hooks --ai-tool antigravity    # 直接指定工具，不做�
   hook 腳本，同樣先備份；改過的會保留（它們不會新增尚未安裝的 hook，也不會做 `--force` 的覆寫——那仍屬於這裡）。
   `--plan` 會列出它會替換哪些腳本。縮限到 `--skills`、`--commands`、`--standards-only`、`--integrations-only`、
   `--sync-refs` 或 `--claude-target` 的執行不會動它們，並會明說。
+- **計畫會列出什麼。** `--plan`（以及實際執行）會在每個工具那一行底下，逐條列出每個 hook：事件（限定工具的 matcher 放在方括號裡，
+  例如 `PreToolUse [Bash]`）、腳本、它來自哪個標準，以及該標準宣告的 severity。已經接上的 hook 會標明並且不動；
+  它的標準沒有裝在這個專案的 hook 也會標明（`--with-hooks` 會接上 UDS 出貨的每個標準的 hook，不管專案有沒有裝）。
+  Codex、Gemini CLI 與 Antigravity 各有一條，是它們對 `turn-completion-integrity` 檢查的轉接。
+- **標準在 hook 接上之前只是文字。** `uds update --apply --add-standard <id>` 只安裝標準檔；當該標準宣告了 hook（`enforcement:` 區塊），
+  `--plan` 與 `--apply` 會明說這個 hook 沒有裝，並印出 `uds update --with-hooks`。`uds check` 對每個「已安裝、但它的 hook 在專案所用工具裡沒有接上」的標準，
+  印一行資訊（`ℹ [hooks]`）（hook 設定裡沒有這一條，或腳本不在 `scripts/hooks/`）；它不改變 `uds check --ci` 的判定與結束碼，
+  `uds check --json` 在 `hooks.notWired` 帶同一份清單。
 - **它不做什麼。** 不更新標準、技能或整合檔（那是一般的 `uds update`），也不會把工具加進 manifest。
   它不能與 `--skills`、`--commands` 等其他 update 模式合用，合用時會明說。
 

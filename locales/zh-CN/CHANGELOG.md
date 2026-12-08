@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.0.0
 translation_version: 7.0.0
 last_synced: 2026-12-08
-source_hash: 78b4d2d2faef
+source_hash: 8a82fd045edf
 status: current
 ---
 
@@ -20,6 +20,7 @@ status: current
 
 ### 新增
 
+- **`uds update --plan --with-hooks` 逐条列出它会接上的每个 hook（事件、脚本、来源标准、severity）；`uds update --add-standard` 在标准的 hook 没装时会明说；`uds check` 对“已安装、但 hook 没接上”的标准打印一行信息（dev-platform #310，第 2、3 项）。** 有采用者把一个 C# 项目从 6.14.1 升到 6.16.0，反馈了两个缺口。第一，`uds update --plan --with-hooks` 只打印 `+ claude-code: would install - .claude/settings.json`，看不出会接上哪些 hook，所以没人敢跑。计划与实际执行现在都会在每个工具那一行底下，逐条列出每个 hook：事件（限定工具的 matcher 放在方括号里，例如 `PreToolUse [Bash]`）、脚本、它来自哪个标准，以及该标准声明的 severity。已经接上的 hook 会标明并且不动；它的标准没有装在这个项目的 hook 也会标明（`--with-hooks` 一直都会接上 UDS 出货的每个标准的 hook，不管项目有没有装；以前没有说出来）。第二，`uds update --apply --add-standard turn-completion-integrity` 只复制标准文件，它和 `uds check` 都没说这个标准的 `enforcement:` hook（`scripts/hooks/check-turn-completion.mjs`，`.claude/settings.json` 里的 `Stop` 条目）缺着，所以项目可以在标准只是一段说明、不是强制的情况下，让 `uds check` 以“Project is compliant”结束；这正是 turn-completion-integrity R3 要避免的状态。`--add-standard`（`--plan` 与 `--apply`）现在会明说这个 hook 没有装，并打印 `uds update --with-hooks`；`uds check` 打印一个 `ℹ [hooks]` 区块，列出每个“已安装、但它的 hook 在项目所用工具里没有接上”的标准（hook 配置里没有这一条，或脚本不在 `scripts/hooks/`），全部接上时打印一行灰字说明。这个区块和“标准未安装”那一行一样只是信息：不计入合规判定，`uds check --ci` 的退出码不变，`uds check --json` 在 `hooks.notWired` 带同一份清单（已接上的数量在 `hooks.wired`）。**谁会感受到差异：**没有跑过 `uds init --with-hooks` 或 `uds update --with-hooks` 的每个项目，它们的 `uds check` 输出会多这个区块（git `pre-commit` hook 会跑 `uds check --ci`，所以 commit 时也会打印）；已经接好 hook 的项目只多一行灰字。只使用没有 hook 安装器的工具（例如 Cursor）的项目看不到任何新东西。**如何检查：**在有 `.claude/` 文件夹的项目执行 `uds init --yes`，再执行 `uds check`：`ℹ [hooks]` 区块会点名 commit-message、logging 与 security-standards 的 hook；`uds update --plan --with-hooks --ai-tool claude-code` 会连同 severity 列出它们且不写入任何东西；执行 `uds update --with-hooks` 后再 `uds check` 一次：有一行说它们全部已接上。
 - **`uds skill-rewrite <skill> --candidate <文件> --measurements <文件>` 把改写过的 skill 采用为你自己的覆盖层，或拒绝它（dev-platform XSPEC-500 R4 与 R5，issue #278）。** 覆盖层是 `.uds/skill-overlays/<skill>.md`，也就是 `uds update` 绝不替换的那个文件。只有量测文件里的校准分数显示改写版赢过原版才会采用：改写版分数低于原版就拒绝并保留原版，两个分数都会列出（分数相同也拒绝：覆盖层只为量到的进步而存在）；任何一段没有量测记录、或分数没有上升，整份改写都会被拒绝，因为写出去的必须正是被量过的；已经存在的覆盖层除非加 `--replace` 否则绝不替换（并保留 `.bak` 副本）。证据逐段放在安装器本来就会切掉的 front matter。它不调用任何模型：产生候选文件、并在你的模型上量测，是你自己的工作，见 `docs/SKILL-CAPABILITY-LAYERS.md`。
 - **`uds calibrate --results <rows.jsonl>` 把校准题的结果转成模型的能力层标签，`eval:ablation --calibration` 负责执行题目（XSPEC-500 R2 与 R7）。** 校准题使用 `eval:ablation` 的题集格式与结果行，并且不带任何 skill 执行；空跑会算出调用次数（6 题 x 3 次 = 18）。分数是各次执行自己的验证命令通过的比例，能力层只看分数、从不看模型名称：低于 0.95 为 `fast`，0.99 以上为 `capable`，其间为 `standard`。**这两个阈值是初始判断、尚未校准**（XSPEC-500 没有订阈值）；`--fast-below` 与 `--capable-at` 可以调整，标签会记录所用的阈值。有任何一次执行无法判定，`uds calibrate` 就拒绝。**这个版本没有**：六道校准题本身，以及真的去调用模型的执行器（没有 `--executor`，`eval:ablation` 仍然拒绝执行）。
 - **Skill 验证戳：`uds check` 点名逾 90 天的戳（XSPEC-500 R8 第 3c、4 点）。** 验证戳记录一个 skill 在一个能力层上的模型、日期，以及带与不带该 skill 的通过率。`cli/scripts/skill-verification-stamps.mjs record` 从 `eval:ablation --report` 文件产生验证戳，`check` 验证文件并列出过期与可精简的戳。`uds check` 读 `.uds/skill-verification-stamps.json`，逾 90 天的戳各印一行；没有该文件的项目，文字与 `--json` 的输出与以前相同。新增选项 `uds check --now <YYYY-MM-DD>`，为测试与 CI 固定今天的日期。
