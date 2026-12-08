@@ -71,7 +71,7 @@ import { persistRecorder, mergeRecorderInto, newRecorder } from '../core/install
 import { installGateScripts, gateStandardInstalled, GATE_SCRIPTS } from '../utils/gate-scripts.js';
 import { migrateLegacyHuskyHook, migrateHuskyBlockWithoutCi, migrateOlderNativeHook } from '../utils/legacy-hook-migration.js';
 import { ensureCommitMsgHook, recordGitHooksChoice, reportCommitMsgHook } from '../utils/commit-msg-hook.js';
-import { printHookEntries, printAddStandardHookHint } from '../utils/hook-wiring-report.js';
+import { printHookEntries, printAddStandardHookHint, installedStandardIds } from '../utils/hook-wiring-report.js';
 import {
   promptSkillsInstallLocation,
   promptCommandsInstallation
@@ -2184,6 +2184,8 @@ export async function updateHooksOnly(projectPath, manifest, options = {}) {
   const install = () => installMissingHooks(projectPath, resolved.tools, {
     plan: !!options.plan,
     overwriteScripts: !!options.force,
+    // dev-platform #545: only the hooks of the standards this project has installed (the manifest's list) are wired.
+    installedStandards: installedStandardIds(manifest),
   });
   // A real run takes a rollback point first: the unmodified old scripts that are about to be replaced, and with
   // `--force` the edited ones that are about to be overwritten, are copied to `.uds-backups/` (decision 212甲).
@@ -2206,6 +2208,7 @@ export async function updateHooksOnly(projectPath, manifest, options = {}) {
     if (r.outcome === 'installed') console.log(chalk.green(`  ✓ ${r.tool}: installed${r.repaired ? ' (replaced an out-of-date UDS entry)' : ''} — ${rel}`));
     else if (r.outcome === 'would-install') console.log(chalk.cyan(`  + ${r.tool}: would install${r.repaired ? ' (replacing an out-of-date UDS entry)' : ''} — ${rel}`));
     else if (r.outcome === 'unchanged') console.log(chalk.gray(`  · ${r.tool}: already installed, not touched — ${rel}`));
+    else if (r.outcome === 'skipped') console.log(chalk.gray(`  · ${r.tool}: not wired — ${r.why}. Install the standard first:  uds update --add-standard <id>`));
     else { failed = true; console.log(chalk.yellow(`  ⚠ ${r.tool}: not installed — ${r.why}`)); }
     // dev-platform #310: which hooks go with that line (event, script, standard, severity), so the plan can be judged before it is run.
     if (r.outcome === 'installed' || r.outcome === 'would-install') printHookEntries(projectPath, r.tool, manifest, { plan: !!options.plan }); // wire:update-with-hooks-lists-entries

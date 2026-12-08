@@ -952,8 +952,13 @@ uds update --with-hooks --ai-tool antigravity    # name the tool(s) instead of d
 - **What the plan lists.** `--plan` (and the run itself) prints, under each tool's line, one row
   per hook: the event (with the tool matcher in brackets, e.g. `PreToolUse [Bash]`), the script,
   the standard it comes from and the severity that standard declares. A hook that is already
-  wired is marked and not touched, and a hook whose standard is not installed in this project
-  is marked too (`--with-hooks` wires the hooks of every standard UDS ships, installed or not).
+  wired is marked and not touched. Only the hooks of standards this project has installed (the
+  `standards` list of `.standards/manifest.json`) are wired and listed; one line under the rows
+  names the standards that declare a hook but are not installed, and a tool whose hook belongs
+  to such a standard is reported as not wired (exit code 0). A hook that is already wired is
+  never removed, whether or not its standard is installed. `uds init --with-hooks` follows the
+  same rule for the standards that `init` installed. To get the hook of a standard you lack,
+  install the standard first (`uds update --add-standard <id>`), then run `--with-hooks`.
   Codex, Gemini CLI and Antigravity each get one row for their adapter of the
   `turn-completion-integrity` check.
 - **A standard is text until its hook is wired.** `uds update --apply --add-standard <id>` installs the

@@ -388,14 +388,16 @@ export async function initCommand(options) {
   const installRecorder = newRecorder();
   if (config.withHooks) {
     const { installHooks } = await import('../installers/hooks-installer.js');
-    const hookResult = installHooks(projectPath, { recorder: installRecorder });
+    const { installedStandardIds } = await import('../utils/hook-wiring-report.js');
+    // dev-platform #545: only the hooks of the standards this init installed (config.installedStandards) are wired.
+    const hookResult = installHooks(projectPath, { recorder: installRecorder, installedStandards: installedStandardIds({ standards: config.installedStandards }) });
     if (hookResult.installed) {
       console.log(chalk.green(
         `  ✓ Enforcement hooks installed (${hookResult.scriptsCount} scripts, `
         + `${hookResult.events.join(', ')})`));
     } else {
       // Silence here is how three broken installs reported success.
-      console.log(chalk.yellow('  ⚠ No enforcement hooks installed — no standard produced a usable hook.'));
+      console.log(chalk.yellow('  ⚠ No enforcement hooks installed — none of the installed standards declares a usable hook.'));
     }
     for (const s of hookResult.skipped ?? []) {
       console.log(chalk.yellow(`    · skipped ${s.id}: ${s.why}`));
