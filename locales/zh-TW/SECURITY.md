@@ -3,7 +3,7 @@ source: ../../SECURITY.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-15
-source_hash: c59c8f74b4aa
+source_hash: 3b8e12f1e693
 status: current
 ---
 
@@ -14,9 +14,8 @@ status: current
 <!-- UDS_SUPPORTED_VERSIONS_START -->
 | 版本 | 支援狀態 |
 |------|--------|
-| 7.0.0-beta.2 | ✅ 預發布版本 |
-| 6.16.1 | ✅ 最新正式版 |
-| < 6.0.0 | ❌ 已終止支援 |
+| 7.0.0 | ✅ 最新正式版 |
+| < 7.0.0 | ❌ 已終止支援 |
 <!-- UDS_SUPPORTED_VERSIONS_END -->
 
 > **說明**：僅最新正式版與當前預發布分支會收到安全更新。

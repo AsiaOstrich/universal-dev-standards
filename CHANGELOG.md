@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-08
+
+> **Stable Release**: everything in 7.0.0-beta.1 below. The package is the same as 7.0.0-beta.1 and 7.0.0-beta.2 apart from the version number. 7.0.0-beta.2 was accepted on Windows (cmd, PowerShell, Git Bash), macOS and Linux (post-publish acceptance, 0 failed), and the interactive and visual checks were confirmed by hand on Windows and macOS for beta.1. **Read this first:** `uds` now needs **Node.js 22.13 or later**; on Node 20, stay on `universal-dev-standards@6`. The largest new behaviour: a skill is now a shared body plus an overlay for the capability layer of the model you use, and `uds init` asks which layer that is (`--capability-tier`, or `-y` for standard). Also: `uds init` installs git's own `commit-msg` hook, a new `flow-audit` standard, and `uds check` compares everything with the one version `uds update` would install. **Known gap:** with `--ui-lang zh-tw`, four screens are still in English (`uds quickstart`, the `uds audit --report` prompt and body, the `[test-change]` commit warning, and the `uds skills` labels); they will be translated in 7.1 ([#344](https://github.com/AsiaOstrich/universal-dev-standards/issues/344)).
+
 ## [7.0.0-beta.2] - 2026-12-07
 
 *Pre-release, install with `npm install -g universal-dev-standards@beta`. The package is the same as 7.0.0-beta.1 apart from its version number: beta.1 was accepted on Windows, macOS and Linux, and this preview exists only because a repository check changed after it (below), and a stable release must be a preview that was accepted. Everything in 7.0.0-beta.1, including the Node.js 22.13 requirement, still applies.*

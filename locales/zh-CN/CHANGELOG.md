@@ -1,9 +1,9 @@
 ---
 source: ../../CHANGELOG.md
-source_version: 7.0.0-beta.2
-translation_version: 7.0.0-beta.2
-last_synced: 2026-12-07
-source_hash: 8bdd1fff9e7a
+source_version: 7.0.0
+translation_version: 7.0.0
+last_synced: 2026-12-08
+source_hash: e85238da7c3e
 status: current
 ---
 
@@ -17,6 +17,10 @@ status: current
 并且本项目遵循[语义化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+## [7.0.0] - 2026-12-08
+
+> **正式版发布**：包含下方 7.0.0-beta.1 的所有内容。套件内容除版本号外与 7.0.0-beta.1、7.0.0-beta.2 相同。7.0.0-beta.2 已在 Windows（cmd、PowerShell、Git Bash）、macOS、Linux 完成发布后验收（0 项失败），交互与界面检查已在 beta.1 时于 Windows 与 macOS 人工确认。**请先读：**`uds` 现在需要 **Node.js 22.13 以上**；还在 Node 20 的话，请留在 `universal-dev-standards@6`。最大的新行为：技能改成共享本体加上依你使用的模型能力层而定的覆盖层，`uds init` 会问你是哪一层（`--capability-tier`，或用 `-y` 取标准层）。另外：`uds init` 会安装 git 自己的 `commit-msg` 钩子、新增 `flow-audit` 标准、`uds check` 一律与 `uds update` 会安装的那一个版本比较。**已知缺口：**以 `--ui-lang zh-tw` 运行时，有四个界面仍是英文（`uds quickstart`、`uds audit --report` 的提问与正文、`[test-change]` 提交警告、`uds skills` 的标签），将在 7.1 翻译（[#344](https://github.com/AsiaOstrich/universal-dev-standards/issues/344)）。
 
 ## [7.0.0-beta.2] - 2026-12-07
 
