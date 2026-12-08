@@ -57,6 +57,7 @@ import { pruneForeignCommandHashes, projectCommandHashes, commandIssuesOf } from
 import { printAvailableStandardsCheckLine } from '../utils/available-standards-report.js';
 import { printDoubleInstallWarning } from '../utils/skills-install-paths.js';
 import { printSkillNameCollisionWarning } from '../utils/skill-name-collision.js';
+import { STAMP_FILE, readStamps, staleLine, staleStamps, stampFilePath } from '../utils/skill-verification-stamps.js';
 
 /**
  * Display the summary of file integrity status
@@ -629,6 +630,10 @@ export async function checkCommand(options = {}) {
   // it. It reads the personal folder every run; it cannot see the enterprise level, so no warning is not proof.
   printSkillNameCollisionWarning(projectPath);
 
+  // XSPEC-500 R8: one line for each skill verification stamp older than 90 days. Information only (not part of
+  // `allGood`): same verdict and exit code with or without it. A project with no stamps file sees nothing.
+  const stampReport = printVerificationStampLines(projectPath, options.now); // wire:check-prints-stale-stamps
+
   // Coverage report
   displayCoverageReport(manifest, msg, common, projectPath);
 
@@ -708,6 +713,7 @@ export async function checkCommand(options = {}) {
       testGatesBlocked: !!testGates.blocked,
       hooks: { wired: hookWiring.wired, notWired: hookWiring.unwired.map(({ tool, standard, event, matcher, scriptPath, severity, configured, scriptPresent }) => ({ tool, standard, event, matcher, script: scriptPath, severity, configured, scriptPresent })) }
     });
+    if (stampReport) options._report.verificationStamps = stampReport;
   }
   if (allGood) {
     console.log(chalk.green(commitMsgLeftAlone ? msg.projectCompliantCommitMsgLeftAlone : msg.projectCompliant));
@@ -732,6 +738,31 @@ export async function checkCommand(options = {}) {
   }
 
   console.log();
+}
+
+/**
+ * XSPEC-500 R8: print one line for each verification stamp in `.uds/skill-verification-stamps.json` that is older than
+ * 90 days, and say so when the file cannot be used (it is then ignored). Prints nothing when there is no file or no
+ * stamp is stale. `now` is the `--now <YYYY-MM-DD>` option, so a test does not depend on the day it runs.
+ *
+ * @param {string} projectPath
+ * @param {string} [nowOption]
+ * @returns {{ stale: Array<{skill: string, tier: string, days: number}> }|null} for the --json report; null when there
+ *   is no stamps file or it holds no stamp (the report then carries no new key)
+ */
+function printVerificationStampLines(projectPath, nowOption) {
+  const file = stampFilePath(join(projectPath, '.uds'));
+  const { present, stamps, problems } = readStamps(file);
+  if (!present) return null;
+  if (problems.length > 0) {
+    console.log(chalk.yellow(`Skill verification stamps: ${STAMP_FILE} is ignored (${problems[0]}${problems.length > 1 ? `, and ${problems.length - 1} more` : ''})`));
+    return { stale: [], ignored: true };
+  }
+  if (stamps.length === 0) return null;
+  const now = nowOption && !Number.isNaN(Date.parse(`${nowOption}T00:00:00Z`)) ? new Date(`${nowOption}T00:00:00Z`) : new Date();
+  const stale = staleStamps(stamps, now);
+  for (const s of stale) console.log(chalk.yellow(`  ⚠ ${staleLine(s)}`));
+  return { stale };
 }
 
 /**

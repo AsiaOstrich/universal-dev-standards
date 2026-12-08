@@ -72,6 +72,8 @@ const DEFAULT_SKILLS_DIR = join(REPO_ROOT, 'skills');
 /** The arms, in the order they are run and reported. */
 export const ARMS = ['without-skill', 'with-skill', 'stripped-description'];
 export const DEFAULT_REPEATS = 3;
+/** Calibration (XSPEC-500 R2) runs the questions with no skill: the without-skill arm alone. */
+export const CALIBRATION_ARMS = ['without-skill'];
 
 export const VERDICTS = {
   effective: '有效（待保留題再驗） / effective (pending held-out tasks)',
@@ -82,6 +84,7 @@ export const VERDICTS = {
 };
 
 const HELP = `Usage: npm run eval:ablation -- --tasks <file.json> --skill <name> --models <a,b> [options]
+       npm run eval:ablation -- --calibration --tasks <file.json> --models <a,b> [options]
 
 Runs each task of the question set under without-skill, with-skill and stripped-description,
 for each model, --repeats times. Dry run by default: counts the runs, calls nothing.
@@ -90,6 +93,8 @@ for each model, --repeats times. Dry run by default: counts the runs, calls noth
   --skill <name>            Skill under test (its frontmatter name or its directory name).
   --models <list>           Comma list of model names; handed to the executor as given.
   --repeats <n>             Repeats of every task x arm x model (default ${DEFAULT_REPEATS}).
+  --calibration             Calibration mode (XSPEC-500 R2): no --skill, only the without-skill arm, so each task runs
+                            --repeats times per model with no skill; the rows go to uds calibrate --results.
   --run                     Really run. Requires --executor and --max-runs.
   --executor <module|name>  Executor module (path to .mjs exporting createExecutor()), or the built-in
                             name "claude-code" (skeleton: not provided yet).
@@ -206,15 +211,15 @@ export function loadTasks(file) {
 // Plan (count first)
 // ---------------------------------------------------------------------------------------------
 
-export function planRuns({ taskCount, models, repeats, estTokensPerRun = null, maxRuns = null, maxTokens = null }) {
-  const runs = taskCount * ARMS.length * models.length * repeats;
+export function planRuns({ taskCount, models, repeats, estTokensPerRun = null, maxRuns = null, maxTokens = null, arms = ARMS }) {
+  const runs = taskCount * arms.length * models.length * repeats;
   const estimatedTokens = estTokensPerRun === null ? null : runs * estTokensPerRun;
   const reasons = [];
   if (maxRuns !== null && runs > maxRuns) reasons.push(`${runs} runs is above --max-runs ${maxRuns}`);
   if (maxTokens !== null && estimatedTokens !== null && estimatedTokens > maxTokens) {
     reasons.push(`the estimate of ${estimatedTokens} tokens is above --max-tokens ${maxTokens}`);
   }
-  return { tasks: taskCount, arms: ARMS.length, models: models.length, repeats, runs, estimatedTokens, overCap: reasons.length > 0, reasons };
+  return { tasks: taskCount, arms: arms.length, models: models.length, repeats, runs, estimatedTokens, overCap: reasons.length > 0, reasons };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -312,12 +317,12 @@ const round = (n) => Math.round(n * 1000) / 1000;
  *
  * @returns {Promise<object[]>} the rows, in run order
  */
-export async function runAblation({ executor, skillName, skill, tasks, models, repeats, verifyTimeoutSeconds = 60, now = () => performance.now(), onRow = () => {} }) {
+export async function runAblation({ executor, skillName, skill, tasks, models, repeats, verifyTimeoutSeconds = 60, now = () => performance.now(), onRow = () => {}, arms = ARMS }) {
   const rows = [];
   for (const task of tasks) {
     for (let rep = 0; rep < repeats; rep++) {
       for (const model of models) {
-        for (const arm of ARMS) {
+        for (const arm of arms) {
           const row = await runOne({ executor, skillName, skill, task, arm, model, rep, verifyTimeoutSeconds, now });
           rows.push(row);
           onRow(row);
@@ -435,6 +440,19 @@ export function formatReport(summary) {
   return lines.join('\n');
 }
 
+/** The report of a calibration run: per model, how many runs passed. The label itself is `uds calibrate`'s. */
+export function formatCalibrationReport(rows) {
+  const lines = [];
+  for (const model of [...new Set(rows.map((r) => r.model))]) {
+    const mine = rows.filter((r) => r.model === model);
+    const determined = mine.filter((r) => r.passed !== null);
+    const passes = determined.filter((r) => r.passed).length;
+    lines.push(`calibration x model ${model}: ${passes} of ${mine.length} runs passed (${determined.length === 0 ? 'n/a' : pct(passes / determined.length)}), ${mine.length - determined.length} undeterminable`);
+  }
+  lines.push('Next: `uds calibrate --results <the --results file>` turns these rows into the capability-layer label.');
+  return lines.join('\n');
+}
+
 export function formatPlan(plan, ctx) {
   const lines = [
     `skill ${ctx.skillName}: ${plan.tasks} tasks x ${plan.arms} arms x ${plan.models} models x ${plan.repeats} repeats = ${plan.runs} runs`,
@@ -493,6 +511,7 @@ export async function main(argv, { stdout = (s) => console.log(s), stderr = (s) 
         models: { type: 'string' },
         repeats: { type: 'string', default: String(DEFAULT_REPEATS) },
         run: { type: 'boolean', default: false },
+        calibration: { type: 'boolean', default: false },
         executor: { type: 'string' },
         'max-runs': { type: 'string' },
         'est-tokens-per-run': { type: 'string' },
@@ -524,9 +543,12 @@ export async function main(argv, { stdout = (s) => console.log(s), stderr = (s) 
   };
 
   try {
-    for (const required of ['tasks', 'skill', 'models']) {
+    const calibration = values.calibration;
+    if (calibration && values.skill) throw new Error('--calibration measures a model with no skill: leave --skill out');
+    for (const required of calibration ? ['tasks', 'models'] : ['tasks', 'skill', 'models']) {
       if (!values[required]) throw new Error(`--${required} is required`);
     }
+    const arms = calibration ? CALIBRATION_ARMS : ARMS; // wire:calibration-arm-only
     const models = values.models.split(',').map((m) => m.trim()).filter(Boolean);
     if (models.length === 0) throw new Error('--models must name at least one model');
     const repeats = toNum('repeats', values.repeats, { integer: true, min: 1 });
@@ -538,9 +560,9 @@ export async function main(argv, { stdout = (s) => console.log(s), stderr = (s) 
 
     const { tasks, errors } = loadTasks(resolve(values.tasks));
     if (errors.length) throw new Error(`invalid question set:\n  ${errors.join('\n  ')}`);
-    const skill = findSkill(resolve(values['skills-dir'] ?? DEFAULT_SKILLS_DIR), values.skill);
+    const skill = calibration ? { name: 'calibration', description: '', body: '' } : findSkill(resolve(values['skills-dir'] ?? DEFAULT_SKILLS_DIR), values.skill);
 
-    const plan = planRuns({ taskCount: tasks.length, models, repeats, estTokensPerRun, maxRuns, maxTokens });
+    const plan = planRuns({ taskCount: tasks.length, models, repeats, estTokensPerRun, maxRuns, maxTokens, arms });
     const ctx = { skillName: skill.name, estTokensPerRun };
 
     if (!values.run) {
@@ -572,6 +594,7 @@ export async function main(argv, { stdout = (s) => console.log(s), stderr = (s) 
       models,
       repeats,
       verifyTimeoutSeconds,
+      arms,
       onRow: (row) => {
         if (resultsFile) appendFileSync(resultsFile, `${JSON.stringify(row)}\n`);
       },
@@ -582,7 +605,7 @@ export async function main(argv, { stdout = (s) => console.log(s), stderr = (s) 
       mkdirSync(dirname(reportFile), { recursive: true });
       writeFileSync(reportFile, `${JSON.stringify({ plan, summary }, null, 2)}\n`);
     }
-    stdout(formatReport(summary));
+    stdout(calibration ? formatCalibrationReport(rows) : formatReport(summary));
     return 0;
   } catch (e) {
     stderr(`error: ${e.message}`);

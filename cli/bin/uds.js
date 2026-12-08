@@ -13,6 +13,8 @@ import { configureCommand } from '../src/commands/configure.js';
 import { configCommand } from '../src/commands/config.js';
 import { hitlCommand } from '../src/commands/hitl.js';
 import { skillsCommand } from '../src/commands/skills.js';
+import { skillRewriteCommand } from '../src/commands/skill-rewrite.js';
+import { calibrateCommand } from '../src/commands/calibrate.js';
 import { agentListCommand, agentInstallCommand, agentInfoCommand } from '../src/commands/agent.js';
 import { aiContextInitCommand, aiContextValidateCommand, aiContextGraphCommand } from '../src/commands/ai-context.js';
 import { auditCommand } from '../src/commands/audit.js';
@@ -188,6 +190,7 @@ program
   .option('--allow-downgrade', 'With --restore, --restore-missing or --migrate: let this uds write over a project a NEWER UDS installed (without it they refuse and exit 1)')
   .option('--i18n', 'Run i18n lint rules (XSPEC-239) across canonical + locale variants')
   .option('--commit-msg <file>', 'Judge the commit message in <file> against the commit-message standard (the entry the git commit-msg hook runs); exit 1 when it is malformed')
+  .option('--now <date>', 'Treat this date (YYYY-MM-DD) as today when judging how old the skill verification stamps in .uds/skill-verification-stamps.json are (a stamp older than 90 days is reported); for tests and CI that must not depend on the day they run')
   .action(checkCommand);
 
 program
@@ -246,6 +249,31 @@ program
   .command('skills')
   .description('List installed Claude Code skills')
   .action(skillsCommand);
+
+// XSPEC-500 R2: the calibration result rows become the model's capability-layer label. Calls no model.
+program
+  .command('calibrate')
+  .description('Turn the result rows of the calibration questions (eval:ablation --calibration --results) into .uds/model-calibration.yaml, the label uds init and uds update read to choose the capability layer. The layer comes from the score alone, never from the model name. Exit 0 labelled, 1 refused (a run could not be decided), 2 cannot decide (bad input). It calls no model')
+  .option('--results <file>', 'Required. Result rows, one JSON object per line, as eval:ablation --results writes them')
+  .option('--model <name>', 'Which model the label is for; may be left out when the rows hold exactly one')
+  .option('--date <date>', 'Date of the measurement (YYYY-MM-DD); default today')
+  .option('--user', 'Write to ~/.uds instead of the .uds folder of this project')
+  .option('--dry-run', 'Score and say the layer; write nothing')
+  .option('--fast-below <n>', 'A score below this is fast (default 0.95; an initial judgment, not calibrated)')
+  .option('--capable-at <n>', 'A score at or above this is capable (default 0.99; an initial judgment, not calibrated)')
+  .action(calibrateCommand); // wire:cli-calibrate
+
+// XSPEC-500 R4, R5: adopt a rewritten skill as the local overlay, or refuse it. Calls no model: the scores are a file.
+program
+  .command('skill-rewrite <skill>')
+  .description('Adopt a rewritten skill as your local overlay (.uds/skill-overlays/<skill>.md, which uds update never replaces), only when the calibration scores show it beat the original: it is rejected when the rewrite scores lower than the original (or the same), or when a section has no measurement record. Exit 0 adopted, 1 rejected, 2 cannot judge (bad input). It calls no model: the scores come from --measurements')
+  .option('--candidate <file>', 'Required. The rewritten passages: Markdown whose "## " sections are the passages added for your model')
+  .option('--measurements <file>', 'Required. Calibration scores as JSON or YAML: tier, model, measured_at, original, rewritten, and sections: { "<heading>": { before, after } } (see docs/SKILL-CAPABILITY-LAYERS.md)')
+  .option('--user', 'Write to ~/.uds (skills installed at the user level) instead of the .uds folder of this project')
+  .option('--replace', 'Replace the overlay that is already there (a .bak copy is kept); without it an existing overlay is never touched')
+  .option('--dry-run', 'Judge and say what would be written; write nothing')
+  .option('--min-gain <n>', 'A gain has to be larger than this (0 to under 1, default 0) for the whole rewrite and for each section')
+  .action(skillRewriteCommand); // wire:cli-skill-rewrite
 
 program
   .command('audit')

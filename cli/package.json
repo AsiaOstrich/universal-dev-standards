@@ -64,6 +64,7 @@
     "check:effect-boundary": "node scripts/check-effect-boundary.mjs",
     "check:effect-boundary:self-test": "node scripts/check-effect-boundary.mjs --self-test",
     "eval:trigger": "node scripts/skill-trigger-eval.mjs",
+    "stamps": "node scripts/skill-verification-stamps.mjs",
     "check:trigger-echo": "node scripts/check-trigger-eval-echo.mjs",
     "eval:ablation": "node scripts/skill-ablation-eval.mjs"
   },

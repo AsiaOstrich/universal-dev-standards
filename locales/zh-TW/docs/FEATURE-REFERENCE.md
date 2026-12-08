@@ -1,7 +1,7 @@
 # UDS 功能參考手冊
 
 > Universal Development Standards - 完整功能文件
-> Auto-generated | Last updated: 2026-12-06
+> Auto-generated | Last updated: 2026-12-08
 
 **Language**: [English](../../../docs/reference/FEATURE-REFERENCE.md) | 繁體中文 | [简体中文](../../zh-CN/docs/FEATURE-REFERENCE.md)
 
@@ -9,7 +9,7 @@
 
 ## 目錄
 
-1. [CLI 指令](#cli-commands) (25)
+1. [CLI 指令](#cli-commands) (27)
 2. [斜線命令](#slash-commands) (51)
 3. [技能](#skills) (57)
 4. [代理](#agents) (5)
@@ -17,7 +17,7 @@
 6. [核心規範](#core-standards) (154)
 7. [腳本](#scripts) (70)
 
-**Total Features: 367**
+**Total Features: 369**
 
 ---
 
@@ -109,6 +109,7 @@
 | `--allow-downgrade` | With --restore, --restore-missing or --migrate: let this uds write over a project a NEWER UDS installed (without it they refuse and exit 1) |
 | `--i18n` | Run i18n lint rules (XSPEC-239) across canonical + locale variants |
 | `--commit-msg` | Judge the commit message in <file> against the commit-message standard (the entry the git commit-msg hook runs); exit 1 when it is malformed |
+| `--now` | Treat this date (YYYY-MM-DD) as today when judging how old the skill verification stamps in .uds/skill-verification-stamps.json are (a stamp older than 90 days is reported); for tests and CI that must not depend on the day they run |
 
 ### `uds lint`
 
@@ -177,6 +178,25 @@
 ### `uds skills`
 
 **說明**: List installed Claude Code skills
+
+### `uds calibrate`
+
+**說明**: Turn the result rows of the calibration questions (eval:ablation --calibration --results) into .uds/model-calibration.yaml, the label uds init and uds update read to choose the capability layer. The layer comes from the score alone, never from the model name. Exit 0 labelled, 1 refused (a run could not be decided), 2 cannot decide (bad input). It calls no model
+
+**選項**:
+| Option | 說明 |
+|--------|-------------|
+| `--results` | Required. Result rows, one JSON object per line, as eval:ablation --results writes them |
+| `--model` | Which model the label is for; may be left out when the rows hold exactly one |
+| `--date` | Date of the measurement (YYYY-MM-DD); default today |
+| `--user` | Write to ~/.uds instead of the .uds folder of this project |
+| `--dry-run` | Score and say the layer; write nothing |
+| `--fast-below` | A score below this is fast (default 0.95; an initial judgment, not calibrated) |
+| `--capable-at` | A score at or above this is capable (default 0.99; an initial judgment, not calibrated) |
+
+### `uds skill-rewrite`
+
+**說明**: Adopt a rewritten skill as your local overlay (.uds/skill-overlays/<skill>.md, which uds update never replaces), only when the calibration scores show it beat the original: it is rejected when the rewrite scores lower than the original (or the same), or when a section has no measurement record. Exit 0 adopted, 1 rejected, 2 cannot judge (bad input). It calls no model: the scores come from --measurements
 
 ### `uds audit`
 
