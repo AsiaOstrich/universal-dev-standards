@@ -189,6 +189,7 @@ program
   .option('--allow-downgrade', 'With --restore, --restore-missing or --migrate: let this uds write over a project a NEWER UDS installed (without it they refuse and exit 1)')
   .option('--i18n', 'Run i18n lint rules (XSPEC-239) across canonical + locale variants')
   .option('--commit-msg <file>', 'Judge the commit message in <file> against the commit-message standard (the entry the git commit-msg hook runs); exit 1 when it is malformed')
+  .option('--now <date>', 'Treat this date (YYYY-MM-DD) as today when judging how old the skill verification stamps in .uds/skill-verification-stamps.json are (a stamp older than 90 days is reported); for tests and CI that must not depend on the day they run')
   .action(checkCommand);
 
 program
