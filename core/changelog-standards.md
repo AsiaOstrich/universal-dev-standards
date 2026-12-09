@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/changelog-standards.md)
 
 **Version**: 1.0.2
-**Last Updated**: 2025-12-24
 **Applicability**: All software projects with versioned releases
 **Scope**: universal
 **Industry Standards**: Keep a Changelog 1.1.0

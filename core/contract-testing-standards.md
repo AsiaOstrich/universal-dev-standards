@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/contract-testing-standards.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-05-05
 **Applicability**: Projects with API consumers (service-to-service, frontend-to-backend, public API)
 **Scope**: universal
 **Industry Standards**: Consumer-Driven Contract Testing (CDCT), Pact Specification v3

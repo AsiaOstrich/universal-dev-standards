@@ -3,7 +3,7 @@ source: ../../../core/test-driven-development.md
 source_version: 1.2.0
 translation_version: 1.2.0
 last_synced: 2026-10-11
-source_hash: 1e7fecd7c0f3
+source_hash: fc997fe8c614
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/test-driven-development.md) | 繁體中文
 
 **版本**: 1.2.0
-**最後更新**: 2026-01-25
 **適用性**: 所有採用測試驅動開發的專案
 **範圍**: 通用 (Universal)
 **業界標準**: 無（Kent Beck 實踐，1999）

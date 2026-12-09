@@ -3,7 +3,7 @@ source: ../../../core/deferred-item-exit.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-08-24
-source_hash: e76ef99c88a5
+source_hash: a31e313aeed5
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **Language**: [English](../../../core/deferred-item-exit.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-08-24
 **適用**: 任何標準要求產出、且可能記下延後項目的文件
 **範圍**: universal
 

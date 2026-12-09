@@ -3,7 +3,7 @@ source: ../../../core/packaging-standards.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-06-10
-source_hash: 69ff3afd3c1e
+source_hash: 830deaf945f5
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/packaging-standards.md) | 简体中文
 
 **版本**: 1.1.0
-**最后更新**: 2026-05-26
 **适用性**: 使用 UDS-aware 工具链的项目
 **范围**: 通用 (Universal)
 

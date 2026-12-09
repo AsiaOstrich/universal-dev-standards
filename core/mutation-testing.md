@@ -1,7 +1,6 @@
 # Mutation Testing Standards
 
 **Version**: 1.1.0
-**Last Updated**: 2026-08-14
 **Applicability**: All software projects with unit/integration tests
 **Scope**: universal
 **Industry Standards**: ISTQB Foundation Syllabus (test effectiveness metrics)

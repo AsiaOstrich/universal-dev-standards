@@ -3,7 +3,7 @@ source: ../../../core/postmortem-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: 4c7e331d2668
+source_hash: 15e337446766
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/postmortem-standards.md) | [繁體中文](../../zh-TW/core/postmortem-standards.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-31
 **适用范围**: 所有具有生产服务的软件项目
 **范围**: universal
 **行业标准**: Google SRE, Etsy Debriefing, CMMI Level 3

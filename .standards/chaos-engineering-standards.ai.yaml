@@ -4,7 +4,7 @@
 id: chaos-engineering-standards
 meta:
   version: "1.0.0"
-  updated: "2026-03-31"
+  updated: "2026-12-08"
   source: core/chaos-engineering-standards.md
   description: Chaos experiment design, fault injection, safety guardrails, and SLO integration
 

@@ -3,7 +3,7 @@ source: ../../../core/container-security.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-06-10
-source_hash: a1badc590927
+source_hash: c3a05c4c9e60
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **语言**：[English](../../../core/container-security.md) | [繁體中文](../../zh-TW/core/container-security.md) | 简体中文
 
-> **版本**：v1.0.0 | **更新日期**：2026-05-04 | **分类**：security
+> **版本**：v1.0.0 | **分类**：security
 >
 > AI 最优化格式：`ai/standards/container-security.ai.yaml`
 

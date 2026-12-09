@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/frontend-design-standards.md)
 
 **Version**: 1.1.0
-**Last Updated**: 2026-07-10
 **Applicability**: All projects with frontend user interfaces
 **Scope**: universal
 **References**: [DEC-029](https://github.com/VoltAgent/awesome-design-md) (awesome-design-md, MIT), DEC-030 (OpenAI Frontend Guide)

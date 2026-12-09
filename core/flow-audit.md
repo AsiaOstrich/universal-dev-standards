@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/flow-audit.md) | [简体中文](../locales/zh-CN/core/flow-audit.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-12-04
 **Applicability**: Any process in which work items pass through more than one step and can wait between steps: an intake funnel, a review queue, a board, a decision log, a release checklist
 **Scope**: universal
 **Industry Standards**: none claimed as a whole. Six of the seven questions borrow from outside sources (workflow-net soundness, BPMN 2.0.2 boundary events, Little's Law, the Kanban Guide). The seven-question set and question 4 are this standard's own. See [Sources](#sources)

@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/tech-debt-standards.md)
 
 **Version**: 1.1.0
-**Last Updated**: 2026-08-20
 **Applicability**: All software projects
 **Scope**: universal
 **Industry Standards**: Martin Fowler's Technical Debt Quadrant, Ward Cunningham's Debt Metaphor

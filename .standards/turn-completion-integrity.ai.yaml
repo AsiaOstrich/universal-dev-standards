@@ -4,7 +4,7 @@
 id: turn-completion-integrity
 meta:
   version: "1.5.1"
-  updated: "2026-10-28"
+  updated: "2026-12-08"
   source: core/turn-completion-integrity.md
   description: An agent must not end a turn having stated a next action it did not take; enforced at turn end, not by instruction
   related:

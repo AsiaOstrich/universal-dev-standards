@@ -1,7 +1,6 @@
 # Pipeline Security Gates（CI Pipeline 安全檢查點）
 
 **Version**: 1.1.0
-**Last Updated**: 2026-10-07
 
 ## 概述
 

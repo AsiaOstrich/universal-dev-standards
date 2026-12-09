@@ -3,14 +3,13 @@ source: ../../../core/forward-derivation-standards.md
 source_version: 1.3.0
 translation_version: 1.3.0
 last_synced: 2026-10-16
-source_hash: aaa890a7c159
+source_hash: 4b5702176421
 status: current
 ---
 
 # 正向推演標準 | Forward Derivation Standards
 
 **版本**: 1.3.0
-**最後更新**: 2026-03-18
 **適用範圍**: 所有使用規格驅動開發的專案
 **範疇**: uds-specific
 **業界標準**: JSON Schema 2020-12

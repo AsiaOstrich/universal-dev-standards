@@ -4,7 +4,7 @@
 id: browser-compatibility-standards
 meta:
   version: "1.0.2"
-  updated: "2026-06-18"
+  updated: "2026-12-08"
   source: core/browser-compatibility-standards.md
   owning_spec: "XSPEC-293 (orthogonal to XSPEC-209 route coverage)"
   description: Browser/device support matrix, Playwright automation, and release gate for frontend projects; N/A for CLI/backend

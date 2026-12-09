@@ -1,7 +1,6 @@
 # Test-Driven Development (TDD) Standards
 
 **Version**: 1.2.0
-**Last Updated**: 2026-01-25
 **Applicability**: All projects adopting Test-Driven Development
 **Scope**: universal
 **Industry Standards**: None (Kent Beck practice, 1999)

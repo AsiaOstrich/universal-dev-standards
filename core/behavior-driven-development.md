@@ -1,7 +1,6 @@
 # Behavior-Driven Development (BDD) Standards
 
 **Version**: 1.1.0
-**Last Updated**: 2026-01-25
 **Applicability**: All projects adopting Behavior-Driven Development
 **Scope**: universal
 **Industry Standards**: None (Dan North practice, 2006)

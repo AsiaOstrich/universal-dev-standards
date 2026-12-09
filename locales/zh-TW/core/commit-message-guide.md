@@ -3,7 +3,7 @@ source: ../../../core/commit-message-guide.md
 source_version: 1.4.0
 translation_version: 1.4.0
 last_synced: 2026-10-12
-source_hash: 8bf9a79dc6d1
+source_hash: 8fca55354603
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/commit-message-guide.md) | 繁體中文
 
 **版本**: 1.4.0
-**最後更新**: 2026-10-12
 **適用範圍**: 所有使用 Git 版本控制的專案
 **範圍**: universal
 **業界標準**: Conventional Commits 1.0.0

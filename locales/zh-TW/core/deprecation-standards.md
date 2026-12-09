@@ -3,7 +3,7 @@ source: ../../../core/deprecation-standards.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-16
-source_hash: 23dbc234e1e4
+source_hash: c5013437a1d6
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/deprecation-standards.md) | 繁體中文
 
 **版本**: 1.1.0
-**最後更新**: 2026-06-24
 **適用性**: 所有軟體專案
 **範圍**: 通用
 **產業標準**: RFC 8594 (Sunset Header), RFC 8288 (Web Linking)

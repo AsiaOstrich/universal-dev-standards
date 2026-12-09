@@ -4,7 +4,7 @@
 id: reverse-engineering
 meta:
   version: "1.3.0"
-  updated: "2026-08-20"
+  updated: "2026-12-08"
   source: core/reverse-engineering-standards.md
   description: Standards for reverse engineering code into structured specifications
 

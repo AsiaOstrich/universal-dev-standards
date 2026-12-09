@@ -4,7 +4,7 @@
 id: mock-boundary
 meta:
   version: "1.3.0"
-  updated: "2026-10-28"
+  updated: "2026-12-08"
   source: core/mock-boundary.md
   description: >
     Rules defining what can and cannot be mocked to prevent hollow tests —

@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/documentation-structure.md)
 
 **Version**: 1.5.0
-**Last Updated**: 2026-03-17
 **Applicability**: All software projects requiring documentation
 **Scope**: partial
 **Industry Standards**: Diátaxis Framework (diataxis.fr)

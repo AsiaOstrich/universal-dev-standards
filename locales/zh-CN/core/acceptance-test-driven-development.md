@@ -3,7 +3,7 @@ source: ../../../core/acceptance-test-driven-development.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: c3209a2e8e02
+source_hash: 4ef1c9782a53
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # 验收测试驱动开发（ATDD）标准
 
 **版本**: 1.1.0
-**最后更新**: 2026-01-25
 **适用范围**: 所有采用验收测试驱动开发的项目
 **范围**: universal
 **行业标准**: 无（2003-2006 实践）

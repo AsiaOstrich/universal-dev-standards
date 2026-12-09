@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/retrospective-standards.md)
 
 **Version**: 1.1.0
-**Last Updated**: 2026-08-24
 **Applicability**: All software teams practicing iterative development
 **Scope**: universal
 **Industry Standards**: Scrum Guide (Sprint Retrospective), CMMI Level 3, ISO/IEC 12207 §6.3.6

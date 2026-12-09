@@ -4,7 +4,7 @@
 id: observability-standards
 meta:
   version: "1.0.0"
-  updated: "2026-03-31"
+  updated: "2026-12-08"
   source: core/observability-standards.md
   description: Three pillars observability framework (Logs, Metrics, Traces) with Golden Signals and maturity model
 

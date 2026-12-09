@@ -3,7 +3,7 @@ source: ../../../core/flow-audit.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-12-04
-source_hash: c1ef799b22ac
+source_hash: 86176f8a88f4
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **Language**: [English](../../../core/flow-audit.md) | 繁體中文 | [简体中文](../../zh-CN/core/flow-audit.md)
 
 **版本**: 1.0.0
-**最後更新**: 2026-12-04
 **適用範圍**: 任何工作項目要經過一個以上步驟、且可能在步驟之間等待的流程：收件漏斗、審查佇列、看板、決策紀錄、發版清單
 **Scope**: universal
 **產業標準**: 整體不宣稱任何來源。七問中有六問借自外部來源（工作流網健全性、BPMN 2.0.2 邊界事件、Little 定律、Kanban Guide）。七問這個組合與第 4 問是本標準自己的。見〈[出處](#出處)〉

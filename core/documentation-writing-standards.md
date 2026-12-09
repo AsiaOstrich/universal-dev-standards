@@ -3,7 +3,6 @@
 > **English** | [繁體中文](../locales/zh-TW/core/documentation-writing-standards.md)
 
 **Version**: 1.2.0
-**Last Updated**: 2026-03-17
 **Applicability**: All software projects (new, refactoring, migration, maintenance)
 **Scope**: partial
 **Industry Standards**: OpenAPI 3.1, AsyncAPI 2.6, JSON Schema 2020-12, WCAG 2.1 (Documentation accessibility)

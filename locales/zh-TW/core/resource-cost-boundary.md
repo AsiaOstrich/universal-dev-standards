@@ -11,7 +11,7 @@ status: current
 
 > **Language**: [English](../../../core/resource-cost-boundary.md) | 繁體中文
 
-> **版本**: 1.0.0 | **狀態**: Active | **更新日期**: 2026-06-17
+> **版本**: 1.0.0 | **狀態**: Active
 > **AI 最佳化版本**: `ai/standards/resource-cost-boundary.ai.yaml`
 > **規格**: XSPEC-277 (cross-project/specs/XSPEC-277-resource-cost-boundary-standard.md)
 

@@ -9,7 +9,6 @@
 > the migration record is [`docs/MIGRATION-v6.md`](../docs/MIGRATION-v6.md) §2.
 
 **Version**: 1.0.0
-**Last Updated**: 2026-03-17
 **Applicability**: All projects using multi-phase AI workflows
 **Scope**: universal
 **Industry Standards**: Inspired by LangGraph checkpointing, OpenHands event sourcing, GSD state frontmatter

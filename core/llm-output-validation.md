@@ -2,7 +2,6 @@
 
 > 標準 ID：`llm-output-validation`
 > 版本：v1.0.0
-> 最後更新：2026-05-05
 
 ---
 

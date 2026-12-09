@@ -3,7 +3,7 @@ source: ../../../core/agent-communication-protocol.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: fa627ef7668a
+source_hash: 72f0f9d825b2
 status: current
 ---
 
@@ -19,7 +19,6 @@ status: current
 > **语言**: [English](../../../core/agent-communication-protocol.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-30
 **适用性**: 跨采用层 AI Agent 编排（任意 Adapter / Pipeline / Agent runtime 消费 UDS 标准）
 **范围**: 通用 (Universal)
 **相关标准**: [代理派遣](./agent-dispatch.md)、[AI 模型选择策略](./model-selection.md)

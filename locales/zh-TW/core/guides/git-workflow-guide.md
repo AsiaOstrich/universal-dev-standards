@@ -3,7 +3,7 @@ source: ../../../../core/guides/git-workflow-guide.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: f27182c48509
+source_hash: 965a7828fe1f
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../../core/guides/git-workflow-guide.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-01-29
 **相關標準**: [Git 工作流程標準](../git-workflow.md)
 
 ---

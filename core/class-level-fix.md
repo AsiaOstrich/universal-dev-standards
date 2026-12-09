@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/class-level-fix.md)
 
 **Version**: 1.1.0
-**Last Updated**: 2026-08-14
 **Applicability**: Any defect fix, in code or in configuration
 **Scope**: universal
 

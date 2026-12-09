@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/acceptance-criteria-traceability.md)
 
 **Version**: 1.2.0
-**Last Updated**: 2026-08-24
 **Applicability**: All software projects using specification-driven or test-driven workflows
 **Scope**: universal
 

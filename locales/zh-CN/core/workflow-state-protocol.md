@@ -3,7 +3,7 @@ source: ../../../core/workflow-state-protocol.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 3df217d7c9e2
+source_hash: 9e627409493b
 status: current
 ---
 
@@ -19,7 +19,6 @@ status: current
 > **语言**: [English](../../../core/workflow-state-protocol.md) | [繁體中文](../../zh-TW/core/workflow-state-protocol.md)
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-17
 **适用范围**: 所有使用多阶段 AI 工作流程的项目
 **范围**: universal
 **行业标准**: 灵感来自 LangGraph 检查点、OpenHands 事件溯源、GSD 状态前言

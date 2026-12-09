@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/deployment-standards.md)
 
 **Version**: 1.1.0
-**Last Updated**: 2026-05-26
 **Applicability**: All software projects with deployment pipelines
 **Scope**: universal
 **Industry Standards**: Twelve-Factor App, Google SRE — Release Engineering, DORA State of DevOps

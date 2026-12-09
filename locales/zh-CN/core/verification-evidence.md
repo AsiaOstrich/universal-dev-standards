@@ -3,7 +3,7 @@ source: ../../../core/verification-evidence.md
 source_version: 1.4.0
 translation_version: 1.4.0
 last_synced: 2026-11-28
-source_hash: d13fbd4ae23e
+source_hash: 4fe3c71c93c9
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # 验证证据标准
 
 **版本**: 1.4.0
-**最后更新**: 2026-11-28
 **适用范围**: 所有 AI 辅助开发工作流
 **范围**: universal
 **灵感来源**: [Superpowers](https://github.com/obra/superpowers) — verification-before-completion (MIT)

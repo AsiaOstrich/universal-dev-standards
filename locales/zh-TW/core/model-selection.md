@@ -3,7 +3,7 @@ source: ../../../core/model-selection.md
 source_version: 2.1.0
 translation_version: 2.1.0
 last_synced: 2026-08-11
-source_hash: a843a9052a2d
+source_hash: d6ac391510b6
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/model-selection.md) | 繁體中文
 
 **版本**: 2.1.0
-**最後更新**: 2026-08-11
 **適用性**: 使用多模型分級的 AI 輔助開發
 **範圍**: 通用 (Universal)
 **靈感來源**: [Superpowers](https://github.com/obra/superpowers) — subagent-driven-development (MIT)

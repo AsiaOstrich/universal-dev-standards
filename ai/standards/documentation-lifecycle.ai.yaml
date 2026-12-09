@@ -4,7 +4,7 @@
 id: documentation-lifecycle
 meta:
   version: "1.0.0"
-  updated: "2026-03-27"
+  updated: "2026-12-08"
   source: core/documentation-lifecycle.md
   description: Defines when to update docs, when to check them, and who is responsible (co-update principle, shift-left, trigger matrix, check pyramid)
 

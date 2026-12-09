@@ -3,7 +3,7 @@ source: ../../../core/class-level-fix.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-08-14
-source_hash: cd211634145c
+source_hash: 1c4c4b8066a7
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **Language**: [English](../../../core/class-level-fix.md) | 繁體中文
 
 **版本**: 1.1.0
-**最後更新**: 2026-08-14
 **適用**: 任何缺陷修正（程式碼或設定）
 **範圍**: universal
 

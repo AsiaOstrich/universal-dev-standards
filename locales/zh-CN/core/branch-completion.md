@@ -3,7 +3,7 @@ source: ../../../core/branch-completion.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 630cbaa0dc61
+source_hash: 1aacfddc08f9
 status: current
 ---
 
@@ -19,7 +19,6 @@ status: current
 > 迁移记录见 [`docs/MIGRATION-v6.md`](../../../docs/MIGRATION-v6.md) §2。
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-20
 **适用范围**: 所有使用 Git 分支工作流的项目
 **范围**: universal
 **灵感来源**: [Superpowers](https://github.com/obra/superpowers) — finishing-a-development-branch (MIT)

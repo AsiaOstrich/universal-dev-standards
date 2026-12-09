@@ -3,7 +3,7 @@ source: ../../../docs/STANDARDS-REFERENCE.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 04e59b1acabe
+source_hash: 4256ffda8e63
 status: current
 ---
 
@@ -13,6 +13,10 @@ status: current
 > **用途**：本文件對照 UDS 核心規範與業界標準、通用做法及權威參考文獻。
 >
 > **Purpose**: This document maps UDS core standards to industry standards, common practices, and authoritative references.
+>
+> **更新日期**：標準檔案不再手寫「最後更新」。每份標準的更新日期以 git 紀錄為準：`git log -1 -- <檔案>`。
+>
+> **Update dates**: A standard file no longer carries a hand-typed "last updated" line. The date a standard last changed is whatever git says: `git log -1 -- <file>`.
 
 ---
 

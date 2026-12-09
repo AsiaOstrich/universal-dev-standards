@@ -3,7 +3,7 @@ source: ../../../core/ai-agreement-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 9238a5b53f4e
+source_hash: 4197b3f8b030
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # AI 协议标准
 
 **版本**: 1.0.0
-**最后更新**: 2026-01-29
 **适用范围**: 所有 AI 辅助开发会话
 **范围**: universal
 **行业标准**: ISO 12207 §6.1

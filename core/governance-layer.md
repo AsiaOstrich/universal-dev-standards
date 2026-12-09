@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/governance-layer.md)
 
 **Version**: 1.1.0
-**Last Updated**: 2026-08-20
 **Applicability**: All software projects with multi-agent or multi-role AI workflows
 **Scope**: universal
 **Industry Standards**: None (UDS original)

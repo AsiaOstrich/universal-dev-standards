@@ -3,14 +3,13 @@ source: ../../../core/reverse-engineering-standards.md
 source_version: 1.3.0
 translation_version: 1.3.0
 last_synced: 2026-10-11
-source_hash: 5d4bb821ae35
+source_hash: 5c70952c6f47
 status: current
 ---
 
 # 反向工程標準
 
 **版本**: 1.3.0
-**最後更新**: 2026-08-20
 **適用範圍**: 所有需要將程式碼轉換為規格文件的專案
 **範疇**: uds-specific
 **產業標準**: IEEE 830-1998、SWEBOK v4.0 第 9 章

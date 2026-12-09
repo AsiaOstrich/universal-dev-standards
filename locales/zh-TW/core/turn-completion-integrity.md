@@ -3,7 +3,7 @@ source: ../../../core/turn-completion-integrity.md
 source_version: 1.5.1
 translation_version: 1.5.1
 last_synced: 2026-10-28
-source_hash: 46c790f970d3
+source_hash: 73edeae0fe2b
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **Language**: [English](../../../core/turn-completion-integrity.md) | 繁體中文
 
 **版本**: 1.5.1
-**最後更新**: 2026-10-28
 **適用範圍**: 任何由 agent 結束回合、把控制權交還給人的執行環境
 **Scope**: universal
 **產業標準**: 不宣稱任何來源——由實際觀察到的失敗歸納，見「證據」

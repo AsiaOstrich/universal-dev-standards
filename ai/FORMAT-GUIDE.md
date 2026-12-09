@@ -50,7 +50,7 @@ locales/
 id: <standard-id>
 meta:
   version: "X.Y.Z"
-  updated: "YYYY-MM-DD"
+  updated: "YYYY-MM-DD"   # git date of the source file (git log -1 -- <file>); the source .md carries no date line
   source: core/<standard>.md
   description: <brief description>
 

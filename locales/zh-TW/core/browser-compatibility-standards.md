@@ -3,7 +3,7 @@ source: ../../../core/browser-compatibility-standards.md
 source_version: 1.0.2
 translation_version: 1.0.2
 last_synced: 2026-07-16
-source_hash: d4a9c4e89256
+source_hash: a0c76f3a59a0
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**：[English](../../../core/browser-compatibility-standards.md) | 繁體中文
 
 **版本**：1.0.2
-**最後更新**：2026-06-18
 **適用範圍**：前端專案（網頁應用程式、漸進式網頁應用程式 PWA、Web Components）
 **範疇**：universal
 **Owning Spec**：XSPEC-293（與 XSPEC-209 路由覆蓋率為正交關係）

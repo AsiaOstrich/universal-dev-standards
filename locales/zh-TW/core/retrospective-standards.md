@@ -3,7 +3,7 @@ source: ../../../core/retrospective-standards.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: c2c2bb863693
+source_hash: b02c2fd21343
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/retrospective-standards.md) | 繁體中文
 
 **版本**: 1.1.0
-**最後更新**: 2026-08-24
 **適用範圍**: 所有實踐迭代開發的軟體團隊
 **範疇**: universal
 **產業標準**: Scrum Guide（Sprint 回顧）、CMMI Level 3、ISO/IEC 12207 §6.3.6

@@ -1,7 +1,6 @@
 # Reverse Engineering Standards | 反向工程標準
 
 **Version**: 1.3.0
-**Last Updated**: 2026-08-20
 **Applicability**: All projects requiring code-to-specification transformation
 **Scope**: uds-specific
 **Industry Standards**: IEEE 830-1998, SWEBOK v4.0 Chapter 9

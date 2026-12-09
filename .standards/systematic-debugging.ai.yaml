@@ -9,7 +9,7 @@ standard:
 
   meta:
     version: "1.0.0"
-    updated: "2026-03-20"
+    updated: "2026-12-08"
     source: core/systematic-debugging.md
     description: 系統化除錯工作流標準
     inspired_by: superpowers/systematic-debugging

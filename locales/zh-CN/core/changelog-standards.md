@@ -3,7 +3,7 @@ source: ../../../core/changelog-standards.md
 source_version: 1.0.2
 translation_version: 1.0.2
 last_synced: 2026-10-16
-source_hash: bb36e2ce7d8f
+source_hash: ca37ee0df7b1
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/changelog-standards.md) | [繁體中文](../../zh-TW/core/changelog-standards.md) | 简体中文
 
 **版本**: 1.0.2
-**最后更新**: 2025-12-24
 **适用范围**: 所有具有版本化发布周期的软件项目
 **范畴**: universal
 **行业标准**: Keep a Changelog 1.1.0

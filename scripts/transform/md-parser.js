@@ -2,7 +2,7 @@
  * Markdown Parser for Universal Dev Standards
  *
  * Parses Markdown files and extracts structured data including:
- * - Metadata (version, updated, description)
+ * - Metadata (version, description)
  * - Sections and subsections
  * - Rules (MUST, SHOULD, MAY patterns)
  * - Examples (good/bad code blocks)
@@ -149,7 +149,6 @@ function extractMetadata(lines, filename) {
       .replace(/-guide$/, '')
       .replace(/-standards$/, ''),
     version: '1.0.0',
-    updated: new Date().toISOString().split('T')[0],
     source: filename,
     description: ''
   };
@@ -159,12 +158,6 @@ function extractMetadata(lines, filename) {
     const versionMatch = line.match(/\*\*Version\*\*:\s*(.+)/);
     if (versionMatch) {
       meta.version = versionMatch[1].trim();
-    }
-
-    // Look for date
-    const dateMatch = line.match(/\*\*Last Updated\*\*:\s*(.+)/);
-    if (dateMatch) {
-      meta.updated = dateMatch[1].trim();
     }
 
     // Look for purpose/description section

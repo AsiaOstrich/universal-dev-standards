@@ -13,7 +13,7 @@ standard:
 
   meta:
     version: "1.0.0"
-    updated: "2026-03-18"
+    updated: "2026-12-08"
     source: core/database-standards.md
     description: Schema design, indexing, migrations, query optimization, transactions, and data integrity
 

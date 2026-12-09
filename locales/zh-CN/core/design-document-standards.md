@@ -3,7 +3,7 @@ source: ../../../core/design-document-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: 984cb17b9a3f
+source_hash: 8b213e449f65
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/design-document-standards.md) | [繁體中文](../../zh-TW/core/design-document-standards.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-04-01
 **适用性**: 所有软件项目
 **范围**: 通用
 **行业标准**: C4 Model, ADR (Architecture Decision Records), IEEE 1016

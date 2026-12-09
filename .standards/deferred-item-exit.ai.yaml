@@ -8,7 +8,7 @@ standard:
 
   meta:
     version: "1.0.0"
-    updated: "2026-08-24"
+    updated: "2026-12-08"
     source: core/deferred-item-exit.md
     description: >
       有一批標準會產出延後項目（ADR 的既受風險、規格的未納入清單、retrospective 的

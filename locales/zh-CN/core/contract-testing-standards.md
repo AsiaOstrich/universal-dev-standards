@@ -3,7 +3,7 @@ source: ../../../core/contract-testing-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-06-10
-source_hash: b2b6acbac739
+source_hash: 8dcfd9425604
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/contract-testing-standards.md) | [繁體中文](../../zh-TW/core/contract-testing-standards.md) | 简体中文
 
 **版本**：1.0.0
-**最后更新**：2026-05-05
 **适用范围**：具有 API 消费者（服务对服务、前端对后端、公开 API）的项目
 **范围**：universal
 **行业标准**：消费者驱动契约测试（Consumer-Driven Contract Testing, CDCT）、Pact Specification v3

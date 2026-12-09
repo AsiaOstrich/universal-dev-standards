@@ -4,7 +4,7 @@
 id: tech-debt-standards
 meta:
   version: "1.1.0"
-  updated: "2026-08-20"
+  updated: "2026-12-08"
   source: core/tech-debt-standards.md
   description: Tech debt taxonomy, registry, budget, impact matrix, metrics, and overdue handling
 

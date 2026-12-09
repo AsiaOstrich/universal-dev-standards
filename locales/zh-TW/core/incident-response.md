@@ -11,7 +11,7 @@ status: current
 
 > **Language**: [English](../../../core/incident-response.md) | 繁體中文
 
-> **版本**: 1.0.0 | **狀態**: Active | **更新日期**: 2026-06-17
+> **版本**: 1.0.0 | **狀態**: Active
 > **AI 最佳化版本**: `ai/standards/incident-response.ai.yaml`
 > **規格**: XSPEC-063（cross-project/specs/XSPEC-063-uds-sre-standards-pack.md）
 

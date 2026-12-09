@@ -3,7 +3,7 @@ source: ../../../core/behavior-driven-development.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: d6b5a50a5e9b
+source_hash: 6c9b43a76c15
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # 行为驱动开发（BDD）标准
 
 **版本**: 1.1.0
-**最后更新**: 2026-01-25
 **适用范围**: 所有采用行为驱动开发的项目
 **范围**: universal
 **行业标准**: 无（Dan North 实践，2006）

@@ -3,7 +3,7 @@ source: ../../../core/containerization-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: 44899315e9d1
+source_hash: 1b66e860b7af
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/containerization-standards.md) | 繁體中文
 
 **版本**：1.0.0
-**最後更新**：2026-03-31
 **適用範圍**：所有使用容器的軟體專案
 **範疇**：通用
 **業界標準**：OCI Image Spec、Docker Best Practices、CIS Docker Benchmark

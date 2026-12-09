@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/packaging-standards.md)
 
 **Version**: 1.1.0
-**Last Updated**: 2026-05-26
 **Applicability**: Projects using a UDS-aware toolchain
 **Scope**: universal
 

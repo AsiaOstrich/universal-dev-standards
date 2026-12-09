@@ -3,7 +3,7 @@ source: core/guides/performance-guide.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 22e50e7f3f83
+source_hash: 44db99ac6796
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../../core/guides/performance-guide.md) | [繁體中文](../../../zh-TW/core/guides/performance-guide.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-01-29
 **相关标准**: [性能标准](../performance-standards.md)
 
 ---

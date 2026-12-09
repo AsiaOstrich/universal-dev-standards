@@ -4,7 +4,7 @@
 id: postmortem-standards
 meta:
   version: "1.0.0"
-  updated: "2026-06-19"
+  updated: "2026-12-08"
   source: core/postmortem-standards.md
   description: Blameless postmortem process, root cause analysis, action items tracking, and organizational learning
 

@@ -3,7 +3,7 @@ source: ../../../core/documentation-lifecycle.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 3b074ed1b0bb
+source_hash: b73561290837
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # 文档生命周期标准
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-27
 **适用范围**: 所有具有文档的软件项目
 **范围**: universal
 **行业标准**: ISO/IEC 26514（系统与软件工程 — 用户信息的设计与开发）、ISO/IEC 26515（敏捷文档）、Docs as Code

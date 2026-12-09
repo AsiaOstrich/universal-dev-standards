@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/ai-agreement-standards.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-01-29
 **Applicability**: All AI-assisted development sessions
 **Scope**: universal
 **Industry Standards**: ISO 12207 §6.1

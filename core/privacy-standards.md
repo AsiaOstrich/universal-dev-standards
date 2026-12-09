@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/privacy-standards.md)
 
 **Version**: 1.1.0
-**Last Updated**: 2026-06-18
 **Applicability**: All software projects handling personal data
 **Scope**: universal
 **Industry Standards**: GDPR, CCPA, Privacy by Design (Ann Cavoukian)

@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.0.0
 translation_version: 7.0.0
 last_synced: 2026-12-08
-source_hash: 4731c659ce03
+source_hash: fad347c40a36
 status: current
 ---
 
@@ -28,6 +28,7 @@ status: current
 
 ### 变更
 
+- **标准不再带手写的“最后更新”行（dev-platform 决策 972，XSPEC-392 R2 第 3 点与 R4）。** 每份 `core/*.md` 标准及其 zh-TW、zh-CN 翻译，原本开头都有 `**Last Updated**:`、`**最後更新**:`、`**最后更新**:` 或 `**更新日期**:`，后面接一个人手打的日期。`core/` 有 98 份用英文 `**Last Updated**:` 写法，其中 26 份比文件最后一次内容变更还旧，最多相差 149 天，读者会以为标准比实际更旧。这一行已从 320 个文件移除（`版本 | 状态 | 更新日期` 的标头保留版本与状态）。标准的更新日期以 git 为准：`git log -1 -- <文件>`。以 `--format human` 或 `--format both` 设置的项目，在 `uds update` 后拿到的 `.md` 副本不再有这一行；`.ai.yaml` 副本不受影响，因为它的 `meta.updated` 早已取自 git（XSPEC-392 R2），没有任何东西读过那行手写日期。`cli/src/utils/md-parser.js` 与 `scripts/transform/md-parser.js` 不再解析它，`scripts/check-no-handwritten-updated.mjs`（`npm run check:no-handwritten-updated`）会在 `core/`、`options/` 或其语系文件夹的任何标准再次出现这一行时失败。技能、集成、方法论与 `docs/` 仍有这一行；不在本次变更范围。
 - **行为变更：`uds update --with-hooks` 与 `uds init --with-hooks` 现在只接上“你的项目已安装的标准”的 hook（dev-platform 决策 967、看板 #545）。** 以前两者都会遍历 UDS 出货的每个标准、接上每个 `enforcement:` hook，所以从没安装 `turn-completion-integrity` 的项目，仍会在 `.claude/settings.json` 得到它的 `Stop` hook，Codex、Gemini CLI 与 Antigravity 也会得到这个标准的转接。现在标准只有在项目的 `.standards/manifest.json` `standards` 列表里才贡献 hook（`uds init` 则是 `init` 刚安装的标准）。hook 属于项目没装的标准的工具，会报告 `not wired`、什么都不写（退出码 0，不算失败）；列表底下有一行点名被略过的标准。**已经接上的 hook 一律不移除**，不管它的标准有没有装：这个变更只是不再新增。**谁会感受到差异：**在旧版跑过 `uds update --with-hooks` 或 `uds init --with-hooks`、又想要一个自己没安装的标准的 hook 的项目，这一版的 `--with-hooks` 不会再给它；跑 `uds update --with-hooks` 并预期事后四个 hook（commit-message、security-standards、logging、turn-completion-integrity）都在的脚本，必须先安装缺少的标准。`scripts/hooks/` 里的 hook 脚本仍然整批复制（没有配置项的脚本不会执行），而 `uds check` 本来就只看已安装的标准，所以它的输出不变。**要做什么：**要得到你没装的标准的 hook，先跑 `uds update --add-standard <id>`，再跑 `uds update --with-hooks`；`uds update --plan --with-hooks` 会显示哪些 hook 会被接上、哪些标准被略过。**如何检查：**在没有 `turn-completion-integrity` 的项目跑 `uds update --with-hooks --ai-tool claude-code`：`.claude/settings.json` 有三个 hook 命令、没有 `Stop` 项，输出最后有一行 `Not wired: 1 standard(s)`。
 
 ## [7.0.0] - 2026-12-08

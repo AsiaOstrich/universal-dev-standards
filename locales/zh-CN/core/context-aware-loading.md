@@ -3,7 +3,7 @@ source: ../../../core/context-aware-loading.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 20a78d490360
+source_hash: 04a5a81536a1
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # 情境感知标准加载
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-16
 **适用范围**: 所有使用 AI 优化标准（.ai.yaml）的项目
 **范围**: universal
 

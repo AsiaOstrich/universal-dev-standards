@@ -4,7 +4,7 @@
 id: ai-response-navigation
 meta:
   version: "1.4.0"
-  updated: "2026-10-05"
+  updated: "2026-12-08"
   source: core/ai-response-navigation.md
   description: >
     Every substantive AI response must include contextual next-step suggestions with recommended

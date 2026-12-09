@@ -3,7 +3,7 @@ source: ../../../core/policy-as-code-testing.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-06-10
-source_hash: 80f3b5726ad3
+source_hash: 929c45b5c1e4
 status: current
 ---
 
@@ -13,7 +13,6 @@ status: current
 
 > 标准 ID：`policy-as-code-testing`
 > 版本：v1.0.0
-> 最后更新：2026-05-05
 
 ---
 

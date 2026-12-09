@@ -3,7 +3,7 @@ source: ../../../core/git-worktree.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 12acb15a4884
+source_hash: c6f9b78993f3
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # Git Worktree 隔离
 
 **版本**: 1.1.0
-**最后更新**: 2026-06-18
 **适用范围**: 所有使用 Git 进行版本控制的项目
 **范围**: universal
 **灵感来源**: [Superpowers](https://github.com/obra/superpowers) — using-git-worktrees (MIT)

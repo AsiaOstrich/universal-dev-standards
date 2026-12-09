@@ -1,7 +1,6 @@
 # Project Structure Standard
 
 **Version**: 1.2.0
-**Last Updated**: 2026-03-04
 **Applicability**: All software projects
 **Scope**: partial
 **Industry Standards**: Maven Standard Directory Layout

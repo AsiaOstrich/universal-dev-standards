@@ -3,7 +3,7 @@ source: ../../../core/observability-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: d6bf74a0b5be
+source_hash: e9c4e6173fef
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/observability-standards.md) | 繁體中文
 
 **版本**：1.0.0
-**最後更新**：2026-03-31
 **適用範圍**：所有軟體專案
 **範疇**：通用
 **業界標準**：OpenTelemetry、W3C Trace Context、Google SRE（黃金信號）

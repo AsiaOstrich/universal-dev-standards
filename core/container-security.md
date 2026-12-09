@@ -1,6 +1,6 @@
 # 容器安全標準
 
-> **版本**：v1.0.0 | **更新日期**：2026-05-04 | **分類**：security
+> **版本**：v1.0.0 | **分類**：security
 >
 > AI 最佳化格式：`ai/standards/container-security.ai.yaml`
 

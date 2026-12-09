@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/accessibility-standards.md)
 
 **Version**: 1.1.0
-**Last Updated**: 2026-06-18
 **Applicability**: All software projects with user interfaces
 **Scope**: universal
 **Industry Standards**: WCAG 2.1/2.2, WAI-ARIA 1.2, Section 508

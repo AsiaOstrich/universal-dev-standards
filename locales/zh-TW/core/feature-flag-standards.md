@@ -3,7 +3,7 @@ source: ../../../core/feature-flag-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: 98660be33d76
+source_hash: d1a9852d6a54
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/feature-flag-standards.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-03-31
 **適用範圍**: 所有軟體專案
 **範疇**: universal
 **業界標準**: Martin Fowler Feature Toggles, LaunchDarkly Best Practices

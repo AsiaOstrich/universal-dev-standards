@@ -16,7 +16,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/open-work-tracking.md)
 
 **Version**: 1.4.0
-**Last Updated**: 2026-10-07
 **Applicability**: Any project that carries work across more than one working session and risks losing an item between them
 **Scope**: universal
 

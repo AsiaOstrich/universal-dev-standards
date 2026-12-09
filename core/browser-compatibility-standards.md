@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/browser-compatibility-standards.md)
 
 **Version**: 1.0.2
-**Last Updated**: 2026-06-18
 **Applicability**: Frontend projects (web apps, progressive web apps, web components)
 **Scope**: universal
 **Owning Spec**: XSPEC-293 (orthogonal to XSPEC-209 route coverage)

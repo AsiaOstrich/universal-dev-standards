@@ -11,7 +11,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/branch-completion.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-03-20
 **Applicability**: All projects using Git branching workflows
 **Scope**: universal
 **Inspired by**: [Superpowers](https://github.com/obra/superpowers) — finishing-a-development-branch (MIT)

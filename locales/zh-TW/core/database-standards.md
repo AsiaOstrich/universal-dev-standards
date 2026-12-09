@@ -3,7 +3,7 @@ source: ../../../core/database-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: b21566b7d853
+source_hash: ae2269563d67
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/database-standards.md) | 繁體中文
 
-> 版本: 1.0.0 | 最後更新: 2026-03-18
+> 版本: 1.0.0
 
 **適用性**: 所有軟體專案
 **範圍**: universal

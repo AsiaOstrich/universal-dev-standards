@@ -3,7 +3,7 @@ source: ../../../core/pipeline-security-gates.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-07
-source_hash: a1e0a4792a90
+source_hash: e6a6419a7b47
 status: current
 ---
 

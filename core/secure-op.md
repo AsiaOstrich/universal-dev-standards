@@ -1,7 +1,6 @@
 # Secure-Op：AI Agent 安全操作標準
 
 **版本**：1.0.0
-**最後更新**：2026-05-04
 **適用範圍**：所有部署 AI Agent 的系統
 **範疇**：AI Agent 安全操作
 **產業標準**：ISO/IEC 27001:2022、NIST SP 800-207、OWASP LLM Top 10 2025

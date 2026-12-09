@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/knowledge-transfer-standards.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-03-31
 **Applicability**: All software projects
 **Scope**: universal
 **References**: [Atlassian Knowledge Transfer](https://www.atlassian.com/work-management/knowledge-sharing), [Google re:Work](https://rework.withgoogle.com/)

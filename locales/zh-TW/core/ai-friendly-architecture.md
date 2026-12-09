@@ -3,7 +3,7 @@ source: ../../../core/ai-friendly-architecture.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: 7381f66445c3
+source_hash: 9cb8dc72cf1f
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/ai-friendly-architecture.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-01-21
 **適用範圍**: 所有與 AI 助手協作的軟體專案
 **範疇**: 通用
 **業界標準**: 無（新興 AI 協作實踐）

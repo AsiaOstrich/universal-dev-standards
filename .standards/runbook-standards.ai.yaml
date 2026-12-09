@@ -4,7 +4,7 @@
 id: runbook-standards
 meta:
   version: "1.0.0"
-  updated: "2026-03-31"
+  updated: "2026-12-08"
   source: core/runbook-standards.md
   description: Runbook writing, maintenance, drills, and alert integration
 

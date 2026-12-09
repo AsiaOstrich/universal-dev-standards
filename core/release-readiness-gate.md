@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/release-readiness-gate.md)
 
 **Version**: 1.1.0
-**Last Updated**: 2026-12-06
 **Applicability**: All software projects preparing a production release
 **Scope**: universal
 **Industry Standards**: ISO/IEC 25010 (Product Quality), ISTQB Advanced Test Manager

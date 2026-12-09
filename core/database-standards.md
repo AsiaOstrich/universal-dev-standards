@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/database-standards.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-03-18
 **Applicability**: All software projects
 **Scope**: universal
 **Industry Standards**: ISO/IEC 9075 (SQL), ACID Properties, BASE Theorem

@@ -4,7 +4,7 @@
 id: knowledge-transfer-standards
 meta:
   version: "1.0.0"
-  updated: "2026-03-31"
+  updated: "2026-12-08"
   source: core/knowledge-transfer-standards.md
   description: Onboarding, handoff, bus factor assessment, and code tour
 

@@ -3,7 +3,7 @@ source: ../../../core/documentation-writing-standards.md
 source_version: 1.2.0
 translation_version: 1.2.0
 last_synced: 2026-10-16
-source_hash: 9d2d83e23aef
+source_hash: d8439b306ce0
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **English** | [繁体中文](../../zh-TW/core/documentation-writing-standards.md)
 
 **版本**: 1.2.0
-**最后更新**: 2026-03-17
 **适用范围**: 所有软件项目（新建、重构、迁移、维护）
 **范围**: partial
 **行业标准**: OpenAPI 3.1, AsyncAPI 2.6, JSON Schema 2020-12, WCAG 2.1 (文档可及性)

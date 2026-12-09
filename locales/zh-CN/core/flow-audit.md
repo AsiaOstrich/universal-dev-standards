@@ -3,7 +3,7 @@ source: ../../../core/flow-audit.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-12-04
-source_hash: c1ef799b22ac
+source_hash: 86176f8a88f4
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/flow-audit.md) | [繁體中文](../../zh-TW/core/flow-audit.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-12-04
 **适用范围**: 任何工作项目要经过一个以上步骤、且可能在步骤之间等待的流程：收件漏斗、审查队列、看板、决策记录、发版清单
 **Scope**: universal
 **行业标准**: 整体不宣称任何来源。七问中有六问借自外部来源（工作流网健全性、BPMN 2.0.2 边界事件、Little 定律、Kanban Guide）。七问这个组合与第 4 问是本标准自己的。见〈[出处](#出处)〉

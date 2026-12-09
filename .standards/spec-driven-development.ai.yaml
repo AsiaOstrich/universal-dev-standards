@@ -4,7 +4,7 @@
 id: spec-driven-development
 meta:
   version: "1.5.0"
-  updated: "2026-08-24"
+  updated: "2026-12-08"
   source: methodologies/guides/sdd-guide.md
   description: Spec-Driven Development workflow where documentation precedes implementation
 

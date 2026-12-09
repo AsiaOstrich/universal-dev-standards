@@ -3,7 +3,7 @@ source: ../../../core/testing-standards.md
 source_version: 3.4.0
 translation_version: 3.4.0
 last_synced: 2026-12-03
-source_hash: 2e429c7654be
+source_hash: 8e645994a20b
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/testing-standards.md) | [繁體中文](../../zh-TW/core/testing-standards.md) | 简体中文
 
 **版本**: 3.4.0
-**最后更新**: 2026-12-03
 **适用性**: 所有软件项目
 **范围**: universal
 **行业标准**: ISTQB CTFL v4.0, ISO/IEC/IEEE 29119

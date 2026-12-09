@@ -12,7 +12,6 @@ status: current
 > [English](../../../core/developer-memory.md) | **简体中文**
 
 **版本**: 1.2.1
-**最后更新**: 2026-10-07
 **适用范围**: 所有使用 AI 助手的软件项目
 **范围**: 通用 (Universal)
 **所属规格**: XSPEC-291（developer-memory 没有专属的功能 XSPEC；由 XSPEC-291 负责）

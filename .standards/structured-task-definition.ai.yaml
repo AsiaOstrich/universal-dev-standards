@@ -4,7 +4,7 @@
 id: structured-task-definition
 meta:
   version: "1.0.0"
-  updated: "2026-03-17"
+  updated: "2026-12-08"
   source: core/structured-task-definition.md
   description: Standard structure for AI task definitions with 4 required fields
 

@@ -3,14 +3,13 @@ source: ../../../core/spec-driven-development.md
 source_version: 2.5.0
 translation_version: 2.3.0
 last_synced: 2026-10-16
-source_hash: 66eefffe8309
+source_hash: 4b30c2305bc0
 status: current
 ---
 
 # 规格驱动开发 (SDD) 标准
 
 **版本**: 2.5.0
-**最后更新**: 2026-08-24
 **适用范围**: 所有采用规格驱动开发的项目
 **范围**: universal
 

@@ -11,7 +11,7 @@ status: current
 
 > **Language**: [English](../../../core/license-compliance.md) | 繁體中文
 
-> **版本**: 2.1.0 | **狀態**: Active | **更新日期**: 2026-05-16
+> **版本**: 2.1.0 | **狀態**: Active
 > **AI 最佳化版本**: `ai/standards/license-compliance.ai.yaml`
 > **Agent Spec**: ASPEC-001 (cross-project/aspec/ASPEC-001-license-compliance-agent.md)
 

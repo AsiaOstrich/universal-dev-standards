@@ -3,7 +3,6 @@
 > **English** | [繁體中文](../locales/zh-TW/core/self-review-protocol.md)
 
 **Version**: 1.1.0
-**Last Updated**: 2026-07-09
 **Applicability**: All software projects (new, refactoring, migration, maintenance)
 **Scope**: partial
 **Industry Standards**: ISO/IEC 25010 (Documentation maintainability), IEEE 1063-2001 (Software user documentation)

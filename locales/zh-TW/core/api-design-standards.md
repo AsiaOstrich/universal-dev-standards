@@ -3,7 +3,7 @@ source: ../../../core/api-design-standards.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: c844144a19cb
+source_hash: 6b41e70f0bed
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/api-design-standards.md) | 繁體中文
 
-> 版本: 1.1.0 | 最後更新: 2026-06-24
+> 版本: 1.1.0
 
 **適用範圍**: 所有軟體專案
 **範疇**: universal

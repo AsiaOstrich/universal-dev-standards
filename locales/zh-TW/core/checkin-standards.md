@@ -3,7 +3,7 @@ source: ../../../core/checkin-standards.md
 source_version: 1.8.0
 translation_version: 1.8.0
 last_synced: 2026-10-11
-source_hash: cba0d018453b
+source_hash: 55ff7fe14502
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/checkin-standards.md) | 繁體中文
 
 **版本**: 1.8.0
-**最後更新**: 2026-07-09
 **適用範圍**: 所有使用版本控制的軟體專案
 **Scope**: partial
 **業界標準**: SWEBOK v4.0 第 6 章

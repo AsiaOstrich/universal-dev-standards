@@ -4,7 +4,7 @@
 id: self-review-protocol
 meta:
   version: "1.1.0"
-  updated: "2026-07-09"
+  updated: "2026-12-08"
   source: core/self-review-protocol.md
   description: Mandatory self-review pass on large markdown edits before commit; catches 7 categories of internal cross-reference inconsistencies that internal reasoning routinely misses
 

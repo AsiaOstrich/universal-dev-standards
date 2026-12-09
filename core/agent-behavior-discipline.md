@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/agent-behavior-discipline.md)
 
 **Version**: 1.0.0
-**Last Updated**: 2026-04-24
 **Applicability**: All AI agent implementations using UDS-compliant harnesses
 **Scope**: universal
 **Industry Standards**: Informed by Karpathy 2026-01 observations + andrej-karpathy-skills (MIT)

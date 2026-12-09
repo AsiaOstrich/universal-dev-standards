@@ -3,7 +3,7 @@ source: ../../../core/supply-chain-security-standards.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-16
-source_hash: 25ea1d1d96a9
+source_hash: 0cacd3ffff8b
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/supply-chain-security-standards.md) | [繁體中文](../../zh-TW/core/supply-chain-security-standards.md) | 简体中文
 
 **版本**: 1.1.0
-**最后更新**: 2026-08-04
 **适用范围**: 所有包含外部依赖的软件项目
 **范围**: universal
 **行业标准**: SLSA, SPDX, CycloneDX, OpenSSF Scorecard

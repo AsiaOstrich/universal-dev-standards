@@ -3,7 +3,7 @@ source: ../../../core/git-workflow.md
 source_version: 1.4.0
 translation_version: 1.4.0
 last_synced: 2026-10-11
-source_hash: dbbce0815e5e
+source_hash: c28129e4d882
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # Git 工作流程标准
 
 **版本**: 1.4.0
-**最后更新**: 2026-01-29
 **适用范围**: 所有使用 Git 进行版本控制的项目
 **范围**: 通用 (universal)
 **业界标准**: 无（业界通用实践）

@@ -3,7 +3,7 @@ source: ../../../core/deployment-standards.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-06-10
-source_hash: ede6223c8aba
+source_hash: 0c9809f80269
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 # 部署标准
 
 **版本**: 1.1.0
-**最后更新**: 2026-05-26
 **适用范围**: 所有具有部署流水线的软件项目
 **范围**: universal
 **行业标准**: Twelve-Factor App, Google SRE — Release Engineering, DORA State of DevOps

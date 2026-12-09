@@ -3,7 +3,7 @@ source: ../../../core/ai-agreement-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: 9238a5b53f4e
+source_hash: 4197b3f8b030
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/ai-agreement-standards.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-01-29
 **適用性**: 所有 AI 輔助開發工作階段
 **範圍**: 通用 (universal)
 **業界標準**: ISO 12207 §6.1

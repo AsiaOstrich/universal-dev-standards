@@ -3,7 +3,7 @@ source: ../../../core/slo-standards.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: 30ebf8c58138
+source_hash: 214bac205418
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/slo-standards.md) | [繁體中文](../../zh-TW/core/slo-standards.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-31
 **适用范围**: 所有包含生产服务的软件项目
 **范围**: 通用
 **行业标准**: Google SRE, ISO/IEC 20000

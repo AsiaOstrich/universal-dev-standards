@@ -3,7 +3,7 @@ source: ../../../core/systematic-debugging.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 7f591022723b
+source_hash: b71967e9ee38
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **语言**: [English](../../../core/systematic-debugging.md) | 简体中文
 
 **版本**: 1.0.0
-**最后更新**: 2026-03-20
 **适用范围**: 所有使用 AI 辅助开发的软件项目
 **范围**: universal
 **灵感来源**: [Superpowers](https://github.com/obra/superpowers) — systematic-debugging (MIT)

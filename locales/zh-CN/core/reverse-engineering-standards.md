@@ -3,14 +3,13 @@ source: ../../../core/reverse-engineering-standards.md
 source_version: 1.3.0
 translation_version: 1.3.0
 last_synced: 2026-10-16
-source_hash: 5d4bb821ae35
+source_hash: 5c70952c6f47
 status: current
 ---
 
 # Reverse Engineering Standards | 反向工程标准
 
 **Version**: 1.3.0
-**Last Updated**: 2026-08-20
 **Applicability**: All projects requiring code-to-specification transformation
 **Scope**: uds-specific
 **Industry Standards**: IEEE 830-1998, SWEBOK v4.0 Chapter 9

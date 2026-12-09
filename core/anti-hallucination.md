@@ -3,7 +3,6 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/core/anti-hallucination.md)
 
 **Version**: 1.5.1
-**Last Updated**: 2026-04-13
 **Applicability**: All software projects using AI assistants
 **Scope**: universal
 **Industry Standards**: None (UDS original)

@@ -3,7 +3,7 @@ source: ../../../core/context-aware-loading.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-16
-source_hash: 20a78d490360
+source_hash: 04a5a81536a1
 status: current
 ---
 
@@ -12,7 +12,6 @@ status: current
 > **語言**: [English](../../../core/context-aware-loading.md) | 繁體中文
 
 **版本**: 1.0.0
-**最後更新**: 2026-03-16
 **適用性**: 所有使用 AI 最佳化標準（.ai.yaml）的專案
 **範圍**: 通用 (Universal)
 

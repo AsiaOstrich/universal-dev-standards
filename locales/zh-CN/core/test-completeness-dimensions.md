@@ -3,14 +3,13 @@ source: ../../../core/test-completeness-dimensions.md
 source_version: 1.3.0
 translation_version: 1.3.0
 last_synced: 2026-11-29
-source_hash: 2e3c12e8d8de
+source_hash: 65e2bc4bfe98
 status: current
 ---
 
 # 测试完整性维度
 
 **版本**: 1.3.0
-**最后更新**: 2026-11-29
 **适用范围**: 所有有测试需求的软件项目
 **范围**: universal
 **行业标准**: ISTQB AI Testing Syllabus

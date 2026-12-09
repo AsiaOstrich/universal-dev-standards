@@ -3,7 +3,7 @@ source: ../../../core/llm-output-validation.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-06-10
-source_hash: 8b7fc8543760
+source_hash: a1718c6e3a7a
 status: current
 ---
 
@@ -13,7 +13,6 @@ status: current
 
 > 标准 ID：`llm-output-validation`
 > 版本：v1.0.0
-> 最后更新：2026-05-05
 
 ---
 
