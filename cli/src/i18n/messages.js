@@ -875,12 +875,92 @@ export const messages = {
       },
 
       // skills command
+      // `uds quickstart` (issue #344). Step commands that start with `uds ` live in commands/quickstart.js and are not translated;
+      // a step with a `comment` is guidance written the way a shell comment is, and is translated.
+      quickstart: {
+        title: 'UDS Quickstart Guide',
+        intro: 'Select a workflow to see the recommended commands:',
+        prompt: 'Which workflow do you want to follow?',
+        notATerminal: 'Nothing here can answer the question (not a terminal), so every workflow is shown.',
+        tipAll: 'Tip: Run "uds quickstart" in a terminal to pick one workflow.',
+        tipOne: 'Tip: Run each command in order. Use "uds quickstart" anytime to see this guide again.',
+        workflows: {
+          microSpec: {
+            name: 'Quick Spec → Implement (Micro-Spec)',
+            description: 'Lightweight spec for simple features/fixes',
+            steps: [
+              { desc: 'Create micro-spec from intent' },
+              { desc: 'Confirm spec for implementation' },
+              { comment: 'Implement in your editor', desc: 'Write code following the spec' },
+              { desc: 'Archive completed spec' }
+            ]
+          },
+          fullSdd: {
+            name: 'Full SDD Spec Flow (Boost)',
+            description: 'Complete spec-driven development for complex features',
+            steps: [
+              { comment: 'Use the /sdd skill', desc: 'Full spec lifecycle with review (see `uds spec --help`)' },
+              { desc: 'Create the spec, scoped' },
+              { desc: 'Confirm after review' },
+              { comment: 'Implement with /derive → /tdd', desc: 'Use forward derivation and TDD' }
+            ]
+          },
+          tdd: {
+            name: 'Test-Driven Development (TDD)',
+            description: 'Red-Green-Refactor cycle',
+            steps: [
+              { comment: 'Drive TDD with the /tdd skill', desc: 'Red-Green-Refactor from your AI assistant' },
+              { comment: 'Write failing test (RED)', desc: 'Define expected behavior' },
+              { comment: 'Make it pass (GREEN)', desc: 'Minimal implementation' },
+              { comment: 'Improve (REFACTOR)', desc: 'Clean up without breaking tests' }
+            ]
+          },
+          health: {
+            name: 'Check Project Health',
+            description: 'Audit standards compliance and spec quality',
+            steps: [
+              { desc: 'Check standards file integrity' },
+              { desc: 'Run i18n lint rules across canonical + locale variants' },
+              { desc: 'Deep health diagnosis' }
+            ]
+          }
+        }
+      },
+
+      // The pre-commit "code changed, no test changed" check (utils/test-change-check.js, XSPEC-444 R2), issue #344.
+      testChange: {
+        couldNotRead: '⚠ [test-change] could not read the staged changes ({error}); the code-without-test check did not run.',
+        blockedHead: '✗ [test-change] BLOCKED: this commit changes {count} code file(s) and touches no test file (XSPEC-444 R2, mode "block").',
+        warnHead: '⚠ [test-change] This commit changes {count} code file(s) and touches no test file (XSPEC-444 R2). Warning only — the commit is not blocked.',
+        listHeader: 'code files changed without a test change:',
+        andMore: '... and {count} more',
+        needsTest: 'A change to behavior needs a test that fails without it. Not a behavior change (generated code, a rename with edits)?',
+        recordExemption: 'Record the exemption with its reason in {file}:  "exempt": [{ "pattern": "<glob>", "reason": "<why>" }]',
+        makeBlock: 'To make this block the commit instead: set "mode": "block" in {file}.',
+        unclassifiedHead: '⚠ [test-change] {count} changed file(s) are of a type UDS does not recognize, so it cannot tell whether they are code (never assumed fine, never blocks):',
+        unclassifiedHow: 'Say what they are in {file}: "sourceExtensions": ["<ext>"] (code) or "nonCodeExtensions": ["<ext>"] (not code); test files: "testPatterns".',
+        exemptHead: 'ℹ [test-change] exempt from the test requirement, with the reason on record:',
+        pureRename: 'pure rename of {oldPath} (content unchanged)',
+        policyExemption: 'policy exemption "{pattern}": {reason}'
+      },
+
       skills: {
         title: 'Universal Dev Standards - Installed Skills',
         noSkillsInstalled: 'No Universal Dev Standards skills installed.',
         legacyMarketplaceWarning: '⚠ Legacy marketplace detected.',
         legacyMarketplaceHint: 'Consider upgrading to Plugin Marketplace for automatic updates.',
         totalUniqueSkills: 'Total unique skills',
+        // Issue #344: the labels of each installation block.
+        levelUser: 'User Level',
+        levelProject: 'Project Level',
+        pluginMarketplace: 'Plugin Marketplace',
+        pluginMarketplaceLegacy: 'Plugin Marketplace (legacy)',
+        agentAtLevel: '{agent} ({level} level)',
+        levelNames: { project: 'project', user: 'user' },
+        pathLabel: 'Path',
+        skillsHeading: 'Skills ({count}):',
+        unknownVersion: 'unknown',
+        optionalNotInstalled: 'Optional, installed only when you ask: {names}. Add one with: uds update --add-skill <name>',
         skillFilesTracked: '`uds check` tracks {files} skill files for these skills (it counts files across every tool, not skills).',
         // XSPEC-462 R1: the two ways to install, side by side, each with its limits.
         installPaths: {
@@ -1188,7 +1268,40 @@ export const messages = {
         copiedToClipboard: 'Full report copied to clipboard',
         urlTruncated: 'Report too long for URL, summary used. Full report on clipboard.',
         quietSummary: 'Health: {health} | Patterns: {patterns} | Frictions: {frictions}',
-        noFindings: 'No issues found. Your UDS installation is healthy!'
+        noFindings: 'No issues found. Your UDS installation is healthy!',
+        // Issue #344: the report flow (`uds audit --report`) and the body of the report it sends.
+        confirmSend: 'Send this report as a public issue to {repo}?',
+        reviewBeforeSend: 'This is the report that will be sent:',
+        notSent: 'Not sent. Nothing was submitted.',
+        titleLine: 'Title: {title}',
+        labelsLine: 'Labels: {labels}',
+        noFindingsSelected: 'No findings selected. Skipping submission.',
+        issueCreated: 'Issue created: {url}',
+        openingBrowser: 'Opening browser to create issue...',
+        failedToSubmit: 'Failed to submit: {error}',
+        createManually: 'Create issue manually: {url}',
+        createIssueAt: 'Create issue: {url}',
+        submitFeedbackHint: 'Submit feedback: uds audit --report',
+        evidenceLine: 'Evidence: {value}',
+        suggestedLine: 'Suggested: {value}',
+        findingGroups: { health: 'Health', pattern: 'Pattern', friction: 'Friction' },
+        frictionTypes: { modified: 'Modified', 'not-installed': 'Not-installed', unused: 'Unused', orphaned: 'Orphaned' },
+        report: {
+          udsVersion: 'UDS Version',
+          nodeVersion: 'Node Version',
+          os: 'OS',
+          healthIssues: 'Health Issues',
+          patternSuggestions: 'Pattern Suggestions',
+          evidence: 'Evidence',
+          frictionReports: 'Friction Reports',
+          userComments: 'User Comments',
+          detailSeparator: ': ',
+          titleHealth: '{count} health',
+          titlePatterns: '{count} patterns',
+          titleFrictions: '{count} frictions',
+          titleSeparator: ', ',
+          titleNone: 'No issues'
+        }
       },
 
       // init command (commands/init.js)
@@ -2450,12 +2563,92 @@ export const messages = {
       },
 
       // skills command
+      // `uds quickstart`（issue #344）。以 `uds ` 開頭的步驟指令放在 commands/quickstart.js，不翻譯；
+      // 有 `comment` 的步驟是用 shell 註解寫法呈現的指引，要翻譯。
+      quickstart: {
+        title: 'UDS 快速上手指南',
+        intro: '選擇一個流程，查看建議的指令：',
+        prompt: '你想照哪個流程進行？',
+        notATerminal: '這裡無法回答問題（不是終端機），所以列出全部流程。',
+        tipAll: '提示：在終端機中執行「uds quickstart」可只挑選一個流程。',
+        tipOne: '提示：依序執行每個指令。隨時執行「uds quickstart」可再看到這份指南。',
+        workflows: {
+          microSpec: {
+            name: '快速規格 → 實作（微規格）',
+            description: '簡單功能或修正用的輕量規格',
+            steps: [
+              { desc: '由需求描述建立微規格' },
+              { desc: '確認規格，準備實作' },
+              { comment: '在編輯器中實作', desc: '依照規格撰寫程式碼' },
+              { desc: '封存已完成的規格' }
+            ]
+          },
+          fullSdd: {
+            name: '完整 SDD 規格流程（加強版）',
+            description: '複雜功能適用的完整規格驅動開發',
+            steps: [
+              { comment: '使用 /sdd 技能', desc: '含審查的完整規格生命週期（見 `uds spec --help`）' },
+              { desc: '建立規格並指定範圍' },
+              { desc: '審查後確認規格' },
+              { comment: '用 /derive → /tdd 實作', desc: '使用正向推導與 TDD' }
+            ]
+          },
+          tdd: {
+            name: '測試驅動開發（TDD）',
+            description: '紅燈、綠燈、重構的循環',
+            steps: [
+              { comment: '用 /tdd 技能帶著做 TDD', desc: '在 AI 助手中走完紅燈、綠燈、重構' },
+              { comment: '寫一個會失敗的測試（紅燈）', desc: '定義預期行為' },
+              { comment: '讓測試通過（綠燈）', desc: '最小實作' },
+              { comment: '改善程式碼（重構）', desc: '整理程式碼，同時不讓測試失敗' }
+            ]
+          },
+          health: {
+            name: '檢查專案健康狀態',
+            description: '稽核標準遵循度與規格品質',
+            steps: [
+              { desc: '檢查標準檔案完整性' },
+              { desc: '對正本與各語系版本執行 i18n lint 規則' },
+              { desc: '深入的健康診斷' }
+            ]
+          }
+        }
+      },
+
+      // 提交前「改了程式碼卻沒改測試」的檢查（utils/test-change-check.js，XSPEC-444 R2），issue #344。
+      testChange: {
+        couldNotRead: '⚠ [test-change] 無法讀取暫存的變更（{error}）；「有程式碼變更卻沒有測試」的檢查未執行。',
+        blockedHead: '✗ [test-change] 已擋下：這個提交修改了 {count} 個程式碼檔案，卻沒有動到任何測試檔（XSPEC-444 R2，模式 "block"）。',
+        warnHead: '⚠ [test-change] 這個提交修改了 {count} 個程式碼檔案，卻沒有動到任何測試檔（XSPEC-444 R2）。僅為警告，不會擋下提交。',
+        listHeader: '修改了程式碼、卻沒有對應測試變更的檔案：',
+        andMore: '... 另外還有 {count} 個',
+        needsTest: '行為有變就需要一支「少了這個修改就會失敗」的測試。不是行為變更（產生的程式碼、帶有編輯的改名）嗎？',
+        recordExemption: '把豁免與理由記在 {file}：  "exempt": [{ "pattern": "<glob>", "reason": "<原因>" }]',
+        makeBlock: '要讓它改為擋下提交：在 {file} 設定 "mode": "block"。',
+        unclassifiedHead: '⚠ [test-change] 有 {count} 個變更的檔案是 UDS 不認得的類型，因此無法判斷它們是不是程式碼（不會當作沒問題，也不會擋下提交）：',
+        unclassifiedHow: '請在 {file} 說明它們是什麼："sourceExtensions": ["<副檔名>"]（程式碼）或 "nonCodeExtensions": ["<副檔名>"]（非程式碼）；測試檔用 "testPatterns"。',
+        exemptHead: 'ℹ [test-change] 這些檔案免除測試要求，理由已記錄：',
+        pureRename: '純改名，來自 {oldPath}（內容未變）',
+        policyExemption: '政策豁免 "{pattern}"：{reason}'
+      },
+
       skills: {
         title: '通用開發標準 - 已安裝的 Skills',
         noSkillsInstalled: '未安裝任何通用開發標準 Skills。',
         legacyMarketplaceWarning: '⚠ 偵測到舊版 marketplace。',
         legacyMarketplaceHint: '建議升級到 Plugin Marketplace 以獲得自動更新。',
         totalUniqueSkills: '唯一 Skills 總數',
+        // Issue #344：每個安裝區塊的標籤。
+        levelUser: '使用者層級',
+        levelProject: '專案層級',
+        pluginMarketplace: 'Plugin Marketplace',
+        pluginMarketplaceLegacy: 'Plugin Marketplace（舊版）',
+        agentAtLevel: '{agent}（{level}）',
+        levelNames: { project: '專案層級', user: '使用者層級' },
+        pathLabel: '路徑',
+        skillsHeading: 'Skills（{count} 個）：',
+        unknownVersion: '未知',
+        optionalNotInstalled: '選用，需要時才安裝：{names}。要加一個請執行：uds update --add-skill <name>',
         skillFilesTracked: '`uds check` 追蹤這些技能的 {files} 個技能檔案（它計的是所有工具的檔案數，不是技能數）。',
         // XSPEC-462 R1：兩種裝法並列，各自寫明限制。
         installPaths: {
@@ -2761,7 +2954,40 @@ export const messages = {
         copiedToClipboard: '完整報告已複製至剪貼簿',
         urlTruncated: '報告過長無法放入 URL，已使用摘要。完整報告已複製至剪貼簿。',
         quietSummary: '健康：{health} | 模式：{patterns} | 摩擦：{frictions}',
-        noFindings: '未發現問題。您的 UDS 安裝正常！'
+        noFindings: '未發現問題。您的 UDS 安裝正常！',
+        // Issue #344：回報流程（`uds audit --report`）與它送出的報告內文。
+        confirmSend: '要將這份報告以公開 issue 送出到 {repo} 嗎？',
+        reviewBeforeSend: '這是即將送出的報告：',
+        notSent: '未送出，沒有提交任何東西。',
+        titleLine: '標題：{title}',
+        labelsLine: '標籤：{labels}',
+        noFindingsSelected: '沒有選擇任何發現，略過提交。',
+        issueCreated: '已建立 issue：{url}',
+        openingBrowser: '正在開啟瀏覽器建立 issue...',
+        failedToSubmit: '提交失敗：{error}',
+        createManually: '請手動建立 issue：{url}',
+        createIssueAt: '建立 issue：{url}',
+        submitFeedbackHint: '提交回饋：uds audit --report',
+        evidenceLine: '證據：{value}',
+        suggestedLine: '建議：{value}',
+        findingGroups: { health: '健康', pattern: '模式', friction: '摩擦' },
+        frictionTypes: { modified: '已修改', 'not-installed': '未安裝', unused: '未使用', orphaned: '孤立' },
+        report: {
+          udsVersion: 'UDS 版本',
+          nodeVersion: 'Node 版本',
+          os: '作業系統',
+          healthIssues: '健康問題',
+          patternSuggestions: '模式建議',
+          evidence: '證據',
+          frictionReports: '摩擦回報',
+          userComments: '使用者留言',
+          detailSeparator: '：',
+          titleHealth: '{count} 項健康問題',
+          titlePatterns: '{count} 項模式',
+          titleFrictions: '{count} 項摩擦',
+          titleSeparator: '、',
+          titleNone: '沒有問題'
+        }
       },
 
       // init command (commands/init.js)
@@ -4048,12 +4274,92 @@ export const messages = {
       },
 
       // skills command
+      // `uds quickstart`（issue #344）。以 `uds ` 开头的步骤命令放在 commands/quickstart.js，不翻译；
+      // 有 `comment` 的步骤是用 shell 注释写法呈现的指引，要翻译。
+      quickstart: {
+        title: 'UDS 快速上手指南',
+        intro: '选择一个流程，查看建议的命令：',
+        prompt: '你想按哪个流程进行？',
+        notATerminal: '这里无法回答问题（不是终端），所以列出全部流程。',
+        tipAll: '提示：在终端中运行“uds quickstart”可只挑选一个流程。',
+        tipOne: '提示：按顺序运行每个命令。随时运行“uds quickstart”可再看到这份指南。',
+        workflows: {
+          microSpec: {
+            name: '快速规格 → 实现（微规格）',
+            description: '简单功能或修正用的轻量规格',
+            steps: [
+              { desc: '由需求描述创建微规格' },
+              { desc: '确认规格，准备实现' },
+              { comment: '在编辑器中实现', desc: '按照规格编写代码' },
+              { desc: '归档已完成的规格' }
+            ]
+          },
+          fullSdd: {
+            name: '完整 SDD 规格流程（加强版）',
+            description: '复杂功能适用的完整规格驱动开发',
+            steps: [
+              { comment: '使用 /sdd 技能', desc: '含评审的完整规格生命周期（见 `uds spec --help`）' },
+              { desc: '创建规格并指定范围' },
+              { desc: '评审后确认规格' },
+              { comment: '用 /derive → /tdd 实现', desc: '使用正向推导与 TDD' }
+            ]
+          },
+          tdd: {
+            name: '测试驱动开发（TDD）',
+            description: '红灯、绿灯、重构的循环',
+            steps: [
+              { comment: '用 /tdd 技能带着做 TDD', desc: '在 AI 助手中走完红灯、绿灯、重构' },
+              { comment: '写一个会失败的测试（红灯）', desc: '定义预期行为' },
+              { comment: '让测试通过（绿灯）', desc: '最小实现' },
+              { comment: '改善代码（重构）', desc: '整理代码，同时不让测试失败' }
+            ]
+          },
+          health: {
+            name: '检查项目健康状态',
+            description: '审计标准遵循度与规格质量',
+            steps: [
+              { desc: '检查标准文件完整性' },
+              { desc: '对正本与各语言版本运行 i18n lint 规则' },
+              { desc: '深入的健康诊断' }
+            ]
+          }
+        }
+      },
+
+      // 提交前“改了代码却没改测试”的检查（utils/test-change-check.js，XSPEC-444 R2），issue #344。
+      testChange: {
+        couldNotRead: '⚠ [test-change] 无法读取暂存的变更（{error}）；“有代码变更却没有测试”的检查未运行。',
+        blockedHead: '✗ [test-change] 已拦下：这个提交修改了 {count} 个代码文件，却没有动到任何测试文件（XSPEC-444 R2，模式 "block"）。',
+        warnHead: '⚠ [test-change] 这个提交修改了 {count} 个代码文件，却没有动到任何测试文件（XSPEC-444 R2）。仅为警告，不会拦下提交。',
+        listHeader: '修改了代码、却没有对应测试变更的文件：',
+        andMore: '... 另外还有 {count} 个',
+        needsTest: '行为有变就需要一个“少了这个修改就会失败”的测试。不是行为变更（生成的代码、带有编辑的改名）吗？',
+        recordExemption: '把豁免与理由记在 {file}：  "exempt": [{ "pattern": "<glob>", "reason": "<原因>" }]',
+        makeBlock: '要让它改为拦下提交：在 {file} 设置 "mode": "block"。',
+        unclassifiedHead: '⚠ [test-change] 有 {count} 个变更的文件是 UDS 不认识的类型，因此无法判断它们是不是代码（不会当作没问题，也不会拦下提交）：',
+        unclassifiedHow: '请在 {file} 说明它们是什么："sourceExtensions": ["<扩展名>"]（代码）或 "nonCodeExtensions": ["<扩展名>"]（非代码）；测试文件用 "testPatterns"。',
+        exemptHead: 'ℹ [test-change] 这些文件免除测试要求，理由已记录：',
+        pureRename: '纯改名，来自 {oldPath}（内容未变）',
+        policyExemption: '策略豁免 "{pattern}"：{reason}'
+      },
+
       skills: {
         title: '通用开发标准 - 已安装的 Skills',
         noSkillsInstalled: '未安装任何通用开发标准 Skills。',
         legacyMarketplaceWarning: '⚠ 检测到旧版 marketplace。',
         legacyMarketplaceHint: '建议升级到 Plugin Marketplace 获得自动更新。',
         totalUniqueSkills: '唯一 Skills 总数',
+        // Issue #344：每个安装区块的标签。
+        levelUser: '用户层级',
+        levelProject: '项目层级',
+        pluginMarketplace: 'Plugin Marketplace',
+        pluginMarketplaceLegacy: 'Plugin Marketplace（旧版）',
+        agentAtLevel: '{agent}（{level}）',
+        levelNames: { project: '项目层级', user: '用户层级' },
+        pathLabel: '路径',
+        skillsHeading: 'Skills（{count} 个）：',
+        unknownVersion: '未知',
+        optionalNotInstalled: '可选，需要时才安装：{names}。要加一个请运行：uds update --add-skill <name>',
         skillFilesTracked: '`uds check` 跟踪这些技能的 {files} 个技能文件（它计的是所有工具的文件数，不是技能数）。',
         // XSPEC-462 R1：两种装法并列，各自写明限制。
         installPaths: {
@@ -4355,7 +4661,40 @@ export const messages = {
         copiedToClipboard: '完整报告已复制到剪贴板',
         urlTruncated: '报告过长无法放入 URL，已使用摘要。完整报告已复制到剪贴板。',
         quietSummary: '健康：{health} | 模式：{patterns} | 摩擦：{frictions}',
-        noFindings: '未发现问题。您的 UDS 安装正常！'
+        noFindings: '未发现问题。您的 UDS 安装正常！',
+        // Issue #344：反馈流程（`uds audit --report`）与它发出的报告正文。
+        confirmSend: '要将这份报告以公开 issue 发送到 {repo} 吗？',
+        reviewBeforeSend: '这是即将发送的报告：',
+        notSent: '未发送，没有提交任何东西。',
+        titleLine: '标题：{title}',
+        labelsLine: '标签：{labels}',
+        noFindingsSelected: '没有选择任何发现，跳过提交。',
+        issueCreated: '已创建 issue：{url}',
+        openingBrowser: '正在打开浏览器创建 issue...',
+        failedToSubmit: '提交失败：{error}',
+        createManually: '请手动创建 issue：{url}',
+        createIssueAt: '创建 issue：{url}',
+        submitFeedbackHint: '提交反馈：uds audit --report',
+        evidenceLine: '证据：{value}',
+        suggestedLine: '建议：{value}',
+        findingGroups: { health: '健康', pattern: '模式', friction: '摩擦' },
+        frictionTypes: { modified: '已修改', 'not-installed': '未安装', unused: '未使用', orphaned: '孤立' },
+        report: {
+          udsVersion: 'UDS 版本',
+          nodeVersion: 'Node 版本',
+          os: '操作系统',
+          healthIssues: '健康问题',
+          patternSuggestions: '模式建议',
+          evidence: '证据',
+          frictionReports: '摩擦反馈',
+          userComments: '用户留言',
+          detailSeparator: '：',
+          titleHealth: '{count} 项健康问题',
+          titlePatterns: '{count} 项模式',
+          titleFrictions: '{count} 项摩擦',
+          titleSeparator: '、',
+          titleNone: '没有问题'
+        }
       },
 
       // update command
@@ -4694,6 +5033,17 @@ export function getLanguage() {
  */
 export function t() {
   return messages[currentLang] || messages.en;
+}
+
+/**
+ * Fill the `{name}` placeholders of a message with values. A placeholder with no value is left as written, so a typo in a
+ * message shows up on the screen instead of printing "undefined".
+ * @param {string} template - Message text with `{name}` placeholders
+ * @param {Object<string, string|number>} [values]
+ * @returns {string}
+ */
+export function fill(template, values = {}) {
+  return template.replace(/\{(\w+)\}/g, (whole, name) => (name in values ? String(values[name]) : whole));
 }
 
 /**

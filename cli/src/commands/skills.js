@@ -8,7 +8,7 @@ import { OPTIONAL_SKILLS, skillDisplayName } from '../utils/skill-selection.js';
 import { pruneForeignSkillHashes } from '../utils/skill-hash-ownership.js';
 import { getSkillsDirForAgent, getAgentDisplayName } from '../config/ai-agent-paths.js';
 import { readManifest, isInitialized } from '../utils/copier.js';
-import { t, setLanguage, isLanguageExplicitlySet } from '../i18n/messages.js';
+import { t, fill, setLanguage, isLanguageExplicitlySet } from '../i18n/messages.js';
 import { printInstallPathComparison } from '../utils/skills-install-paths.js';
 
 // Known skill directories (non-skill items to exclude)
@@ -141,10 +141,10 @@ export function skillsCommand() {
     if (skills.length > 0) {
       installations.push({
         location: udsPlugin.isLegacyMarketplace
-          ? 'Plugin Marketplace (legacy)'
-          : 'Plugin Marketplace',
+          ? msg.pluginMarketplaceLegacy
+          : msg.pluginMarketplace,
         path: udsPlugin.installPath,
-        version: udsPlugin.version || 'unknown',
+        version: udsPlugin.version || msg.unknownVersion,
         skills,
         isPlugin: true,
         legacyMarketplace: udsPlugin.isLegacyMarketplace
@@ -161,18 +161,18 @@ export function skillsCommand() {
     if (udsSkills.length > 0) {
       // Check for manifest
       const manifestPath = join(userSkillsDir, '.manifest.json');
-      let version = 'unknown';
+      let version = msg.unknownVersion;
       if (existsSync(manifestPath)) {
         try {
           const manifest = JSON.parse(readFileSync(manifestPath, 'utf-8'));
-          version = manifest.version || 'unknown';
+          version = manifest.version || msg.unknownVersion;
         } catch {
           // ignore
         }
       }
 
       installations.push({
-        location: 'User Level',
+        location: msg.levelUser,
         path: userSkillsDir,
         version,
         skills: udsSkills
@@ -189,18 +189,18 @@ export function skillsCommand() {
     if (udsSkills.length > 0) {
       // Check for manifest
       const manifestPath = join(projectSkillsDir, '.manifest.json');
-      let version = 'unknown';
+      let version = msg.unknownVersion;
       if (existsSync(manifestPath)) {
         try {
           const manifest = JSON.parse(readFileSync(manifestPath, 'utf-8'));
-          version = manifest.version || 'unknown';
+          version = manifest.version || msg.unknownVersion;
         } catch {
           // ignore
         }
       }
 
       installations.push({
-        location: 'Project Level',
+        location: msg.levelProject, // wire:skills-level-follows-ui-language
         path: projectSkillsDir,
         version,
         skills: udsSkills
@@ -222,9 +222,9 @@ export function skillsCommand() {
     const udsSkills = listSkillsInDir(dir).filter(s => knownSkills.includes(s));
     if (udsSkills.length === 0) continue;
     installations.push({
-      location: `${getAgentDisplayName(agent)} (${level} level)`,
+      location: fill(msg.agentAtLevel, { agent: getAgentDisplayName(agent), level: msg.levelNames[level] || level }),
       path: dir,
-      version: manifestForSkills.skills.version || 'unknown',
+      version: manifestForSkills.skills.version || msg.unknownVersion,
       skills: udsSkills
     });
   }
@@ -250,11 +250,11 @@ export function skillsCommand() {
     }
 
     console.log(chalk.gray(`  ${common.version}: ${install.version}`));
-    console.log(chalk.gray(`  Path: ${install.path}`));
+    console.log(chalk.gray(`  ${msg.pathLabel}: ${install.path}`));
     console.log();
 
     // Skills list
-    console.log(chalk.gray(`  Skills (${install.skills.length}):`));
+    console.log(chalk.gray(`  ${fill(msg.skillsHeading, { count: install.skills.length })}`));
     for (const skill of install.skills) {
       const icon = install.legacyMarketplace
         ? chalk.yellow('○')
@@ -284,7 +284,7 @@ export function skillsCommand() {
     .filter((folder) => knownSkills.includes(folder) && !installations.some((i) => i.skills.includes(folder)));
   if (optionalNotInstalled.length > 0) {
     const names = optionalNotInstalled.map((folder) => skillDisplayName(folder)).join(', ');
-    console.log(chalk.gray(`Optional, installed only when you ask: ${names}. Add one with: uds update --add-skill <name>`));
+    console.log(chalk.gray(fill(msg.optionalNotInstalled, { names })));
   }
 
   // The number `uds check` prints is a count of FILES (a skill is one or more files), so say how the two

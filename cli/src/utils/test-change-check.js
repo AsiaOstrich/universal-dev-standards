@@ -30,6 +30,7 @@
 import { execFileSync } from 'child_process';
 import chalk from 'chalk';
 import { loadPolicy, classifyPath, POLICY_FILE } from './test-policy.js';
+import { t, fill } from '../i18n/messages.js';
 
 /**
  * Parse `git diff --name-status -z` output.
@@ -75,8 +76,9 @@ export function readStagedChanges(projectPath) {
  * Judge a list of staged changes against a policy. Pure: no I/O.
  * @returns {{
  *   staged: number, source: string[], tests: string[], unclassified: string[],
- *   exempt: {path:string, reason:string}[], verdict: 'none'|'ok'|'warn'
+ *   exempt: {path:string, reason:string, kind:'rename'|'policy', oldPath?:string, pattern?:string, why?:string}[], verdict: 'none'|'ok'|'warn'
  * }}
+ * `reason` is the English sentence; `kind` and the parts let the printer say it in the display language.
  */
 export function judgeChanges(changes, policy) {
   const result = { staged: changes.length, source: [], tests: [], unclassified: [], exempt: [], verdict: 'none' };
@@ -87,11 +89,11 @@ export function judgeChanges(changes, policy) {
     if (cls.kind === 'unclassified') { result.unclassified.push(ch.path); continue; }
     if (cls.kind !== 'source') continue; // ignored / noncode
     if (ch.status === 'R' && ch.similarity === 100) {
-      result.exempt.push({ path: ch.path, reason: `pure rename of ${ch.oldPath} (content unchanged)` });
+      result.exempt.push({ path: ch.path, reason: `pure rename of ${ch.oldPath} (content unchanged)`, kind: 'rename', oldPath: ch.oldPath });
       continue;
     }
     if (cls.exempt) {
-      result.exempt.push({ path: ch.path, reason: `policy exemption "${cls.exempt.pattern}": ${cls.exempt.reason}` });
+      result.exempt.push({ path: ch.path, reason: `policy exemption "${cls.exempt.pattern}": ${cls.exempt.reason}`, kind: 'policy', pattern: cls.exempt.pattern, why: cls.exempt.reason });
       continue;
     }
     result.source.push(ch.path);
@@ -102,11 +104,16 @@ export function judgeChanges(changes, policy) {
   return result;
 }
 
-const show = (list, max = 12) => {
+const show = (list, text, max = 12) => {
   const lines = list.slice(0, max).map((f) => `      - ${f}`);
-  if (list.length > max) lines.push(`      ... and ${list.length - max} more`);
+  if (list.length > max) lines.push(`      ${fill(text.andMore, { count: list.length - max })}`);
   return lines;
 };
+
+/** An exemption's reason in the display language (the English `reason` stays on the judged result for callers that read it). */
+const exemptReason = (e, text) => (e.kind === 'rename'
+  ? fill(text.pureRename, { oldPath: e.oldPath })
+  : fill(text.policyExemption, { pattern: e.pattern, reason: e.why }));
 
 /**
  * Run the check and print its report. Never throws; never changes the exit code in
@@ -114,6 +121,7 @@ const show = (list, max = 12) => {
  * @returns {{ ran: boolean, stagedCount: number, verdict: string, mode: string, blocked: boolean, policyProblems: string[] }}
  */
 export function runTestChangeCheck(projectPath, { log = console.log } = {}) {
+  const text = t().commands.testChange; // wire:test-change-follows-ui-language
   const { policy, problems } = loadPolicy(projectPath);
   const staged = readStagedChanges(projectPath);
   const base = { ran: false, stagedCount: 0, verdict: 'none', mode: policy.mode, blocked: false, policyProblems: problems };
@@ -122,7 +130,7 @@ export function runTestChangeCheck(projectPath, { log = console.log } = {}) {
 
   if (staged.notRepo) return base;
   if (staged.error) {
-    log(chalk.yellow(`  ⚠ [test-change] could not read the staged changes (${staged.error}); the code-without-test check did not run.`));
+    log(chalk.yellow(`  ${fill(text.couldNotRead, { error: staged.error })}`));
     return base;
   }
   const judged = judgeChanges(staged.changes, policy);
@@ -132,24 +140,22 @@ export function runTestChangeCheck(projectPath, { log = console.log } = {}) {
   const blocking = judged.verdict === 'warn' && policy.mode === 'block';
 
   if (judged.verdict === 'warn') {
-    const head = blocking
-      ? `  ✗ [test-change] BLOCKED: this commit changes ${judged.source.length} code file(s) and touches no test file (XSPEC-444 R2, mode "block").`
-      : `  ⚠ [test-change] This commit changes ${judged.source.length} code file(s) and touches no test file (XSPEC-444 R2). Warning only — the commit is not blocked.`;
+    const head = `  ${fill(blocking ? text.blockedHead : text.warnHead, { count: judged.source.length })}`;
     log(blocking ? chalk.red(head) : chalk.yellow(head));
-    log(chalk.gray('    code files changed without a test change:'));
-    for (const l of show(judged.source)) log(chalk.gray(l));
-    log(chalk.gray('    A change to behavior needs a test that fails without it. Not a behavior change (generated code, a rename with edits)?'));
-    log(chalk.gray(`    Record the exemption with its reason in ${POLICY_FILE}:  "exempt": [{ "pattern": "<glob>", "reason": "<why>" }]`));
-    if (!blocking) log(chalk.gray(`    To make this block the commit instead: set "mode": "block" in ${POLICY_FILE}.`));
+    log(chalk.gray(`    ${text.listHeader}`));
+    for (const l of show(judged.source, text)) log(chalk.gray(l));
+    log(chalk.gray(`    ${text.needsTest}`));
+    log(chalk.gray(`    ${fill(text.recordExemption, { file: POLICY_FILE })}`));
+    if (!blocking) log(chalk.gray(`    ${fill(text.makeBlock, { file: POLICY_FILE })}`));
   }
   if (judged.unclassified.length > 0) {
-    log(chalk.yellow(`  ⚠ [test-change] ${judged.unclassified.length} changed file(s) are of a type UDS does not recognize, so it cannot tell whether they are code (never assumed fine, never blocks):`));
-    for (const l of show(judged.unclassified)) log(chalk.gray(l));
-    log(chalk.gray(`    Say what they are in ${POLICY_FILE}: "sourceExtensions": ["<ext>"] (code) or "nonCodeExtensions": ["<ext>"] (not code); test files: "testPatterns".`));
+    log(chalk.yellow(`  ${fill(text.unclassifiedHead, { count: judged.unclassified.length })}`));
+    for (const l of show(judged.unclassified, text)) log(chalk.gray(l));
+    log(chalk.gray(`    ${fill(text.unclassifiedHow, { file: POLICY_FILE })}`));
   }
   if (judged.exempt.length > 0) {
-    log(chalk.gray('  ℹ [test-change] exempt from the test requirement, with the reason on record:'));
-    for (const e of judged.exempt.slice(0, 12)) log(chalk.gray(`      - ${e.path} — ${e.reason}`));
+    log(chalk.gray(`  ${text.exemptHead}`));
+    for (const e of judged.exempt.slice(0, 12)) log(chalk.gray(`      - ${e.path} — ${exemptReason(e, text)}`));
   }
   if (blocking) {
     process.exitCode = 1;

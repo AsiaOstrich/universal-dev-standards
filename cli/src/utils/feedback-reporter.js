@@ -13,32 +13,47 @@
 
 import { execSync } from 'child_process';
 import { platform } from 'os';
+import { t, fill } from '../i18n/messages.js';
 
 const REPO = 'AsiaOstrich/universal-dev-standards';
 const MAX_URL_BODY_LENGTH = 2000;
 
 /**
- * Format audit results into a GitHub issue body
+ * The word for a friction type ("modified", "not-installed", ...) in the display language, or the type with a capital
+ * letter when the language has no word for it (a type added later still prints).
+ * @param {string} type
+ * @param {Object} [audit] - the `commands.audit` message table (default: the current display language)
+ * @returns {string}
+ */
+export function frictionTypeLabel(type, audit = t().commands.audit) {
+  return audit.frictionTypes?.[type] || capitalizeFirst(type);
+}
+
+/**
+ * Format audit results into a GitHub issue body, in the display language (issue #344). The heading line is the same in every
+ * language (it is already bilingual); the section names, the labels and the title's counts follow the language.
  * @param {Object} auditResult - Full audit result
  * @param {string} userComments - User's free-text comments
  * @param {Object} options - { selectedFindings }
  * @returns {{ title: string, body: string, labels: string[] }}
  */
 export function formatIssueContent(auditResult, userComments = '') {
+  const audit = t().commands.audit;
+  const text = audit.report; // wire:report-body-follows-ui-language
   const labels = [];
   const sections = [];
 
   sections.push('## UDS Audit Feedback | UDS 審計回饋\n');
-  sections.push(`**UDS Version**: ${auditResult.udsVersion || 'unknown'}`);
-  sections.push(`**Node Version**: ${process.version}`);
-  sections.push(`**OS**: ${process.platform} ${process.arch}\n`);
+  sections.push(`**${text.udsVersion}**: ${auditResult.udsVersion || 'unknown'}`);
+  sections.push(`**${text.nodeVersion}**: ${process.version}`);
+  sections.push(`**${text.os}**: ${process.platform} ${process.arch}\n`);
 
   // Health issues
   if (auditResult.health && auditResult.health.issues.length > 0) {
     const healthIssues = auditResult.health.issues.filter(i => i.severity !== 'INFO');
     if (healthIssues.length > 0) {
       labels.push('audit-health');
-      sections.push('### Health Issues');
+      sections.push(`### ${text.healthIssues}`);
       for (const issue of healthIssues) {
         const icon = issue.severity === 'ERROR' ? '❌' : '⚠️';
         sections.push(`- ${icon} ${issue.component}: ${issue.message}`);
@@ -50,9 +65,9 @@ export function formatIssueContent(auditResult, userComments = '') {
   // Pattern suggestions
   if (auditResult.patterns && auditResult.patterns.length > 0) {
     labels.push('audit-pattern');
-    sections.push('### Pattern Suggestions');
+    sections.push(`### ${text.patternSuggestions}`);
     for (const pattern of auditResult.patterns) {
-      sections.push(`- **[${pattern.severity}] ${pattern.name}** — Evidence: ${pattern.evidence.join(', ')}`);
+      sections.push(`- **[${pattern.severity}] ${pattern.name}** — ${text.evidence}${text.detailSeparator}${pattern.evidence.join(', ')}`);
     }
     sections.push('');
   }
@@ -60,17 +75,17 @@ export function formatIssueContent(auditResult, userComments = '') {
   // Friction reports
   if (auditResult.frictions && auditResult.frictions.length > 0) {
     labels.push('audit-friction');
-    sections.push('### Friction Reports');
+    sections.push(`### ${text.frictionReports}`);
     for (const friction of auditResult.frictions) {
-      const details = friction.diff ? `: ${friction.diff}` : '';
-      sections.push(`- **${friction.standard}** — ${capitalizeFirst(friction.type)}${details}`);
+      const details = friction.diff ? `${text.detailSeparator}${friction.diff}` : '';
+      sections.push(`- **${friction.standard}** — ${frictionTypeLabel(friction.type, audit)}${details}`);
     }
     sections.push('');
   }
 
   // User comments
   if (userComments) {
-    sections.push('### User Comments');
+    sections.push(`### ${text.userComments}`);
     sections.push(`> ${userComments.replace(/\n/g, '\n> ')}`);
     sections.push('');
   }
@@ -78,16 +93,16 @@ export function formatIssueContent(auditResult, userComments = '') {
   // Title
   const counts = [];
   if (auditResult.health?.issues.filter(i => i.severity !== 'INFO').length > 0) {
-    counts.push(`${auditResult.health.issues.filter(i => i.severity !== 'INFO').length} health`);
+    counts.push(fill(text.titleHealth, { count: auditResult.health.issues.filter(i => i.severity !== 'INFO').length }));
   }
   if (auditResult.patterns?.length > 0) {
-    counts.push(`${auditResult.patterns.length} patterns`);
+    counts.push(fill(text.titlePatterns, { count: auditResult.patterns.length }));
   }
   if (auditResult.frictions?.length > 0) {
-    counts.push(`${auditResult.frictions.length} frictions`);
+    counts.push(fill(text.titleFrictions, { count: auditResult.frictions.length }));
   }
 
-  const title = `[Audit] ${counts.join(', ') || 'No issues'}`;
+  const title = `[Audit] ${counts.join(text.titleSeparator) || text.titleNone}`;
   const body = sections.join('\n');
 
   return { title, body, labels };
