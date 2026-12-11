@@ -22,48 +22,36 @@
 import chalk from 'chalk';
 import { select } from '@inquirer/prompts';
 import { isPromptClosed } from '../utils/prompt-closed.js';
+import { messages, t } from '../i18n/messages.js';
 
-export const WORKFLOWS = [
-  {
-    name: 'Quick Spec → Implement (Micro-Spec)',
-    description: 'Lightweight spec for simple features/fixes',
-    steps: [
-      { cmd: 'uds spec create "your feature"', desc: 'Create micro-spec from intent' },
-      { cmd: 'uds spec confirm SPEC-XXX', desc: 'Confirm spec for implementation' },
-      { cmd: '# Implement in your editor', desc: 'Write code following the spec' },
-      { cmd: 'uds spec archive SPEC-XXX', desc: 'Archive completed spec' },
-    ],
-  },
-  {
-    name: 'Full SDD Spec Flow (Boost)',
-    description: 'Complete spec-driven development for complex features',
-    steps: [
-      { cmd: '# Use the /sdd skill', desc: 'Full spec lifecycle with review (see `uds spec --help`)' },
-      { cmd: 'uds spec create "your feature" --scope fullstack', desc: 'Create the spec, scoped' },
-      { cmd: 'uds spec confirm SPEC-XXX', desc: 'Confirm after review' },
-      { cmd: '# Implement with /derive → /tdd', desc: 'Use forward derivation and TDD' },
-    ],
-  },
-  {
-    name: 'Test-Driven Development (TDD)',
-    description: 'Red-Green-Refactor cycle',
-    steps: [
-      { cmd: '# Drive TDD with the /tdd skill', desc: 'Red-Green-Refactor from your AI assistant' },
-      { cmd: '# Write failing test (RED)', desc: 'Define expected behavior' },
-      { cmd: '# Make it pass (GREEN)', desc: 'Minimal implementation' },
-      { cmd: '# Improve (REFACTOR)', desc: 'Clean up without breaking tests' },
-    ],
-  },
-  {
-    name: 'Check Project Health',
-    description: 'Audit standards compliance and spec quality',
-    steps: [
-      { cmd: 'uds check', desc: 'Check standards file integrity' },
-      { cmd: 'uds check --i18n', desc: 'Run i18n lint rules across canonical + locale variants' },
-      { cmd: 'uds audit', desc: 'Deep health diagnosis' },
-    ],
-  },
-];
+/**
+ * What each workflow runs, in order. A string is a command UDS really registers and is shown as written in every language;
+ * `null` is a step that is guidance rather than a command (it prints as a shell comment) and takes its words from the
+ * message table. Everything a person reads (names, descriptions, what a step is for, the tip) is in
+ * `commands.quickstart` of src/i18n/messages.js, in each display language (issue #344).
+ */
+const WORKFLOW_COMMANDS = {
+  microSpec: ['uds spec create "your feature"', 'uds spec confirm SPEC-XXX', null, 'uds spec archive SPEC-XXX'],
+  fullSdd: [null, 'uds spec create "your feature" --scope fullstack', 'uds spec confirm SPEC-XXX', null],
+  tdd: [null, null, null, null],
+  health: ['uds check', 'uds check --i18n', 'uds audit'],
+};
+
+/** The workflows written in the language of `text` (a `commands.quickstart` table): `{ name, description, steps: [{ cmd, desc }] }`. */
+function buildWorkflows(text) {
+  return Object.entries(WORKFLOW_COMMANDS).map(([id, commands]) => ({
+    id,
+    name: text.workflows[id].name,
+    description: text.workflows[id].description,
+    steps: commands.map((cmd, i) => {
+      const step = text.workflows[id].steps[i];
+      return { cmd: cmd ?? `# ${step.comment}`, desc: step.desc };
+    }),
+  }));
+}
+
+/** The workflows in English (the language the commands were written in). */
+export const WORKFLOWS = buildWorkflows(messages.en.commands.quickstart);
 
 /** Print one workflow: its name, what it is for, and its numbered commands. */
 function printWorkflow(workflow) {
@@ -81,10 +69,13 @@ function printWorkflow(workflow) {
  * Execute the quickstart command
  */
 export async function quickstartCommand() {
-  console.log(chalk.bold('\nUDS Quickstart Guide\n'));
-  console.log(chalk.gray('Select a workflow to see the recommended commands:\n'));
+  const text = t().commands.quickstart; // wire:quickstart-follows-ui-language
+  const workflows = buildWorkflows(text);
 
-  const choices = WORKFLOWS.map((w, i) => ({
+  console.log(chalk.bold(`\n${text.title}\n`));
+  console.log(chalk.gray(`${text.intro}\n`));
+
+  const choices = workflows.map((w, i) => ({
     name: `${w.name}`,
     value: i,
     description: w.description,
@@ -93,20 +84,20 @@ export async function quickstartCommand() {
   let selected;
   try {
     selected = await select({
-      message: 'Which workflow do you want to follow?',
+      message: text.prompt,
       choices,
     });
   } catch (promptError) {
     if (!isPromptClosed(promptError)) throw promptError;
     // Nothing can answer (not a terminal: an AI assistant, CI, a pipe). The guide's whole job is to show the commands, so show all of them
     // rather than a stack trace and an exit code of 0.
-    console.log(chalk.gray('Nothing here can answer the question (not a terminal), so every workflow is shown.'));
-    for (const workflow of WORKFLOWS) printWorkflow(workflow);
-    console.log(chalk.gray('Tip: Run "uds quickstart" in a terminal to pick one workflow.\n'));
+    console.log(chalk.gray(text.notATerminal));
+    for (const workflow of workflows) printWorkflow(workflow);
+    console.log(chalk.gray(`${text.tipAll}\n`));
     return;
   }
 
-  printWorkflow(WORKFLOWS[selected]);
+  printWorkflow(workflows[selected]);
 
-  console.log(chalk.gray('Tip: Run each command in order. Use "uds quickstart" anytime to see this guide again.\n'));
+  console.log(chalk.gray(`${text.tipOne}\n`));
 }

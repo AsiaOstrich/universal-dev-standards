@@ -33,9 +33,10 @@ import {
   formatIssueContent,
   submitFeedback,
   copyToClipboard,
-  generateReportUrl
+  generateReportUrl,
+  frictionTypeLabel
 } from '../utils/feedback-reporter.js';
-import { t, setLanguage, isLanguageExplicitlySet } from '../i18n/messages.js';
+import { t, fill, setLanguage, isLanguageExplicitlySet } from '../i18n/messages.js';
 
 const require = createRequire(import.meta.url);
 const pkg = require('../../package.json');
@@ -274,8 +275,8 @@ function outputTerminal(auditResult, msg, { isReport = false } = {}) {
     for (const pattern of auditResult.patterns) {
       const severityColor = pattern.severity === 'HIGH' ? chalk.red : chalk.yellow;
       console.log(`  ${severityColor(`[${pattern.severity}]`)}   ${pattern.name}`);
-      console.log(chalk.gray(`           Evidence: ${pattern.evidence.join(', ')}`));
-      console.log(chalk.gray(`           Suggested: ${pattern.suggestion}`));
+      console.log(chalk.gray(`           ${fill(msg.evidenceLine, { value: pattern.evidence.join(', ') })}`));
+      console.log(chalk.gray(`           ${fill(msg.suggestedLine, { value: pattern.suggestion })}`));
     }
   }
 
@@ -289,7 +290,7 @@ function outputTerminal(auditResult, msg, { isReport = false } = {}) {
       const severityColor = friction.severity === 'HIGH' ? chalk.red
         : friction.severity === 'MEDIUM' ? chalk.yellow
           : chalk.gray;
-      console.log(`  ${severityColor(`[${friction.severity}]`)} ${friction.standard} — ${capitalizeFirst(friction.type)}`);
+      console.log(`  ${severityColor(`[${friction.severity}]`)} ${friction.standard} — ${frictionTypeLabel(friction.type, msg)}`);
       if (friction.diff) {
         console.log(chalk.gray(`         ${friction.diff}`));
       }
@@ -313,7 +314,7 @@ function outputTerminal(auditResult, msg, { isReport = false } = {}) {
   const reportable = totalFindings - (auditResult.frictions || []).filter(f => f.type === 'not-installed').length;
   if (reportable > 0 && !isReport) {
     console.log();
-    console.log(chalk.gray('Submit feedback: uds audit --report'));
+    console.log(chalk.gray(msg.submitFeedbackHint));
   }
 
   console.log();
@@ -373,7 +374,7 @@ async function handleReport(auditResult, options, msg) {
     for (const issue of auditResult.health.issues) {
       if (issue.severity === 'INFO') continue;
       findings.push({
-        name: `[Health] ${issue.component}: ${issue.message}`,
+        name: `[${msg.findingGroups.health}] ${issue.component}: ${issue.message}`,
         value: { type: 'health', data: issue },
         checked: true
       });
@@ -383,7 +384,7 @@ async function handleReport(auditResult, options, msg) {
   if (auditResult.patterns) {
     for (const pattern of auditResult.patterns) {
       findings.push({
-        name: `[Pattern] ${pattern.name} (${pattern.severity})`,
+        name: `[${msg.findingGroups.pattern}] ${pattern.name} (${pattern.severity})`,
         value: { type: 'pattern', data: pattern },
         checked: true
       });
@@ -396,7 +397,7 @@ async function handleReport(auditResult, options, msg) {
       // standard: it is not feedback for the maintainers, and `--report --yes` would file it as one.
       if (friction.type === 'not-installed') continue;
       findings.push({
-        name: `[Friction] ${friction.standard} — ${friction.type}`,
+        name: `[${msg.findingGroups.friction}] ${friction.standard} — ${frictionTypeLabel(friction.type, msg)}`,
         value: { type: 'friction', data: friction },
         checked: true
       });
@@ -449,7 +450,7 @@ async function handleReport(auditResult, options, msg) {
     userComments = comments || '';
 
     if (selectedFindings.length === 0) {
-      console.log(chalk.gray('No findings selected. Skipping submission.'));
+      console.log(chalk.gray(msg.noFindingsSelected));
       return;
     }
   }
@@ -478,24 +479,24 @@ async function handleReport(auditResult, options, msg) {
   // they were sending. `--yes` (CI, scripts) stays as it was, and a dry run already prints the same text.
   if (!isDryRun && !submitAll) {
     console.log();
-    console.log(chalk.bold(msg.reviewBeforeSend || 'This is the report that will be sent:'));
+    console.log(chalk.bold(msg.reviewBeforeSend));
     console.log(chalk.gray('─'.repeat(40)));
-    console.log(chalk.cyan(`Title: ${issue.title}`));
-    console.log(chalk.cyan(`Labels: ${issue.labels.join(', ')}`));
+    console.log(chalk.cyan(fill(msg.titleLine, { title: issue.title })));
+    console.log(chalk.cyan(fill(msg.labelsLine, { labels: issue.labels.join(', ') })));
     console.log(chalk.gray('─'.repeat(40)));
     console.log(issue.body);
     console.log(chalk.gray('─'.repeat(40)));
     let send = false;
     try {
       send = await confirm({
-        message: msg.confirmSend || `Send this report as a public issue to ${REPO}?`, // wire:audit-report-confirms
+        message: fill(msg.confirmSend, { repo: REPO }), // wire:audit-report-confirms
         default: false
       });
     } catch (err) {
       if (!(err && err.name === 'ExitPromptError')) throw err;
     }
     if (!send) {
-      console.log(chalk.yellow(msg.notSent || 'Not sent. Nothing was submitted.'));
+      console.log(chalk.yellow(msg.notSent));
       return;
     }
   }
@@ -504,8 +505,8 @@ async function handleReport(auditResult, options, msg) {
     console.log();
     console.log(chalk.bold(msg.dryRunNotice || 'Dry run — no issue created'));
     console.log(chalk.gray('─'.repeat(40)));
-    console.log(chalk.cyan(`Title: ${issue.title}`));
-    console.log(chalk.cyan(`Labels: ${issue.labels.join(', ')}`));
+    console.log(chalk.cyan(fill(msg.titleLine, { title: issue.title })));
+    console.log(chalk.cyan(fill(msg.labelsLine, { labels: issue.labels.join(', ') })));
     console.log(chalk.gray('─'.repeat(40)));
     console.log(issue.body);
     console.log();
@@ -517,22 +518,22 @@ async function handleReport(auditResult, options, msg) {
 
   if (result.success) {
     if (result.method === 'gh') {
-      console.log(chalk.green(`Issue created: ${result.url}`));
+      console.log(chalk.green(fill(msg.issueCreated, { url: result.url })));
     } else if (result.method === 'deeplink') {
-      console.log(chalk.green('Opening browser to create issue...'));
+      console.log(chalk.green(msg.openingBrowser));
       if (result.truncated) {
         console.log(chalk.yellow(msg.urlTruncated || 'Report too long for URL, summary used. Full report on clipboard.'));
       }
     } else if (result.method === 'clipboard') {
       console.log(chalk.yellow(msg.copiedToClipboard || 'Full report copied to clipboard'));
-      console.log(chalk.gray(`Create issue manually: ${result.url}`));
+      console.log(chalk.gray(fill(msg.createManually, { url: result.url })));
     }
   } else {
-    console.log(chalk.red(`Failed to submit: ${result.error}`));
+    console.log(chalk.red(fill(msg.failedToSubmit, { error: result.error })));
     // Last resort: copy to clipboard
     copyToClipboard(issue.body);
     console.log(chalk.yellow(msg.copiedToClipboard || 'Full report copied to clipboard'));
-    console.log(chalk.gray(`Create issue: https://github.com/${REPO}/issues/new`));
+    console.log(chalk.gray(fill(msg.createIssueAt, { url: `https://github.com/${REPO}/issues/new` })));
   }
 }
 
@@ -625,15 +626,6 @@ async function handleScoreMode(projectPath, options) {
   }
 
   console.log();
-}
-
-/**
- * Capitalize first letter
- * @param {string} str
- * @returns {string}
- */
-function capitalizeFirst(str) {
-  return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
 const REPO = 'AsiaOstrich/universal-dev-standards';
