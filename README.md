@@ -8,6 +8,8 @@
 
 **Version**: 7.0.0 | **Released**: 2026-12-08 | **License**: [Dual License](LICENSE) (CC BY 4.0 + MIT)
 
+**In 30 seconds:** Universal Development Standards is a set of written rules for software projects that both people and AI coding tools can follow: how to write commits, test, review, and prove a task is really done. Run `uds init` to add these standards to your project for people and supported AI tools to use. The standards are available under MIT and CC BY 4.0 licenses.
+
 Language-agnostic, framework-agnostic development standards for software projects. Ensure consistency, quality, and maintainability across diverse technology stacks with AI-native workflows.
 
 ---
