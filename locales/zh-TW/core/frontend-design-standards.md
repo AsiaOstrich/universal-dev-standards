@@ -1,9 +1,9 @@
 ---
 source: ../../../core/frontend-design-standards.md
-source_version: 1.1.0
-translation_version: 1.1.0
-last_synced: 2026-10-11
-source_hash: 15294073336f
+source_version: 1.2.0
+translation_version: 1.2.0
+last_synced: 2026-12-13
+source_hash: 315d7872a01e
 status: current
 ---
 
@@ -11,16 +11,16 @@ status: current
 
 > **語言**: [English](../../../core/frontend-design-standards.md) | 繁體中文
 
-**版本**: 1.1.0
+**版本**: 1.2.0
 **適用範圍**: 所有具備前端使用者介面的專案
 **範圍**: 通用 (Universal)
-**參考**: [DEC-029](https://github.com/VoltAgent/awesome-design-md)（awesome-design-md, MIT）、DEC-030（OpenAI Frontend Guide）
+**參考**: [DEC-029](https://github.com/VoltAgent/awesome-design-md)（awesome-design-md, MIT）、DEC-030（OpenAI Frontend Guide）；啟發來源為 [heydamir/unslop](https://github.com/heydamir/unslop)（CC BY 4.0）與 [felipebasurto/unslop-ui](https://github.com/felipebasurto/unslop-ui)（MIT）——只借機制，本標準的規則文字皆為原創
 
 ---
 
 ## 目的
 
-本標準定義一套機器可讀的前端設計規格格式（DESIGN.md），用於 AI 輔助開發。建立 9 段式 DESIGN.md 結構、強制設計 token 詞彙、UI 硬性約束，以及反模式拒絕規則。
+本標準定義一套機器可讀的前端設計規格格式（DESIGN.md），用於 AI 輔助開發。建立 9 段式 DESIGN.md 結構、強制設計 token 詞彙、UI 硬性約束、反模式拒絕規則，以及一份附有關閉機制的「AI 味」品味徵兆建議清單。
 
 目標是透過結構化設計約束（而非自由形式的風格描述）確保 AI Agent 在不同執行情境下產生一致、高品質的 UI。
 
@@ -49,9 +49,10 @@ status: current
 13. [間距尺度](#間距尺度)
 14. [UI 硬性約束](#ui-硬性約束)
 15. [反模式](#反模式)
-16. [選用擴充：Token 插值與結構化元件](#選用擴充token-插值與結構化元件)
-17. [DESIGN.md 檔案位置](#designmd-檔案位置)
-18. [驗證清單](#驗證清單)
+16. [AI 味品味徵兆](#ai-味品味徵兆)
+17. [選用擴充：Token 插值與結構化元件](#選用擴充token-插值與結構化元件)
+18. [DESIGN.md 檔案位置](#designmd-檔案位置)
+19. [驗證清單](#驗證清單)
 
 ---
 
@@ -426,6 +427,86 @@ DESIGN.md = 給 AI 讀的設計規格書
 
 ---
 
+## AI 味品味徵兆
+
+> **狀態**：建議性（advisory），v1.2.0 新增。這些徵兆只產生**警告與建議，不是硬性失敗條件**。套用這份清單的工具或審查者，不得僅因某個徵兆就擋下建置、合併或交付。**誤判率尚未量測**；之後會以採用者的實際產出量測，在有數據之前，沒有任何徵兆會被升級為失敗條件。
+>
+> **緣起**：AI 助理產出的介面程式碼，常帶有一組容易辨認的表面習慣（發光漸層、永不停止的動態、什麼都沒說的徽章）。兩個公開專案 [heydamir/unslop](https://github.com/heydamir/unslop)（CC BY 4.0）與 [felipebasurto/unslop-ui](https://github.com/felipebasurto/unslop-ui)（MIT）蒐集並修正這類習慣。本標準向它們借了兩個機制：一份程式找得出來的徵兆清單，以及一條區分「真實狀態」與「裝飾」的判準。以下全部為本標準自行撰寫，未複製任一專案的規則文字。
+
+上方的[反模式](#反模式)描述 Agent 必須拒絕的結構性錯誤；這裡的徵兆不同，是原始碼或文案裡細小的局部症狀。每個徵兆都有穩定編號，方便專案討論、回報，或把它關掉。
+
+**合法值從哪裡來。** 徵兆只說「超出允許集合的值」，不說集合是什麼。允許的間距、色彩與字重，一律以專案自己的 DESIGN.md（第 2、3、5 段）為準，由工具從那裡讀取。本標準不替任何徵兆寫死這些值。
+
+### 程式找得出來的徵兆（T1–T8）
+
+每個徵兆附一個參考樣式。樣式針對 CSS 與 Tailwind 風格的類名，除非標明 PCRE，否則適用 `grep -E`。它們是「該找什麼」的範例：使用其他樣式方案的專案應轉譯徵兆，保留編號與語意。樣式命中只是*候選*；回報前須先套用[真實狀態判準](#真實狀態判準)與該列的例外。
+
+| 編號 | 徵兆 | 樣式要找什麼 | 參考樣式 | 例外 |
+|------|------|--------------|----------|------|
+| T1 | `gradient-text` | 以漸層填色的文字 | `bg-clip-text\|background-clip: *text` | 無；每個命中都回報 |
+| T2 | `endless-decorative-motion` | 沒有狀態支撐、永遠重複的動畫 | `animate-(pulse\|bounce\|ping)\|animation[^;]*infinite` | 只在真實載入中或連線中狀態成立時才顯示的指示器 |
+| T3 | `transition-all` | 對所有屬性都套用的 transition | `transition-all\|transition: *all` | 無；改為列出實際在動的屬性 |
+| T4 | `off-scale-spacing` | 以原始數值寫成、且不在專案間距尺度上的間距 | `\b(m\|p\|gap(-[xy])?\|space-[xy])[trblxy]?-\[[0-9.]+(px\|rem)\]` | DESIGN.md 間距尺度內含的值 |
+| T5 | `extreme-font-weight` | 字重 800 或 900 | `font-(extrabold\|black)\|font-weight: *[89]00` | DESIGN.md 字型角色所定義的字重 |
+| T6 | `decorative-side-stripe` | 卡片或提示框單側的粗色條 | `border-[lr]-(4\|8)\b\|border-(left\|right): *[3-9]px` | 顏色由真實狀態值決定的色條 |
+| T7 | `emoji-as-icon` | 在該放圖示的位置（按鈕、導覽項、標題、清單符號）使用 emoji 字元 | PCRE：`[\x{1F300}-\x{1FAF6}\x{2728}\x{26A1}\x{2B50}\x{2705}\x{274C}]` | 由使用者資料帶入的 emoji |
+| T8 | `colored-glow` | 元素周圍的彩色柔光 | `shadow-(red\|orange\|amber\|yellow\|lime\|green\|emerald\|teal\|cyan\|sky\|blue\|indigo\|violet\|purple\|fuchsia\|pink\|rose)-[0-9]{2,3}\|box-shadow: *0 +0 +[0-9]+px` | DESIGN.md 元件樣式所定義的 focus ring |
+
+**規則**：
+- 編號固定。永不重排、不重用；退役的徵兆保留其編號。新徵兆取下一個空號。
+- 每個發現都回報編號、檔案與行號，以便再次找到並計數。
+- 工具讀不到原始碼時，該項檢查回報為**未執行**。「未執行」絕不能回報成「通過」。
+
+### 需要人判斷的徵兆（J1–J5）
+
+沒有程式能從原始碼文字可靠地判定這些徵兆。由審查者，或做審查的 AI Agent，結合產品脈絡來套用。
+
+| 編號 | 徵兆 | 要問什麼 |
+|------|------|----------|
+| J1 | `stateless-badge` | 有沒有 NEW、AI、Beta 之類的徽章，其存在與任何真實狀態無關？永遠都在的徽章什麼都沒說。 |
+| J2 | `delta-without-baseline` | 變化量（「+12%」、上升箭頭）有沒有寫出比較基準（上週、上一版）？沒有基準的變化只是裝飾。 |
+| J3 | `non-neutral-admin-surface` | 在後台畫面中，表面是否被染色、發光或以漸層填滿，而不是中性色，導致顏色花在外框而不是狀態上？ |
+| J4 | `stat-card-padding` | 統計卡除了標籤、數字、有來源的變化量之外，是否還塞了其他東西（多餘的圖示底座、沒有資料的迷你圖、重複標籤的說明文字）？ |
+| J5 | `swap-the-name-copy` | 把產品名換成別的產品名，文案是否仍然成立？若成立，就是模板文案，沒有說到這個產品。 |
+
+### 真實狀態判準
+
+針對裝飾的規則，不能把承載資訊的東西刪掉。回報或修改任何元素之前，先用這條判準。
+
+- **保留**因條件或資料而渲染的元素。例如：`{isLive && <Dot />}`、依 `status === "online"` 選用的類名、文字來自記錄欄位的徽章、由抓回的資料列 map 出來的清單。
+- **視為裝飾**：無條件、以固定文字一律渲染的元素，例如直接寫在標記裡的「NEW」標籤。
+- 判不準時，**保留**該元素，並把發現回報為「需要人決定」，而不是缺陷。
+
+**受保護的元素。** 不論判準結果如何，以下元素絕不因品味徵兆而被刪除或弱化：表單標籤、`aria-*` 屬性與可及名稱、連結及其目標、多步驟流程中的步驟編號。
+
+**修正可以做什麼。** 修正可以刪除裝飾元素，或把值換成專案 DESIGN.md 允許的值。修正不新增內容，也不發明來源裡沒有的數字。
+
+### 嚴重度與回報
+
+- 每個發現都是**警告**，絕不單獨決定通過或失敗。
+- 回報 `id`、位置，以及一行說明為何回報。同一編號的重複命中應合併。
+- 專案關閉某徵兆時（見下），該徵兆不被檢查，報告須原樣回報專案寫下的理由。
+
+### 選用的 DESIGN.md 段落：`taste_off`
+
+專案可在 DESIGN.md 的 9 個必要段落之後，加上 `taste_off` 段落，宣告某些徵兆不適用於本專案。此段落為選用；沒有它的 DESIGN.md 完全合規，此時所有徵兆都會被檢查。
+
+```markdown
+## taste_off
+
+- T3: Every control uses the same shared motion helper; transitions are reviewed there.
+- J3: This product is a marketing tool; the tinted surfaces are the brand.
+```
+
+**規則**：
+- 每個條目格式為 `- <徵兆編號>: <理由>`。編號逐條列出；沒有「全部」，也沒有萬用字元。
+- 每個條目**必須**附理由。理由為空的條目無效：工具將其回報為錯誤，並繼續檢查該徵兆。
+- 本標準中不存在的編號無效，回報為錯誤，且不會關閉任何東西。
+- 工具**不得檢查**列在 `taste_off` 的徵兆，並**必須原樣回報所述理由**，讓讀報告的人看得到該徵兆為何被略過。
+- `taste_off` 絕不放寬[反模式](#反模式)、[UI 硬性約束](#ui-硬性約束)、上述受保護的元素，或無障礙要求。
+
+---
+
 ## 選用擴充：Token 插值與結構化元件
 
 > **狀態**：選用，試行中（v1.1.0 新增，2026-07-10）。**不會**取代上述強制的 9 段式結構，也不會取代經治理收斂後的 5 token／4 角色／7 步驟尺度——這是一層附加的、機器可解析的結構，供希望 DESIGN.md 本身就承載結構化 token 參照（而不只是敘述文字）的專案使用。省略此擴充的 DESIGN.md 仍完全合規。
@@ -563,6 +644,13 @@ my-project/
 - [ ] 風格摘要存在（1–2 句）
 - [ ] 關鍵約束條列清單存在
 - [ ] 氛圍（tone）已定義
+
+### 品味徵兆（建議性——v1.2.0）
+- [ ] 若專案使用 `taste_off`，每個條目都是 `- <編號>: <理由>`，且理由不為空
+- [ ] `taste_off` 列出的每個編號都存在（T1–T8 或 J1–J5）；沒有萬用字元
+- [ ] 發現以警告回報，附編號、檔案與行號；沒有任何一項被當成建置失敗
+- [ ] 讀不到的原始碼回報為「未執行」，絕不回報為「通過」
+- [ ] 沒有 `taste_off` **不算**合規失敗——它是選用的
 
 ### Token 插值擴充（選用——v1.1.0）
 - [ ] 若使用 frontmatter token 註冊表，所有 `colors` 鍵皆與 5 個強制語意 token 相符

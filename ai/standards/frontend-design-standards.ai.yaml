@@ -1,11 +1,12 @@
 # Frontend Design Standards - AI Optimized
 # Source: core/frontend-design-standards.md
 # Based on: DEC-029 (awesome-design-md, MIT), DEC-030 (OpenAI Frontend Guide)
-# Version: 1.1.0
+# Inspired by: heydamir/unslop (CC BY 4.0), felipebasurto/unslop-ui (MIT) — mechanisms only, rule text is original
+# Version: 1.2.0
 
 id: frontend-design-standards
 meta:
-  version: "1.1.0"
+  version: "1.2.0"
   updated: "2026-12-08"
   source: core/frontend-design-standards.md
   description: |
@@ -15,6 +16,9 @@ meta:
     v1.1.0 新增選填擴充：YAML frontmatter token 註冊表 +
     {category.token} 內插語法 + components 結構化綁定
     （借鑑 DEC-029 上游演化，Trial，不影響既有 5-token 治理收斂）。
+    v1.2.0 新增「AI 味徵兆」(taste_signals)：8 條程式可偵測徵兆（T1–T8，附可 grep 樣式）、
+    5 條需人判斷徵兆（J1–J5）、真實狀態判準，以及 DESIGN.md 選用段落 taste_off。
+    僅為警告與建議，不是硬性失敗條件；誤判率尚未量測。
 
 # DESIGN.md 必填 9 段結構
 design_md_sections:
@@ -224,6 +228,118 @@ anti_patterns:
     description: "同時使用多個強調色（紫色 CTA、橘色徽章、綠色標籤）"
     preferred: "單一 accent 色彩系統，統一視覺語言"
 
+# AI 味徵兆（v1.2.0，advisory）
+# 警告與建議，不是硬性失敗條件。誤判率尚未量測；量到之前沒有任何徵兆升級為失敗條件。
+# 合法值（間距、色彩、字重）一律以專案 DESIGN.md 為準，這裡不寫死。
+taste_signals:
+  status: advisory
+  severity: warning
+  blocks_delivery: false
+  false_positive_rate: unmeasured
+  id_policy: "編號固定，不重排、不重用；退役的編號保留不再指派；新徵兆取下一個空號"
+  legal_values_source: "專案 DESIGN.md（Section 2 色彩、Section 3 字體角色、Section 5 間距）"
+  pattern_note: >
+    樣式針對 CSS / Tailwind 類名，flavor 欄標明 ere（grep -E）或 pcre（grep -P）。
+    樣式只找「候選」；命中後須先套用 real_state_test 與該條 exception 才能回報。
+    非 CSS/Tailwind 的專案請轉譯徵兆，保留編號與語意。
+  programmatic:
+    - id: T1
+      name: gradient-text
+      looks_for: "文字以漸層填色"
+      pattern: 'bg-clip-text|background-clip: *text'
+      flavor: ere
+      exception: "無；每個命中都回報"
+    - id: T2
+      name: endless-decorative-motion
+      looks_for: "沒有任何狀態支撐、永遠重複的動畫"
+      pattern: 'animate-(pulse|bounce|ping)|animation[^;]*infinite'
+      flavor: ere
+      exception: "只在真實載入中或連線中狀態成立時才顯示的指示器"
+    - id: T3
+      name: transition-all
+      looks_for: "對所有屬性都套用的 transition"
+      pattern: 'transition-all|transition: *all'
+      flavor: ere
+      exception: "無；改列出實際在動的屬性"
+    - id: T4
+      name: off-scale-spacing
+      looks_for: "以原始數值寫成、且不在專案間距比例上的間距"
+      pattern: '\b(m|p|gap(-[xy])?|space-[xy])[trblxy]?-\[[0-9.]+(px|rem)\]'
+      flavor: ere
+      exception: "專案 DESIGN.md 間距比例內含的值"
+    - id: T5
+      name: extreme-font-weight
+      looks_for: "字重 800 或 900"
+      pattern: 'font-(extrabold|black)|font-weight: *[89]00'
+      flavor: ere
+      exception: "專案 DESIGN.md 字體角色所定義的字重"
+    - id: T6
+      name: decorative-side-stripe
+      looks_for: "卡片或提示框單側的粗色條"
+      pattern: 'border-[lr]-(4|8)\b|border-(left|right): *[3-9]px'
+      flavor: ere
+      exception: "顏色由真實狀態值決定的色條"
+    - id: T7
+      name: emoji-as-icon
+      looks_for: "在該放圖示的位置（按鈕、導覽、標題、清單符號）使用 emoji 字元"
+      pattern: '[\x{1F300}-\x{1FAF6}\x{2728}\x{26A1}\x{2B50}\x{2705}\x{274C}]'
+      flavor: pcre
+      exception: "由使用者資料帶入的 emoji"
+    - id: T8
+      name: colored-glow
+      looks_for: "元素周圍的彩色柔光"
+      pattern: 'shadow-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-[0-9]{2,3}|box-shadow: *0 +0 +[0-9]+px'
+      flavor: ere
+      exception: "DESIGN.md 元件樣式所定義的 focus ring"
+  judgment:
+    - id: J1
+      name: stateless-badge
+      ask: "有沒有 NEW、AI、Beta 之類的徽章，其存在與任何真實狀態無關？永遠在的徽章什麼都沒說。"
+    - id: J2
+      name: delta-without-baseline
+      ask: "變化量（+12%、上升箭頭）有沒有寫出比較基準（上週、上一版）？沒有基準的變化只是裝飾。"
+    - id: J3
+      name: non-neutral-admin-surface
+      ask: "後台畫面的表面是否被染色、發光或漸層填滿，而不是中性色？顏色應花在狀態上，不是外框上。"
+    - id: J4
+      name: stat-card-padding
+      ask: "統計卡除了標籤、數字、有來源的變化量之外，是否塞了裝飾（多餘圖示底座、沒有資料的迷你圖、重複標籤的說明）？"
+    - id: J5
+      name: swap-the-name-copy
+      ask: "把產品名換成別的產品，文案是否仍然成立？成立就是模板文案，沒有說到這個產品。"
+  real_state_test:
+    keep: "元素因條件或資料而渲染（例：{isLive && <Dot />}、依 status === \"online\" 選類名、文字來自資料欄位、由抓回的列 map 出來）"
+    decoration: "固定文字、無條件一律渲染的元素（例：直接寫在標記裡的 NEW 標籤）"
+    unclear: "判不準時保留，回報為「需人決定」，不當成缺陷"
+    protected_elements:
+      - "表單標籤"
+      - "aria-* 屬性與可及名稱"
+      - "連結與其目標"
+      - "多步驟流程的步驟編號"
+    protected_note: "上列元素不得因任何品味徵兆被刪除或弱化，不論真實狀態判準的結果"
+    fix_scope: "修正只能刪除裝飾，或換成專案 DESIGN.md 允許的值；不新增內容、不發明來源裡沒有的數字"
+  reporting:
+    report_fields: [id, location, reason]
+    group_repeated_hits: true
+    unreadable_source: "not_run"
+    unreadable_source_note: "讀不到原始碼時回報「未執行」，不得回報「通過」"
+    taste_off_echo: "被關閉的徵兆不檢查，報告原樣回報專案寫的理由"
+  taste_off:
+    location: "專案 DESIGN.md，第 9 段之後的選用段落 ## taste_off"
+    optional: true
+    entry_format: "- <徵兆編號>: <理由>"
+    per_entry_reason_required: true
+    id_scope: "逐條列編號；不得用 all 或萬用字元"
+    invalid_entry_handling: "理由為空或編號不存在：回報為錯誤，該徵兆照常檢查，不視為關閉"
+    tool_must_not_check_listed_ids: true
+    tool_must_echo_reason_verbatim: true
+    never_relaxes: [anti_patterns, ui_hard_constraints, protected_elements, accessibility]
+    example: |
+      ## taste_off
+
+      - T3: Every control uses the same shared motion helper; transitions are reviewed there.
+      - J3: This product is a marketing tool; the tinted surfaces are the brand.
+
 # DESIGN.md 存放位置規範
 file_placement:
   filename: "DESIGN.md"
@@ -293,6 +409,19 @@ rules:
       不得憑記憶或猜測填入色值/尺寸。
       引用不存在的 category.token 視為錯誤，向使用者回報而非靜默略過。
       若 DESIGN.md 沒有 frontmatter，此規則不適用（擴充為選填，非強制）。
+    priority: recommended
+
+  - id: check-taste-signals
+    trigger: "當 AI Agent 審查或修正前端原始碼的「AI 味」，或專案 DESIGN.md 含 ## taste_off 段落時（v1.2.0，advisory）"
+    instruction: |
+      對照 taste_signals：T1–T8 用參考樣式找候選，J1–J5 依脈絡判斷。
+      命中後先套用 real_state_test：條件或資料渲染的元素保留；判不準時保留並回報「需人決定」。
+      表單標籤、aria-*、連結、步驟編號一律不得因品味徵兆刪除。
+      所有結果都是警告，回報 id、位置、一行理由；不得以單一徵兆阻擋建置、合併或交付。
+      合法間距、色彩、字重一律讀專案 DESIGN.md，不自行假設。
+      DESIGN.md 的 ## taste_off 列出的編號不檢查，並原樣回報該條理由；
+      理由為空或編號不存在的條目視為錯誤、該徵兆照常檢查。
+      讀不到原始碼時回報「未執行」，不得回報「通過」。
     priority: recommended
 
 # 快速參考表

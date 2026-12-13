@@ -1,9 +1,9 @@
 ---
 source: ../../../core/frontend-design-standards.md
-source_version: 1.1.0
-translation_version: 1.1.0
-last_synced: 2026-10-16
-source_hash: 15294073336f
+source_version: 1.2.0
+translation_version: 1.2.0
+last_synced: 2026-12-13
+source_hash: 315d7872a01e
 status: current
 ---
 
@@ -11,16 +11,16 @@ status: current
 
 > **语言**: [English](../../../core/frontend-design-standards.md) | [繁體中文](../../zh-TW/core/frontend-design-standards.md) | 简体中文
 
-**版本**: 1.1.0
+**版本**: 1.2.0
 **适用范围**: 所有具备前端用户界面的项目
 **范围**: universal
-**参考**: [DEC-029](https://github.com/VoltAgent/awesome-design-md) (awesome-design-md, MIT), DEC-030 (OpenAI Frontend Guide)
+**参考**: [DEC-029](https://github.com/VoltAgent/awesome-design-md) (awesome-design-md, MIT), DEC-030 (OpenAI Frontend Guide)；启发来源为 [heydamir/unslop](https://github.com/heydamir/unslop)（CC BY 4.0）与 [felipebasurto/unslop-ui](https://github.com/felipebasurto/unslop-ui)（MIT）——只借机制，本标准的规则文字均为原创
 
 ---
 
 ## 目的
 
-本标准定义一套机器可读的前端设计规格格式（DESIGN.md），用于 AI 辅助开发。建立 9 段式 DESIGN.md 结构、强制设计 token 词汇、UI 硬性约束，以及反模式拒绝规则。
+本标准定义一套机器可读的前端设计规格格式（DESIGN.md），用于 AI 辅助开发。建立 9 段式 DESIGN.md 结构、强制设计 token 词汇、UI 硬性约束、反模式拒绝规则，以及一份附带关闭机制的“AI 味”品味征兆建议清单。
 
 目标是通过提供结构化设计约束——而非自由形式的风格描述——来确保 AI Agent 在不同运行中产生一致、高质量的 UI。
 
@@ -49,9 +49,10 @@ status: current
 13. [间距尺度](#spacing-scale)
 14. [UI 硬性约束](#ui-hard-constraints)
 15. [反模式](#anti-patterns)
-16. [可选扩展：Token 插值与结构化组件](#optional-extension-token-interpolation--structured-components)
-17. [DESIGN.md 文件位置](#designmd-file-placement)
-18. [验证清单](#validation-checklist)
+16. [AI 味品味征兆](#ai-味品味征兆)
+17. [可选扩展：Token 插值与结构化组件](#optional-extension-token-interpolation--structured-components)
+18. [DESIGN.md 文件位置](#designmd-file-placement)
+19. [验证清单](#validation-checklist)
 
 ---
 
@@ -426,6 +427,86 @@ Calm, confident, technical. Similar to Linear or Vercel's dashboard aesthetic.
 
 ---
 
+## AI 味品味征兆
+
+> **状态**：建议性（advisory），v1.2.0 新增。这些征兆只产生**警告与建议，不是硬性失败条件**。套用这份清单的工具或审查者，不得仅因某个征兆就拦下构建、合并或交付。**误判率尚未测量**；之后会以采用者的实际产出测量，在有数据之前，没有任何征兆会被升级为失败条件。
+>
+> **来源**：AI 助手产出的界面代码，常带有一组容易辨认的表面习惯（发光渐变、永不停止的动效、什么都没说的徽章）。两个公开项目 [heydamir/unslop](https://github.com/heydamir/unslop)（CC BY 4.0）与 [felipebasurto/unslop-ui](https://github.com/felipebasurto/unslop-ui)（MIT）收集并修正这类习惯。本标准向它们借了两个机制：一份程序找得出来的征兆清单，以及一条区分“真实状态”与“装饰”的判准。以下全部为本标准自行撰写，未复制任一项目的规则文字。
+
+上方的[反模式](#反模式)描述 Agent 必须拒绝的结构性错误；这里的征兆不同，是源代码或文案里细小的局部症状。每个征兆都有稳定编号，方便项目讨论、报告，或把它关掉。
+
+**合法值从哪里来。** 征兆只说“超出允许集合的值”，不说集合是什么。允许的间距、色彩与字重，一律以项目自己的 DESIGN.md（第 2、3、5 段）为准，由工具从那里读取。本标准不为任何征兆写死这些值。
+
+### 程序找得出来的征兆（T1–T8）
+
+每个征兆附一个参考样式。样式针对 CSS 与 Tailwind 风格的类名，除非标明 PCRE，否则适用 `grep -E`。它们是“该找什么”的示例：使用其他样式方案的项目应转译征兆，保留编号与语义。样式命中只是*候选*；报告前须先套用[真实状态判准](#真实状态判准)与该行的例外。
+
+| 编号 | 征兆 | 样式要找什么 | 参考样式 | 例外 |
+|------|------|--------------|----------|------|
+| T1 | `gradient-text` | 以渐变填色的文字 | `bg-clip-text\|background-clip: *text` | 无；每个命中都报告 |
+| T2 | `endless-decorative-motion` | 没有状态支撑、永远重复的动画 | `animate-(pulse\|bounce\|ping)\|animation[^;]*infinite` | 只在真实加载中或连线中状态成立时才显示的指示器 |
+| T3 | `transition-all` | 对所有属性都套用的 transition | `transition-all\|transition: *all` | 无；改为列出实际在动的属性 |
+| T4 | `off-scale-spacing` | 以原始数值写成、且不在项目间距尺度上的间距 | `\b(m\|p\|gap(-[xy])?\|space-[xy])[trblxy]?-\[[0-9.]+(px\|rem)\]` | DESIGN.md 间距尺度内含的值 |
+| T5 | `extreme-font-weight` | 字重 800 或 900 | `font-(extrabold\|black)\|font-weight: *[89]00` | DESIGN.md 字体角色所定义的字重 |
+| T6 | `decorative-side-stripe` | 卡片或提示框单侧的粗色条 | `border-[lr]-(4\|8)\b\|border-(left\|right): *[3-9]px` | 颜色由真实状态值决定的色条 |
+| T7 | `emoji-as-icon` | 在该放图标的位置（按钮、导航项、标题、列表符号）使用 emoji 字符 | PCRE：`[\x{1F300}-\x{1FAF6}\x{2728}\x{26A1}\x{2B50}\x{2705}\x{274C}]` | 由用户数据带入的 emoji |
+| T8 | `colored-glow` | 元素周围的彩色柔光 | `shadow-(red\|orange\|amber\|yellow\|lime\|green\|emerald\|teal\|cyan\|sky\|blue\|indigo\|violet\|purple\|fuchsia\|pink\|rose)-[0-9]{2,3}\|box-shadow: *0 +0 +[0-9]+px` | DESIGN.md 组件样式所定义的 focus ring |
+
+**规则**：
+- 编号固定。永不重排、不重用；退役的征兆保留其编号。新征兆取下一个空号。
+- 每个发现都报告编号、文件与行号，以便再次找到并计数。
+- 工具读不到源代码时，该项检查报告为**未执行**。“未执行”绝不能报告成“通过”。
+
+### 需要人判断的征兆（J1–J5）
+
+没有程序能从源代码文本可靠地判定这些征兆。由审查者，或做审查的 AI Agent，结合产品脉络来套用。
+
+| 编号 | 征兆 | 要问什么 |
+|------|------|----------|
+| J1 | `stateless-badge` | 有没有 NEW、AI、Beta 之类的徽章，其存在与任何真实状态无关？永远都在的徽章什么都没说。 |
+| J2 | `delta-without-baseline` | 变化量（“+12%”、上升箭头）有没有写出比较基准（上周、上一版）？没有基准的变化只是装饰。 |
+| J3 | `non-neutral-admin-surface` | 在后台界面中，表面是否被染色、发光或以渐变填满，而不是中性色，导致颜色花在外框而不是状态上？ |
+| J4 | `stat-card-padding` | 统计卡除了标签、数字、有来源的变化量之外，是否还塞了其他东西（多余的图标底座、没有数据的迷你图、重复标签的说明文字）？ |
+| J5 | `swap-the-name-copy` | 把产品名换成别的产品名，文案是否仍然成立？若成立，就是模板文案，没有说到这个产品。 |
+
+### 真实状态判准
+
+针对装饰的规则，不能把承载信息的东西删掉。报告或修改任何元素之前，先用这条判准。
+
+- **保留**因条件或数据而渲染的元素。例如：`{isLive && <Dot />}`、依 `status === "online"` 选用的类名、文字来自记录字段的徽章、由抓回的数据行 map 出来的列表。
+- **视为装饰**：无条件、以固定文字一律渲染的元素，例如直接写在标记里的“NEW”标签。
+- 判不准时，**保留**该元素，并把发现报告为“需要人决定”，而不是缺陷。
+
+**受保护的元素。** 不论判准结果如何，以下元素绝不因品味征兆而被删除或弱化：表单标签、`aria-*` 属性与可访问名称、链接及其目标、多步骤流程中的步骤编号。
+
+**修正可以做什么。** 修正可以删除装饰元素，或把值换成项目 DESIGN.md 允许的值。修正不新增内容，也不发明来源里没有的数字。
+
+### 严重度与报告
+
+- 每个发现都是**警告**，绝不单独决定通过或失败。
+- 报告 `id`、位置，以及一行说明为何报告。同一编号的重复命中应合并。
+- 项目关闭某征兆时（见下），该征兆不被检查，报告须原样报告项目写下的理由。
+
+### 可选的 DESIGN.md 段落：`taste_off`
+
+项目可在 DESIGN.md 的 9 个必要段落之后，加上 `taste_off` 段落，声明某些征兆不适用于本项目。此段落为可选；没有它的 DESIGN.md 完全合规，此时所有征兆都会被检查。
+
+```markdown
+## taste_off
+
+- T3: Every control uses the same shared motion helper; transitions are reviewed there.
+- J3: This product is a marketing tool; the tinted surfaces are the brand.
+```
+
+**规则**：
+- 每个条目格式为 `- <征兆编号>: <理由>`。编号逐条列出；没有“全部”，也没有通配符。
+- 每个条目**必须**附理由。理由为空的条目无效：工具将其报告为错误，并继续检查该征兆。
+- 本标准中不存在的编号无效，报告为错误，且不会关闭任何东西。
+- 工具**不得检查**列在 `taste_off` 的征兆，并**必须原样报告所述理由**，让读报告的人看得到该征兆为何被略过。
+- `taste_off` 绝不放宽[反模式](#反模式)、[UI 硬性约束](#ui-硬性约束)、上述受保护的元素，或无障碍要求。
+
+---
+
 ## 可选扩展：Token 插值与结构化组件
 
 > **状态**：可选、试验性（新增于 v1.1.0，2026-07-10）。**不**替代上述必填的 9 段式结构或经治理收敛的 5-token / 4-角色 / 7-步骤尺度——这是针对希望 DESIGN.md 本身承载结构化 token 引用而不仅是散文叙述的项目所提供的附加机器可解析层。省略此扩展的 DESIGN.md 依然完全合规。
@@ -563,6 +644,13 @@ my-project/
 - [ ] 风格摘要存在（1–2 句）
 - [ ] 关键约束列表存在
 - [ ] 氛围（tone）已定义
+
+### 品味征兆（建议性——v1.2.0）
+- [ ] 如果项目使用 `taste_off`，每个条目都是 `- <编号>: <理由>`，且理由不为空
+- [ ] `taste_off` 列出的每个编号都存在（T1–T8 或 J1–J5）；没有通配符
+- [ ] 发现以警告报告，附编号、文件与行号；没有任何一项被当成构建失败
+- [ ] 读不到的源代码报告为“未执行”，绝不报告为“通过”
+- [ ] 没有 `taste_off` **不**属于合规失败——它是可选的
 
 ### Token 插值扩展（可选——v1.1.0）
 - [ ] 如果使用了 frontmatter token 注册表，所有 `colors` 键均匹配 5 个必填语义 token
