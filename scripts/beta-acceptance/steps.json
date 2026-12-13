@@ -112,6 +112,10 @@
     {
       "changelog": "The calibration questions exist, and a program checks every answer",
       "reason": "Maintainer test data and tooling in the repository (cli/tests/fixtures/calibration/pydantic-26693b2a/ and cli/scripts/lib/calibration-executor.mjs); nothing of it is in the npm package, and uds calibrate and eval:ablation behave as before. Tested from the entry by cli/tests/e2e/xspec-500-r2-calibration-questions.test.js, which runs eval:ablation --calibration --run with a stub executor over the question set, reads the result rows back, runs uds calibrate on them, and cuts the verifier, the hand-over of the facts and the answer file."
+    },
+    {
+      "changelog": "`frontend-design-standards` 1.2.0 adds advisory \"AI-look\" taste signals (dev-platform decision 1098A)",
+      "reason": "Standard content only: the Markdown, AI YAML and translations of one standard changed, and no uds command, option, exit code or output changed, so there is no behavior in the acceptance runner's installed CLI to observe. Tested from the shipped files by cli/tests/unit/standards/frontend-design-taste-signals.test.js, which finds the standard through cli/standards-registry.json the way the package does, runs every reference pattern against lines it must and must not match, and goes red when a signal is deleted, a pattern is weakened, the reason requirement on taste_off is dropped, the taste_off heading is renamed, or the signals are made blocking."
     }
   ],
   "steps": [

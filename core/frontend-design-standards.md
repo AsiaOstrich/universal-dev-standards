@@ -2,16 +2,16 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/frontend-design-standards.md)
 
-**Version**: 1.1.0
+**Version**: 1.2.0
 **Applicability**: All projects with frontend user interfaces
 **Scope**: universal
-**References**: [DEC-029](https://github.com/VoltAgent/awesome-design-md) (awesome-design-md, MIT), DEC-030 (OpenAI Frontend Guide)
+**References**: [DEC-029](https://github.com/VoltAgent/awesome-design-md) (awesome-design-md, MIT), DEC-030 (OpenAI Frontend Guide); inspired by [heydamir/unslop](https://github.com/heydamir/unslop) (CC BY 4.0) and [felipebasurto/unslop-ui](https://github.com/felipebasurto/unslop-ui) (MIT) — mechanisms only; all rule text in this standard is original
 
 ---
 
 ## Purpose
 
-This standard defines a machine-readable frontend design specification format (DESIGN.md) for AI-assisted development. It establishes the 9-section DESIGN.md structure, mandatory design token vocabulary, UI hard constraints, and anti-pattern rejection rules.
+This standard defines a machine-readable frontend design specification format (DESIGN.md) for AI-assisted development. It establishes the 9-section DESIGN.md structure, mandatory design token vocabulary, UI hard constraints, anti-pattern rejection rules, and a list of advisory "AI-look" taste signals with an opt-out mechanism.
 
 The goal is to ensure AI agents produce consistent, high-quality UI across different runs by providing structured design constraints — not free-form style descriptions.
 
@@ -40,9 +40,10 @@ The goal is to ensure AI agents produce consistent, high-quality UI across diffe
 13. [Spacing Scale](#spacing-scale)
 14. [UI Hard Constraints](#ui-hard-constraints)
 15. [Anti-patterns](#anti-patterns)
-16. [Optional Extension: Token Interpolation & Structured Components](#optional-extension-token-interpolation--structured-components)
-17. [DESIGN.md File Placement](#designmd-file-placement)
-18. [Validation Checklist](#validation-checklist)
+16. [AI-Look Taste Signals](#ai-look-taste-signals)
+17. [Optional Extension: Token Interpolation & Structured Components](#optional-extension-token-interpolation--structured-components)
+18. [DESIGN.md File Placement](#designmd-file-placement)
+19. [Validation Checklist](#validation-checklist)
 
 ---
 
@@ -417,6 +418,86 @@ Minimum required: at least 5 anti-patterns must be explicitly listed in every DE
 
 ---
 
+## AI-Look Taste Signals
+
+> **Status**: Advisory, added v1.2.0. These signals produce **warnings and suggestions, not hard failures**. A tool or reviewer applying them must not block a build, a merge or a delivery on a signal alone. **The false-positive rate has not been measured yet**; it will be measured on real adopter output, and until that data exists no signal is promoted to a failure condition.
+>
+> **Origin**: Interface code produced by AI assistants tends to carry a recognisable set of surface habits (glowing gradients, motion that never stops, badges that say nothing). Two public projects, [heydamir/unslop](https://github.com/heydamir/unslop) (CC BY 4.0) and [felipebasurto/unslop-ui](https://github.com/felipebasurto/unslop-ui) (MIT), collect such habits and fix them. This standard borrows two mechanisms from them: a list of signals that a program can find, and a test that separates a real status from decoration. Everything below is written for this standard; no rule text is copied from either project.
+
+The [Anti-patterns](#anti-patterns) above describe structural mistakes that agents must reject. The signals here are different: they are small, local symptoms in source code or copy. Each one has a stable id so a project can discuss it, report it, or switch it off.
+
+**Where the legal values come from.** A signal says "a value outside the allowed set"; it never says what the set is. The allowed spacing steps, colors and font weights are whatever the project's own DESIGN.md defines (Sections 2, 3 and 5). A tool reads them from there. This standard does not fix any of those values for a signal.
+
+### Signals a Program Can Find (T1–T8)
+
+Each signal has a reference pattern. The patterns target CSS and Tailwind-style class names and are meant for `grep -E` unless marked PCRE. They are examples of **what to look for**: a project on another styling approach should translate the signal, keeping the id and the meaning. A pattern hit is a *candidate*; apply the [Real-State Test](#real-state-test) and the listed exception before reporting it.
+
+| Id | Signal | What the pattern looks for | Reference pattern | Exception |
+|----|--------|----------------------------|-------------------|-----------|
+| T1 | `gradient-text` | Text filled with a gradient | `bg-clip-text\|background-clip: *text` | None; report every hit |
+| T2 | `endless-decorative-motion` | An animation that repeats forever with no state behind it | `animate-(pulse\|bounce\|ping)\|animation[^;]*infinite` | Loading or live indicators shown only while a real pending or live state holds |
+| T3 | `transition-all` | A transition on every property | `transition-all\|transition: *all` | None; list the properties actually animated instead |
+| T4 | `off-scale-spacing` | A spacing value written as a raw number that is not on the project's spacing scale | `\b(m\|p\|gap(-[xy])?\|space-[xy])[trblxy]?-\[[0-9.]+(px\|rem)\]` | A value the DESIGN.md spacing scale contains |
+| T5 | `extreme-font-weight` | Font weight 800 or 900 | `font-(extrabold\|black)\|font-weight: *[89]00` | A weight the DESIGN.md typography roles define |
+| T6 | `decorative-side-stripe` | A thick colored bar on one edge of a card or alert | `border-[lr]-(4\|8)\b\|border-(left\|right): *[3-9]px` | A stripe whose color is chosen by a real status value |
+| T7 | `emoji-as-icon` | An emoji character used where an icon belongs (button, nav item, heading, list marker) | PCRE: `[\x{1F300}-\x{1FAF6}\x{2728}\x{26A1}\x{2B50}\x{2705}\x{274C}]` | Emoji that arrive as user data |
+| T8 | `colored-glow` | A soft colored halo around an element | `shadow-(red\|orange\|amber\|yellow\|lime\|green\|emerald\|teal\|cyan\|sky\|blue\|indigo\|violet\|purple\|fuchsia\|pink\|rose)-[0-9]{2,3}\|box-shadow: *0 +0 +[0-9]+px` | A focus ring that the DESIGN.md component styling defines |
+
+**Rules**:
+- Ids are stable. They are never renumbered or reused; a retired signal keeps its id reserved. New signals take the next free number.
+- A finding is reported with its id, the file and the line, so it can be found again and counted.
+- A tool that cannot read the source reports the check as **not run**. "Not run" is never reported as "passed".
+
+### Signals That Need a Person's Judgment (J1–J5)
+
+No program can decide these reliably from source text. A reviewer, or an AI agent doing a review pass, applies them with the context of the product.
+
+| Id | Signal | What to ask |
+|----|--------|-------------|
+| J1 | `stateless-badge` | Is there a badge such as NEW, AI or Beta whose presence does not depend on any real status? A badge that is always there says nothing. |
+| J2 | `delta-without-baseline` | Does a change figure ("+12%", an up arrow) say what it is compared against (last week, last release)? A change with no baseline is a decoration. |
+| J3 | `non-neutral-admin-surface` | In an admin or back-office screen, are the surfaces tinted, glowing or gradient-filled instead of neutral, so that color is spent on chrome and not on state? |
+| J4 | `stat-card-padding` | Does a statistic card carry more than a label, a number and a sourced change figure (extra icon chips, sparklines with no data, captions that repeat the label)? |
+| J5 | `swap-the-name-copy` | If the product name is replaced with another product's name, does the copy still read as true? If yes, it is template copy and says nothing about this product. |
+
+### Real-State Test
+
+A rule about decoration must not remove something that carries information. Use this test before reporting or changing any element.
+
+- **Keep** an element that is rendered because of a condition or a piece of data. Examples: `{isLive && <Dot />}`, a class chosen by `status === "online"`, a badge whose text comes from a record field, a list built by mapping over fetched rows.
+- **Treat as decoration** an element that is rendered unconditionally with fixed text, such as a "NEW" tag written directly in the markup.
+- When it is unclear, the element is **kept** and the finding is reported as "needs a person to decide" rather than as a defect.
+
+**Protected elements.** These are never removed or weakened because of a taste signal, whatever the test says: form labels, `aria-*` attributes and accessible names, links and their targets, and step numbers in a multi-step flow.
+
+**What a fix may do.** A fix may remove a decorative element or replace a value with one the project's DESIGN.md allows. It does not add new content, and it does not invent figures that are not in the source.
+
+### Severity and Reporting
+
+- Every finding is a **warning**. It never decides pass or fail by itself.
+- Report `id`, location, and one line saying why it was reported. Group repeated hits of one id.
+- When a project has switched a signal off (see below), the signal is not checked, and the report echoes the project's stated reason unchanged.
+
+### Optional DESIGN.md Section: `taste_off`
+
+A project may declare that some signals do not apply to it by adding a `taste_off` section to DESIGN.md, after the 9 required sections. The section is optional; a DESIGN.md without it is fully compliant, and then every signal is checked.
+
+```markdown
+## taste_off
+
+- T3: Every control uses the same shared motion helper; transitions are reviewed there.
+- J3: This product is a marketing tool; the tinted surfaces are the brand.
+```
+
+**Rules**:
+- Each entry is `- <signal id>: <reason>`. Ids are listed one at a time; there is no "all" and no wildcard.
+- Every entry **must** carry a reason. An entry with an empty reason is invalid: the tool reports it as an error and keeps checking that signal.
+- An id that does not exist in this standard is invalid and is reported as an error; it switches nothing off.
+- A tool **must not check** a signal listed in `taste_off`, and **must report the stated reason verbatim**, so the reader of the report sees why a signal was skipped.
+- `taste_off` never relaxes the [Anti-patterns](#anti-patterns), the [UI Hard Constraints](#ui-hard-constraints), the protected elements above, or accessibility requirements.
+
+---
+
 ## Optional Extension: Token Interpolation & Structured Components
 
 > **Status**: Optional, Trial (added v1.1.0, 2026-07-10). Does **not** replace the mandatory 9-section structure or the governance-collapsed 5-token/4-role/7-step scales above — this is an additive machine-parseable layer for projects that want DESIGN.md itself to carry structured token references, not just prose. A DESIGN.md that omits this extension is still fully compliant.
@@ -554,6 +635,13 @@ Use this checklist to verify a DESIGN.md is compliant with this standard:
 - [ ] Style summary present (1–2 sentences)
 - [ ] Key constraints bullet list present
 - [ ] Tone defined
+
+### Taste Signals (Advisory — v1.2.0)
+- [ ] If the project uses `taste_off`, every entry is `- <id>: <reason>` with a non-empty reason
+- [ ] Every id listed in `taste_off` exists (T1–T8 or J1–J5); none is a wildcard
+- [ ] Findings are reported as warnings with id, file and line; none is treated as a build failure
+- [ ] An unreadable source is reported as "not run", never as "passed"
+- [ ] Absence of `taste_off` is **not** a compliance failure — it is optional
 
 ### Token Interpolation Extension (Optional — v1.1.0)
 - [ ] If frontmatter token registry is used, all `colors` keys match the 5 mandatory semantic tokens

@@ -1,6 +1,6 @@
 # UDS Cheatsheet
 
-> Quick reference for all UDS features | Last updated: 2026-12-08
+> Quick reference for all UDS features | Last updated: 2026-12-13
 
 **Language**: English | [繁體中文](../../locales/zh-TW/docs/CHEATSHEET.md) | [简体中文](../../locales/zh-CN/docs/CHEATSHEET.md)
 
@@ -362,6 +362,7 @@
 | `check-external-references.mjs` | External Reference Checker (SPEC-SELFDIAG-001 REQ- |
 | `check-home-untouched.mjs` | check-home-untouched — did this run write anywhere |
 | `check-hook-entry-tests.mjs` | / |
+| `check-no-handwritten-updated.mjs` | check-no-handwritten-updated.mjs |
 | `check-open-work-tracking.mjs` | Open-work-tracking reference checks for OWT-017 to |
 | `check-orphan-specs.ps1` | Check Orphan Specs |
 | `check-orphan-specs.sh` | Orphan Spec Detection Script |
