@@ -1,7 +1,7 @@
 # UDS Feature Reference
 
 > Universal Development Standards - Complete Feature Documentation
-> Auto-generated | Last updated: 2026-12-08
+> Auto-generated | Last updated: 2026-12-13
 
 **Language**: English | [繁體中文](../../locales/zh-TW/docs/FEATURE-REFERENCE.md) | [简体中文](../../locales/zh-CN/docs/FEATURE-REFERENCE.md)
 
@@ -15,9 +15,9 @@
 4. [Agents](#agents) (5)
 5. [Workflows](#workflows) (5)
 6. [Core Standards](#core-standards) (154)
-7. [Scripts](#scripts) (70)
+7. [Scripts](#scripts) (71)
 
-**Total Features: 369**
+**Total Features: 370**
 
 ---
 
@@ -543,7 +543,7 @@
 | `flow-audit` | 1.0.0 | A process can fail in two ways that look different and are often checked as if t |
 | `flow-based-testing` | 1.3.2 | This document defines a systematic methodology for testing multi-step processes. |
 | `forward-derivation-standards` | 1.3.0 | This standard defines the principles and workflows for Forward Derivation—automa |
-| `frontend-design-standards` | 1.1.0 | This standard defines a machine-readable frontend design specification format (D |
+| `frontend-design-standards` | 1.2.0 | This standard defines a machine-readable frontend design specification format (D |
 | `full-coverage-testing` | - |  |
 | `git-workflow` | 1.4.0 | This standard defines Git branching strategies and workflows to ensure consisten |
 | `git-worktree` | 1.1.0 | Define a lifecycle for using Git worktrees to isolate development work, ensuring |
@@ -661,6 +661,7 @@
 | `check-external-references.mjs` | External Reference Checker (SPEC-SELFDIAG-001 REQ-5, AC-7) |
 | `check-home-untouched.mjs` | check-home-untouched — did this run write anywhere UDS writes under HOME? |
 | `check-hook-entry-tests.mjs` | / |
+| `check-no-handwritten-updated.mjs` | check-no-handwritten-updated.mjs |
 | `check-open-work-tracking.mjs` | Open-work-tracking reference checks for OWT-017 to OWT-028 — repo entry point. |
 | `check-orphan-specs.ps1` | Check Orphan Specs |
 | `check-orphan-specs.sh` | Orphan Spec Detection Script |
