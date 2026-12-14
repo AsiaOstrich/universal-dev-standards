@@ -2,8 +2,8 @@
 source: ../../../adoption/ADOPTION-GUIDE.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: 51fdc21380ea
+last_synced: 2026-12-14
+source_hash: cf14ee6d98a9
 status: current
 ---
 
@@ -358,7 +358,7 @@ Copy-Item path\to\universal-dev-standards\integrations\github-copilot\copilot-in
 
 ## 機器可讀註冊表
 
-工具和自動化請參閱 [standards-registry.json](../../../adoption/standards-registry.json)。
+工具和自動化請參閱 [standards-registry.json](../../../cli/standards-registry.json)。
 
 此 JSON 檔案包含所有規範、類別和採用方法的完整對照。
 

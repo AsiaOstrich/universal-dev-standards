@@ -349,7 +349,7 @@ If you use AI coding assistants, don't forget to copy the integration files:
 
 ## Machine-Readable Registry
 
-For tooling and automation, see [standards-registry.json](standards-registry.json).
+For tooling and automation, see [standards-registry.json](../cli/standards-registry.json).
 
 This JSON file contains the complete mapping of all standards, categories, and adoption methods.
 
