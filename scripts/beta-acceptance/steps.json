@@ -116,6 +116,10 @@
     {
       "changelog": "`frontend-design-standards` 1.2.0 adds advisory \"AI-look\" taste signals (dev-platform decision 1098A)",
       "reason": "Standard content only: the Markdown, AI YAML and translations of one standard changed, and no uds command, option, exit code or output changed, so there is no behavior in the acceptance runner's installed CLI to observe. Tested from the shipped files by cli/tests/unit/standards/frontend-design-taste-signals.test.js, which finds the standard through cli/standards-registry.json the way the package does, runs every reference pattern against lines it must and must not match, and goes red when a signal is deleted, a pattern is weakened, the reason requirement on taste_off is dropped, the taste_off heading is renamed, or the signals are made blocking."
+    },
+    {
+      "changelog": "`cli/src/utils/telemetry-uploader.js` imported a package name the CLI never installed",
+      "reason": "No uds command reaches the telemetry uploader: nothing in the shipped hooks calls uploadTelemetry() (cli/scripts/reachability-baseline.json), so the acceptance runner's installed CLI has no step that could observe the change. The change is the package name the module imports, the dependency that lists it, and one stderr line. Tested from the exported entry, not from a uds command, by cli/tests/unit/telemetry/telemetry-upload-delivery.test.js: it runs uploadTelemetry() against a local fake HTTP server and reads back the request (method, path, API key header, payload fields), checks that every package the uploader imports is listed in cli/package.json dependencies, and runs the module in a folder with no node_modules to read back the warning line; it goes red when the import is renamed to a package that does not exist, when the old name is imported, when the upload call is removed, and when the dependency is deleted. The same check was repeated by hand on the npm pack tarball installed in a clean folder."
     }
   ],
   "steps": [

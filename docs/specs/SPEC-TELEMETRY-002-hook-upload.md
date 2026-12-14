@@ -127,8 +127,7 @@ SPEC-TELEMETRY-001 已實作本地 `.standards/telemetry.jsonl` 記錄。本 spe
 | 檔案 | 變更 |
 |------|------|
 | `scripts/hooks/telemetry-wrapper.mjs` | 呼叫 `uploadHookTelemetry()` 於本地記錄後 |
-| `package.json` (root) | 加入 `@asiaostrich/telemetry-client` dependency |
-| `cli/package.json` | 加入 `@asiaostrich/telemetry-client` dependency |
+| `cli/package.json` | 加入 `asiaostrich-telemetry-client` dependency（原列舊名 `@asiaostrich/telemetry-client` 於 root `package.json`，已於 dev-platform#514 移除） |
 
 ### Config 結構
 
@@ -168,7 +167,7 @@ function getAnonymousUserId() {
 
 ### SDK 整合
 
-使用 `@asiaostrich/telemetry-client`：
+使用 `asiaostrich-telemetry-client`：
 - `TelemetryUploader` — HTTP 上傳 + offline queue
 - `redactObject` — 自動移除敏感欄位
 
@@ -180,5 +179,5 @@ function getAnonymousUserId() {
 ## Dependencies
 
 - **依賴**: SPEC-TELEMETRY-001 (本地記錄已完成)
-- **SDK**: `@asiaostrich/telemetry-client@0.1.0`
+- **SDK**: `asiaostrich-telemetry-client@^0.3.0`（dev-platform#514 起；原 `@asiaostrich/telemetry-client@0.1.0` 已停止維護）
 - **被依賴**: 無

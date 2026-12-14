@@ -4,12 +4,13 @@
  * 雙重守衛設計：
  *   - telemetryUpload === true（明確 opt-in）
  *   - telemetryApiKey 非空字串
- * 兩個條件都通過才執行上傳。任何失敗靜默捕捉，不阻斷 hook。
+ * 兩個條件都通過才執行上傳。網路／伺服器失敗靜默捕捉，不阻斷 hook；
+ * SDK 載入失敗會在 stderr 印一行警告。
  *
  * Privacy：
  *   - user_id 使用 SHA256(hostname:platform:arch) 的前 16 hex chars
  *   - Payload 不含原始碼、檔案路徑、使用者名稱
- *   - 使用 SDK redactObject 脫敏
+ *   - 使用 SDK（asiaostrich-telemetry-client）redactObject 脫敏
  *
  * @module utils/telemetry-uploader
  * @see docs/specs/SPEC-TELEMETRY-002-hook-upload.md
@@ -87,7 +88,33 @@ export function buildPayload(entry) {
 }
 
 /**
- * 上傳 hook 執行結果到遙測伺服器（opt-in，靜默失敗）。
+ * 載入遙測 SDK（維護中的無 scope 套件 asiaostrich-telemetry-client）。
+ * 載入失敗或匯出不齊時回傳 null 並印出一行警告——此時使用者已明確 opt-in，
+ * 卻什麼都不會送出，不能靜默（dev-platform#514：舊名 @asiaostrich/telemetry-client
+ * 從未被 cli/package.json 列為相依，npm 安裝後 import 必失敗且被吞掉）。
+ * 警告只寫 stderr、不改變結束碼，所以仍不阻斷 hook（AC-4）。
+ *
+ * @returns {Promise<{ redactObject: Function, TelemetryUploader: Function } | null>}
+ */
+async function loadTelemetrySdk() {
+  try {
+    const sdk = await import('asiaostrich-telemetry-client');
+    if (typeof sdk.redactObject !== 'function' || typeof sdk.TelemetryUploader !== 'function') {
+      throw new Error('missing export redactObject/TelemetryUploader');
+    }
+    return sdk;
+  } catch (err) {
+    const reason = err && err.message ? String(err.message).split('\n')[0] : String(err);
+    process.stderr.write(
+      `[uds] telemetry upload is enabled but "asiaostrich-telemetry-client" could not be loaded; nothing was sent: ${reason}\n`
+    );
+    return null;
+  }
+}
+
+/**
+ * 上傳 hook 執行結果到遙測伺服器（opt-in）。
+ * 網路／伺服器錯誤靜默捕捉，不阻斷 hook；但 SDK 載入失敗會印警告（見 loadTelemetrySdk）。
  *
  * @param {string} projectPath - 專案根目錄
  * @param {{ standard_id: string, hook_type: string, exitCode: number, duration_ms: number }} entry
@@ -104,24 +131,19 @@ export async function uploadHookTelemetry(projectPath, entry, uploaderOverride =
     const config = readTelemetryConfig(projectPath);
     const rawPayload = buildPayload(entry);
 
-    let safePayload = rawPayload;
-
-    // 使用 SDK redactObject 脫敏（如果可用）
-    try {
-      const { redactObject } = await import('@asiaostrich/telemetry-client');
-      safePayload = redactObject(rawPayload);
-    } catch {
-      // SDK 不可用時使用原始 payload（已是安全內容）
+    const sdk = await loadTelemetrySdk();
+    // 沒有 SDK 且沒有注入的 uploader：無法上傳，警告已印
+    if (!sdk && !uploaderOverride) {
+      return;
     }
 
-    // 使用注入的 uploader 或建立 SDK uploader
-    const uploader = uploaderOverride || await (async () => {
-      const { TelemetryUploader } = await import('@asiaostrich/telemetry-client');
-      return new TelemetryUploader({
-        serverUrl: config.telemetryServer,
-        apiKey: config.telemetryApiKey,
-      });
-    })();
+    // 使用 SDK redactObject 脫敏（SDK 可用時）
+    const safePayload = sdk ? sdk.redactObject(rawPayload) : rawPayload;
+
+    const uploader = uploaderOverride || new sdk.TelemetryUploader({
+      serverUrl: config.telemetryServer,
+      apiKey: config.telemetryApiKey,
+    });
 
     await uploader.upload(safePayload);
   } catch {
