@@ -14,7 +14,7 @@
  * The expected request (path, header, fields) is written out below as literals, not computed from the code under test.
  *
  * Wires that make these red when cut (one line each; cut it and the named tests fail):
- *   scripts/hooks/check-logging-standard.mjs   await uploadTelemetry(process.cwd(), {          // wire:hook-calls-upload
+ *   scripts/hooks/check-logging-standard.mjs   await uploadTelemetry(process.cwd(), entry);        // wire:hook-calls-upload
  *   scripts/hooks/telemetry-wrapper.mjs        if (url.pathname === '' || url.pathname === '/') url.pathname = INGEST_PATH;   // wire:bare-domain-gets-path
  *
  * Every test builds its own project and server, so each passes when selected on its own.

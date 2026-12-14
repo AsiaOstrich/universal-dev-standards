@@ -42,6 +42,17 @@
 - **WHEN** telemetry-wrapper 記錄結果
 - **THEN** 記錄包含 `duration_ms: 120`
 
+#### Scenario: 出貨 hook 每次執行都寫入本機紀錄（2026-12-14 補，dev-platform 決策 1131）
+
+- **GIVEN** 專案以 `uds init --with-hooks` 安裝了 logging hook，且 `.uds/config.json` 沒有任何上傳設定
+- **WHEN** hook 執行完成（不論 exit 0 或 exit 2）
+- **THEN** `.standards/telemetry.jsonl` 新增一筆記錄，`uds report` 讀得到
+- **AND** 本機紀錄預設開啟、沒有開關（只有 SPEC-TELEMETRY-002 的上傳是 opt-in），且不離開本機
+- **AND** 寫入失敗時 hook 在 stderr 印一行警告、結束碼不變
+- **AND** `uds init --with-hooks` 對 hook 的 `--languages` 探測不算一次執行，不寫紀錄
+- **目前範圍**：只有 `logging` hook 寫入；其他出貨 hook 尚未接上。
+- **驗證**：`cli/tests/e2e/telemetry-local-record-through-hook.test.js`
+
 #### Scenario: 遙測記錄格式
 
 - **GIVEN** telemetry-wrapper 記錄一次執行
@@ -135,6 +146,7 @@ logging                    389     95.1%      110ms
 - [ ] `telemetry-wrapper.mjs` 單元測試（pass/fail/duration 記錄）
 - [ ] `report.js` 命令測試（有數據/無數據/報告格式）
 - [ ] rotation 測試（超過大小限制自動截斷）
+- [x] 從 `uds init --with-hooks` → 執行 hook → `uds report` 的 e2e 測試（`telemetry-local-record-through-hook.test.js`）
 
 ## Dependencies
 

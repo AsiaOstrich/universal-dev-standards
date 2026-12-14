@@ -5,6 +5,11 @@
  * Records hook execution telemetry to .standards/telemetry.jsonl.
  * Format: {timestamp, standard_id, hook_type, result, duration_ms}
  *
+ * Local record (on by default, never leaves the machine): shipped hooks that report their result call
+ * `recordTelemetry()` just before they exit, so `uds report` has data. There is no opt-in for this file;
+ * SPEC-TELEMETRY-001 REQ-1 has none, and only the upload below is opt-in. A write that fails prints one
+ * line on stderr and the hook keeps its own exit code.
+ *
  * Remote upload (opt-in, off by default): if .uds/config.json has telemetryUpload=true AND a
  * non-empty telemetryApiKey, `uploadTelemetry()` POSTs one small JSON record per hook run to the
  * telemetry server. Shipped hooks that report their result call it just before they exit.
@@ -63,8 +68,11 @@ export function recordTelemetry(projectPath, entry) {
     }
 
     appendFileSync(telPath, JSON.stringify(record) + '\n');
-  } catch {
-    // Silently ignore write failures
+  } catch (err) {
+    // A failed write must not change the hook's verdict, but it must not vanish either.
+    try {
+      process.stderr.write(`[uds] could not write ${TELEMETRY_FILE}; \`uds report\` will miss this run: ${err.message}\n`);
+    } catch { /* stderr itself is gone: nothing more to do */ }
   }
 }
 

@@ -15542,6 +15542,39 @@
     },
     {
       "platform": "all",
+      "id": "telemetry-local-record-report",
+      "workspace": "telemetry-upload",
+      "title": "After two runs of the installed logging hook (one fail, one pass) with no upload setting, uds report shows logging with 2 executions and a 50.0% pass rate",
+      "titleZh": "裝好的 logging hook 跑兩次（一次不通過、一次通過）、沒有任何上傳設定時，uds report 顯示 logging 共 2 次、通過率 50.0%",
+      "changelog": [
+        "`uds report` has data now: the installed logging hook writes"
+      ],
+      "prepare": [
+        {
+          "writeFile": "local-record-driver.cjs",
+          "content": "const fs = require('fs'), path = require('path'), cp = require('child_process');\nconst work = process.argv[2], bin = process.argv[3];\nconst env = { ...process.env }; delete env.NODE_PATH; delete env.NODE_OPTIONS;\nconst hook = (code) => cp.spawnSync(process.execPath, [path.join('scripts', 'hooks', 'check-logging-standard.mjs')], { cwd: work, env, encoding: 'utf-8', input: JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { content: code } }) }).status;\nconst before = fs.existsSync(path.join(work, '.standards', 'telemetry.jsonl'));\nconst a = hook('console.log(1);'), b = hook('logger.info({ event: 1 });');\nconst report = cp.spawnSync(process.execPath, [bin, 'report'], { cwd: work, env, encoding: 'utf-8' });\nprocess.stdout.write('RECORD-BEFORE-HOOKS=' + before + '\\nHOOK-EXITS=' + a + ',' + b + '\\n' + report.stdout);\n"
+        }
+      ],
+      "run": [
+        "{node}",
+        "local-record-driver.cjs",
+        "{work}",
+        "{bin}"
+      ],
+      "expect": {
+        "contains": [
+          "RECORD-BEFORE-HOOKS=false",
+          "HOOK-EXITS=2,0",
+          "UDS Hook Telemetry Report",
+          "Total executions: 2"
+        ],
+        "matches": [
+          "^logging\\s+2\\s+50\\.0%\\s+\\d+ms$"
+        ]
+      }
+    },
+    {
+      "platform": "all",
       "id": "telemetry-upload-hook-sends",
       "workspace": "telemetry-upload",
       "title": "With telemetryUpload on, the installed logging hook posts its result to /api/v1/ingest/telemetry on a local server with the API key, and keeps its exit code 2",

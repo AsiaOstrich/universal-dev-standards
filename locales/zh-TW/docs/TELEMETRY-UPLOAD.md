@@ -3,7 +3,7 @@ source: ../../../docs/TELEMETRY-UPLOAD.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-12-14
-source_hash: c834cb2e25ad
+source_hash: 036dddb23568
 status: current
 ---
 
@@ -70,4 +70,4 @@ UDS 的 hook 可以在每次執行後，把一筆很小的紀錄送到遙測伺�
 
 ## 相關但不同的東西
 
-`uds report` 讀的是本機檔 `.standards/telemetry.jsonl`。目前沒有任何出貨 hook 會寫這個檔，所以除非別的東西寫了它，報告會顯示「No telemetry data」。上傳與本機檔互相獨立：開了上傳不會產生那個檔。
+`uds report` 讀的是本機檔 `.standards/telemetry.jsonl`。`logging` hook 每次執行都會寫一行進去（`timestamp`、`standard_id`、`hook_type`、`result`、`duration_ms`）。這個本機紀錄預設開啟、沒有開關、不會離開本機；只有上述上傳是 opt-in，兩者互相獨立：開或關上傳都不影響這個檔。檔案超過 2 MB 時會截掉較舊的一半。寫入失敗時 hook 會在 stderr 印一行，結束碼不變。目前只有 `logging` hook 會記錄，所以報告只列這一個標準。若不想讓它出現在 `git status`，請把 `.standards/telemetry.jsonl` 加進 `.gitignore`。

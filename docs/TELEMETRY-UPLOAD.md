@@ -61,4 +61,4 @@ Set `"telemetryUpload": false`, or delete the key, or remove `telemetryApiKey`, 
 
 ## Related, and not the same thing
 
-`uds report` reads a local file, `.standards/telemetry.jsonl`. No shipped hook writes that file today, so the report shows "No telemetry data" unless something else wrote it. Upload and the local file are independent: turning upload on does not create the file.
+`uds report` reads a local file, `.standards/telemetry.jsonl`. The `logging` hook writes one line to it every time it runs (`timestamp`, `standard_id`, `hook_type`, `result`, `duration_ms`). This local record is on by default, has no switch, and never leaves the machine; only the upload described above is opt-in, and the two are independent: turning upload on or off does not change the file. The file is cut to its newer half above 2 MB. If it cannot be written, the hook prints one line to stderr and keeps its exit code. Only the `logging` hook records so far, so the report lists that standard only. Add `.standards/telemetry.jsonl` to `.gitignore` if you do not want it in `git status`.
