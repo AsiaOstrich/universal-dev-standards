@@ -81,8 +81,8 @@ node scripts/beta-acceptance/run.mjs --version 7.0.0
 It installs the published 7.0.0 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
 它把已發布的 7.0.0 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
-This list is generated from `scripts/beta-acceptance/steps.json`: 458 steps (450 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
-本清單由 `scripts/beta-acceptance/steps.json` 產生：共 458 步（450 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
+This list is generated from `scripts/beta-acceptance/steps.json`: 461 steps (453 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
+本清單由 `scripts/beta-acceptance/steps.json` 產生：共 461 步（453 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
 
 1. `smoke-version` — The installed uds command starts and prints its version.
    已安裝的 uds 指令能啟動並印出版本。
@@ -1458,6 +1458,15 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 458 steps (450
 458. `skill-stamps-stale-line` (**new 新**) — uds check --now 2026-12-08 names a skill verification stamp 91 days old and not one that is 90 days old.
    uds check --now 2026-12-08 點名 91 天前的 skill 驗證戳，不點名 90 天前的。
    `uds check --offline --now 2026-12-08` → exit 0; output has "verification stamp of tdd-assistant on the fast layer is 91 days old"
+459. `telemetry-upload-init` — uds init --with-hooks installs the logging hook and the telemetry module it calls.
+   uds init --with-hooks 裝好 logging hook 與它呼叫的遙測模組。
+   `uds init -y --skills-location none --with-hooks` → exit 0; output has "Enforcement hooks installed"
+460. `telemetry-local-record-report` (**new 新**) — After two runs of the installed logging hook (one fail, one pass) with no upload setting, uds report shows logging with 2 executions and a 50.0% pass rate.
+   裝好的 logging hook 跑兩次（一次不通過、一次通過）、沒有任何上傳設定時，uds report 顯示 logging 共 2 次、通過率 50.0%。
+   `{node} local-record-driver.cjs {work} {bin}` → exit 0; output has "RECORD-BEFORE-HOOKS=false", "HOOK-EXITS=2,0" (+3)
+461. `telemetry-upload-hook-sends` (**new 新**) — With telemetryUpload on, the installed logging hook posts its result to /api/v1/ingest/telemetry on a local server with the API key, and keeps its exit code 2.
+   開啟 telemetryUpload 後，裝好的 logging hook 把結果 POST 到本機伺服器的 /api/v1/ingest/telemetry、帶 API key，且結束碼仍是 2。
+   `{node} telemetry-driver.cjs {work}` → exit 0; output has "HOOK-EXIT=2", "REQUESTS=1" (+4)
 <!-- BETA-ACCEPTANCE-TEST:END -->
 
 Report anything wrong as a GitHub issue. | 有問題請開 GitHub issue。

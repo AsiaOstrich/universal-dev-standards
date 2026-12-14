@@ -60,29 +60,56 @@ export function codeFromInput(raw) {
 
 const FEEDBACK_EXIT_CODE = 2;
 
+/**
+ * Leave with the verdict. First the run is written to the project's local record
+ * (.standards/telemetry.jsonl, what `uds report` reads; on by default, stays on the machine). Then, if the
+ * project opted in to telemetry upload (.uds/config.json), the result is sent within a short time limit.
+ * The exit code is the verdict whatever happens in either step, and a hook script that cannot load the
+ * telemetry module still gives its verdict. Upload is off by default, in which case nothing is sent.
+ * @param {number} exitCode
+ * @param {number} startedAt - Date.now() when the hook started
+ */
+async function finish(exitCode, startedAt) {
+  try {
+    const { recordTelemetry, uploadTelemetry } = await import('./telemetry-wrapper.mjs');
+    const entry = {
+      standard_id: 'logging',
+      hook_type: 'PostToolUse',
+      exitCode,
+      duration_ms: Date.now() - startedAt,
+    };
+    recordTelemetry(process.cwd(), entry); // wire:hook-records-local
+    await uploadTelemetry(process.cwd(), entry); // wire:hook-calls-upload
+  } catch { /* telemetry never changes the verdict */ }
+  process.exit(exitCode);
+}
+
+function verdict(code, startedAt) {
+  if (hasUnstructuredLogging(code)) {
+    console.error('Unstructured logging detected. Use structured logging (e.g., JSON logger) instead.');
+    return finish(FEEDBACK_EXIT_CODE, startedAt);
+  }
+  return finish(0, startedAt);
+}
+
 // CLI mode
 if (process.argv[1] && process.argv[1].endsWith('check-logging-standard.mjs')) {
+  const startedAt = Date.now();
   const input = process.argv[2];
-  if (input) {
-    if (hasUnstructuredLogging(input)) {
-      console.error('Unstructured logging detected. Use structured logging (e.g., JSON logger) instead.');
-      process.exit(FEEDBACK_EXIT_CODE);
-    } else {
-      process.exit(0);
-    }
+  if (input === '--languages') {
+    // `uds init --with-hooks` asks every installed hook this question (hooks-installer probeLanguageLimits).
+    // The logging check reads no prose, so it has no language limit to declare. It is a question, not a run:
+    // answering it must not be counted as a hook execution in the local record or the upload.
+    process.exit(0);
+  } else if (input) {
+    verdict(input, startedAt);
   } else {
     let data = '';
     process.stdin.setEncoding('utf-8');
     process.stdin.on('data', (chunk) => { data += chunk; });
     process.stdin.on('end', () => {
       const raw = data.trim();
-      const code = raw ? codeFromInput(raw) : null;
-      if (hasUnstructuredLogging(code)) {
-        console.error('Unstructured logging detected. Use structured logging (e.g., JSON logger) instead.');
-        process.exit(FEEDBACK_EXIT_CODE);
-      } else {
-        process.exit(0);
-      }
+      verdict(raw ? codeFromInput(raw) : null, startedAt);
     });
   }
 }

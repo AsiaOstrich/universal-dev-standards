@@ -83,8 +83,5 @@
     "docs:pre-release": "node scripts/beta-acceptance/generate-pre-release.mjs",
     "check:pre-release-doc": "node scripts/beta-acceptance/generate-pre-release.mjs --check"
   },
-  "type": "module",
-  "dependencies": {
-    "@asiaostrich/telemetry-client": "^0.1.0"
-  }
+  "type": "module"
 }
