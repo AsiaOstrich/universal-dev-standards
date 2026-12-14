@@ -70,7 +70,6 @@
   },
   "dependencies": {
     "@inquirer/prompts": "^8.7.2",
-    "asiaostrich-telemetry-client": "^0.3.0",
     "chalk": "^6.0.0",
     "commander": "^15.0.0",
     "js-yaml": "^5.4.2",
@@ -80,6 +79,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^5.1.2",
+    "asiaostrich-telemetry-client": "^0.3.0",
     "eslint": "10.16.0",
     "globals": "17.15.0",
     "husky": "^9.1.7",

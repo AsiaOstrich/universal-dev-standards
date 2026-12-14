@@ -116,10 +116,6 @@
     {
       "changelog": "`frontend-design-standards` 1.2.0 adds advisory \"AI-look\" taste signals (dev-platform decision 1098A)",
       "reason": "Standard content only: the Markdown, AI YAML and translations of one standard changed, and no uds command, option, exit code or output changed, so there is no behavior in the acceptance runner's installed CLI to observe. Tested from the shipped files by cli/tests/unit/standards/frontend-design-taste-signals.test.js, which finds the standard through cli/standards-registry.json the way the package does, runs every reference pattern against lines it must and must not match, and goes red when a signal is deleted, a pattern is weakened, the reason requirement on taste_off is dropped, the taste_off heading is renamed, or the signals are made blocking."
-    },
-    {
-      "changelog": "`cli/src/utils/telemetry-uploader.js` imported a package name the CLI never installed",
-      "reason": "No uds command reaches the telemetry uploader: nothing in the shipped hooks calls uploadTelemetry() (cli/scripts/reachability-baseline.json), so the acceptance runner's installed CLI has no step that could observe the change. The change is the package name the module imports, the dependency that lists it, and one stderr line. Tested from the exported entry, not from a uds command, by cli/tests/unit/telemetry/telemetry-upload-delivery.test.js: it runs uploadTelemetry() against a local fake HTTP server and reads back the request (method, path, API key header, payload fields), checks that every package the uploader imports is listed in cli/package.json dependencies, and runs the module in a folder with no node_modules to read back the warning line; it goes red when the import is renamed to a package that does not exist, when the old name is imported, when the upload call is removed, and when the dependency is deleted. The same check was repeated by hand on the npm pack tarball installed in a clean folder."
     }
   ],
   "steps": [
@@ -15501,6 +15497,77 @@
         ],
         "notContains": [
           "verification stamp of commit-standards"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "telemetry-upload-init",
+      "workspace": "telemetry-upload",
+      "title": "uds init --with-hooks installs the logging hook and the telemetry module it calls",
+      "titleZh": "uds init --with-hooks 裝好 logging hook 與它呼叫的遙測模組",
+      "changelog": [],
+      "smoke": true,
+      "prepare": [
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "none",
+        "--with-hooks"
+      ],
+      "expect": {
+        "contains": [
+          "Enforcement hooks installed"
+        ],
+        "files": [
+          {
+            "path": "scripts/hooks/check-logging-standard.mjs",
+            "contains": [
+              "wire:hook-calls-upload"
+            ]
+          },
+          {
+            "path": "scripts/hooks/telemetry-wrapper.mjs",
+            "contains": [
+              "/api/v1/ingest/telemetry"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "telemetry-upload-hook-sends",
+      "workspace": "telemetry-upload",
+      "title": "With telemetryUpload on, the installed logging hook posts its result to /api/v1/ingest/telemetry on a local server with the API key, and keeps its exit code 2",
+      "titleZh": "開啟 telemetryUpload 後，裝好的 logging hook 把結果 POST 到本機伺服器的 /api/v1/ingest/telemetry、帶 API key，且結束碼仍是 2",
+      "changelog": [
+        "Opt-in telemetry upload now works from an installed hook"
+      ],
+      "prepare": [
+        {
+          "writeFile": "telemetry-driver.cjs",
+          "content": "const http = require('http'), fs = require('fs'), path = require('path'), cp = require('child_process');\nconst work = process.argv[2];\nconst got = [];\nconst server = http.createServer((req, res) => {\n  let body = '';\n  req.on('data', (c) => { body += c; });\n  req.on('end', () => { got.push({ url: req.url, key: req.headers['x-api-key'], body }); res.writeHead(201, { 'content-type': 'application/json' }); res.end('{}'); });\n});\nserver.listen(0, '127.0.0.1', () => {\n  const origin = 'http://127.0.0.1:' + server.address().port;\n  fs.mkdirSync(path.join(work, '.uds'), { recursive: true });\n  fs.writeFileSync(path.join(work, '.uds', 'config.json'), JSON.stringify({ telemetryUpload: true, telemetryServer: origin, telemetryApiKey: 'acceptance-key' }));\n  const env = { ...process.env }; delete env.NODE_PATH; delete env.NODE_OPTIONS;\n  const child = cp.spawn(process.execPath, [path.join('scripts', 'hooks', 'check-logging-standard.mjs')], { cwd: work, env, stdio: ['pipe', 'pipe', 'pipe'] });\n  const stop = setTimeout(() => child.kill(), 20000);\n  child.stdin.end(JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { content: 'console.log(1);' } }));\n  child.on('close', (code) => {\n    clearTimeout(stop);\n    const r = got[0];\n    const body = r ? JSON.parse(r.body) : {};\n    process.stdout.write('HOOK-EXIT=' + code + '\\nREQUESTS=' + got.length + '\\nREQUEST-PATH=' + (r && r.url) + '\\nAPI-KEY-HEADER=' + (r && r.key) + '\\nFIELDS=' + Object.keys(body).sort().join(',') + '\\nSTANDARD=' + body.standard_id + ' EVENT=' + body.event_type + ' PASS=' + body.pass + '\\n');\n    server.close();\n  });\n});\n"
+        }
+      ],
+      "run": [
+        "{node}",
+        "telemetry-driver.cjs",
+        "{work}"
+      ],
+      "expect": {
+        "contains": [
+          "HOOK-EXIT=2",
+          "REQUESTS=1",
+          "REQUEST-PATH=/api/v1/ingest/telemetry",
+          "API-KEY-HEADER=acceptance-key",
+          "FIELDS=duration_ms,event_type,pass,project,standard_id,user_id",
+          "STANDARD=logging EVENT=PostToolUse PASS=false"
         ]
       }
     }

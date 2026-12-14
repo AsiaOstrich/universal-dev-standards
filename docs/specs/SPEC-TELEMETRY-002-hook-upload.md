@@ -115,19 +115,17 @@ SPEC-TELEMETRY-001 已實作本地 `.standards/telemetry.jsonl` 記錄。本 spe
 
 ## Technical Design
 
-### 新增檔案
+### 檔案
 
 | 檔案 | 用途 |
 |------|------|
-| `cli/src/utils/telemetry-uploader.js` | 雙重守衛 + payload 建立 + SDK 包裝 |
-| `cli/tests/unit/utils/telemetry-uploader.test.js` | AC-1 ~ AC-5 測試 |
+| `scripts/hooks/telemetry-wrapper.mjs` | 雙重守衛 + 網址正規化 + payload 建立 + 脫敏 + 上傳（自足：只用 Node 內建模組與全域 `fetch`，因為它會被複製進使用者專案的 `scripts/hooks/`，那裡沒有 `cli/src/`，也沒有任何 npm 套件） |
+| `scripts/hooks/check-logging-standard.mjs` | 目前唯一呼叫 `uploadTelemetry()` 的出貨 hook（結束前、帶 2 秒上限） |
+| `docs/TELEMETRY-UPLOAD.md` | 使用者文件：開了之後送什麼欄位、送到哪、怎麼關（含 zh-TW、zh-CN） |
+| `cli/tests/e2e/telemetry-upload-through-hook.test.js` | 從 `uds init --with-hooks` 到假伺服器讀回請求的入口測試 |
+| `cli/tests/unit/telemetry/telemetry-upload.test.js` | 網址規則、雙重守衛、payload 隱私、脫敏規則與 SDK 一致 |
 
-### 修改檔案
-
-| 檔案 | 變更 |
-|------|------|
-| `scripts/hooks/telemetry-wrapper.mjs` | 呼叫 `uploadHookTelemetry()` 於本地記錄後 |
-| `cli/package.json` | 加入 `asiaostrich-telemetry-client` dependency（原列舊名 `@asiaostrich/telemetry-client` 於 root `package.json`，已於 dev-platform#514 移除） |
+> 歷史：本 spec 最初的設計是 `cli/src/utils/telemetry-uploader.js` + `asiaostrich-telemetry-client`，由 wrapper 動態 import。該路徑在安裝後的專案裡不存在，且沒有任何 hook 呼叫它，所以從未真的送出過資料（dev-platform 決策 1123）。該模組已刪除，邏輯併入 wrapper；`asiaostrich-telemetry-client` 現在只在 `cli/package.json` 的 `devDependencies`，供測試核對脫敏規則一致。
 
 ### Config 結構
 
@@ -165,19 +163,21 @@ function getAnonymousUserId() {
 }
 ```
 
-### SDK 整合
+### 送出與脫敏
 
-使用 `asiaostrich-telemetry-client`：
-- `TelemetryUploader` — HTTP 上傳 + offline queue
-- `redactObject` — 自動移除敏感欄位
+- `POST <telemetryServer>/api/v1/ingest/telemetry`，標頭 `X-API-Key`，body 為上面的 payload（伺服器 `ingestTelemetry` 要求 `project`、`event_type`、`pass`）。
+- 網址：只有網域（path 為空或 `/`）時補上 `/api/v1/ingest/telemetry`；已有 path 則照用。非 `localhost`/`127.0.0.1`/`::1` 必須是 `https`（API key 在標頭裡）。
+- 脫敏：wrapper 內建 `asiaostrich-telemetry-client` `redactObject` 的規則副本，測試核對它與 SDK 逐項一致。
+- 逾時：2 秒。逾時、網路失敗靜默；伺服器回錯誤狀態時印一行 stderr；hook 的結束碼不受影響。
 
 ## Test Plan
 
-- [x] `cli/tests/unit/utils/telemetry-uploader.test.js` — AC-1 ~ AC-5 單元測試
+- [x] `cli/tests/unit/telemetry/telemetry-upload.test.js` — AC-1 ~ AC-5 單元測試
+- [x] `cli/tests/e2e/telemetry-upload-through-hook.test.js` — 從 `uds init --with-hooks` 裝好的 hook 到假伺服器，讀回路徑、標頭、欄位、結束碼、逾時
 - [ ] 手動驗證：`telemetryUpload=true` + 真實 API key 上傳至 staging server
 
 ## Dependencies
 
 - **依賴**: SPEC-TELEMETRY-001 (本地記錄已完成)
-- **SDK**: `asiaostrich-telemetry-client@^0.3.0`（dev-platform#514 起；原 `@asiaostrich/telemetry-client@0.1.0` 已停止維護）
+- **SDK**: `asiaostrich-telemetry-client@^0.3.0` 僅為 `cli` 的 devDependency（測試核對脫敏規則）；hook 本身不依賴它
 - **被依賴**: 無

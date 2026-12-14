@@ -13,7 +13,8 @@
     },
     "check-logging-standard.mjs": {
       "af5f3f7efa7d9f0ffa199b76c823772473c9d26743e02169373e9f09839ca3bd": "v6.9.0",
-      "d7cef4d1c10a919884baf1e5825e92a14b22ca0ebb13c9a758e297ff6046fa2d": "v6.14.1-beta.1"
+      "d7cef4d1c10a919884baf1e5825e92a14b22ca0ebb13c9a758e297ff6046fa2d": "v6.14.1-beta.1",
+      "678266ea66288df5e55c724d3ad74fe3e85a1dd55bfe3674eb94da32ec89a6d0": "unreleased"
     },
     "check-turn-completion-agy.mjs": {
       "082e1e7493d00be881c6ec15155883494bbc1aa24f99845ec25a2daf48e82579": "v6.14.0-beta.1"
@@ -43,7 +44,8 @@
       "cfa203e3552d9d03b5bc183bb8298aa21f1affca9b25059a1ff06ad59178f538": "v5.1.0-beta.5"
     },
     "telemetry-wrapper.mjs": {
-      "cfa203e3552d9d03b5bc183bb8298aa21f1affca9b25059a1ff06ad59178f538": "v6.9.0"
+      "cfa203e3552d9d03b5bc183bb8298aa21f1affca9b25059a1ff06ad59178f538": "v6.9.0",
+      "3424ded9112ce965b54124d9eed3288813bec7d5e85fffbe6abe5d170f72249a": "unreleased"
     },
     "turn-completion/detect.mjs": {
       "40e084f6863165b8e200abf18381ffe15dc33d7d5de68b3d7d0761c32890159b": "v6.9.0"

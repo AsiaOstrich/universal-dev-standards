@@ -73,13 +73,15 @@ it('baseline-expiry rule: empty never reads the date; non-empty fails when expir
 // ── check-module-reachability.mjs (fast: ~50 ms per run) ───────────────────────────────────────────
 
 const REACH = join(CLI, 'scripts', 'check-module-reachability.mjs');
-const reachModules = () => readJson(join(CLI, 'scripts', 'reachability-baseline.json')).modules;
+// A fixed entry, not a read of the real baseline: the real baseline is empty now (its last module,
+// telemetry-uploader.js, was wired to a shipped hook and then deleted, dev-platform decision 1123), and these
+// arms need a list that is non-empty whatever the tree holds.
+const reachModules = () => ['src/utils/example-baselined-module.js'];
 
 it('check-module-reachability: an empty baseline with a past date is not judged on the date', () => {
   const baseline = writeJson('reach-empty.json', { modules: [], expires: PAST });
   const r = runNode(REACH, ['--baseline', baseline]);
-  // The real tree has one baselined module, so an empty baseline leaves it as a NEW finding (exit 1 for
-  // that reason). What this arm pins is only that the date is not the reason.
+  // What this arm pins is only that the date is not looked at; the exit code depends on the tree.
   expect(r.out).toContain('基線為空，不檢查到期');
   expect(r.out).not.toContain('基線已於');
   expect(r.out).not.toContain('沒有有效的到期日');
