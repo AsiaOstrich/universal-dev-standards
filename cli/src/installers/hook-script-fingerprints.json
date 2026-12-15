@@ -41,13 +41,17 @@
     "inject-standards.mjs": {
       "fdd5f30fc1352e9b89da9d6a6a5de1b2c18efbac27f970ef1a78a01a80a1168b": "v6.9.0"
     },
+    "log-skill-use.mjs": {
+      "5af79705c120d8bf60be56fac3c4f59a6b39cef6c88fc867af330c59fac8dba5": "unreleased"
+    },
     "telemetry-wrapper.js": {
       "cfa203e3552d9d03b5bc183bb8298aa21f1affca9b25059a1ff06ad59178f538": "v5.1.0-beta.5"
     },
     "telemetry-wrapper.mjs": {
       "cfa203e3552d9d03b5bc183bb8298aa21f1affca9b25059a1ff06ad59178f538": "v6.9.0",
       "3424ded9112ce965b54124d9eed3288813bec7d5e85fffbe6abe5d170f72249a": "unreleased",
-      "2465ecfd959eb5396e635d8def2c2b5ecc98361ca3af4cbeccac1e7e553c584e": "unreleased"
+      "2465ecfd959eb5396e635d8def2c2b5ecc98361ca3af4cbeccac1e7e553c584e": "unreleased",
+      "83e98ad30e0611d06e4e3dfeccd5d4e83707d9b63dc12a2f7f7c5c73aa907937": "unreleased"
     },
     "turn-completion/detect.mjs": {
       "40e084f6863165b8e200abf18381ffe15dc33d7d5de68b3d7d0761c32890159b": "v6.9.0"

@@ -132,6 +132,17 @@ export const NOT_A_HOOK_ENTRY = {
     'library imported by callers to record hook telemetry; has no stdin entry point and no exit-code contract',
 };
 
+/**
+ * Hooks the installer WIRES but that never block, with the reason. EVENT_CONTRACT says what blocking looks like
+ * for an event; this table says "this hook does not try". It is not an exemption from the entry test: such a
+ * hook still needs a test that spawns it with a host-shaped payload and asserts it exits 0 (contract
+ * 'observer'), and its source may not be able to exit 2 -- the table may not contradict the code.
+ */
+export const NEVER_BLOCKS = {
+  'log-skill-use.mjs':
+    'PreToolUse `Skill` observer that appends one line to .standards/skill-use.jsonl; every path exits 0 so a failed write never stops a skill call (DEC-161 D2)',
+};
+
 const SCRIPT_EXT = /\.(?:mjs|cjs|js|ts|sh|py)$/;
 const TEST_EXT = /\.(?:mjs|cjs|js|ts)$/;
 const HOST_PAYLOAD_KEY = /\b(?:tool_name|tool_input|hook_event_name)\b/;
@@ -195,19 +206,24 @@ export function stripImports(src) {
 const SPAWN_CALL = /\b(?:spawnSync|execFileSync|execFile|execSync|spawn|fork)\s*\(|(?<![.\w$])exec\s*\(/;
 const STDIN_FEED = /\binput\s*:|\bstdin\s*\.\s*(?:write|end)\s*\(/;
 
-/** Names bound to the literal 2 (`const BLOCKS = 2;`). */
-function namesBoundToTwo(src) {
+/** Names bound to the literal `n` (`const BLOCKS = 2;`). */
+function namesBoundTo(src, n) {
   const names = new Set();
-  const re = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*2\b(?!\s*[.\d+*/-])/g;
+  const re = new RegExp(String.raw`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*${n}\b(?!\s*[.\d+*/-])`, 'g');
   for (let m; (m = re.exec(src)); ) names.add(m[1]);
   return names;
 }
 
 /** Does the source assert that an exit status / code equals 2? */
 export function assertsExitTwo(src) {
+  return assertsExit(src, 2);
+}
+
+/** Does the source assert that an exit status / code equals `n` (literal, or a const bound to it)? */
+export function assertsExit(src, n) {
   const flat = src.replace(/\s+/g, ' ');
-  const twos = namesBoundToTwo(src);
-  const isTwo = (tok) => tok === '2' || twos.has(tok);
+  const bound = namesBoundTo(src, n);
+  const isTwo = (tok) => tok === String(n) || bound.has(tok);
   const status = String.raw`\b(?:status|exitCode|exit_code|code)\b`;
   const patterns = [
     // expect(r.status).toBe(2)   expect(run(x).status).toBe(BLOCKS)
@@ -246,12 +262,15 @@ export function judgeTestFile(rawSource, hookBase, contract) {
   if (!STDIN_FEED.test(noComments)) {
     missing.push('writes a payload to the hook\'s stdin (`input:` option or stdin.write/end)');
   }
-  if (contract === 'exit2') {
+  if (contract === 'exit2' || contract === 'observer') {
     if (!HOST_PAYLOAD_KEY.test(noComments)) {
       missing.push('uses a host-shaped payload (tool_name / tool_input / hook_event_name)');
     }
-    if (!assertsExitTwo(noComments)) {
+    if (contract === 'exit2' && !assertsExitTwo(noComments)) {
       missing.push('asserts the exit status equals 2 (the only code Claude Code treats as a block)');
+    }
+    if (contract === 'observer' && !assertsExit(noComments, 0)) {
+      missing.push('asserts the exit status equals 0 (the hook must never block, whatever the payload)');
     }
   } else if (!/\bdecision\b/.test(noComments)) {
     missing.push('asserts the stdout JSON block decision (`decision`)');
@@ -349,9 +368,19 @@ export async function enumerateHooks(root) {
   for (const name of Object.keys(NOT_A_HOOK_ENTRY)) {
     if (byRel.has(name)) problems.push(`${name} is wired by the installer but listed in NOT_A_HOOK_ENTRY -- remove it from the table`);
   }
+  for (const name of Object.keys(NEVER_BLOCKS)) {
+    if (!byRel.has(name) && existsSync(join(hooksDir, name))) problems.push(`${name} is listed in NEVER_BLOCKS but the installer does not wire it -- remove it from the table`);
+  }
 
   for (const h of byRel.values()) {
     const contracts = new Set();
+    const observer = Object.hasOwn(NEVER_BLOCKS, h.rel);
+    if (observer) {
+      const text = readFileSync(join(hooksDir, h.rel), 'utf8');
+      if (/\bexit\s*\(\s*2\s*\)|\bexitCode\s*=\s*2\b/.test(stripComments(text))) {
+        problems.push(`${h.rel} is listed in NEVER_BLOCKS, but its source can exit 2 -- remove it from the table and give it a blocking entry test`);
+      }
+    }
     for (const ev of h.events) {
       if (!Object.hasOwn(EVENT_CONTRACT, ev)) {
         problems.push(`${h.rel} is wired to event "${ev}", which EVENT_CONTRACT does not classify -- say whether it can block and how`);
@@ -364,7 +393,7 @@ export async function enumerateHooks(root) {
       rel: h.rel,
       base: h.base,
       kind: 'hook',
-      contract: contracts.has('exit2') ? 'exit2' : 'stdout-json',
+      contract: observer ? 'observer' : contracts.has('exit2') ? 'exit2' : 'stdout-json',
       events: [...h.events],
       matchers: [...h.matchers],
       via: h.source,
@@ -415,6 +444,7 @@ export async function evaluate(root) {
 }
 
 function describeContract(c) {
+  if (c === 'observer') return 'must spawn the hook with a host-shaped JSON payload on stdin and assert exit status 0';
   return c === 'exit2'
     ? 'must spawn the hook with a host-shaped JSON payload on stdin and assert exit status 2'
     : 'must spawn the hook with a payload on stdin and assert the stdout JSON block decision';
@@ -478,6 +508,10 @@ async function selfTest() {
     ['stdout-json contract needs spawn, stdin and a decision',
       () => judgeTestFile(`import {spawnSync} from 'child_process';\nspawnSync(node,['h.mjs'],{input:'{}'});\nexpect(JSON.parse(o).decision).toBe('block');`, 'h.mjs', 'stdout-json').ok === true &&
         judgeTestFile(`import {spawnSync} from 'child_process';\nspawnSync(node,['h.mjs'],{input:'{}'});`, 'h.mjs', 'stdout-json').ok === false],
+    ['observer contract: spawn + host payload + exit 0 passes; asserting only exit 2, or nothing about the status, is rejected',
+      () => judgeTestFile(GOOD.replace('BLOCKS = 2', 'BLOCKS = 0'), 'h.mjs', 'observer').ok === true &&
+        judgeTestFile(GOOD, 'h.mjs', 'observer').ok === false &&
+        judgeTestFile(GOOD.replace('expect(r.status).toBe(BLOCKS);', ''), 'h.mjs', 'observer').ok === false],
     ['multi-line expect is read as one statement',
       () => assertsExitTwo('expect(r.status)\n  .toBe(2);') === true],
     ['denominator: the installer walk sees this repo\'s hooks',

@@ -14472,10 +14472,11 @@
         "exit": 0,
         "contains": [
           "would install",
-          "Hooks that would be wired (3):",
+          "Hooks that would be wired (4):",
           "PreToolUse [Bash] -> scripts/hooks/validate-commit-msg.mjs   (standard: commit-message, severity: error)",
           "PostToolUse [Write] -> scripts/hooks/check-logging-standard.mjs   (standard: logging, severity: warning)",
           "PreToolUse [Bash] -> scripts/hooks/check-dangerous-cmd.mjs   (standard: security-standards, severity: error)",
+          "PreToolUse [Skill] -> scripts/hooks/log-skill-use.mjs   (standard: ai-instruction-standards, severity: info)",
           "Not wired: 1 standard(s) that declare a hook are not installed in this project (turn-completion-integrity)."
         ],
         "files": [
@@ -14540,14 +14541,15 @@
         "exit": 0,
         "contains": [
           "claude-code: installed",
-          "Hooks wired (3):",
+          "Hooks wired (4):",
           "Not wired: 1 standard(s) that declare a hook are not installed in this project (turn-completion-integrity)."
         ],
         "files": [
           {
             "path": ".claude/settings.json",
             "contains": [
-              "node scripts/hooks/validate-commit-msg.mjs"
+              "node scripts/hooks/validate-commit-msg.mjs",
+              "node scripts/hooks/log-skill-use.mjs"
             ],
             "notContains": [
               "check-turn-completion"
@@ -15601,6 +15603,43 @@
           "API-KEY-HEADER=acceptance-key",
           "FIELDS=duration_ms,event_type,pass,project,standard_id,user_id",
           "STANDARD=logging EVENT=PostToolUse PASS=false"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "skill-use-log-hook",
+      "workspace": "skill-use-log",
+      "title": "After uds update --with-hooks, a Skill tool call through the installed PreToolUse hook appends one line with time and skill name only (no user name, no arguments), and an unreadable payload is logged as \"unreadable\" with exit code 0",
+      "titleZh": "uds update --with-hooks 之後，經由裝好的 PreToolUse hook 的 Skill 工具呼叫只追加一行（時間與技能名稱，不含使用者名稱與參數）；讀不懂的輸入記為 \"unreadable\"，結束碼仍是 0",
+      "changelog": [
+        "**A new opt-in hook, `log-skill-use`, records which skills the model calls"
+      ],
+      "prepare": [
+        {
+          "mkdir": ".claude"
+        },
+        {
+          "writeFile": "skill-use-driver.cjs",
+          "content": "const fs = require('fs'), path = require('path'), cp = require('child_process');\nconst work = process.argv[2], bin = process.argv[3];\nconst env = { ...process.env, UDS_NO_UPDATE_CHECK: '1', USER: 'alice-private-user', USERNAME: 'alice-private-user' };\ndelete env.NODE_PATH; delete env.NODE_OPTIONS;\nconst uds = (args) => cp.spawnSync(process.execPath, [bin, ...args], { cwd: work, env, encoding: 'utf-8' });\nconst init = uds(['init', '-y', '--skills-location', 'none']);\nconst update = uds(['update', '--with-hooks']);\nconst settings = JSON.parse(fs.readFileSync(path.join(work, '.claude', 'settings.json'), 'utf-8'));\nconst entry = (settings.hooks.PreToolUse || []).find((e) => e.matcher === 'Skill');\nconst command = entry && entry.hooks[0].command;\nconst run = (stdin) => {\n  const [exe, ...args] = command.split(' ');\n  return cp.spawnSync(exe === 'node' ? process.execPath : exe, args, { cwd: work, env, input: stdin, encoding: 'utf-8' }).status;\n};\nconst call = JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Skill', user: { name: 'alice-private-user' }, tool_input: { skill: 'commit-standards', args: '--token sk-live-9f8e7d' } });\nconst a = run(call), b = run('{not json');\nconst raw = fs.readFileSync(path.join(work, '.standards', 'skill-use.jsonl'), 'utf-8');\nconst lines = raw.split('\\n').filter(Boolean).map((l) => JSON.parse(l));\nprocess.stdout.write('INIT-EXIT=' + init.status + ' UPDATE-EXIT=' + update.status + '\\n'\n  + 'SETTINGS-COMMAND=' + command + '\\n'\n  + 'HOOK-EXITS=' + a + ',' + b + '\\n'\n  + 'LOG-LINES=' + lines.length + '\\n'\n  + 'LINE1-KEYS=' + Object.keys(lines[0]).sort().join(',') + '\\n'\n  + 'LINE1-SKILL=' + lines[0].skill_name + '\\n'\n  + 'LINE2-SKILL=' + lines[1].skill_name + '\\n'\n  + 'LOG-HAS-USER-OR-ARGS=' + /alice-private-user|sk-live-9f8e7d|--token/.test(raw) + '\\n');\n"
+        }
+      ],
+      "run": [
+        "{node}",
+        "skill-use-driver.cjs",
+        "{work}",
+        "{bin}"
+      ],
+      "expect": {
+        "contains": [
+          "INIT-EXIT=0 UPDATE-EXIT=0",
+          "SETTINGS-COMMAND=node scripts/hooks/log-skill-use.mjs",
+          "HOOK-EXITS=0,0",
+          "LOG-LINES=2",
+          "LINE1-KEYS=skill_name,timestamp",
+          "LINE1-SKILL=commit-standards",
+          "LINE2-SKILL=unreadable",
+          "LOG-HAS-USER-OR-ARGS=false"
         ]
       }
     },

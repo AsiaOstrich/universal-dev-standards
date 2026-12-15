@@ -81,8 +81,8 @@ node scripts/beta-acceptance/run.mjs --version 7.0.0
 It installs the published 7.0.0 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
 它把已發布的 7.0.0 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
-This list is generated from `scripts/beta-acceptance/steps.json`: 462 steps (454 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
-本清單由 `scripts/beta-acceptance/steps.json` 產生：共 462 步（454 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
+This list is generated from `scripts/beta-acceptance/steps.json`: 463 steps (455 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
+本清單由 `scripts/beta-acceptance/steps.json` 產生：共 463 步（455 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
 
 1. `smoke-version` — The installed uds command starts and prints its version.
    已安裝的 uds 指令能啟動並印出版本。
@@ -1367,13 +1367,13 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 462 steps (454
    `uds check --offline` → exit 0; output has "ℹ [hooks]", "(standard: commit-message, severity: error)" (+3)
 428. `hook-wiring-310-plan` (**new 新**) — uds update --plan --with-hooks lists each hook with event, script, source standard and severity, and writes nothing.
    uds update --plan --with-hooks 逐條列出每個 hook 的事件、腳本、來源標準與 severity，並且不寫入任何東西。
-   `uds update --plan --with-hooks --ai-tool claude-code --offline` → exit 0; output has "would install", "Hooks that would be wired (3):" (+4)
+   `uds update --plan --with-hooks --ai-tool claude-code --offline` → exit 0; output has "would install", "Hooks that would be wired (4):" (+5)
 429. `hook-wiring-310-add-standard-hint` (**new 新**) — uds update --plan --add-standard turn-completion-integrity says the standard brings a hook that is not installed, and how to install it.
    uds update --plan --add-standard turn-completion-integrity 說明這個標準帶有一個沒裝的 hook，以及怎麼裝。
    `uds update --plan --offline --add-standard turn-completion-integrity` → exit 0; output has "turn-completion-integrity declares an enforcement hook:", "claude-code: Stop -> scripts/hooks/check-turn-completion.mjs, severity: warning" (+2)
 430. `hook-wiring-310-wire` (**new 新**) — uds update --with-hooks wires the hooks of the installed standards, lists them as wired, and names the standard that is not installed.
    uds update --with-hooks 只接已安裝標準的 hook、列為已接上，並點名沒安裝的標準。
-   `uds update --with-hooks --ai-tool claude-code --offline` → exit 0; output has "claude-code: installed", "Hooks wired (3):" (+1)
+   `uds update --with-hooks --ai-tool claude-code --offline` → exit 0; output has "claude-code: installed", "Hooks wired (4):" (+1)
 431. `hook-wiring-310-check-wired` (**new 新**) — uds check then says the hooks of the installed standards are all wired and prints no hooks block.
    uds check 之後說已安裝標準的 hook 全部已接上，不再印 hooks 區塊。
    `uds check --offline` → exit 0; output has "Enforcement hooks declared by installed standards: all", "Project is compliant with standards"
@@ -1467,7 +1467,10 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 462 steps (454
 461. `telemetry-upload-hook-sends` (**new 新**) — With telemetryUpload on, the installed logging hook posts its result to /api/v1/ingest/telemetry on a local server with the API key, and keeps its exit code 2.
    開啟 telemetryUpload 後，裝好的 logging hook 把結果 POST 到本機伺服器的 /api/v1/ingest/telemetry、帶 API key，且結束碼仍是 2。
    `{node} telemetry-driver.cjs {work}` → exit 0; output has "HOOK-EXIT=2", "REQUESTS=1" (+4)
-462. `init-skill-builder-gotchas-empty` (**new 新**) — uds init installs skill-builder with a Gotchas section whose entries must cite an observed failure.
+462. `skill-use-log-hook` (**new 新**) — After uds update --with-hooks, a Skill tool call through the installed PreToolUse hook appends one line with time and skill name only (no user name, no arguments), and an unreadable payload is logged as "unreadable" with exit code 0.
+   uds update --with-hooks 之後，經由裝好的 PreToolUse hook 的 Skill 工具呼叫只追加一行（時間與技能名稱，不含使用者名稱與參數）；讀不懂的輸入記為 "unreadable"，結束碼仍是 0。
+   `{node} skill-use-driver.cjs {work} {bin}` → exit 0; output has "INIT-EXIT=0 UPDATE-EXIT=0", "SETTINGS-COMMAND=node scripts/hooks/log-skill-use.mjs" (+6)
+463. `init-skill-builder-gotchas-empty` (**new 新**) — uds init installs skill-builder with a Gotchas section whose entries must cite an observed failure.
    uds init 裝好的 skill-builder 帶常見陷阱段，條目必須附觀察到的失敗。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
 <!-- BETA-ACCEPTANCE-TEST:END -->

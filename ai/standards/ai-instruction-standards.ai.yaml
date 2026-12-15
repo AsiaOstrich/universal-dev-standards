@@ -673,3 +673,21 @@ quick_reference:
       - ["## Universal", Applicable to any project]
       - ["## Project-Specific", Unique to this project]
       - ["> Warning: Project-Specific", Inline warning for specific section]
+
+# ─────────────────────────────────────────────
+# Enforcement: skill use log (dev-platform DEC-161 D2)
+# ─────────────────────────────────────────────
+# Records which skills the model calls, so a later report can list installed skills that were never
+# called (the report is DEC-161 L3, not in this block). Opt-in: wired only when this standard is installed
+# in the project AND the adopter runs `uds update --with-hooks` / `uds init --with-hooks`.
+# The hook never blocks (always exit 0). It writes one line per call to .standards/skill-use.jsonl with
+# `timestamp` and `skill_name` only: never the user name, never the skill arguments. A payload it cannot
+# read is written with skill_name "unreadable", not blank. Local only, 2MB cap (shared with telemetry).
+enforcement:
+  hook_type: PreToolUse
+  trigger: PreToolUse
+  matcher: Skill
+  script_ref: "scripts/hooks/log-skill-use.mjs"
+  hook_script: "scripts/hooks/log-skill-use.mjs"
+  severity: info
+  timeout_ms: 500
