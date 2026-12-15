@@ -25,7 +25,7 @@ import { quickstartCommand } from '../src/commands/quickstart.js';
 import { specSplitCommand } from '../src/commands/spec-split.js';
 import { releaseCommand } from '../src/commands/release.js';
 import { compileStandards } from '../src/commands/compile.js';
-import { generateReport } from '../src/commands/report.js';
+import { generateReport, generateSkillUsageReport, formatSkillUsage } from '../src/commands/report.js';
 import { mcpCommand } from '../src/commands/mcp.js';
 import { runIntentCommand } from '../src/commands/run-intent.js';
 import { securityCheckFindingsCommand } from '../src/commands/security-findings.js';
@@ -352,25 +352,35 @@ program
 
 program
   .command('report')
-  .description('Analyze hook telemetry and show adoption report')
-  .action(() => {
+  .description('Analyze hook telemetry and show adoption report, plus how often the model called each installed skill')
+  .option('--since <date>', 'Count skill calls recorded on or after this day (YYYY-MM-DD, UTC); default: every recorded call')
+  .action((options) => {
+    if (options.since !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(options.since)) {
+      console.error(`error: --since expects YYYY-MM-DD, got "${options.since}"`);
+      process.exitCode = 1;
+      return;
+    }
     const report = generateReport(process.cwd());
     if (report.noData) {
       console.log('No telemetry data available. Run hooks to generate data.');
-      return;
+    } else {
+      console.log('\nUDS Hook Telemetry Report');
+      console.log('═'.repeat(50));
+      console.log(`Total executions: ${report.totalExecutions}\n`);
+      console.log('Standard'.padEnd(25) + 'Executions  Pass Rate  Avg Duration');
+      console.log('─'.repeat(50));
+      for (const s of report.standards) {
+        console.log(
+          s.id.padEnd(25) +
+          String(s.executions).padEnd(12) +
+          `${s.passRate.toFixed(1)}%`.padEnd(11) +
+          `${s.avgDuration}ms`
+        );
+      }
     }
-    console.log('\nUDS Hook Telemetry Report');
-    console.log('═'.repeat(50));
-    console.log(`Total executions: ${report.totalExecutions}\n`);
-    console.log('Standard'.padEnd(25) + 'Executions  Pass Rate  Avg Duration');
-    console.log('─'.repeat(50));
-    for (const s of report.standards) {
-      console.log(
-        s.id.padEnd(25) +
-        String(s.executions).padEnd(12) +
-        `${s.passRate.toFixed(1)}%`.padEnd(11) +
-        `${s.avgDuration}ms`
-      );
+    // The skills section prints whether or not hook telemetry exists: they are separate logs.
+    for (const line of formatSkillUsage(generateSkillUsageReport(process.cwd(), { since: options.since }))) { // wire:report-prints-skill-usage
+      console.log(line);
     }
   });
 

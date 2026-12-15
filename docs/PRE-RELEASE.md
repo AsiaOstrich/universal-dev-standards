@@ -81,8 +81,8 @@ node scripts/beta-acceptance/run.mjs --version 7.0.0
 It installs the published 7.0.0 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
 它把已發布的 7.0.0 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
-This list is generated from `scripts/beta-acceptance/steps.json`: 463 steps (455 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
-本清單由 `scripts/beta-acceptance/steps.json` 產生：共 463 步（455 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
+This list is generated from `scripts/beta-acceptance/steps.json`: 465 steps (457 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
+本清單由 `scripts/beta-acceptance/steps.json` 產生：共 465 步（457 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
 
 1. `smoke-version` — The installed uds command starts and prints its version.
    已安裝的 uds 指令能啟動並印出版本。
@@ -1470,7 +1470,13 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 463 steps (455
 462. `skill-use-log-hook` (**new 新**) — After uds update --with-hooks, a Skill tool call through the installed PreToolUse hook appends one line with time and skill name only (no user name, no arguments), and an unreadable payload is logged as "unreadable" with exit code 0.
    uds update --with-hooks 之後，經由裝好的 PreToolUse hook 的 Skill 工具呼叫只追加一行（時間與技能名稱，不含使用者名稱與參數）；讀不懂的輸入記為 "unreadable"，結束碼仍是 0。
    `{node} skill-use-driver.cjs {work} {bin}` → exit 0; output has "INIT-EXIT=0 UPDATE-EXIT=0", "SETTINGS-COMMAND=node scripts/hooks/log-skill-use.mjs" (+6)
-463. `init-skill-builder-gotchas-empty` (**new 新**) — uds init installs skill-builder with a Gotchas section whose entries must cite an observed failure.
+463. `report-skill-usage` (**new 新**) — uds report lists every installed skill with its model-initiated call count, marks installed skills with zero calls, prints the fixed 'counts are not evidence of effect' sentence in English and Chinese, and says No data (not zero) when the usage hook is not installed.
+   uds report 列出每個已安裝技能的模型主動呼叫次數、標出零呼叫的已安裝技能、固定印出「次數不代表有效」這句（中英文）；沒裝 usage hook 時寫「沒有資料」而不是 0。
+   `{node} report-skill-usage-driver.cjs {work} {bin}` → exit 0; output has "INIT-EXIT=0 BARE-INIT-EXIT=0", "HOOK-INSTALLED-NOTHING-CALLED=true" (+10)
+464. `report-skill-usage-since` (**new 新**) — uds report --since counts only skill calls on or after that day: with a future day the two calls recorded by the previous step are left out and the skill is marked zero calls.
+   uds report --since 只算那天之後的技能呼叫：給未來日期時，上一步記下的兩次呼叫不算，該技能標為零呼叫。
+   `uds report --since 2999-01-01` → exit 0; output has "Window: calls recorded on or after 2999-01-01", "zero calls / 零呼叫"
+465. `init-skill-builder-gotchas-empty` (**new 新**) — uds init installs skill-builder with a Gotchas section whose entries must cite an observed failure.
    uds init 裝好的 skill-builder 帶常見陷阱段，條目必須附觀察到的失敗。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
 <!-- BETA-ACCEPTANCE-TEST:END -->
