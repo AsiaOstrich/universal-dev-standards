@@ -19,6 +19,11 @@ updates:
       - "dependencies"
     commit-message:
       prefix: "chore(deps)"
+    ignore:
+      # @inquirer/prompts 9.x requires Node ^22.22.2, but UDS supports Node >=22.13.0
+      # (cli/package.json engines). Remove this rule when the minimum Node is raised.
+      - dependency-name: "@inquirer/prompts"
+        update-types: ["version-update:semver-major"]
 
   # GitHub Actions
   - package-ecosystem: "github-actions"
