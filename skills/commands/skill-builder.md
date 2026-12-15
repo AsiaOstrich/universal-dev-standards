@@ -73,9 +73,9 @@ It is backed by the `skill-builder` skill (`skills/skill-builder/SKILL.md`).
 
 #### Step 4: 依路徑分流
 
-- **4a Simple** — 以 `templates/SKILL-BRIEF-TEMPLATE.md` 填寫 Brief：觸發情境、3–7 個核心步驟、2–3 條 AC、明確的 out of scope
+- **4a Simple** — 以 `templates/SKILL-BRIEF-TEMPLATE.md` 填寫 Brief：觸發情境、3–7 個核心步驟、2–3 條 AC、明確的 out of scope、**空的 Gotchas 段（出廠不預填，條目只來自觀察到的失敗）**
 - **4b Complex** — 執行 `/sdd` 建立 XSPEC；**XSPEC 未 Approved 前不進入 Step 5**
-- **4c Delta** — 標定既有 SKILL.md 受影響章節，於檔末加 `## MODIFIED Requirements` 或 `## ADDED Requirements`
+- **4c Delta** — 標定既有 SKILL.md 受影響章節，於檔末加 `## MODIFIED Requirements` 或 `## ADDED Requirements`；**既有 Skill 被用錯一次，就把那次失敗寫成一條 Gotchas 條目（日期、情境、模型做了什麼、正確做法）**
 
 #### Step 5–7: 產出與登記
 

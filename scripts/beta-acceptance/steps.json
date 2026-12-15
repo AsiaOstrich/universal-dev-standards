@@ -15642,6 +15642,46 @@
           "LOG-HAS-USER-OR-ARGS=false"
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "init-skill-builder-gotchas-empty",
+      "title": "uds init installs skill-builder with a Gotchas section whose entries must cite an observed failure",
+      "titleZh": "uds init 裝好的 skill-builder 帶常見陷阱段，條目必須附觀察到的失敗",
+      "changelog": [
+        "skill-builder` and the Skill Brief template now carry a Gotchas section"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--mode",
+        "skills",
+        "--format",
+        "ai"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ],
+        "files": [
+          {
+            "path": ".claude/skills/skill-builder/SKILL.md",
+            "contains": [
+              "## Gotchas"
+            ]
+          }
+        ]
+      }
     }
   ]
 }
