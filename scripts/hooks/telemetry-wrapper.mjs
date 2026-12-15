@@ -34,18 +34,44 @@ export const TELEMETRY_FILE = '.standards/telemetry.jsonl';
 const MAX_TELEMETRY_SIZE = 2 * 1024 * 1024; // 2MB
 
 /**
+ * Append one JSON line to a project-local .jsonl file, cutting the file to its newer half first when it is
+ * over 2MB. This is the one write mechanism for local records: `recordTelemetry()` below uses it, and so does
+ * `log-skill-use.mjs` (DEC-161 D2: reuse the 2MB cap and the append write, do not open a second one).
+ * It throws on failure; each caller decides what a failed write means for its own exit code.
+ * @param {string} projectPath - Project root path
+ * @param {string} relFile - File under the project root, e.g. '.standards/telemetry.jsonl'
+ * @param {object} record - Written as one line of JSON
+ */
+export function appendJsonlCapped(projectPath, relFile, record) {
+  const filePath = join(projectPath, relFile);
+  const dir = dirname(filePath);
+  if (!existsSync(dir)) {
+    mkdirSync(dir, { recursive: true });
+  }
+
+  // Rotation: truncate if exceeding 2MB
+  if (existsSync(filePath)) {
+    try {
+      const size = statSync(filePath).size;
+      if (size > MAX_TELEMETRY_SIZE) {
+        const content = readFileSync(filePath, 'utf-8');
+        const lines = content.trim().split('\n');
+        const keepLines = lines.slice(Math.floor(lines.length / 2));
+        writeFileSync(filePath, keepLines.join('\n') + '\n');
+      }
+    } catch { /* ignore rotation errors */ }
+  }
+
+  appendFileSync(filePath, JSON.stringify(record) + '\n');
+}
+
+/**
  * Record a hook execution telemetry entry.
  * @param {string} projectPath - Project root path
  * @param {{ standard_id: string, hook_type: string, exitCode: number, duration_ms: number }} entry
  */
 export function recordTelemetry(projectPath, entry) {
   try {
-    const telPath = join(projectPath, TELEMETRY_FILE);
-    const dir = dirname(telPath);
-    if (!existsSync(dir)) {
-      mkdirSync(dir, { recursive: true });
-    }
-
     const record = {
       timestamp: new Date().toISOString(),
       standard_id: entry.standard_id,
@@ -53,21 +79,7 @@ export function recordTelemetry(projectPath, entry) {
       result: entry.exitCode === 0 ? 'pass' : 'fail',
       duration_ms: entry.duration_ms,
     };
-
-    // Rotation: truncate if exceeding 2MB
-    if (existsSync(telPath)) {
-      try {
-        const size = statSync(telPath).size;
-        if (size > MAX_TELEMETRY_SIZE) {
-          const content = readFileSync(telPath, 'utf-8');
-          const lines = content.trim().split('\n');
-          const keepLines = lines.slice(Math.floor(lines.length / 2));
-          writeFileSync(telPath, keepLines.join('\n') + '\n');
-        }
-      } catch { /* ignore rotation errors */ }
-    }
-
-    appendFileSync(telPath, JSON.stringify(record) + '\n');
+    appendJsonlCapped(projectPath, TELEMETRY_FILE, record);
   } catch (err) {
     // A failed write must not change the hook's verdict, but it must not vanish either.
     try {

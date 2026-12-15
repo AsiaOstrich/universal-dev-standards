@@ -10,7 +10,7 @@
  *
  * Every test spawns the real CLI in a throwaway project and reads back what the project holds: `.claude/settings.json`,
  * `.codex/hooks.json`. The project is the manifest of a real UDS 6.11.0 (tests/utils/xspec-458.js): it lists
- * commit-message, security-standards and logging, and has never heard of turn-completion-integrity. The expected scripts
+ * commit-message, security-standards, logging and ai-instruction-standards, and has never heard of turn-completion-integrity. The expected scripts
  * are written out below from the standards' `enforcement:` blocks, not computed by the code under test.
  *
  * Wires that make these red when cut (one line each; cut it and the named tests fail):
@@ -38,10 +38,11 @@ const readSettings = (dir) => JSON.parse(readFileSync(settingsPath(dir), 'utf-8'
 /** Every command string in a Claude Code settings.json, whatever the event. */
 const commandsOf = (settings) => Object.values(settings.hooks ?? {}).flat().flatMap((e) => (e.hooks ?? []).map((x) => x.command)).sort();
 
-/** The hooks of the three standards the 6.11.0 project has, and the one it lacks. */
+/** The hooks of the four standards that declare one and that the 6.11.0 project has, and the one it lacks. */
 const INSTALLED_COMMANDS = [
   'node scripts/hooks/check-dangerous-cmd.mjs', // security-standards
   'node scripts/hooks/check-logging-standard.mjs', // logging
+  'node scripts/hooks/log-skill-use.mjs', // ai-instruction-standards (DEC-161 D2)
   'node scripts/hooks/validate-commit-msg.mjs' // commit-message
 ];
 const LACKED_COMMAND = 'node scripts/hooks/check-turn-completion.mjs'; // turn-completion-integrity
@@ -55,9 +56,9 @@ it('uds update --with-hooks wires the hooks of the installed standards and not t
   expect(run.code, out(run)).toBe(0);
 
   const settings = readSettings(dir);
-  expect(commandsOf(settings), 'exactly the three installed standards\' hooks').toEqual(INSTALLED_COMMANDS);
+  expect(commandsOf(settings), 'exactly the four installed standards\' hooks').toEqual(INSTALLED_COMMANDS);
   expect(settings.hooks.Stop, 'no Stop entry: its standard is not installed').toBeUndefined();
-  expect(run.stdout).toContain('Hooks wired (3):');
+  expect(run.stdout).toContain('Hooks wired (4):');
   expect(run.stdout, 'the output names what it left out').toMatch(/Not wired: 1 standard\(s\).*turn-completion-integrity/);
 });
 
@@ -96,7 +97,7 @@ it('uds update --with-hooks adds the hook once the standard is installed, and a 
   expect(add.code, out(add)).toBe(0);
   const second = await h.runCli(['update', '--offline', '--with-hooks', '--ai-tool', 'claude-code'], dir);
   expect(second.code, out(second)).toBe(0);
-  expect(commandsOf(readSettings(dir)), 'now all four').toEqual([...INSTALLED_COMMANDS, LACKED_COMMAND].sort());
+  expect(commandsOf(readSettings(dir)), 'now all five').toEqual([...INSTALLED_COMMANDS, LACKED_COMMAND].sort());
 
   const before = readFileSync(settingsPath(dir), 'utf-8');
   const third = await h.runCli(['update', '--offline', '--with-hooks', '--ai-tool', 'claude-code'], dir);

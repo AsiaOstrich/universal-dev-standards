@@ -123,6 +123,44 @@ describe('check-hook-entry-tests gate', () => {
     expect(r.out).toContain('inject-standards.mjs is listed in NOT_A_HOOK_ENTRY as never blocking');
   });
 
+  describe('a wired hook listed in NEVER_BLOCKS (an observer)', () => {
+    const observerTest = (assertion) => entryTest(assertion).replace(/guard\.mjs/g, 'log-skill-use.mjs');
+    beforeEach(() => {
+      wire('skill-std', 'log-skill-use.mjs', 'PreToolUse', 'Skill');
+      put('scripts/hooks/log-skill-use.mjs', 'process.exit(0);\n');
+      put('cli/tests/unit/hooks/guard-entry.test.js', entryTest()); // the blocking guard hook stays covered
+    });
+
+    it('FAILS when no test runs it', () => {
+      const r = gate();
+      expect(r.status).toBe(1);
+      expect(r.out).toContain('[FAIL] scripts/hooks/log-skill-use.mjs');
+      expect(r.out).toContain('assert exit status 0');
+    });
+
+    it('FAILS when the test asserts only exit 2: an observer is not held to the blocking contract', () => {
+      put('cli/tests/unit/hooks/log-skill-use-entry.test.js', observerTest('expect(r.status).toBe(2);'));
+      const r = gate();
+      expect(r.status).toBe(1);
+      expect(r.out).toContain('asserts the exit status equals 0');
+    });
+
+    it('PASSES when a test spawns it with a host payload and asserts exit 0', () => {
+      put('cli/tests/unit/hooks/log-skill-use-entry.test.js', observerTest('expect(r.status).toBe(0);'));
+      const r = gate();
+      expect(r.status).toBe(0);
+      expect(r.out).toContain('[ok]   scripts/hooks/log-skill-use.mjs  (PreToolUse, observer)');
+    });
+
+    it('FAILS when its source can exit 2, so the table cannot contradict the code', () => {
+      put('scripts/hooks/log-skill-use.mjs', 'process.exit(2);\n');
+      put('cli/tests/unit/hooks/log-skill-use-entry.test.js', observerTest('expect(r.status).toBe(0);'));
+      const r = gate();
+      expect(r.status).toBe(1);
+      expect(r.out).toContain('log-skill-use.mjs is listed in NEVER_BLOCKS, but its source can exit 2');
+    });
+  });
+
   it('FAILS a new shipped script nobody classified, so a new hook cannot slip past by not being wired yet', () => {
     put('cli/tests/unit/hooks/guard-entry.test.js', entryTest());
     put('scripts/hooks/brand-new-hook.mjs', 'process.exit(2);\n');

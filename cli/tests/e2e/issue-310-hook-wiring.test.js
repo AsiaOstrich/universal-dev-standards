@@ -49,7 +49,8 @@ const CLAUDE_HOOKS = [
   { standard: 'commit-message', event: 'PreToolUse', matcher: 'Bash', script: 'scripts/hooks/validate-commit-msg.mjs', severity: 'error' },
   { standard: 'security-standards', event: 'PreToolUse', matcher: 'Bash', script: 'scripts/hooks/check-dangerous-cmd.mjs', severity: 'error' },
   { standard: 'turn-completion-integrity', event: 'Stop', matcher: '', script: 'scripts/hooks/check-turn-completion.mjs', severity: 'warning' },
-  { standard: 'logging', event: 'PostToolUse', matcher: 'Write', script: 'scripts/hooks/check-logging-standard.mjs', severity: 'warning' }
+  { standard: 'logging', event: 'PostToolUse', matcher: 'Write', script: 'scripts/hooks/check-logging-standard.mjs', severity: 'warning' },
+  { standard: 'ai-instruction-standards', event: 'PreToolUse', matcher: 'Skill', script: 'scripts/hooks/log-skill-use.mjs', severity: 'info' }
 ];
 const TURN_STANDARD = 'turn-completion-integrity';
 const TURN_SCRIPT = 'scripts/hooks/check-turn-completion.mjs';
@@ -71,11 +72,11 @@ it('uds update --plan --with-hooks lists every hook it would wire with event, sc
   const plan = await h.runCli(['update', '--plan', '--offline', '--with-hooks', '--ai-tool', 'claude-code'], dir);
   expect(plan.code, out(plan)).toBe(0);
   expect(plan.stdout).toContain('would install');
-  expect(plan.stdout).toContain('Hooks that would be wired (4):');
+  expect(plan.stdout).toContain('Hooks that would be wired (5):');
   for (const e of CLAUDE_HOOKS) {
     expect(plan.stdout, `one row for ${e.standard}`).toContain(row(e));
   }
-  expect(plan.stdout, 'all four standards are installed here, so none is left out').not.toContain('Not wired:');
+  expect(plan.stdout, 'all five standards are installed here, so none is left out').not.toContain('Not wired:');
 
   // A plan writes nothing.
   expect(existsSync(settingsPath(dir)), 'no settings.json was written').toBe(false);
@@ -91,9 +92,10 @@ it('uds update --plan --with-hooks lists only the hooks of installed standards a
 
   const plan = await h.runCli(['update', '--plan', '--offline', '--with-hooks', '--ai-tool', 'claude-code'], dir);
   expect(plan.code, out(plan)).toBe(0);
-  expect(plan.stdout).toContain('Hooks that would be wired (2):');
+  expect(plan.stdout).toContain('Hooks that would be wired (3):');
   expect(plan.stdout).toContain(row(CLAUDE_HOOKS[0]));
   expect(plan.stdout).toContain(row(CLAUDE_HOOKS[1]));
+  expect(plan.stdout).toContain(row(CLAUDE_HOOKS[4]));
   expect(plan.stdout, 'logging was taken out above, so its hook is not listed as wired').not.toContain('standard: logging');
   expect(plan.stdout, 'turn-completion-integrity was never in the manifest').not.toContain(`standard: ${TURN_STANDARD}`);
   const left = plan.stdout.split('\n').filter((l) => l.includes('Not wired:'));
@@ -116,11 +118,11 @@ it('what uds update --plan --with-hooks lists is what uds update --with-hooks wr
   const args = ['update', '--offline', '--with-hooks', '--ai-tool', 'claude-code'];
   const plan = await h.runCli([...args, '--plan'], dir);
   const listed = [...plan.stdout.matchAll(/-> (scripts\/hooks\/\S+)/g)].map((m) => m[1]).sort();
-  expect(listed.length, out(plan)).toBe(4);
+  expect(listed.length, out(plan)).toBe(5);
 
   const real = await h.runCli(args, dir);
   expect(real.code, out(real)).toBe(0);
-  expect(real.stdout).toContain('Hooks wired (4):');
+  expect(real.stdout).toContain('Hooks wired (5):');
   const written = Object.values(readSettings(dir).hooks).flat().map((e) => e.hooks[0].command.replace(/^node /, '')).sort();
   expect(written, 'the plan named exactly the commands that landed in settings.json').toEqual(listed);
   for (const script of listed) expect(existsSync(join(dir, ...script.split('/'))), `${script} is on disk`).toBe(true);
