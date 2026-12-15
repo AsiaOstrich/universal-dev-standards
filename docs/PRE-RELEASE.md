@@ -81,8 +81,8 @@ node scripts/beta-acceptance/run.mjs --version 7.0.0
 It installs the published 7.0.0 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
 它把已發布的 7.0.0 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
-This list is generated from `scripts/beta-acceptance/steps.json`: 461 steps (453 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
-本清單由 `scripts/beta-acceptance/steps.json` 產生：共 461 步（453 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
+This list is generated from `scripts/beta-acceptance/steps.json`: 462 steps (454 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
+本清單由 `scripts/beta-acceptance/steps.json` 產生：共 462 步（454 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
 
 1. `smoke-version` — The installed uds command starts and prints its version.
    已安裝的 uds 指令能啟動並印出版本。
@@ -1467,6 +1467,9 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 461 steps (453
 461. `telemetry-upload-hook-sends` (**new 新**) — With telemetryUpload on, the installed logging hook posts its result to /api/v1/ingest/telemetry on a local server with the API key, and keeps its exit code 2.
    開啟 telemetryUpload 後，裝好的 logging hook 把結果 POST 到本機伺服器的 /api/v1/ingest/telemetry、帶 API key，且結束碼仍是 2。
    `{node} telemetry-driver.cjs {work}` → exit 0; output has "HOOK-EXIT=2", "REQUESTS=1" (+4)
+462. `init-skill-builder-gotchas-empty` (**new 新**) — uds init installs skill-builder with a Gotchas section whose entries must cite an observed failure.
+   uds init 裝好的 skill-builder 帶常見陷阱段，條目必須附觀察到的失敗。
+   `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
 <!-- BETA-ACCEPTANCE-TEST:END -->
 
 Report anything wrong as a GitHub issue. | 有問題請開 GitHub issue。
