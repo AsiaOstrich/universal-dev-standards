@@ -55,3 +55,19 @@ Without this Skill, how do you do it now? Why is that a problem?
 (Explicit boundaries to prevent scope creep | 明確邊界，防止 Skill 膨脹)
 
 -
+
+---
+
+## Gotchas | 常見陷阱
+
+<!--
+Ships EMPTY on purpose. Add an entry only from a failure you actually observed — never a guess at what might go wrong.
+只在這裡記「真的發生過的失敗」，出廠留空；不要預先寫「可能會錯」的事。
+
+Every entry must cite all four: Date, Situation (the prompt or situation), What the model did, Correct behavior.
+Cannot cite an original failure → do not write the entry.
+每條都要附：日期、情境（當時的提示或情境）、模型做了什麼、正確做法。寫不出原始失敗就不收。
+
+Admission bar: skip what the model already does right; state facts and constraints, not steps.
+收錄門檻：模型本來就會做對的不寫；寫事實與約束，不寫步驟。
+-->

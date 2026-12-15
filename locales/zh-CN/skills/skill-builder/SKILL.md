@@ -3,8 +3,8 @@ name: skill-builder
 source: ../../../../skills/skill-builder/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
-last_synced: 2026-08-17
-source_hash: 8eee581c49c4
+last_synced: 2026-12-15
+source_hash: f51e1cfd01e3
 status: current
 scope: universal
 description: |
@@ -73,6 +73,25 @@ Deprecating a Skill?
 | 步骤引用项目特定路径（如 TECH-RADAR.md、DEC-*.md） | 项目：`{project}/.claude/skills/` |
 | 步骤为通用流程（无项目特定路径） | UDS：`skills/{name}/` + zh-TW locale |
 
+## 常见陷阱段（Gotchas）
+
+每个新 Skill 的骨架都带一个 `## Gotchas` 段（zh-TW 写作 `## 常見陷阱`，zh-CN 写作 `## 常见陷阱`），而且**出厂是空的**：不得预先填「模型可能会犯的错」。猜出来的错是没人观察过的主张；空段是诚实的，之后出现的每一条才是证据。
+
+**条目规则**：条目只能来自实际观察到的失败，且每条都要附上四个字段：
+
+| 字段 | 要写什么 |
+|------|----------|
+| **日期（Date）** | 观察到失败的那一天（YYYY-MM-DD） |
+| **情境（Situation）** | 触发失败的提示或情境 |
+| **模型做了什么（What the model did）** | 实际发生的错误行为 |
+| **正确做法（Correct behavior）** | 模型本来应该怎么做 |
+
+写不出原始失败的条目不收。
+
+**收录门槛**：
+- 模型不用教本来就会做对的事，不写。
+- 条目写事实与约束，不写步骤。步骤属于工作流程。
+
 ## 工作流程
 
 ### Step 1 — 描述流程
@@ -100,6 +119,7 @@ Deprecating a Skill?
 - 核心步骤（3 ~ 7 个，有顺序）
 - 验收条件（2 ~ 3 条）
 - 范围外（明确边界）
+- 常见陷阱段（留空；见[常见陷阱段](#常见陷阱段gotchas)）
 
 ### Step 4b — Complex：创建 XSPEC
 
@@ -110,10 +130,13 @@ Deprecating a Skill?
 识别现有 SKILL.md 中哪些区段需要变更。
 在文件末尾加入 `## MODIFIED Requirements` 或 `## ADDED Requirements`。
 
+**误用规则**：既有 Skill 被用错一次，就把那次失败写成它的 `## Gotchas` 段里的一条（见[常见陷阱段](#常见陷阱段gotchas)）。Skill 还没有这一段就先补上；这一段从那一条观察到的条目开始，不得先写臆想的条目。
+
 ### Step 5 — 创建 / 更新 SKILL.md
 
 依据 Brief 或 XSPEC 生成 SKILL.md：
 - 确认 frontmatter：`name`、`scope`、`description`、`allowed-tools`
+- 新 Skill：加上 `## Gotchas` 段并保持留空
 - UDS 通用 Skill：同步创建 zh-TW locale 版本
 - 项目 Skill：放在 `{project}/.claude/skills/{name}/SKILL.md`
 
@@ -140,6 +163,8 @@ Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
 - [ ] `SKILL-CANDIDATES.md` 已更新（trigger ✅、Skill 名称已填）
 - [ ] `SKILL.md` 已创建并具备完整 frontmatter（`name` / `scope` / `description` / `allowed-tools`）
 - [ ] Simple 路径：Skill Brief 已引用或保留
+- [ ] 新 Skill：`## Gotchas` 段已存在且为空（没有臆想的条目）
+- [ ] 被修改的 Skill：观察到的误用已写成一条陷阱，附日期、情境、模型做了什么、正确做法
 - [ ] Complex 路径：XSPEC ID 已记录在 SKILL.md header comment 中
 - [ ] UDS skill：已创建 zh-TW locale 文件
 - [ ] 棄用（Deprecated）：frontmatter 含 `status: deprecated`

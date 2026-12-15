@@ -3,8 +3,8 @@ name: skill-builder
 source: ../../../../skills/skill-builder/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
-last_synced: 2026-10-12
-source_hash: 8eee581c49c4
+last_synced: 2026-12-15
+source_hash: f51e1cfd01e3
 scope: universal
 description: |
   [UDS] 把重複的手動流程轉成範圍界定得宜的 Skill，過程中拿捏恰當的流程份量。
@@ -72,6 +72,25 @@ argument-hint: "[流程描述]"
 | 步驟引用專案特定路徑（如 TECH-RADAR.md、DEC-*.md） | 專案：`{project}/.claude/skills/` |
 | 步驟為通用流程（無專案特定路徑） | UDS：`skills/{name}/` + zh-TW locale |
 
+## 常見陷阱段（Gotchas）
+
+每個新 Skill 的骨架都帶一個 `## Gotchas` 段（zh-TW 寫作 `## 常見陷阱`，zh-CN 寫作 `## 常见陷阱`），而且**出廠是空的**：不得預先填「模型可能會犯的錯」。猜出來的錯是沒人觀察過的主張；空段是誠實的，之後出現的每一條才是證據。
+
+**條目規則**：條目只能來自實際觀察到的失敗，且每條都要附上四個欄位：
+
+| 欄位 | 要寫什麼 |
+|------|----------|
+| **日期（Date）** | 觀察到失敗的那一天（YYYY-MM-DD） |
+| **情境（Situation）** | 觸發失敗的提示或情境 |
+| **模型做了什麼（What the model did）** | 實際發生的錯誤行為 |
+| **正確做法（Correct behavior）** | 模型本來應該怎麼做 |
+
+寫不出原始失敗的條目不收。
+
+**收錄門檻**：
+- 模型不用教本來就會做對的事，不寫。
+- 條目寫事實與約束，不寫步驟。步驟屬於工作流程。
+
 ## 工作流程
 
 ### Step 1 — 描述流程
@@ -99,6 +118,7 @@ argument-hint: "[流程描述]"
 - 核心步驟（3 ~ 7 個，有順序）
 - 驗收條件（2 ~ 3 條）
 - 範圍外（明確邊界）
+- 常見陷阱段（留空；見[常見陷阱段](#常見陷阱段gotchas)）
 
 ### Step 4b — Complex：建立 XSPEC
 
@@ -109,10 +129,13 @@ argument-hint: "[流程描述]"
 識別現有 SKILL.md 中哪些區段需要變更。
 在檔尾加入 `## MODIFIED Requirements` 或 `## ADDED Requirements`。
 
+**誤用規則**：既有 Skill 被用錯一次，就把那次失敗寫成它的 `## Gotchas` 段裡的一條（見[常見陷阱段](#常見陷阱段gotchas)）。Skill 還沒有這一段就先補上；這一段從那一條觀察到的條目開始，不得先寫臆想的條目。
+
 ### Step 5 — 建立 / 更新 SKILL.md
 
 依 Brief 或 XSPEC 生成 SKILL.md：
 - 確認 frontmatter：`name`、`scope`、`description`、`allowed-tools`
+- 新 Skill：加上 `## Gotchas` 段並保持留空
 - UDS Skill：同步建立 zh-TW locale 版本
 - 專案 Skill：放在 `{project}/.claude/skills/{name}/SKILL.md`
 
@@ -139,6 +162,8 @@ Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
 - [ ] `SKILL-CANDIDATES.md` 已更新（trigger ✅、Skill 名稱已填）
 - [ ] `SKILL.md` 已建立並有完整 frontmatter（`name` / `scope` / `description` / `allowed-tools`）
 - [ ] Simple 路徑：Skill Brief 已引用或保留
+- [ ] 新 Skill：`## Gotchas` 段已存在且為空（沒有臆想的條目）
+- [ ] 被修改的 Skill：觀察到的誤用已寫成一條陷阱，附日期、情境、模型做了什麼、正確做法
 - [ ] Complex 路徑：XSPEC ID 已記錄在 SKILL.md header comment
 - [ ] UDS skill：已建立 zh-TW locale 檔案
 - [ ] 棄用：frontmatter 含 `status: deprecated`
