@@ -116,6 +116,10 @@
     {
       "changelog": "`frontend-design-standards` 1.2.0 adds advisory \"AI-look\" taste signals (dev-platform decision 1098A)",
       "reason": "Standard content only: the Markdown, AI YAML and translations of one standard changed, and no uds command, option, exit code or output changed, so there is no behavior in the acceptance runner's installed CLI to observe. Tested from the shipped files by cli/tests/unit/standards/frontend-design-taste-signals.test.js, which finds the standard through cli/standards-registry.json the way the package does, runs every reference pattern against lines it must and must not match, and goes red when a signal is deleted, a pattern is weakened, the reason requirement on taste_off is dropped, the taste_off heading is renamed, or the signals are made blocking."
+    },
+    {
+      "changelog": "Maintainer tooling: `npm run eval:ablation -- --stripped-gotchas` adds a fourth arm that runs the skill without its Gotchas section",
+      "reason": "Maintainer tooling in cli/scripts/, which is not in the npm package (cli/package.json \"files\" lists bin, src, bundled, standards-registry.json and README.md only); uds init, uds update, uds check and everything an adopter installs behave as before, so there is no behavior in the acceptance runner's installed CLI to observe. Tested from the entry by cli/tests/unit/scripts/skill-ablation-eval.test.js, which runs the command written in package.json \"scripts\" with --stripped-gotchas and a stub executor module (never a real agent or model), reads back the skill text the arm fed the runner and the JSON report, and goes red when the arm keeps the Gotchas section, when it also strips the description, when a gain inside the noise band is reported as effective, and when the flag is not wired to the arm."
     }
   ],
   "steps": [

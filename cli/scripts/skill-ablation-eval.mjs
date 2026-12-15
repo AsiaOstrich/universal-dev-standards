@@ -32,6 +32,16 @@
  *   |gain| <= noise band      "about the same / observe"; if with-skill used more tokens: "shrink".
  *   gain < -(noise band)      "delete candidate".
  *
+ * Optional fourth arm, `--stripped-gotchas` (dev-platform DEC-161 L4): the skill with its Gotchas
+ * section removed and everything else (name, description, every other line of the body) unchanged.
+ * It is opt-in, so a run without the flag costs and reports exactly what it did before. A skill with
+ * no Gotchas section (or an empty one) is refused with a message: such an arm would silently equal
+ * with-skill. The report then compares with-skill against stripped-gotchas for the whole question
+ * set and, when a task carries a `gotcha` label (which entry of the Gotchas section the task was
+ * recorded from), for each entry. The same noise band decides: a gain above it is "effective
+ * (pending held-out tasks)", a gain inside it is "inside the noise band, not shown effective"
+ * (在雜訊內，未證明有效), never "effective".
+ *
  * The numbers behind this (noise band as max - min of 3 repeats, "more expensive" meaning more
  * average tokens) are an initial judgment, not calibrated. The stripped-description arm gets no
  * verdict of its own; its pass rate and its gap to with-skill are printed so the description's own
@@ -71,6 +81,8 @@ const DEFAULT_SKILLS_DIR = join(REPO_ROOT, 'skills');
 
 /** The arms, in the order they are run and reported. */
 export const ARMS = ['without-skill', 'with-skill', 'stripped-description'];
+/** The optional fourth arm (DEC-161 L4): with-skill minus the Gotchas section. Run only with --stripped-gotchas. */
+export const GOTCHAS_ARM = 'stripped-gotchas';
 export const DEFAULT_REPEATS = 3;
 /** Calibration (XSPEC-500 R2) runs the questions with no skill: the without-skill arm alone. */
 export const CALIBRATION_ARMS = ['without-skill'];
@@ -83,6 +95,14 @@ export const VERDICTS = {
   'cannot-judge': '無法判定 / cannot judge',
 };
 
+/** Verdicts of with-skill against stripped-gotchas: what the Gotchas section (or one entry of it) is worth. */
+export const GOTCHAS_VERDICTS = {
+  effective: '有效（待保留題再驗） / effective (pending held-out tasks)',
+  'inside-noise': '在雜訊內，未證明有效 / inside noise band, not shown effective',
+  worse: '陷阱段反而更差 / worse with it than without it',
+  'cannot-judge': '無法判定 / cannot judge',
+};
+
 const HELP = `Usage: npm run eval:ablation -- --tasks <file.json> --skill <name> --models <a,b> [options]
        npm run eval:ablation -- --calibration --tasks <file.json> --models <a,b> [options]
 
@@ -92,13 +112,17 @@ for each model, --repeats times. Dry run by default: counts the runs, calls noth
   --tasks <file>            Question set (JSON, see the header of cli/scripts/skill-ablation-eval.mjs).
   --skill <name>            Skill under test (its frontmatter name or its directory name).
   --models <list>           Comma list of model names; handed to the executor as given.
+  --stripped-gotchas        Add a fourth arm: the skill with its Gotchas section removed and everything else unchanged
+                            (DEC-161 L4). Refused when the skill has no (or an empty) Gotchas section. A task may carry
+                            "gotcha": "<label of the entry it was recorded from>" to get a with-skill vs stripped-gotchas
+                            result per entry, judged by the same noise band.
   --repeats <n>             Repeats of every task x arm x model (default ${DEFAULT_REPEATS}).
   --calibration             Calibration mode (XSPEC-500 R2): no --skill, only the without-skill arm, so each task runs
                             --repeats times per model with no skill; the rows go to uds calibrate --results.
   --run                     Really run. Requires --executor and --max-runs.
   --executor <module|name>  Executor module (path to .mjs exporting createExecutor()), or the built-in
                             name "claude-code" (skeleton: not provided yet).
-  --max-runs <n>            Refuse to run when tasks x 3 arms x models x repeats is above n.
+  --max-runs <n>            Refuse to run when tasks x arms x models x repeats is above n.
   --est-tokens-per-run <n>  Your estimate of tokens per run (no built-in number); the dry run prints
                             runs x n.
   --max-tokens <n>          With --est-tokens-per-run: refuse to run when the estimate is above n.
@@ -112,6 +136,7 @@ for each model, --repeats times. Dry run by default: counts the runs, calls noth
 Question set: { "tasks": [ { "id", "prompt", "verify": ["node", "{verifier_dir}/check.mjs", "{workdir}"],
   "workspace_files": { "<relative path>": "<text>" },     (what the agent's workspace starts with)
   "verifier_files":  { "<relative path>": "<text>" },     (written only after the agent finished)
+  "gotcha": "<entry label>",                              (optional; see --stripped-gotchas)
   "timeout_seconds": 600 } ] }
   "{workdir}" and "{verifier_dir}" in verify are replaced; "node" means the running node.
   A file may not be both a workspace file and a verifier file (the answer would be visible).
@@ -131,15 +156,95 @@ export function extractBody(content) {
   return content.trim();
 }
 
+const GOTCHAS_HEADING_NAMES = ['gotchas', '常見陷阱', '常见陷阱'];
+const ATX_HEADING = /^ {0,3}(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$/;
+const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+
+/** Is this heading text `Gotchas`, `常見陷阱`, `常见陷阱`, or a `|`-joined combination of them? */
+function isGotchasHeading(text) {
+  const parts = text.split(/\s*[|｜]\s*/).map((p) => p.trim().toLowerCase());
+  return parts.every((p) => GOTCHAS_HEADING_NAMES.includes(p));
+}
+
+/**
+ * The line ranges of the Gotchas sections of a body: from the heading line up to (not including) the
+ * next heading of the same or a higher level; deeper headings (one `###` per entry) stay inside.
+ * A heading inside a fenced code block is not a heading.
+ *
+ * @returns {{start: number, end: number}[]}
+ */
+function findGotchasSections(lines) {
+  const headings = [];
+  let fence = null;
+  lines.forEach((line, i) => {
+    const l = line.replace(/\r$/, '');
+    const f = FENCE.exec(l);
+    if (fence) {
+      if (f && f[1][0] === fence[0] && f[1].length >= fence.length) fence = null;
+      return;
+    }
+    if (f) {
+      fence = f[1];
+      return;
+    }
+    const m = ATX_HEADING.exec(l);
+    if (m) headings.push({ line: i, level: m[1].length, text: m[2] });
+  });
+  const sections = [];
+  headings.forEach((h, idx) => {
+    if (!isGotchasHeading(h.text)) return;
+    const next = headings.slice(idx + 1).find((n) => n.level <= h.level);
+    sections.push({ start: h.line, end: next ? next.line : lines.length });
+  });
+  return sections;
+}
+
+/**
+ * The body without its Gotchas section(s); every other line is kept as it is. `sections` is how many
+ * were removed and `entries` how many of them held anything besides blank lines and HTML comments.
+ */
+export function stripGotchasSection(body) {
+  const lines = body.split('\n');
+  const sections = findGotchasSections(lines);
+  if (sections.length === 0) return { body, sections: 0, nonEmptySections: 0 };
+  const dropped = new Set();
+  let nonEmptySections = 0;
+  for (const { start, end } of sections) {
+    for (let i = start; i < end; i++) dropped.add(i);
+    const content = lines.slice(start + 1, end).join('\n').replace(/<!--[\s\S]*?-->/g, '');
+    if (content.trim() !== '') nonEmptySections += 1;
+  }
+  const kept = lines.filter((_, i) => !dropped.has(i)).join('\n').trimEnd();
+  return { body: kept, sections: sections.length, nonEmptySections };
+}
+
+/** Why the stripped-gotchas arm cannot run on this skill, or null when it can. */
+export function gotchasArmProblem(skill) {
+  const { sections, nonEmptySections } = stripGotchasSection(skill.body);
+  if (sections === 0) {
+    return `the ${GOTCHAS_ARM} arm needs a Gotchas section, and skill "${skill.name}" has no Gotchas section (heading "## Gotchas" or "## 常見陷阱"); the arm would silently equal with-skill, so nothing was run`;
+  }
+  if (nonEmptySections === 0) {
+    return `the ${GOTCHAS_ARM} arm needs a Gotchas section with entries, and the Gotchas section of skill "${skill.name}" is empty; the arm would silently equal with-skill, so nothing was run`;
+  }
+  return null;
+}
+
 /**
  * What the agent is given under an arm. without-skill gives nothing; with-skill the description and
- * the body; stripped-description the same body and the description without its trigger lines.
+ * the body; stripped-description the same body and the description without its trigger lines;
+ * stripped-gotchas the same description and the body without its Gotchas section.
  */
 export function skillForArm(arm, skill) {
   if (arm === 'without-skill') return null;
   if (arm === 'with-skill') return { name: skill.name, description: skill.description, body: skill.body };
   if (arm === 'stripped-description') {
     return { name: skill.name, description: stripTriggerLines(skill.description), body: skill.body };
+  }
+  if (arm === GOTCHAS_ARM) {
+    const problem = gotchasArmProblem(skill);
+    if (problem) throw new Error(problem);
+    return { name: skill.name, description: skill.description, body: stripGotchasSection(skill.body).body };
   }
   throw new Error(`unknown arm: ${arm}`);
 }
@@ -148,7 +253,7 @@ export function skillForArm(arm, skill) {
 // Question set
 // ---------------------------------------------------------------------------------------------
 
-const TASK_KEYS = ['id', 'prompt', 'verify', 'workspace_files', 'verifier_files', 'timeout_seconds'];
+const TASK_KEYS = ['id', 'prompt', 'verify', 'workspace_files', 'verifier_files', 'timeout_seconds', 'gotcha'];
 
 function safeRelative(p) {
   if (typeof p !== 'string' || p === '' || isAbsolute(p) || /^[A-Za-z]:/.test(p)) return false;
@@ -199,6 +304,9 @@ export function loadTasks(file) {
       for (const p of Object.keys(t.verifier_files)) {
         if (visible.has(norm(p))) errors.push(`${where}: "${p}" is both a workspace file and a verifier file; the answer would be visible to the agent`);
       }
+    }
+    if (t.gotcha !== undefined && (typeof t.gotcha !== 'string' || t.gotcha.trim() === '')) {
+      errors.push(`${where}: "gotcha" must be a non-empty string (the label of the Gotchas entry the task was recorded from)`);
     }
     if (t.timeout_seconds !== undefined && !(Number.isFinite(t.timeout_seconds) && t.timeout_seconds > 0)) {
       errors.push(`${where}: "timeout_seconds" must be a number > 0`);
@@ -264,6 +372,7 @@ async function runOne({ executor, skillName, skill, task, arm, model, rep, verif
   const verifierDir = join(root, 'verifier');
   mkdirSync(workdir);
   const row = { skill: skillName, model, arm, task: task.id, rep, passed: null, status: 'undeterminable', tokens: null, seconds: null };
+  if (task.gotcha !== undefined) row.gotcha = task.gotcha;
   try {
     writeFiles(workdir, task.workspace_files);
     const start = now();
@@ -313,11 +422,15 @@ const round = (n) => Math.round(n * 1000) / 1000;
 
 /**
  * Run every (task, rep, model, arm). The loops interleave the arms so that a drift in time or in the
- * model's load hits all three arms alike.
+ * model's load hits every arm alike.
  *
  * @returns {Promise<object[]>} the rows, in run order
  */
 export async function runAblation({ executor, skillName, skill, tasks, models, repeats, verifyTimeoutSeconds = 60, now = () => performance.now(), onRow = () => {}, arms = ARMS }) {
+  if (arms.includes(GOTCHAS_ARM)) {
+    const problem = gotchasArmProblem(skill);
+    if (problem) throw new Error(problem);
+  }
   const rows = [];
   for (const task of tasks) {
     for (let rep = 0; rep < repeats; rep++) {
@@ -383,6 +496,39 @@ export function judge(withoutArm, withArm) {
   return { verdict, gain, noise_band: band };
 }
 
+/**
+ * The verdict of with-skill against stripped-gotchas: what the Gotchas section is worth. The same noise
+ * band as `judge`: the larger of the two arms' bands. Cost plays no part here (no "shrink").
+ */
+export function judgeGotchas(strippedArm, withArm) {
+  if (strippedArm.pass_rate === null || withArm.pass_rate === null) {
+    return { verdict: 'cannot-judge', reason: 'an arm has no determined run' };
+  }
+  if (strippedArm.noise_band === null || withArm.noise_band === null) {
+    return { verdict: 'cannot-judge', reason: 'fewer than 2 repeats with a determined run in an arm, so there is no noise band; the gain cannot be told from noise' };
+  }
+  const gain = round(withArm.passes / withArm.determined - strippedArm.passes / strippedArm.determined);
+  const band = Math.max(strippedArm.noise_band, withArm.noise_band);
+  let verdict;
+  if (gain > band) verdict = 'effective';
+  else if (gain < -band) verdict = 'worse';
+  else verdict = 'inside-noise';
+  return { verdict, gain, noise_band: band };
+}
+
+/** with-skill against stripped-gotchas for one set of rows (the whole group, or the rows of one entry). */
+function compareGotchas(withRows, strippedRows) {
+  const w = summarizeArm(withRows);
+  const g = summarizeArm(strippedRows);
+  const j = judgeGotchas(g, w);
+  return {
+    with_skill: { pass_rate: w.pass_rate, passes: w.passes, determined: w.determined, noise_band: w.noise_band },
+    stripped_gotchas: { pass_rate: g.pass_rate, passes: g.passes, determined: g.determined, noise_band: g.noise_band },
+    ...j,
+    verdict_label: GOTCHAS_VERDICTS[j.verdict],
+  };
+}
+
 export function summarize(rows) {
   const groups = new Map();
   for (const r of rows) {
@@ -393,12 +539,22 @@ export function summarize(rows) {
   const out = [];
   for (const group of groups.values()) {
     const arms = {};
-    for (const arm of ARMS) arms[arm] = summarizeArm(group.filter((r) => r.arm === arm));
+    const hasGotchasArm = group.some((r) => r.arm === GOTCHAS_ARM);
+    for (const arm of hasGotchasArm ? [...ARMS, GOTCHAS_ARM] : ARMS) arms[arm] = summarizeArm(group.filter((r) => r.arm === arm));
     const j = judge(arms['without-skill'], arms['with-skill']);
     const strippedGap =
       arms['stripped-description'].pass_rate !== null && arms['with-skill'].pass_rate !== null
         ? round(arms['stripped-description'].passes / arms['stripped-description'].determined - arms['with-skill'].passes / arms['with-skill'].determined)
         : null;
+    let gotchas;
+    if (hasGotchasArm) {
+      const of = (arm, label) => group.filter((r) => r.arm === arm && (label === undefined || r.gotcha === label));
+      const labels = [...new Set(group.filter((r) => r.gotcha !== undefined).map((r) => r.gotcha))];
+      gotchas = {
+        all_tasks: compareGotchas(of('with-skill'), of(GOTCHAS_ARM)),
+        entries: labels.map((label) => ({ gotcha: label, tasks: new Set(of('with-skill', label).map((r) => r.task)).size, ...compareGotchas(of('with-skill', label), of(GOTCHAS_ARM, label)) })),
+      };
+    }
     out.push({
       skill: group[0].skill,
       model: group[0].model,
@@ -408,6 +564,7 @@ export function summarize(rows) {
       ...j,
       verdict_label: VERDICTS[j.verdict],
       stripped_vs_with_gain: strippedGap,
+      ...(gotchas ? { gotchas } : {}),
     });
   }
   return out;
@@ -421,7 +578,7 @@ export function formatReport(summary) {
   for (const s of summary) {
     lines.push(`skill ${s.skill} x model ${s.model}   (${s.tasks} tasks, ${s.repeats} repeats)`);
     lines.push('  arm                    pass rate  tokens(avg)  seconds(avg)  noise band  undeterminable');
-    for (const arm of ARMS) {
+    for (const arm of Object.keys(s.arms)) {
       const a = s.arms[arm];
       lines.push(
         `  ${arm.padEnd(22)} ${pct(a.pass_rate).padStart(9)}  ${num(a.avg_tokens).padStart(11)}  ${num(a.avg_seconds).padStart(12)}  ${(a.noise_band === null ? 'n/a' : `${(a.noise_band * 100).toFixed(1)}pp`).padStart(10)}  ${a.undeterminable}/${a.runs}`,
@@ -433,6 +590,15 @@ export function formatReport(summary) {
     lines.push(`  verdict: ${s.verdict_label}${s.reason ? ` (${s.reason})` : ''}`);
     if (s.stripped_vs_with_gain !== null) {
       lines.push(`  stripped-description vs with-skill: ${(s.stripped_vs_with_gain * 100).toFixed(1)}pp (what the trigger wording of the description is worth, no verdict)`);
+    }
+    if (s.gotchas) {
+      const line = (label, c) => {
+        const gain = c.gain === undefined ? 'n/a' : `${(c.gain * 100).toFixed(1)}pp`;
+        const band = c.noise_band === undefined ? 'n/a' : `${(c.noise_band * 100).toFixed(1)}pp`;
+        return `${label}: with-skill ${pct(c.with_skill.pass_rate)} vs stripped-gotchas ${pct(c.stripped_gotchas.pass_rate)}, gain ${gain}, noise band ${band}; ${c.verdict_label}${c.reason ? ` (${c.reason})` : ''}`;
+      };
+      lines.push(`  ${line('Gotchas section, all tasks', s.gotchas.all_tasks)}`);
+      for (const e of s.gotchas.entries) lines.push(`    gotcha entry "${e.gotcha}" (${e.tasks} tasks) -> ${line('result', e).replace(/^result: /, '')}`);
     }
     lines.push('');
   }
@@ -512,6 +678,7 @@ export async function main(argv, { stdout = (s) => console.log(s), stderr = (s) 
         repeats: { type: 'string', default: String(DEFAULT_REPEATS) },
         run: { type: 'boolean', default: false },
         calibration: { type: 'boolean', default: false },
+        'stripped-gotchas': { type: 'boolean', default: false },
         executor: { type: 'string' },
         'max-runs': { type: 'string' },
         'est-tokens-per-run': { type: 'string' },
@@ -548,7 +715,8 @@ export async function main(argv, { stdout = (s) => console.log(s), stderr = (s) 
     for (const required of calibration ? ['tasks', 'models'] : ['tasks', 'skill', 'models']) {
       if (!values[required]) throw new Error(`--${required} is required`);
     }
-    const arms = calibration ? CALIBRATION_ARMS : ARMS; // wire:calibration-arm-only
+    if (calibration && values['stripped-gotchas']) throw new Error('--stripped-gotchas needs a skill: leave it out with --calibration');
+    const arms = calibration ? CALIBRATION_ARMS : values['stripped-gotchas'] ? [...ARMS, GOTCHAS_ARM] : ARMS; // wire:calibration-arm-only
     const models = values.models.split(',').map((m) => m.trim()).filter(Boolean);
     if (models.length === 0) throw new Error('--models must name at least one model');
     const repeats = toNum('repeats', values.repeats, { integer: true, min: 1 });
@@ -561,6 +729,11 @@ export async function main(argv, { stdout = (s) => console.log(s), stderr = (s) 
     const { tasks, errors } = loadTasks(resolve(values.tasks));
     if (errors.length) throw new Error(`invalid question set:\n  ${errors.join('\n  ')}`);
     const skill = calibration ? { name: 'calibration', description: '', body: '' } : findSkill(resolve(values['skills-dir'] ?? DEFAULT_SKILLS_DIR), values.skill);
+
+    if (arms.includes(GOTCHAS_ARM)) {
+      const problem = gotchasArmProblem(skill);
+      if (problem) throw new Error(problem);
+    }
 
     const plan = planRuns({ taskCount: tasks.length, models, repeats, estTokensPerRun, maxRuns, maxTokens, arms });
     const ctx = { skillName: skill.name, estTokensPerRun };
