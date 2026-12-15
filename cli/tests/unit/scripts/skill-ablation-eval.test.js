@@ -35,6 +35,7 @@ export function createExecutor() {
         arm: ctx.arm, model: ctx.model, task: ctx.taskId, rep: ctx.rep,
         gotSkill: ctx.skill === null ? null : {
           name: ctx.skill.name,
+          description: ctx.skill.description,
           descriptionHasKeywords: /Keywords:/.test(ctx.skill.description),
           descriptionHasUseWhen: /Use when:/.test(ctx.skill.description),
           descriptionLength: ctx.skill.description.length,
@@ -91,6 +92,54 @@ const task = (id, extra = {}) => ({
 });
 
 const ARM_NAMES = ['without-skill', 'with-skill', 'stripped-description'];
+const PLAN_ARM_NAMES = [...ARM_NAMES, 'stripped-gotchas']; // the fourth runs only with --stripped-gotchas
+
+// A skill whose body has a Gotchas section in the middle: two entries (### headings stay inside the
+// section), a fenced code block that merely shows a "## Gotchas" line in another section (not a heading),
+// and sections before and after. The next "##" heading ends the Gotchas section.
+const GOTCHAS_SKILL_HEAD = [
+  '---',
+  'name: alpha',
+  'description: |',
+  '  [UDS] Handle billing documents.',
+  '  Use when: creating invoices or answering billing questions.',
+  '  Keywords: invoice, billing',
+  '---',
+  '',
+].join('\n');
+const GOTCHAS_BODY_BEFORE = [
+  '# Alpha',
+  '',
+  'BODY-MARKER-7f3a: always total the lines before you write the invoice.',
+  '',
+  '## Template',
+  '',
+  '```markdown',
+  '## Gotchas',
+  'this line only shows what the section heading looks like',
+  '```',
+  '',
+  '',
+].join('\n');
+const GOTCHAS_SECTION = [
+  '## Gotchas',
+  '',
+  '### 2026-12-01 totalling',
+  '',
+  'GOTCHA-ENTRY-ONE: the model summed the lines after rounding each one.',
+  '',
+  '### 2026-12-02 rounding',
+  '',
+  'GOTCHA-ENTRY-TWO: the model rounded half up where the invoice needs half even.',
+  '',
+].join('\n');
+const GOTCHAS_BODY_AFTER = [
+  '## After',
+  '',
+  'AFTER-MARKER-91c2: send the invoice only when the total matches.',
+  '',
+].join('\n');
+const GOTCHAS_SKILL_MD = `${GOTCHAS_SKILL_HEAD}${GOTCHAS_BODY_BEFORE}${GOTCHAS_SECTION}${GOTCHAS_BODY_AFTER}`;
 
 let root;
 let skillsDir;
@@ -109,13 +158,13 @@ function writeTasks(tasks) {
  * spec[model][arm] = the task ids that pass in each repeat, e.g. [['t1','t2'], ['t1'], []].
  * tokens[model][arm] = tokens of every run of that model and arm; seconds[arm] = seconds.
  */
-function writePlan({ spec, tokens, seconds = { 'without-skill': 2, 'with-skill': 3, 'stripped-description': 2.5 }, throws = [], timeouts = [] }) {
+function writePlan({ spec, tokens, seconds = { 'without-skill': 2, 'with-skill': 3, 'stripped-description': 2.5, 'stripped-gotchas': 2.8 }, throws = [], timeouts = [] }) {
   const pass = [];
   const tokenTable = {};
   for (const [model, arms] of Object.entries(spec)) {
-    for (const arm of ARM_NAMES) {
+    for (const arm of PLAN_ARM_NAMES) {
       (arms[arm] ?? []).forEach((ids, rep) => ids.forEach((id) => pass.push([model, arm, id, rep].join('|'))));
-      tokenTable[`${model}|${arm}`] = tokens[model][arm];
+      tokenTable[`${model}|${arm}`] = tokens[model]?.[arm];
     }
   }
   writeFileSync(planFile, JSON.stringify({ pass, tokens: tokenTable, seconds, throws, timeouts }));
@@ -408,6 +457,118 @@ describe('npm run eval:ablation', () => {
     // with-skill: 8 runs, 3 undeterminable (t2 twice, t4 rep 1) -> 5 determined; passes = t1 x2, t3 rep 1, t4 rep 0 = 4
     const s = entry(report(), 'model-a').arms['with-skill'];
     expect(s).toMatchObject({ runs: 8, determined: 5, undeterminable: 3, passes: 4, pass_rate: 0.8 });
+  });
+
+  it('the stripped-gotchas arm runs the skill with its Gotchas section removed and everything else unchanged, and a gotcha whose gain over that arm is inside the noise band is not reported as effective', () => {
+    writeFileSync(join(skillsDir, 'alpha', 'SKILL.md'), GOTCHAS_SKILL_MD);
+    // Two gotcha entries, two tasks recorded from each. 3 repeats, 1 model.
+    const g = (id, gotcha) => task(id, { gotcha });
+    writeTasks([g('g1a', '2026-12-01 totalling'), g('g1b', '2026-12-01 totalling'), g('g2a', '2026-12-02 rounding'), g('g2b', '2026-12-02 rounding')]);
+    // Worked out by hand from this plan (not with the script's formula):
+    //   entry 1 (g1a, g1b):  with-skill passes both tasks in every repeat -> rates 1, 1, 1 (band 0), 6 of 6
+    //                        stripped-gotchas passes neither in any repeat -> rates 0, 0, 0 (band 0), 0 of 6
+    //                        gain 1.0, band 0 -> effective
+    //   entry 2 (g2a, g2b):  with-skill passes g2a | g2a+g2b | g2b -> rates .5, 1, .5 (band .5), 4 of 6
+    //                        stripped-gotchas passes g2a | g2a | g2b -> rates .5, .5, .5 (band 0), 3 of 6
+    //                        gain 4/6 - 3/6 = 1/6 = 0.167, band max(.5, 0) = .5 -> inside the noise band
+    //   all tasks: with-skill 10 of 12 (rates .75, 1, .75; band .25), stripped-gotchas 3 of 12 (.25 x3; band 0)
+    //              gain 7/12 = 0.583 > .25 -> effective for the section as a whole
+    writePlan({
+      spec: {
+        'model-a': {
+          'with-skill': [['g1a', 'g1b', 'g2a'], ['g1a', 'g1b', 'g2a', 'g2b'], ['g1a', 'g1b', 'g2b']],
+          'stripped-gotchas': [['g2a'], ['g2a'], ['g2b']],
+        },
+      },
+      tokens: { 'model-a': { 'with-skill': 100, 'stripped-gotchas': 90 } },
+    });
+    const r = runAblation(['--run', '--stripped-gotchas', '--max-runs', '100', ...common('model-a', 3)]);
+    expect(r.status, r.stderr).toBe(0);
+
+    // What the arm fed the runner: the Gotchas section is gone, every other line is as it was.
+    const seen = (arm) => logged().find((l) => l.arm === arm && l.task === 'g1a' && l.rep === 0).gotSkill;
+    const full = seen('with-skill');
+    const stripped = seen('stripped-gotchas');
+    expect(full.body).toBe(`${GOTCHAS_BODY_BEFORE}${GOTCHAS_SECTION}${GOTCHAS_BODY_AFTER}`.replace(/\n+$/, ''));
+    expect(stripped.body).toBe(
+      [
+        '# Alpha',
+        '',
+        'BODY-MARKER-7f3a: always total the lines before you write the invoice.',
+        '',
+        '## Template',
+        '',
+        '```markdown',
+        '## Gotchas', // inside a code fence: not a heading, kept
+        'this line only shows what the section heading looks like',
+        '```',
+        '',
+        '## After',
+        '',
+        'AFTER-MARKER-91c2: send the invoice only when the total matches.',
+      ].join('\n'),
+    );
+    expect(stripped.body).not.toContain('GOTCHA-ENTRY-ONE');
+    expect(stripped.body).not.toContain('GOTCHA-ENTRY-TWO');
+    expect(stripped.name).toBe(full.name);
+    expect(stripped.description).toBe(full.description); // the description is untouched, trigger lines included
+    expect(stripped.description).toContain('Keywords:');
+    expect(seen('stripped-description').body).toBe(full.body); // the other arms still carry the Gotchas section
+    expect(seen('without-skill')).toBeNull();
+
+    // The result rows: 4 tasks x 4 arms x 3 repeats, each row names its entry.
+    const all = rows();
+    expect(all).toHaveLength(48);
+    expect(all.filter((x) => x.arm === 'stripped-gotchas')).toHaveLength(12);
+    expect(all.find((x) => x.arm === 'stripped-gotchas' && x.task === 'g2b' && x.rep === 2)).toMatchObject({ gotcha: '2026-12-02 rounding', passed: true });
+
+    // The report: per entry, with-skill against stripped-gotchas.
+    const s = entry(report(), 'model-a');
+    expect(s.arms['stripped-gotchas']).toMatchObject({ runs: 12, passes: 3, noise_band: 0 });
+    expect(s.gotchas.all_tasks).toMatchObject({ gain: 0.583, noise_band: 0.25, verdict: 'effective' });
+    const e1 = s.gotchas.entries.find((e) => e.gotcha === '2026-12-01 totalling');
+    const e2 = s.gotchas.entries.find((e) => e.gotcha === '2026-12-02 rounding');
+    expect(s.gotchas.entries).toHaveLength(2);
+    expect(e1).toMatchObject({ tasks: 2, gain: 1, noise_band: 0, verdict: 'effective' });
+    expect(e2).toMatchObject({ tasks: 2, gain: 0.167, noise_band: 0.5, verdict: 'inside-noise' });
+    expect(e2.verdict).not.toBe('effective');
+
+    // The wording a person reads: the entry inside the noise band is "not shown effective".
+    const line2 = r.stdout.split('\n').find((l) => l.includes('2026-12-02 rounding'));
+    expect(line2).toContain('在雜訊內，未證明有效');
+    expect(line2).toContain('inside noise band, not shown effective');
+    expect(line2).not.toContain('有效（待保留題再驗）');
+    const line1 = r.stdout.split('\n').find((l) => l.includes('2026-12-01 totalling'));
+    expect(line1).toContain('有效（待保留題再驗）');
+  });
+
+  it('npm run eval:ablation --stripped-gotchas refuses, and runs nothing, for a skill with no Gotchas section or an empty one', () => {
+    writeTasks([task('t1')]);
+    writePlan({ spec: { 'model-a': {} }, tokens: {} });
+    // The default skill has no Gotchas section at all.
+    const none = runAblation(['--run', '--stripped-gotchas', '--max-runs', '100', ...common('model-a', 1)]);
+    expect(none.status).toBe(2);
+    expect(none.stderr).toContain('has no Gotchas section');
+    expect(none.stderr).toContain('silently equal with-skill');
+    expect(existsSync(logFile)).toBe(false); // the executor was never started
+    expect(existsSync(resultsFile)).toBe(false);
+    // The dry run refuses too, so the cost is not counted for an arm that cannot run.
+    const dry = runAblation(['--stripped-gotchas', ...common('model-a', 1)]);
+    expect(dry.status).toBe(2);
+    expect(dry.stderr).toContain('has no Gotchas section');
+
+    // The section is there but has only the placeholder comment: no entry, so the same refusal.
+    writeFileSync(join(skillsDir, 'alpha', 'SKILL.md'), `${SKILL_MD}\n## Gotchas\n\n<!-- observed failures only -->\n`);
+    const empty = runAblation(['--run', '--stripped-gotchas', '--max-runs', '100', ...common('model-a', 1)]);
+    expect(empty.status).toBe(2);
+    expect(empty.stderr).toContain('Gotchas section of skill "alpha" is empty');
+    expect(existsSync(logFile)).toBe(false);
+
+    // Without the flag nothing changes: three arms, the empty section is no concern.
+    const plain = runAblation(['--run', '--max-runs', '100', ...common('model-a', 1)]);
+    expect(plain.status, plain.stderr).toBe(0);
+    expect(rows()).toHaveLength(3);
+    expect(rows().some((x) => x.arm === 'stripped-gotchas')).toBe(false);
   });
 
   it('npm run eval:ablation --executor claude-code stops before any run and says the real executor is not provided yet', () => {
