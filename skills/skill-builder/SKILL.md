@@ -68,6 +68,25 @@ Before creating SKILL.md, decide where it belongs:
 | Steps reference project-specific paths (e.g. TECH-RADAR.md, DEC-*.md) | Project: `{project}/.claude/skills/` |
 | Steps are universal (no project-specific paths) | UDS: `skills/{name}/` + zh-TW locale |
 
+## Gotchas Section
+
+Every new Skill skeleton carries a `## Gotchas` section (zh-TW: `## 常見陷阱`, zh-CN: `## 常见陷阱`). It **ships empty**: do not pre-fill "mistakes the model might make". A guessed mistake is a claim nobody observed; an empty section is honest, and every entry that later appears is evidence.
+
+**Entry rule**: an entry is added only from a failure that was actually observed. Every entry cites all four fields:
+
+| Field | What to write |
+|-------|---------------|
+| **Date** | The day the failure was observed (YYYY-MM-DD) |
+| **Situation** | The prompt or situation that triggered it |
+| **What the model did** | The wrong behavior, as it actually happened |
+| **Correct behavior** | What the model should have done instead |
+
+An entry that cannot cite an original failure is not accepted.
+
+**Admission bar**:
+- Do not write what the model already does right without being told.
+- An entry states a fact or a constraint, not a sequence of steps. Steps belong in the workflow.
+
 ## Workflow
 
 ### Step 1 — Describe the Process
@@ -95,6 +114,7 @@ Use `templates/SKILL-BRIEF-TEMPLATE.md`:
 - Core steps (3–7, ordered)
 - Acceptance Criteria (2–3 items)
 - Out of scope (explicit boundaries)
+- Gotchas section (left empty; see [Gotchas Section](#gotchas-section))
 
 ### Step 4b — Complex: Create XSPEC
 
@@ -105,10 +125,13 @@ Run `/sdd` to create XSPEC. Return to Step 5 after XSPEC is Approved.
 Identify which sections of the existing SKILL.md change.
 Add `## MODIFIED Requirements` or `## ADDED Requirements` at the end.
 
+**Misuse rule**: when an existing Skill is misused once, write that failure up as one entry in its `## Gotchas` section (see [Gotchas Section](#gotchas-section)). Add the section first if the Skill has none; it starts with that one observed entry, never with invented ones.
+
 ### Step 5 — Create / Update SKILL.md
 
 Generate SKILL.md from the Brief or XSPEC:
 - Verify frontmatter: `name`, `scope`, `description`, `allowed-tools`
+- New Skill: include a `## Gotchas` section and leave it empty
 - For UDS skills: create zh-TW locale version too
 - For project skills: place in `{project}/.claude/skills/{name}/SKILL.md`
 
@@ -135,6 +158,8 @@ After completing all steps, verify:
 - [ ] `SKILL-CANDIDATES.md` updated (trigger ✅, Skill name filled)
 - [ ] `SKILL.md` created with complete frontmatter (`name`/`scope`/`description`/`allowed-tools`)
 - [ ] Simple path: Skill Brief referenced or preserved
+- [ ] New Skill: `## Gotchas` section present and empty (no invented entries)
+- [ ] Modified Skill: any observed misuse is written up as a Gotchas entry with date, situation, what the model did, correct behavior
 - [ ] Complex path: XSPEC ID noted in SKILL.md header comment
 - [ ] UDS skill: zh-TW locale file created
 - [ ] Deprecated: `status: deprecated` in frontmatter
