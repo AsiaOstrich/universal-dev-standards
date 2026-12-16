@@ -312,7 +312,8 @@ export function reportCommitMsgHook(result, common, projectPath, log = console.l
     installed: [chalk.green, 'commitMsgHookInstalled'],
     updated: [chalk.green, 'commitMsgHookUpdated'],
     current: [chalk.gray, 'commitMsgHookCurrent'],
-    'not-installed': [chalk.cyan, 'commitMsgHookNotInstalledHint'],
+    // 'not-installed' has no row: the line that says the hook is not there, how to turn it on and how to stop being asked is
+    // made from the opt-in registry (XSPEC-537 R2, row `commit-msg-hook`), not written for this one feature.
     'would-install': [chalk.cyan, 'commitMsgHookWouldInstall'],
     'would-update': [chalk.cyan, 'commitMsgHookWouldUpdate'],
     disabled: [chalk.gray, 'commitMsgHookDisabled'],

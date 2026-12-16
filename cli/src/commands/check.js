@@ -43,7 +43,8 @@ import { checkForUpdates } from '../utils/npm-registry.js';
 import { writeUpdateCache } from '../utils/update-checker.js';
 import { StandardValidator } from '../utils/standard-validator.js';
 import { WorkflowGate } from '../utils/workflow-gate.js';
-import { t, setLanguage, isLanguageExplicitlySet } from '../i18n/messages.js';
+import { t, setLanguage, isLanguageExplicitlySet, getLanguage } from '../i18n/messages.js';
+import { printOptInHints } from '../utils/opt-in-registry.js';
 import { guardAgainstSelfAdoption } from '../utils/detect-self-adoption.js';
 import { lintAll as lintI18nAll, partitionFindings as partitionI18nFindings } from '../lint/i18n.js';
 import { resolveIntegrationFile } from '../core/constants.js';
@@ -656,6 +657,11 @@ export async function checkCommand(options = {}) {
 
   // git commit-msg hook (decision 659甲): installed, off, left alone for someone else's, or missing. Information only, like the line above.
   const commitMsgStatus = printCommitMsgHookStatus(projectPath, manifest, t().commands.common);
+
+  // XSPEC-537 R2: every other registered opt-in feature this project has not turned on and has not said "do not ask again"
+  // about, one line each (a row with its own status line in check, like the commit-msg hook above, is not repeated).
+  // Information only, for the same reason as the line above: not part of `allGood` or the exit code. Writes nothing.
+  printOptInHints(projectPath, manifest, { scope: 'check', messages: t().optInHints, lang: getLanguage(), paint: (text, colour) => chalk[colour](text) }); // wire:check-prints-opt-in-hints
   // A hook that stepped aside for somebody else's means UDS is NOT checking commit messages here, and "compliant" would say it is.
   // Only the wording of the verdict changes: `allGood`, the exit code and the JSON report are untouched.
   const commitMsgLeftAlone = commitMsgStatus.state === 'yielded' || (commitMsgStatus.state === 'not-installed' && !!commitMsgStatus.hooksPath);

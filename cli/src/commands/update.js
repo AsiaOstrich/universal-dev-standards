@@ -36,7 +36,9 @@ import { pruneForeignSkillHashes, replaceSkillHashesForInstalled } from '../util
 import { pruneForeignCommandHashes } from '../utils/command-hash-ownership.js';
 import { pruneForeignSkillNames, pruneForeignCommandNames } from '../utils/installed-names-ownership.js';
 import { commandsUpdatedMessage } from '../utils/update-summary.js';
-import { t, setLanguage, isLanguageExplicitlySet } from '../i18n/messages.js';
+import { t, setLanguage, isLanguageExplicitlySet, getLanguage } from '../i18n/messages.js';
+import { loadOptInRegistry, printOptInHints, recordHintDismissal, clearDismissalsOfEnabledFeatures } from '../utils/opt-in-registry.js';
+import { fileURLToPath } from 'url';
 import { resolveLanguage, udsrcLanguage } from '../i18n/resolve-language.js';
 import { config } from '../utils/config-manager.js';
 import {
@@ -522,6 +524,13 @@ export async function updateCommand(options) {
     if (!outcome.carryOn) return;
   }
 
+  // XSPEC-537 R3: `--dismiss-hint <code>` records "do not ask again" for one registered feature. A request about this one
+  // thing, like --claude-target below: it does not run an update.
+  if (options.dismissHint) {
+    dismissOptInHint(projectPath, manifest, options.dismissHint, options);
+    return;
+  }
+
   // Handle --claude-target option (XSPEC-418 R4): switch an EXISTING
   // installation's claude-code integration target between CLAUDE.md and
   // CLAUDE.local.md, without a full reinstall. Standalone, like --sync-refs
@@ -594,6 +603,14 @@ export async function updateCommand(options) {
   // recorded choice decides, so a project that turned the hook off is not given it back by an update.
   if (!options.rollback && (hookMigrationApplies || options.gitHooks !== undefined)) {
     applyCommitMsgHook(projectPath, manifest, options);
+  }
+
+  // XSPEC-537 R2 + R3: the features this project has not turned on and has not said "do not ask again" about, one line each
+  // (the hint of the commit-msg hook, #225, is the first row). Same gate as the hook migration above, and the same place the
+  // hint of #225 was printed. Information only: it changes no exit code and writes nothing, except that a "do not ask again"
+  // for a feature that is on by now is taken away (a real update only).
+  if (!options.rollback && hookMigrationApplies) {
+    reportOptInHints(projectPath, manifest, options); // wire:update-prints-opt-in-hints
   }
 
   if (options.from && !options.rollback) {
@@ -2096,6 +2113,70 @@ export function migrateLegacyPreCommitHook(projectPath, manifest, { plan = false
 }
 
 /**
+ * XSPEC-537 R2: print one line per registered opt-in feature this project has not turned on and has not asked to stop hearing
+ * about, then (a real update only) clear the "do not ask again" of a feature that is on by now.
+ * Skipped while in-process tests run, like applyCommitMsgHook: the repo the suite runs in is not a project to judge.
+ * @param {string} projectPath
+ * @param {object} manifest
+ * @param {{plan?: boolean}} options
+ */
+export function reportOptInHints(projectPath, manifest, options, { allowInTest = false } = {}) {
+  if (process.env.VITEST && !allowInTest) return;
+  const messages = t().optInHints;
+  if (!options.plan) {
+    try {
+      clearDismissalsOfEnabledFeatures(projectPath, manifest);
+    } catch {
+      // the listing below says it out loud when the registry cannot be used
+    }
+  }
+  printOptInHints(projectPath, manifest, {
+    scope: 'update',
+    messages,
+    lang: getLanguage(),
+    paint: (text, colour) => chalk[colour](text)
+  });
+}
+
+/**
+ * XSPEC-537 R3: `uds update --dismiss-hint <code>`. Records "do not ask again" in the manifest; `--plan` says it would and writes nothing.
+ * An unknown code exits 1 and lists the codes there are. Turning the feature on clears the record (clearDismissalsOfEnabledFeatures).
+ */
+function dismissOptInHint(projectPath, manifest, code, options) {
+  const messages = t().optInHints;
+  let registry;
+  try {
+    registry = loadOptInRegistry();
+  } catch (error) {
+    console.log(chalk.red(`  ${messages.registryUnreadable.replace('{error}', error.message)}`));
+    console.log();
+    process.exitCode = 1;
+    return;
+  }
+  const row = registry.features.find((f) => f.code === code);
+  if (!row) {
+    console.log(chalk.red(`  ${messages.dismissUnknown.replace('{code}', code).replace('{codes}', registry.features.map((f) => f.code).join(', '))}`));
+    console.log();
+    process.exitCode = 1;
+    return;
+  }
+  if (options.plan) {
+    console.log(chalk.cyan(`  ${messages.dismissedWouldRecord.replace('{code}', code)}`));
+    console.log();
+    return;
+  }
+  const { version } = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../package.json'), 'utf-8'));
+  if (!recordHintDismissal(projectPath, code, version, manifest)) {
+    console.log(chalk.red(`  ${messages.dismissNoManifest}`));
+    console.log();
+    process.exitCode = 1;
+    return;
+  }
+  console.log(chalk.green(`  ${messages.dismissedRecorded.replace('{code}', code).replace('{enable}', row.enableCommand)}`));
+  console.log();
+}
+
+/**
  * Update, leave alone or remove the git commit-msg hook, and say which. `--no-git-hooks` records the opt-out
  * in the manifest (and removes UDS's own untouched hook); `--git-hooks` clears it and installs. With neither flag a
  * hook that is not there is NOT installed (decision 680乙: `uds init` installs it, `uds update` only says how to get it,
@@ -2121,7 +2202,8 @@ export function applyCommitMsgHook(projectPath, manifest, options, { allowInTest
   }
   // Steady states say nothing on a plain update (quiet pass): `uds check` reports them. A change, a warning, the hint that
   // the hook is not installed (and how to turn it on), or an explicit --git-hooks / --no-git-hooks always gets its line.
-  const steady = ['current', 'no-git', 'disabled'].includes(result.state);
+  // `not-installed` is also quiet here: its line comes from the opt-in registry (reportOptInHints, XSPEC-537 R2).
+  const steady = ['current', 'no-git', 'disabled', 'not-installed'].includes(result.state);
   if (!steady || options.gitHooks !== undefined) {
     reportCommitMsgHook(result, t().commands.common, projectPath);
     console.log();

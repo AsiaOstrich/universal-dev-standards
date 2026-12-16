@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { checkForUpdates, compareVersions } from './npm-registry.js';
+import { countNewOptInFeatures } from './opt-in-registry.js';
 
 const UDS_DIR = path.join(os.homedir(), '.uds');
 const CACHE_FILE = path.join(UDS_DIR, 'update-check.json');
@@ -33,6 +34,24 @@ export function writeUpdateCache(data) {
     fs.writeFileSync(CACHE_FILE, JSON.stringify(data, null, 2), 'utf8');
   } catch {
     // Silent failure — cache write is non-critical
+  }
+}
+
+/**
+ * XSPEC-537 R4: what a notice says about the newest release's opt-in features. `latestOptInFeatures` is the list the newest
+ * release's package.json carries (null when it has none, or the registry could not be read: then nothing is said, never a
+ * guess); `newOptInFeatures` is how many of those codes this installed version does not know. Both are left OFF the result
+ * when unknown, so a notice without them is exactly the notice there always was.
+ * @param {string[]|null|undefined} latestCodes
+ * @returns {{latestOptInFeatures?: string[], newOptInFeatures?: number}}
+ */
+function optInFeatureFields(latestCodes) {
+  if (!Array.isArray(latestCodes)) return {};
+  try {
+    const count = countNewOptInFeatures(latestCodes);
+    return count === null ? {} : { latestOptInFeatures: latestCodes, newOptInFeatures: count };
+  } catch {
+    return {};
   }
 }
 
@@ -80,7 +99,8 @@ export async function maybeCheckForUpdates(currentVersion, options = {}) {
           currentVersion,
           latestVersion: cache.latestVersion,
           latestBeta: cache.latestBeta || null,
-          fromCache: true
+          fromCache: true,
+          ...optInFeatureFields(cache.latestOptInFeatures)
         };
       }
     }
@@ -94,7 +114,9 @@ export async function maybeCheckForUpdates(currentVersion, options = {}) {
   const cacheData = {
     lastChecked: new Date().toISOString(),
     latestVersion: result.latestStable || null,
-    latestBeta: result.latestBeta || null
+    latestBeta: result.latestBeta || null,
+    // The list rides in the same 24-hour record as the version it belongs to, so a notice served from the cache says the same thing.
+    ...(Array.isArray(result.latestOptInFeatures) ? { latestOptInFeatures: result.latestOptInFeatures } : {})
   };
   writeUpdateCache(cacheData);
 
@@ -107,7 +129,8 @@ export async function maybeCheckForUpdates(currentVersion, options = {}) {
     currentVersion: result.currentVersion,
     latestVersion: result.latestVersion,
     latestBeta: result.latestBeta || null,
-    fromCache: false
+    fromCache: false,
+    ...optInFeatureFields(result.latestOptInFeatures)
   };
 }
 
@@ -143,14 +166,18 @@ export function formatUpdateNotice(result, messages) {
   const line1 = `  ${header}: ${result.currentVersion} → ${result.latestVersion}`;
   const line2 = `  Run: ${command}`;
   const line3 = `  ${disableHint}`;
+  // XSPEC-537 R4: one more line when the newest release is known to have opt-in features this version does not (a number
+  // of 0 says nothing; an unknown number is not in the result at all).
+  const line4 = result.newOptInFeatures > 0 && msg.newFeatures ? `  ${msg.newFeatures.replace('{count}', result.newOptInFeatures)}` : null; // wire:update-notice-says-new-features
 
-  const maxLen = Math.max(line1.length, line2.length, line3.length);
+  const maxLen = Math.max(line1.length, line2.length, line3.length, line4 ? line4.length : 0);
   const pad = (s) => s + ' '.repeat(Math.max(0, maxLen - s.length));
 
   const top = `┌${'─'.repeat(maxLen + 2)}┐`;
   const mid1 = `│ ${pad(line1.trimStart())} │`;
   const mid2 = `│ ${pad(line2.trimStart())} │`;
+  const mid4 = line4 ? `\n│ ${pad(line4.trimStart())} │` : '';
   const bot = `└${'─'.repeat(maxLen + 2)}┘`;
 
-  return `\n${top}\n${mid1}\n${mid2}\n${bot}`;
+  return `\n${top}\n${mid1}\n${mid2}${mid4}\n${bot}`;
 }

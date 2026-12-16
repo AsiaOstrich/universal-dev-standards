@@ -166,12 +166,14 @@ export function createHarness(label, { overrides = {}, omit = [] } = {}) {
     mkdirSync(cli, { recursive: true });
     cpSync(join(REAL_CLI_DIR, 'bin'), join(cli, 'bin'), { recursive: true });
     cpSync(join(REAL_CLI_DIR, 'src'), join(cli, 'src'), { recursive: true });
+    // The root JSON files first, the overrides after: an override of `opt-in-features.json` (XSPEC-537: a fake row in
+    // the registry) must be what the staged CLI reads, not be written over by the copy of the real file.
+    for (const f of ['package.json', 'standards-registry.json', 'opt-in-features.json']) cpSync(join(REAL_CLI_DIR, f), join(cli, f));
     for (const [rel, source] of Object.entries(overrides)) {
       const target = join(cli, rel);
       if (!existsSync(target)) throw new Error(`harness override targets a file that is not in the staged CLI: ${rel}`);
       writeFileSync(target, source);
     }
-    for (const f of ['package.json', 'standards-registry.json']) cpSync(join(REAL_CLI_DIR, f), join(cli, f));
     symlinkSync(realpathSync(join(REAL_CLI_DIR, 'node_modules')), join(cli, 'node_modules'), 'junction'); // a 'dir' symlink needs a privilege on Windows
     for (const name of readdirSync(REAL_REPO)) {
       if (['cli', '.git', 'node_modules'].includes(name)) continue;
