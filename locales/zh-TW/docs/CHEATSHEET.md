@@ -1,6 +1,6 @@
 # UDS 速查表
 
-> Quick reference for all UDS features | Last updated: 2026-12-13
+> Quick reference for all UDS features | Last updated: 2026-12-16
 
 **Language**: [English](../../../docs/user/CHEATSHEET.md) | 繁體中文 | [简体中文](../../zh-CN/docs/CHEATSHEET.md)
 
@@ -27,7 +27,7 @@
 | `uds deps` | Compare the versions you test against the versions your declared ranges resolve to |
 | `uds uninstall` | Remove UDS standards, integrations, skills, and hooks |
 | `uds compile` | Compile enforcement standards into hook configurations |
-| `uds report` | Analyze hook telemetry and show adoption report |
+| `uds report` | Analyze hook telemetry and show adoption report, plus how often the model called each installed skill |
 | `uds release` | Manage release process (promote, deploy, manifest, verify) |
 | `uds spec` | Manage lightweight micro-specs for vibe coding. For full spec lifecycle with review, use "/sdd" |
 | `uds quickstart` | Interactive workflow guide — find the right commands quickly |
@@ -364,6 +364,7 @@
 | `check-hook-entry-tests.mjs` | / |
 | `check-no-handwritten-updated.mjs` | check-no-handwritten-updated.mjs |
 | `check-open-work-tracking.mjs` | Open-work-tracking reference checks for OWT-017 to |
+| `check-opt-in-registry.mjs` | The opt-in feature registry must be complete and m |
 | `check-orphan-specs.ps1` | Check Orphan Specs |
 | `check-orphan-specs.sh` | Orphan Spec Detection Script |
 | `check-prompt-footprint.mjs` | Prompt Footprint Ratchet — DEC-117 D2/L2 |
