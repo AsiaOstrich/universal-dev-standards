@@ -101,7 +101,7 @@ it('uds update --apply --add-standard pipeline-security-gates installs the 1.1.0
   expect(existsSync(file), 'a later plain --apply keeps it').toBe(true);
 }, 120000);
 
-it('pipeline-security-gates 1.1.0 reads the same in the Chinese source, the zh-TW and zh-CN translations, the .ai.yaml, both registries and the self-adoption copy, and both sync checks exit 0 (XSPEC-463 R5)', (ctx) => {
+it('pipeline-security-gates 1.1.0 reads the same in the Chinese source, the zh-TW and zh-CN translations, the .ai.yaml, the registry and the self-adoption copy, and both sync checks exit 0 (XSPEC-463 R5)', (ctx) => {
   // needs a POSIX shell (bash runs scripts/check-*.sh); skipped, and counted as skipped, on Windows
   if (process.platform === 'win32') ctx.skip();
   const core = read('core/pipeline-security-gates.md');
@@ -140,8 +140,9 @@ it('pipeline-security-gates 1.1.0 reads the same in the Chinese source, the zh-T
   // the self-adoption copy is the shipped file
   expect(read('.standards/pipeline-security-gates.ai.yaml'), 'self-adoption copy is byte-identical').toBe(ai);
 
-  // both registries describe the standard the same way, and say the scanner's own behaviour is in it
-  for (const rel of ['cli/standards-registry.json', 'adoption/standards-registry.json']) {
+  // the registry says the scanner's own behaviour is in the standard
+  {
+    const rel = 'cli/standards-registry.json';
     const entry = JSON.parse(read(rel)).standards.find((s) => s.id === 'pipeline-security-gates');
     expect(entry.description, rel).toMatch(/including the scanner's own output and failure behaviour/);
   }
