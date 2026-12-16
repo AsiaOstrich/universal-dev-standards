@@ -81,6 +81,14 @@ setup() {
   [ "$status" -eq 0 ]
 }
 
+# XSPEC-537 R6: the opt-in feature registry check (Step 32). Its red/green behaviour is in
+# cli/tests/unit/scripts/check-opt-in-registry.test.js; this only pins that the release script runs it, self-test first.
+@test "pre-release-check.sh defines Step 32 opt-in feature registry check" {
+  run grep -c 'check-opt-in-registry.mjs --self-test' "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$output" -ge 1 ]
+}
+
 @test "pre-release-check.sh defines Step 29 hook-script fingerprint check" {
   run grep -c "generate-hook-fingerprints.mjs --self-test" "$SCRIPT"
   [ "$status" -eq 0 ]
