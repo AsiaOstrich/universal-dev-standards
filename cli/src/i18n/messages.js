@@ -19,7 +19,19 @@ export const messages = {
     updateNotice: {
       header: 'Update available',
       command: 'npm update -g universal-dev-standards (or: yarn global upgrade / pnpm update -g)',
-      disableHint: 'Set UDS_NO_UPDATE_CHECK=1 to disable'
+      disableHint: 'Set UDS_NO_UPDATE_CHECK=1 to disable',
+      newFeatures: 'The new version has {count} new opt-in feature(s); after upgrading, run `uds check` to see them'
+    },
+
+    // XSPEC-537: the opt-in feature registry (`cli/opt-in-features.json`). The words around a row's own sentence.
+    optInHints: {
+      line: 'ℹ {description} Turn it on: {enable}. Do not ask again: {dismiss} (records the choice in the manifest).',
+      defaultOnNote: ' Will be on by default from {version}.',
+      registryUnreadable: '! Could not read the list of opt-in features ({error}). New features that are off in this project cannot be listed now; this does not change the result of the command.',
+      dismissedRecorded: 'Recorded: this project will not be asked about "{code}" again. Turn it on and the record goes away: {enable}',
+      dismissedWouldRecord: 'Would record: this project will not be asked about "{code}" again (--plan writes nothing).',
+      dismissUnknown: 'There is no opt-in feature "{code}". Known codes: {codes}',
+      dismissNoManifest: 'Could not record the choice: this project has no readable .standards/manifest.json.'
     },
 
     // Board #77 (XSPEC-516 follow-up): the two ways a file or folder step can fail for a reason that is not a bug -
@@ -798,7 +810,6 @@ export const messages = {
         commitMsgHookInstalled: '✓ Installed the git commit-msg hook ({file}): a malformed commit message is refused, whichever AI tool (or none) made the commit. Turn it off with --no-git-hooks.',
         commitMsgHookUpdated: '✓ Updated the git commit-msg hook ({file}) to this UDS version.',
         commitMsgHookCurrent: '✓ git commit-msg hook already in place ({file})',
-        commitMsgHookNotInstalledHint: 'ℹ This project has no git commit-msg hook. UDS can install one that refuses a commit whose message is not in the form <type>(<scope>): <subject>, whichever AI tool made it. Turn it on: uds update --git-hooks. Do not ask again: uds update --no-git-hooks (records the choice in the manifest).',
         commitMsgHookWouldInstall: 'Would install the git commit-msg hook ({file}).',
         commitMsgHookWouldUpdate: 'Would update the git commit-msg hook ({file}).',
         commitMsgHookDisabled: 'git commit-msg hook: off (this project opted out). Turn it on again with `uds update --git-hooks`.',
@@ -1707,7 +1718,19 @@ export const messages = {
     updateNotice: {
       header: '有新版本可用',
       command: 'npm update -g universal-dev-standards（或 yarn global upgrade / pnpm update -g）',
-      disableHint: '設定 UDS_NO_UPDATE_CHECK=1 可關閉'
+      disableHint: '設定 UDS_NO_UPDATE_CHECK=1 可關閉',
+      newFeatures: '新版有 {count} 項新功能可開，升級後執行 `uds check` 查看'
+    },
+
+    // XSPEC-537：新功能登記表（`cli/opt-in-features.json`）。每一列自己那句話前後的字。
+    optInHints: {
+      line: 'ℹ {description}開啟：{enable}。不要再提示：{dismiss}（會把選擇記在 manifest）。',
+      defaultOnNote: '（將於 {version} 起預設開啟。）',
+      registryUnreadable: '! 讀不到新功能清單（{error}）。這個專案還沒開的新功能目前列不出來；不影響這個指令的結果。',
+      dismissedRecorded: '已記錄：這個專案之後不會再被問到「{code}」。開啟該功能時這筆記錄會自動清掉：{enable}',
+      dismissedWouldRecord: '會記錄：這個專案之後不會再被問到「{code}」（--plan 不寫入）。',
+      dismissUnknown: '沒有「{code}」這個新功能。已登記的代號：{codes}',
+      dismissNoManifest: '無法記錄這個選擇：這個專案沒有可讀的 .standards/manifest.json。'
     },
 
     // 看板 #77（XSPEC-516 後續）：檔案或資料夾步驟失敗、但原因不是程式錯誤的兩種情況：短暫的檔案鎖，或真的權限不足。
@@ -2486,7 +2509,6 @@ export const messages = {
         commitMsgHookInstalled: '✓ 已安裝 git commit-msg hook（{file}）：不論用哪個 AI 工具（或沒用）提交，格式不合的提交訊息都會被擋下。可用 --no-git-hooks 關閉。',
         commitMsgHookUpdated: '✓ 已把 git commit-msg hook（{file}）更新為這個 UDS 版本。',
         commitMsgHookCurrent: '✓ git commit-msg hook 已就位（{file}）',
-        commitMsgHookNotInstalledHint: 'ℹ 這個專案沒有 git commit-msg hook。UDS 可以裝一個：提交訊息不是 <type>(<scope>): <subject> 的格式就擋下提交，不論是哪個 AI 工具提交的。開啟：uds update --git-hooks。不要再提示：uds update --no-git-hooks（會把選擇記在 manifest）。',
         commitMsgHookWouldInstall: '將會安裝 git commit-msg hook（{file}）。',
         commitMsgHookWouldUpdate: '將會更新 git commit-msg hook（{file}）。',
         commitMsgHookDisabled: 'git commit-msg hook：已關閉（這個專案選擇不裝）。要重新開啟請執行 `uds update --git-hooks`。',
@@ -3387,7 +3409,19 @@ export const messages = {
     updateNotice: {
       header: '有新版本可用',
       command: 'npm update -g universal-dev-standards（或 yarn global upgrade / pnpm update -g）',
-      disableHint: '设置 UDS_NO_UPDATE_CHECK=1 可关闭'
+      disableHint: '设置 UDS_NO_UPDATE_CHECK=1 可关闭',
+      newFeatures: '新版有 {count} 项新功能可开，升级后运行 `uds check` 查看'
+    },
+
+    // XSPEC-537：新功能登记表（`cli/opt-in-features.json`）。每一行自己那句话前后的字。
+    optInHints: {
+      line: 'ℹ {description}开启：{enable}。不要再提示：{dismiss}（会把选择记在 manifest）。',
+      defaultOnNote: '（将于 {version} 起默认开启。）',
+      registryUnreadable: '! 读不到新功能清单（{error}）。这个项目还没开的新功能目前列不出来；不影响这个命令的结果。',
+      dismissedRecorded: '已记录：这个项目之后不会再被问到“{code}”。开启该功能时这条记录会自动清掉：{enable}',
+      dismissedWouldRecord: '会记录：这个项目之后不会再被问到“{code}”（--plan 不写入）。',
+      dismissUnknown: '没有“{code}”这个新功能。已登记的代号：{codes}',
+      dismissNoManifest: '无法记录这个选择：这个项目没有可读的 .standards/manifest.json。'
     },
 
     // 看板 #77（XSPEC-516 后续）：文件或文件夹步骤失败、但原因不是程序错误的两种情况：短暂的文件锁，或真的权限不足。
@@ -4097,7 +4131,6 @@ export const messages = {
         commitMsgHookInstalled: '✓ 已安装 git commit-msg hook（{file}）：无论用哪个 AI 工具（或没用）提交，格式不合的提交信息都会被拦下。可用 --no-git-hooks 关闭。',
         commitMsgHookUpdated: '✓ 已把 git commit-msg hook（{file}）更新为这个 UDS 版本。',
         commitMsgHookCurrent: '✓ git commit-msg hook 已就位（{file}）',
-        commitMsgHookNotInstalledHint: 'ℹ 这个项目没有 git commit-msg hook。UDS 可以装一个：提交信息不是 <type>(<scope>): <subject> 的格式就拦下提交，不论是哪个 AI 工具提交的。开启：uds update --git-hooks。不要再提示：uds update --no-git-hooks（会把选择记在 manifest）。',
         commitMsgHookWouldInstall: '将会安装 git commit-msg hook（{file}）。',
         commitMsgHookWouldUpdate: '将会更新 git commit-msg hook（{file}）。',
         commitMsgHookDisabled: 'git commit-msg hook：已关闭（这个项目选择不装）。要重新开启请执行 `uds update --git-hooks`。',

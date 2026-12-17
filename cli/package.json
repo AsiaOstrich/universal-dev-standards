@@ -31,6 +31,7 @@
     "src",
     "bundled",
     "standards-registry.json",
+    "opt-in-features.json",
     "README.md"
   ],
   "engines": {
@@ -87,6 +88,9 @@
     "vite": "^8.3.0",
     "vitest": "^5.1.2"
   },
+  "udsOptInFeatures": [
+    "commit-msg-hook"
+  ],
   "lint-staged": {
     "src/**/*.js": [
       "eslint --fix"

@@ -243,6 +243,7 @@ program
   .option('--ai-tool <tools>', 'With --with-hooks: comma-separated tools to install hooks for (claude-code, codex, gemini-cli, antigravity) instead of detecting them')
   .option('--git-hooks', 'Turn the git commit-msg hook back on for this project (clears the --no-git-hooks choice) and install it')
   .option('--no-git-hooks', 'Turn the git commit-msg hook off for this project: removes the one UDS installed (if untouched) and records the choice so later updates do not install it again')
+  .option('--dismiss-hint <code>', 'Stop `uds update` and `uds check` from listing one opt-in feature this project has not turned on (the code is the one the line names); recorded in .standards/manifest.json, cleared when the feature is turned on; with --plan, writes nothing')
   .action(updateCommand);
 
 program

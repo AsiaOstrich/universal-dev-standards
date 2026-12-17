@@ -1,0 +1,22 @@
+{
+  "$comment": "XSPEC-537 R1: the opt-in feature registry. One row per feature that changes how an ADOPTING project behaves and that `uds update` does NOT turn on by itself in a project that existed before it. `uds update` and `uds check` list the rows a project has not turned on and has not told us to stop mentioning. A feature that changes behaviour and has no row here is invisible to existing projects: `scripts/check-opt-in-registry.mjs` (pre-release-check) goes red for a new `uds init` / `uds update` switch that is in neither this file nor the flag baseline. Fields: code (the key, also what is stored in the manifest when a project says 'do not ask again'); judge (the name of the function in src/utils/opt-in-judges.js that says whether the project has it on: the code lives in the CLI, not here); addedIn (first version that shipped it); newProjectDefault ('on' | 'off': what `uds init` does); description (what the feature does, one plain sentence per UI language: en, zh-tw, zh-cn); enableCommand, dismissCommand (what is printed after 'Turn it on' and 'Do not ask again'); flags (the init/update switches the feature owns: the pre-release check reads these); defaultOnForExistingFrom (X.Y, or null: the version from which `uds update` will turn it on in older projects too; R5 says it must be announced at least one minor version earlier, here and in the CHANGELOG section 'Upcoming default behavior changes'); ownCheckLine (true when `uds check` already prints its own, fuller status line for this feature, so the generic line is not printed twice).",
+  "schemaVersion": 1,
+  "features": [
+    {
+      "code": "commit-msg-hook",
+      "judge": "commit-msg-hook",
+      "addedIn": "7.0.0",
+      "newProjectDefault": "on",
+      "description": {
+        "en": "This project has no git commit-msg hook. UDS can install one that refuses a commit whose message is not in the form <type>(<scope>): <subject>, whichever AI tool made it.",
+        "zh-tw": "這個專案沒有 git commit-msg hook。UDS 可以裝一個：提交訊息不是 <type>(<scope>): <subject> 的格式就擋下提交，不論是哪個 AI 工具提交的。",
+        "zh-cn": "这个项目没有 git commit-msg hook。UDS 可以装一个：提交信息不是 <type>(<scope>): <subject> 的格式就拦下提交，不论是哪个 AI 工具提交的。"
+      },
+      "enableCommand": "uds update --git-hooks",
+      "dismissCommand": "uds update --no-git-hooks",
+      "flags": ["--git-hooks", "--no-git-hooks"],
+      "defaultOnForExistingFrom": null,
+      "ownCheckLine": true
+    }
+  ]
+}

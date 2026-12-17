@@ -132,7 +132,7 @@ export function createPackagedWorld(prefix) {
     const cli = join(stage, 'cli');
     mkdirSync(cli, { recursive: true });
     for (const d of ['bin', 'src', 'scripts']) cpSync(join(REAL_CLI_DIR, d), join(cli, d), { recursive: true });
-    for (const f of ['package.json', 'standards-registry.json', 'README.md']) cpSync(join(REAL_CLI_DIR, f), join(cli, f));
+    for (const f of ['package.json', 'standards-registry.json', 'opt-in-features.json', 'README.md']) cpSync(join(REAL_CLI_DIR, f), join(cli, f));
     for (const d of REPO_DIRS_FOR_PREPACK) cpSync(join(REAL_REPO, d), join(stage, d), { recursive: true });
     mkdirSync(join(stage, 'scripts'), { recursive: true });
     cpSync(join(REAL_REPO, 'scripts', 'hooks'), join(stage, 'scripts', 'hooks'), { recursive: true });

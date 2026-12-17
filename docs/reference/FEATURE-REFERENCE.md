@@ -1,7 +1,7 @@
 # UDS Feature Reference
 
 > Universal Development Standards - Complete Feature Documentation
-> Auto-generated | Last updated: 2026-12-13
+> Auto-generated | Last updated: 2026-12-16
 
 **Language**: English | [繁體中文](../../locales/zh-TW/docs/FEATURE-REFERENCE.md) | [简体中文](../../locales/zh-CN/docs/FEATURE-REFERENCE.md)
 
@@ -15,9 +15,9 @@
 4. [Agents](#agents) (5)
 5. [Workflows](#workflows) (5)
 6. [Core Standards](#core-standards) (154)
-7. [Scripts](#scripts) (71)
+7. [Scripts](#scripts) (72)
 
-**Total Features: 370**
+**Total Features: 371**
 
 ---
 
@@ -174,6 +174,7 @@
 | `--ai-tool` | With --with-hooks: comma-separated tools to install hooks for (claude-code, codex, gemini-cli, antigravity) instead of detecting them |
 | `--git-hooks` | Turn the git commit-msg hook back on for this project (clears the --no-git-hooks choice) and install it |
 | `--no-git-hooks` | Turn the git commit-msg hook off for this project: removes the one UDS installed (if untouched) and records the choice so later updates do not install it again |
+| `--dismiss-hint` | Stop `uds update` and `uds check` from listing one opt-in feature this project has not turned on (the code is the one the line names); recorded in .standards/manifest.json, cleared when the feature is turned on; with --plan, writes nothing |
 
 ### `uds skills`
 
@@ -262,7 +263,12 @@
 
 ### `uds report`
 
-**Description**: Analyze hook telemetry and show adoption report
+**Description**: Analyze hook telemetry and show adoption report, plus how often the model called each installed skill
+
+**Options**:
+| Option | Description |
+|--------|-------------|
+| `--since` | Count skill calls recorded on or after this day (YYYY-MM-DD, UTC); default: every recorded call |
 
 ### `uds release`
 
@@ -663,6 +669,7 @@
 | `check-hook-entry-tests.mjs` | / |
 | `check-no-handwritten-updated.mjs` | check-no-handwritten-updated.mjs |
 | `check-open-work-tracking.mjs` | Open-work-tracking reference checks for OWT-017 to OWT-028 — repo entry point. |
+| `check-opt-in-registry.mjs` | The opt-in feature registry must be complete and must say what the package says (dev-platform XSPEC-537 R6, R5). |
 | `check-orphan-specs.ps1` | Check Orphan Specs |
 | `check-orphan-specs.sh` | Orphan Spec Detection Script |
 | `check-prompt-footprint.mjs` | Prompt Footprint Ratchet — DEC-117 D2/L2 |

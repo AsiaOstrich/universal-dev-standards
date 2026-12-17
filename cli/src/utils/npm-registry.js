@@ -11,6 +11,21 @@ const CACHE_TTL_MS = 60000; // 1 minute cache
 export { compareVersions };
 
 /**
+ * The `udsOptInFeatures` of one release's version data, or null when it has none that can be trusted.
+ * @param {object|undefined} versionData - `versions[<version>]` of the registry's package data
+ * @returns {string[]|null}
+ */
+export function optInFeaturesOf(versionData) {
+  const codes = versionData?.udsOptInFeatures;
+  return Array.isArray(codes) && codes.every((c) => typeof c === 'string') ? codes : null;
+}
+
+const optInFeatureField = (versionData) => {
+  const codes = optInFeaturesOf(versionData);
+  return codes ? { latestOptInFeatures: codes } : {};
+};
+
+/**
  * Fetch latest version info from npm registry
  * @param {Object} options - Query options
  * @param {number} options.timeout - Timeout in milliseconds, default 5000
@@ -39,7 +54,11 @@ export async function fetchLatestVersion(options = {}) {
           const result = {
             latest: pkg['dist-tags']?.latest || null,
             beta: pkg['dist-tags']?.beta || null,
-            allTags: pkg['dist-tags'] || {}
+            allTags: pkg['dist-tags'] || {},
+            // XSPEC-537 R4: the opt-in feature codes the newest release lists in its package.json (`udsOptInFeatures`),
+            // read from the version data this request already carries: no second request. Left OFF when the release has no
+            // such field (an older release) or it is not a list of strings: the number of new features is then not known.
+            ...optInFeatureField(pkg.versions?.[pkg['dist-tags']?.latest])
           };
 
           // Update cache
@@ -106,6 +125,7 @@ export async function checkForUpdates(currentVersion, options = {}) {
     latestVersion: targetVersion,
     latestStable: versionInfo.latest,
     latestBeta: versionInfo.beta,
+    ...(versionInfo.latestOptInFeatures ? { latestOptInFeatures: versionInfo.latestOptInFeatures } : {}),
     isCurrentBeta,
     checkedBeta: checkBeta
   };

@@ -81,7 +81,7 @@ export function gateTrees(tmp) {
     cpSync(join(REPO, 'scripts'), join(root, 'scripts'), { recursive: true, filter: (src) => !src.includes(join('beta-acceptance', 'reports')) });
     cpSync(join(REPO, 'CHANGELOG.md'), join(root, 'CHANGELOG.md'));
     for (const d of ['bin', 'src']) cpSync(join(REPO, 'cli', d), join(root, 'cli', d), { recursive: true });
-    for (const f of ['package.json', 'standards-registry.json']) cpSync(join(REPO, 'cli', f), join(root, 'cli', f));
+    for (const f of ['package.json', 'standards-registry.json', 'opt-in-features.json']) cpSync(join(REPO, 'cli', f), join(root, 'cli', f));
     symlinkSync(join(REPO, 'cli', 'node_modules'), join(root, 'cli', 'node_modules'), 'junction');
     return root;
   }

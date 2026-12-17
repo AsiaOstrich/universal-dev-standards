@@ -15,7 +15,7 @@
  * Wires that make these red when cut (one line of CLI source each):
  *   cli/src/commands/init.js        const result = ensureCommitMsgHook(...); // wire:init-installs-commit-msg-hook
  *   cli/src/commands/update.js      installIfMissing: wantOn ... // wire:update-commit-msg-hook  (update installs only with --git-hooks)
- *   cli/src/utils/commit-msg-hook.js  'not-installed': [chalk.cyan, 'commitMsgHookNotInstalledHint']  (update's hint line)
+ *   cli/src/commands/update.js      reportOptInHints(...) // wire:update-prints-opt-in-hints  (update's hint line: made from the opt-in registry row `commit-msg-hook`, XSPEC-537; cut in tests/e2e/xspec-537-opt-in-registry.test.js)
  *   cli/src/commands/check.js       const verdict = await runCommitMsgCheck(...); // wire:check-commit-msg-entry
  *   cli/src/uninstallers/hook-uninstaller.js   proof.state === 'proven' || ...  // wire:uninstall-removes-commit-msg-hook
  *   cli/src/utils/commit-msg-hook.js  if (!isUdsCommitMsgHook(existing)) return { state: 'yielded-existing' ... }  (the step-aside)

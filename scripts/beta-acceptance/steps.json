@@ -15841,6 +15841,40 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "xspec537-update-dismiss-hint",
+      "title": "uds update --dismiss-hint commit-msg-hook records \"do not ask again\" for that opt-in feature in .standards/manifest.json (XSPEC-537 R3)",
+      "titleZh": "uds update --dismiss-hint commit-msg-hook 把「不再提示」記進 .standards/manifest.json（XSPEC-537 R3）",
+      "smoke": false,
+      "changelog": [
+        "A registry of opt-in features: `uds update` and `uds check` now list the features a project has not turned on"
+      ],
+      "workspace": "xspec537-dismiss",
+      "uds": [
+        "update",
+        "--dismiss-hint",
+        "commit-msg-hook",
+        "--yes",
+        "--offline"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "Recorded: this project will not be asked about \"commit-msg-hook\" again"
+        ],
+        "files": [
+          {
+            "path": ".standards/manifest.json",
+            "contains": [
+              "\"optInHints\"",
+              "\"dismissed\"",
+              "\"commit-msg-hook\""
+            ]
+          }
+        ]
+      }
     }
   ]
 }

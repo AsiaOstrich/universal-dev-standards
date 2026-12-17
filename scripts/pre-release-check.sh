@@ -74,7 +74,7 @@ done
 PASSED=0
 FAILED=0
 SKIPPED=0
-TOTAL=32
+TOTAL=33
 
 # `tsx` is not on PATH in every shell (nvm-managed installs, non-login shells).
 # Three checks invoked it bare, so a missing binary was reported as "✗ Failed" —
@@ -687,6 +687,15 @@ run_check "30" "Running the checks CI runs (read from .github/workflows) | 執�
 # yet); a file with a wrong field, a repeated skill and layer, or invalid JSON exits 1. Stale and slimmable
 # stamps are listed and are not a failure: a person decides what to do with them. Fast, so --skip-tests keeps it.
 run_check "31" "Running skill verification stamps check | Skill 驗證戳檔格式檢查" "node $CLI_DIR/scripts/skill-verification-stamps.mjs check"
+
+# Step 32: the opt-in feature registry is complete and says what the package says (XSPEC-537 R6, R5). A feature that
+# changes how an adopting project behaves but has no row in cli/opt-in-features.json is never listed by `uds update` /
+# `uds check`, so no existing project hears of it. Goes red for: a row whose judging function does not exist, a
+# package.json `udsOptInFeatures` that is not the registry's codes, a new `uds init` / `uds update` switch that is in neither
+# the registry nor scripts/opt-in-flag-baseline.json, a CHANGELOG "Default behavior changes" entry that names no
+# registered feature, and a default-on date announced without its CHANGELOG notice. Self-test first: a rule that cannot
+# go red says nothing. Fast and local, so --skip-tests keeps it.
+run_check "32" "Running opt-in feature registry check | 新功能登記表檢查" "node $SCRIPT_DIR/check-opt-in-registry.mjs --self-test"
 
 # Show summary
 show_summary
