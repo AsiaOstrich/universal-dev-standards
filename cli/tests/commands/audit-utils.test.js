@@ -56,12 +56,11 @@ describe('Audit Utilities', () => {
   // ========================
 
   describe('HealthChecker', () => {
-    let runHealthCheck, getTrackedFileCount;
+    let runHealthCheck;
 
     beforeEach(async () => {
       const mod = await import('../../src/utils/health-checker.js');
       runHealthCheck = mod.runHealthCheck;
-      getTrackedFileCount = mod.getTrackedFileCount;
     });
 
     it('should return ERROR when .standards/ does not exist', () => {
@@ -171,12 +170,6 @@ describe('Audit Utilities', () => {
         i.component === 'CLAUDE.md' && i.message.includes('not found')
       );
       expect(configIssue).toBeDefined();
-    });
-
-    it('should return tracked file count', () => {
-      expect(getTrackedFileCount(null)).toBe(0);
-      expect(getTrackedFileCount({})).toBe(0);
-      expect(getTrackedFileCount({ fileHashes: { a: {}, b: {} } })).toBe(2);
     });
   });
 

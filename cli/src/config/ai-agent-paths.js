@@ -333,16 +333,6 @@ export function getAgentConfig(agent) {
 }
 
 /**
- * Get the tier classification for a specific AI agent
- * @param {string} agent - Agent identifier
- * @returns {string} Tier: 'complete', 'partial', 'preview', or 'minimal'
- */
-export function getAgentTier(agent) {
-  const config = AI_AGENT_PATHS[agent];
-  return config?.tier || 'partial';
-}
-
-/**
  * Get skills directory path for an agent
  * @param {string} agent - Agent identifier
  * @param {string} level - 'user' or 'project'
@@ -422,36 +412,6 @@ export function getSkillsSupportedAgents() {
 }
 
 /**
- * Get all agents that support slash commands
- * @returns {string[]} Array of agent identifiers
- */
-export function getCommandsSupportedAgents() {
-  return Object.entries(AI_AGENT_PATHS)
-    .filter(([, config]) => config.commands !== null)
-    .map(([agent]) => agent);
-}
-
-/**
- * Check if an agent supports marketplace installation
- * @param {string} agent - Agent identifier
- * @returns {boolean} True if marketplace is supported
- */
-export function supportsMarketplace(agent) {
-  const config = AI_AGENT_PATHS[agent];
-  return config?.supportsMarketplace || false;
-}
-
-/**
- * Get the fallback skills path for an agent
- * @param {string} agent - Agent identifier
- * @returns {string|null} Fallback path or null
- */
-export function getFallbackSkillsPath(agent) {
-  const config = AI_AGENT_PATHS[agent];
-  return config?.fallbackSkillsPath || null;
-}
-
-/**
  * Get display name for an agent
  * @param {string} agent - Agent identifier
  * @returns {string} Display name or the agent identifier if not found
@@ -481,51 +441,12 @@ export function getAgentsDirForAgent(agent, level = 'project', projectPath = nul
 }
 
 /**
- * Get workflows directory path for an AI tool
- * @param {string} agent - Agent identifier
- * @param {string} level - 'user' or 'project'
- * @param {string} projectPath - Project root path (required for project level)
- * @returns {string|null} Workflows directory path or null if not supported
- */
-export function getWorkflowsDirForAgent(agent, level = 'project', projectPath = null) {
-  const config = AI_AGENT_PATHS[agent];
-  if (!config || !config.workflows) return null;
-
-  if (level === 'user') {
-    return config.workflows.user || null;
-  } else if (level === 'project' && projectPath) {
-    return config.workflows.project ? join(projectPath, config.workflows.project) : null;
-  }
-  return null;
-}
-
-/**
  * Get all agents that support AGENT.md format
  * @returns {string[]} Array of agent identifiers
  */
 export function getAgentsSupportedAgents() {
   return Object.entries(AI_AGENT_PATHS)
     .filter(([, config]) => config.supportsAgents && config.agents)
-    .map(([agent]) => agent);
-}
-
-/**
- * Get all agents that support Task tool (subagent execution)
- * @returns {string[]} Array of agent identifiers
- */
-export function getTaskSupportedAgents() {
-  return Object.entries(AI_AGENT_PATHS)
-    .filter(([, config]) => config.supportsTask)
-    .map(([agent]) => agent);
-}
-
-/**
- * Get all agents that support workflow definitions
- * @returns {string[]} Array of agent identifiers
- */
-export function getWorkflowsSupportedAgents() {
-  return Object.entries(AI_AGENT_PATHS)
-    .filter(([, config]) => config.workflows !== null)
     .map(([agent]) => agent);
 }
 
@@ -655,26 +576,6 @@ export const AVAILABLE_COMMANDS = [
   { name: 'update', description: 'Update standards to latest version' },
   { name: 'check', description: 'Verify standards adoption status' },
   { name: 'config', description: 'Configure project standards settings' }
-];
-
-/**
- * List of all available agents (from skills/agents/)
- */
-export const AVAILABLE_AGENTS = [
-  { name: 'code-architect', description: 'Software architecture and system design specialist' },
-  { name: 'test-specialist', description: 'Testing strategy and test implementation expert' },
-  { name: 'reviewer', description: 'Code review and quality assessment specialist' },
-  { name: 'doc-writer', description: 'Documentation and technical writing specialist' },
-  { name: 'spec-analyst', description: 'Specification analysis and requirement extraction expert' }
-];
-
-/**
- * List of all available workflows (from skills/workflows/)
- */
-export const AVAILABLE_WORKFLOWS = [
-  { name: 'integrated-flow', description: 'Complete ATDD → SDD → BDD → TDD workflow' },
-  { name: 'feature-dev', description: 'Feature development workflow' },
-  { name: 'code-review', description: 'Code review workflow' }
 ];
 
 export default AI_AGENT_PATHS;

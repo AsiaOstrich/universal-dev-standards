@@ -46,20 +46,14 @@ import {
   promptAITools,
   promptSkillsInstallLocation,
   promptCommandsInstallation,
-  promptSkillsUpdate,
-  promptStandardsScope,
   promptFormat,
   promptGitWorkflow,
   promptMergeStrategy,
   promptOutputLanguage,
   promptTestLevels,
   promptStandardOptions,
-  promptInstallMode,
-  promptSkillsUpgrade,
   promptLanguage,
   promptFramework,
-  promptLocale,
-  promptIntegrations,
   promptConfirm
 } from '../../src/prompts/init.js';
 
@@ -241,71 +235,7 @@ describe('Init Prompts', () => {
     });
   });
 
-  describe('promptSkillsUpdate', () => {
-    it('should return none when nothing needs update', async () => {
-      const result = await promptSkillsUpdate(
-        { installed: true, version: '1.0.0' },
-        { installed: true, version: '1.0.0' },
-        '1.0.0'
-      );
-
-      expect(result).toEqual({ action: 'none', targets: [] });
-    });
-
-    it('should prompt for update when project needs update', async () => {
-      mockSelect.mockResolvedValue('project');
-
-      const result = await promptSkillsUpdate(
-        { installed: true, version: '0.9.0' },
-        null,
-        '1.0.0'
-      );
-
-      expect(result).toEqual({ action: 'project', targets: ['project'] });
-    });
-
-    it('should prompt for update when user needs update', async () => {
-      mockSelect.mockResolvedValue('user');
-
-      const result = await promptSkillsUpdate(
-        null,
-        { installed: true, version: '0.9.0' },
-        '1.0.0'
-      );
-
-      expect(result).toEqual({ action: 'user', targets: ['user'] });
-    });
-
-    it('should return both targets when both selected', async () => {
-      mockSelect.mockResolvedValue('both');
-
-      const result = await promptSkillsUpdate(
-        { installed: true, version: '0.9.0' },
-        { installed: true, version: '0.8.0' },
-        '1.0.0'
-      );
-
-      expect(result).toEqual({ action: 'both', targets: ['project', 'user'] });
-    });
-  });
-
-  describe('promptStandardsScope', () => {
-    it('should return full when no skills', async () => {
-      const result = await promptStandardsScope(false);
-
-      expect(result).toBe('full');
-    });
-
-    it('should prompt when skills installed', async () => {
-      mockSelect.mockResolvedValue('minimal');
-
-      const result = await promptStandardsScope(true);
-
-      expect(result).toBe('minimal');
-    });
-  });
-
-  describe('promptFormat', () => {
+      describe('promptFormat', () => {
     it('should return selected format', async () => {
       mockSelect.mockResolvedValue('ai');
 
@@ -495,43 +425,7 @@ describe('Init Prompts', () => {
     });
   });
 
-  describe('promptInstallMode', () => {
-    it('should return skills mode', async () => {
-      mockSelect.mockResolvedValue('skills');
-
-      const result = await promptInstallMode();
-
-      expect(result).toBe('skills');
-    });
-
-    it('should return full mode', async () => {
-      mockSelect.mockResolvedValue('full');
-
-      const result = await promptInstallMode();
-
-      expect(result).toBe('full');
-    });
-  });
-
-  describe('promptSkillsUpgrade', () => {
-    it('should return upgrade action', async () => {
-      mockSelect.mockResolvedValue('upgrade');
-
-      const result = await promptSkillsUpgrade('0.9.0', '1.0.0');
-
-      expect(result).toBe('upgrade');
-    });
-
-    it('should return keep action', async () => {
-      mockSelect.mockResolvedValue('keep');
-
-      const result = await promptSkillsUpgrade('0.9.0', '1.0.0');
-
-      expect(result).toBe('keep');
-    });
-  });
-
-  // promptLevel tests removed — Level system no longer exists
+      // promptLevel tests removed — Level system no longer exists
 
   describe('promptLanguage', () => {
     it('should return null when no languages detected', async () => {
@@ -565,35 +459,7 @@ describe('Init Prompts', () => {
     });
   });
 
-  describe('promptLocale', () => {
-    it('should return zh-tw when confirmed', async () => {
-      mockConfirm.mockResolvedValue(true);
-
-      const result = await promptLocale();
-
-      expect(result).toBe('zh-tw');
-    });
-
-    it('should return null when not confirmed', async () => {
-      mockConfirm.mockResolvedValue(false);
-
-      const result = await promptLocale();
-
-      expect(result).toBeNull();
-    });
-  });
-
-  describe('promptIntegrations', () => {
-    it('should return selected integrations', async () => {
-      mockCheckbox.mockResolvedValue(['cursor', 'copilot']);
-
-      const result = await promptIntegrations({});
-
-      expect(result).toEqual(['cursor', 'copilot']);
-    });
-  });
-
-  describe('promptConfirm', () => {
+      describe('promptConfirm', () => {
     it('should return true when confirmed', async () => {
       mockConfirm.mockResolvedValue(true);
 

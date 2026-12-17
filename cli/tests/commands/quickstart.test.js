@@ -18,7 +18,8 @@ vi.mock('chalk', () => {
 });
 
 import { select } from '@inquirer/prompts';
-import { quickstartCommand, WORKFLOWS } from '../../src/commands/quickstart.js';
+import { quickstartCommand } from '../../src/commands/quickstart.js';
+import { messages } from '../../src/i18n/messages.js';
 
 describe('quickstartCommand', () => {
   let consoleSpy;
@@ -30,18 +31,6 @@ describe('quickstartCommand', () => {
 
   afterEach(() => {
     consoleSpy.mockRestore();
-  });
-
-  it('should export WORKFLOWS array with at least 3 entries', () => {
-    // Assert
-    expect(Array.isArray(WORKFLOWS)).toBe(true);
-    expect(WORKFLOWS.length).toBeGreaterThanOrEqual(3);
-    for (const w of WORKFLOWS) {
-      expect(w).toHaveProperty('name');
-      expect(w).toHaveProperty('description');
-      expect(w).toHaveProperty('steps');
-      expect(w.steps.length).toBeGreaterThan(0);
-    }
   });
 
   it('should display interactive menu and show selected workflow steps', async () => {
@@ -58,10 +47,10 @@ describe('quickstartCommand', () => {
 
     // Assert — workflow steps are printed
     const output = consoleSpy.mock.calls.map(c => c.join(' ')).join('\n');
-    expect(output).toContain(WORKFLOWS[0].name);
+    expect(output).toContain(messages.en.commands.quickstart.workflows.microSpec.name);
     // Should contain step commands
-    for (const step of WORKFLOWS[0].steps) {
-      expect(output).toContain(step.cmd);
+    for (const cmd of ['uds spec create "your feature"', 'uds spec confirm SPEC-XXX', 'uds spec archive SPEC-XXX']) {
+      expect(output).toContain(cmd);
     }
   });
 
@@ -72,9 +61,9 @@ describe('quickstartCommand', () => {
     await quickstartCommand();
 
     const output = consoleSpy.mock.calls.map(c => c.join(' ')).join('\n');
-    expect(output).toContain(WORKFLOWS[1].name);
-    for (const step of WORKFLOWS[1].steps) {
-      expect(output).toContain(step.cmd);
+    expect(output).toContain(messages.en.commands.quickstart.workflows.fullSdd.name);
+    for (const cmd of ['uds spec create "your feature" --scope fullstack', 'uds spec confirm SPEC-XXX']) {
+      expect(output).toContain(cmd);
     }
   });
 

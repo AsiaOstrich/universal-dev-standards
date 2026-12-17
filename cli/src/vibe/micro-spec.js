@@ -597,5 +597,3 @@ export class MicroSpec {
   }
 }
 
-// Export singleton instance for simple usage
-export const microSpec = new MicroSpec();

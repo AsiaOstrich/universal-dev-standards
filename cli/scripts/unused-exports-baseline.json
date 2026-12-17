@@ -1,0 +1,41 @@
+{
+  "_note": "Exports that no code in cli/src, cli/bin, cli/scripts or scripts/ uses, kept on purpose. Each entry names the files (`textUsers`) that read the name as TEXT; the check fails when such a file stops mentioning it, so a reason cannot outlive its evidence. The list can only shrink: see scripts/check-unused-exports.mjs.",
+  "entries": [
+    {
+      "file": "cli/src/config/ai-agent-paths.js",
+      "name": "AVAILABLE_COMMANDS",
+      "reason": "Read as text, not imported: two shell scripts (and their PowerShell twins) cut the `export const AVAILABLE_COMMANDS` array out of the source with sed/regex to compare it with skills/commands/*.md.",
+      "textUsers": ["scripts/check-commands-sync.sh", "scripts/check-docs-integrity.sh", "scripts/check-commands-sync.ps1", "scripts/check-docs-integrity.ps1"]
+    },
+    {
+      "file": "cli/src/core/constants.js",
+      "name": "PERMISSIONS",
+      "reason": "cli/scripts/test-refactoring.sh (the verification script cli/scripts/TESTING.md tells contributors to run after editing cli/src/core) imports constants.js and asserts PERMISSIONS.ALL === 7. That script is itself stale (it expects version 4.1.0); retiring it is a separate decision.",
+      "textUsers": ["cli/scripts/test-refactoring.sh"]
+    },
+    {
+      "file": "cli/src/core/constants.js",
+      "name": "FILE_PATTERNS",
+      "reason": "Same script asserts paths.js still re-exports FILE_PATTERNS.STANDARDS (a backward-compatibility re-export that paths.js declares).",
+      "textUsers": ["cli/scripts/test-refactoring.sh"]
+    },
+    {
+      "file": "cli/src/core/errors.js",
+      "name": "UDSError",
+      "reason": "Same script asserts errors.js exports a UDSError class. Nothing else constructs it any more.",
+      "textUsers": ["cli/scripts/test-refactoring.sh"]
+    },
+    {
+      "file": "cli/src/commands/skills.js",
+      "name": "_testing",
+      "reason": "Test seam: the only way tests reach the private findUdsPlugin and the plugin-key constants of the live `uds skills` command. Removing it would delete those tests.",
+      "textUsers": ["cli/tests/commands/skills.test.js"]
+    },
+    {
+      "file": "cli/src/utils/npm-registry.js",
+      "name": "clearCache",
+      "reason": "Test seam: resets the module-level cache of the live update checker between tests; twelve tests call it in beforeEach.",
+      "textUsers": ["cli/tests/utils/npm-registry.test.js"]
+    }
+  ]
+}

@@ -37,7 +37,6 @@ vi.mock('../../src/utils/registry.js', () => ({
     { id: 'commit-message', options: { output_language: [] } },
     { id: 'testing', options: { test_level: [] } }
   ]),
-  getStandardsByLevel: vi.fn(() => []),
   getStandardSource: vi.fn((std) => `core/${std.id}.md`),
   // the downgrade guard (dev-platform #308) asks what version this uds ships; the manifests in this file carry no version
   getRepositoryInfo: vi.fn(() => ({ standards: { version: '1.0.0' }, skills: { version: '1.0.0' } }))
@@ -81,20 +80,6 @@ vi.mock('../../src/prompts/init.js', () => ({
 
 vi.mock('../../src/utils/integration-generator.js', () => ({
   writeIntegrationFile: vi.fn(() => ({ success: true, path: '/test/.cursorrules' })),
-  getToolFilePath: vi.fn((tool) => {
-    const files = {
-      cursor: '.cursorrules',
-      windsurf: '.windsurfrules',
-      cline: '.clinerules',
-      copilot: '.github/copilot-instructions.md',
-      antigravity: '.agents/AGENTS.md',
-      'claude-code': 'CLAUDE.md',
-      codex: 'AGENTS.md',
-      'gemini-cli': 'GEMINI.md',
-      opencode: 'AGENTS.md'
-    };
-    return files[tool] || '';
-  }),
   // XSPEC-418 R2/R3
   resolveIntegrationTargetFile: vi.fn((tool, manifestLike) => {
     const files = {

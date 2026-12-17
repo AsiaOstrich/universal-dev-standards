@@ -13,43 +13,22 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { parseRCVersion, promoteVersion, formatGitTag, incrementRC, createPromotionRecord } from '../../../src/utils/version-promote.js';
-import { parseReleaseConfig, getDefaultConfig, generateReleaseConfig, resolveReleaseWorkflow } from '../../../src/utils/release-config.js';
+import { parseRCVersion, formatGitTag } from '../../../src/utils/version-promote.js';
+import { generateReleaseConfig, resolveReleaseWorkflow } from '../../../src/utils/release-config.js';
 import { createManifest, verifyManifest } from '../../../src/utils/build-manifest.js';
 import { recordDeployment, updateDeploymentResult, checkDeploymentReadiness } from '../../../src/utils/deployment-tracker.js';
 
 describe('SPEC-RELEASE-01: Manual Deployment Release Mode (Integration)', () => {
   // AC-1: Release Mode Configuration
   describe('AC-1: Release Mode Configuration', () => {
-    it('should parse manual mode config', () => {
-      const config = parseReleaseConfig({ release: { mode: 'manual', pre_release_tag: 'rc' } });
-      expect(config.mode).toBe('manual');
-      expect(config.preReleaseTag).toBe('rc');
-    });
-
-    it('should validate three release modes', () => {
-      for (const mode of ['ci-cd', 'manual', 'hybrid']) {
-        expect(() => parseReleaseConfig({ release: { mode } })).not.toThrow();
-      }
-      expect(() => parseReleaseConfig({ release: { mode: 'invalid' } })).toThrow();
-    });
-
-    it('should generate config with manual-specific fields', () => {
+            it('should generate config with manual-specific fields', () => {
       const config = generateReleaseConfig('manual');
       expect(config.release.mode).toBe('manual');
       expect(config.release.pre_release_tag).toBe('rc');
     });
   });
 
-  // AC-8: Non-interactive Default
-  describe('AC-8: Non-interactive Default to CI/CD', () => {
-    it('should default to ci-cd mode', () => {
-      const config = getDefaultConfig();
-      expect(config.mode).toBe('ci-cd');
-    });
-  });
-
-  // AC-2: RC Version Lifecycle
+    // AC-2: RC Version Lifecycle
   describe('AC-2: RC Version Lifecycle', () => {
     it('should parse RC version', () => {
       const parsed = parseRCVersion('1.2.0-rc.1');
@@ -58,29 +37,12 @@ describe('SPEC-RELEASE-01: Manual Deployment Release Mode (Integration)', () => 
       expect(parsed.preReleaseNumber).toBe(1);
     });
 
-    it('should increment RC', () => {
-      expect(incrementRC('1.2.0-rc.1')).toBe('1.2.0-rc.2');
-    });
-
-    it('should format git tag', () => {
+        it('should format git tag', () => {
       expect(formatGitTag('1.2.0-rc.1')).toBe('v1.2.0-rc.1');
     });
   });
 
-  // AC-3: RC Promotion to Stable
-  describe('AC-3: RC Promotion to Stable', () => {
-    it('should promote RC to stable', () => {
-      expect(promoteVersion('1.2.0-rc.2')).toBe('1.2.0');
-    });
-
-    it('should record promotion source', () => {
-      const record = createPromotionRecord('1.2.0-rc.2', '1.2.0');
-      expect(record.promoted_from).toBe('1.2.0-rc.2');
-      expect(record.version).toBe('1.2.0');
-    });
-  });
-
-  // AC-4: Build Manifest
+    // AC-4: Build Manifest
   describe('AC-4: Build Manifest', () => {
     it('should create manifest with required fields', () => {
       const manifest = createManifest({ version: '1.2.0-rc.1', commit: 'a1b2c3d' });

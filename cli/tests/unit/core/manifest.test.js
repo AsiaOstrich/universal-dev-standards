@@ -4,7 +4,6 @@ import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 import {
-  SUPPORTED_SCHEMA_VERSIONS,
   CURRENT_SCHEMA_VERSION,
   DEFAULT_MANIFEST,
   SUPPORTED_CONTENT_MODES,
@@ -15,17 +14,9 @@ import {
   writeManifest,
   validateManifest,
   createManifest,
-  mergeManifest,
   migrateManifest,
   migrateStandardsPathsToIds,
   needsMigration,
-  updateUpstream,
-  addFileHash,
-  removeFileHash,
-  getAITools,
-  getStandards,
-  areSkillsInstalled,
-  areCommandsInstalled,
   mergeInstalledNames,
   MARKETPLACE_NAMES_SENTINEL
 } from '../../../src/core/manifest.js';
@@ -61,17 +52,7 @@ const createValidManifest = (overrides = {}) => ({
 });
 
 describe('Schema Constants', () => {
-  describe('SUPPORTED_SCHEMA_VERSIONS', () => {
-    it('should include all supported versions', () => {
-      expect(SUPPORTED_SCHEMA_VERSIONS).toContain('3.0.0');
-      expect(SUPPORTED_SCHEMA_VERSIONS).toContain('3.1.0');
-      expect(SUPPORTED_SCHEMA_VERSIONS).toContain('3.2.0');
-      expect(SUPPORTED_SCHEMA_VERSIONS).toContain('3.3.0');
-      expect(SUPPORTED_SCHEMA_VERSIONS).toContain('3.4.0');
-    });
-  });
-
-  describe('CURRENT_SCHEMA_VERSION', () => {
+    describe('CURRENT_SCHEMA_VERSION', () => {
     it('should be the latest version', () => {
       expect(CURRENT_SCHEMA_VERSION).toBe('3.4.0');
     });
@@ -348,39 +329,7 @@ describe('Manifest Creation and Merging', () => {
     });
   });
 
-  describe('mergeManifest', () => {
-    it('should create manifest if base is null', () => {
-      const merged = mergeManifest(null, { format: 'human' });
-
-      expect(merged.version).toBe(CURRENT_SCHEMA_VERSION);
-      expect(merged.format).toBe('human');
-    });
-
-    it('should merge updates into base manifest', () => {
-      const base = createValidManifest({ contentMode: 'index' });
-      const merged = mergeManifest(base, { contentMode: 'minimal' });
-
-      expect(merged.contentMode).toBe('minimal');
-    });
-
-    it('should merge nested objects correctly', () => {
-      const base = createValidManifest({
-        options: { optionA: 'valueA' }
-      });
-      const merged = mergeManifest(base, {
-        options: { optionB: 'valueB' }
-      });
-
-      expect(merged.options.optionA).toBe('valueA');
-      expect(merged.options.optionB).toBe('valueB');
-    });
-
-    it('should throw for invalid merged result', () => {
-      const base = createValidManifest();
-      expect(() => mergeManifest(base, { format: 'invalid' })).toThrow();
-    });
   });
-});
 
 describe('Manifest Migration', () => {
   describe('needsMigration', () => {
@@ -599,126 +548,8 @@ describe('migrateStandardsPathsToIds', () => {
   });
 });
 
-describe('Manifest Update Helpers', () => {
-  describe('updateUpstream', () => {
-    it('should update upstream info', () => {
-      const manifest = createValidManifest();
-      const updated = updateUpstream(manifest, { version: '2.0.0' });
-
-      expect(updated.upstream.version).toBe('2.0.0');
-      expect(updated.upstream.installed).toBeDefined();
-    });
-
-    it('should preserve existing upstream fields', () => {
-      const manifest = createValidManifest();
-      const updated = updateUpstream(manifest, { version: '2.0.0' });
-
-      expect(updated.upstream.repo).toBe('AsiaOstrich/universal-dev-standards');
-    });
-  });
-
-  describe('addFileHash', () => {
-    it('should add file hash to manifest', () => {
-      const manifest = createValidManifest();
-      const updated = addFileHash(manifest, 'core/test.md', 'sha256:abc123', 1024);
-
-      expect(updated.fileHashes['core/test.md']).toBeDefined();
-      expect(updated.fileHashes['core/test.md'].hash).toBe('sha256:abc123');
-      expect(updated.fileHashes['core/test.md'].size).toBe(1024);
-      expect(updated.fileHashes['core/test.md'].installedAt).toBeDefined();
-    });
-
-    it('should not mutate original manifest', () => {
-      const manifest = createValidManifest();
-      const updated = addFileHash(manifest, 'test.md', 'sha256:abc', 100);
-
-      expect(manifest.fileHashes['test.md']).toBeUndefined();
-      expect(updated.fileHashes['test.md']).toBeDefined();
-    });
-  });
-
-  describe('removeFileHash', () => {
-    it('should remove file hash from manifest', () => {
-      const manifest = createValidManifest({
-        fileHashes: {
-          'file1.md': { hash: 'sha256:aaa', size: 100 },
-          'file2.md': { hash: 'sha256:bbb', size: 200 }
-        }
-      });
-
-      const updated = removeFileHash(manifest, 'file1.md');
-
-      expect(updated.fileHashes['file1.md']).toBeUndefined();
-      expect(updated.fileHashes['file2.md']).toBeDefined();
-    });
-
-    it('should not mutate original manifest', () => {
-      const manifest = createValidManifest({
-        fileHashes: { 'test.md': { hash: 'sha256:abc', size: 100 } }
-      });
-
-      const updated = removeFileHash(manifest, 'test.md');
-
-      expect(manifest.fileHashes['test.md']).toBeDefined();
-      expect(updated.fileHashes['test.md']).toBeUndefined();
-    });
-  });
-});
-
 describe('Manifest Query Helpers', () => {
-  describe('getAITools', () => {
-    it('should return AI tools array', () => {
-      const manifest = createValidManifest({ aiTools: ['claude-code', 'cursor'] });
-      expect(getAITools(manifest)).toEqual(['claude-code', 'cursor']);
-    });
-
-    it('should return empty array if not defined', () => {
-      const manifest = { ...createValidManifest(), aiTools: undefined };
-      expect(getAITools(manifest)).toEqual([]);
-    });
-  });
-
-  describe('getStandards', () => {
-    it('should return standards array', () => {
-      const manifest = createValidManifest({ standards: ['core/test.md'] });
-      expect(getStandards(manifest)).toEqual(['core/test.md']);
-    });
-
-    it('should return empty array if not defined', () => {
-      const manifest = { ...createValidManifest(), standards: undefined };
-      expect(getStandards(manifest)).toEqual([]);
-    });
-  });
-
-  describe('areSkillsInstalled', () => {
-    it('should return true if skills installed', () => {
-      const manifest = createValidManifest({
-        skills: { installed: true, location: 'project', names: ['skill1'] }
-      });
-      expect(areSkillsInstalled(manifest)).toBe(true);
-    });
-
-    it('should return false if skills not installed', () => {
-      const manifest = createValidManifest();
-      expect(areSkillsInstalled(manifest)).toBe(false);
-    });
-  });
-
-  describe('areCommandsInstalled', () => {
-    it('should return true if commands installed', () => {
-      const manifest = createValidManifest({
-        commands: { installed: true, names: ['cmd1'] }
-      });
-      expect(areCommandsInstalled(manifest)).toBe(true);
-    });
-
-    it('should return false if commands not installed', () => {
-      const manifest = createValidManifest();
-      expect(areCommandsInstalled(manifest)).toBe(false);
-    });
-  });
-
-  // XSPEC-343 R2. `names` was written by `init` and by nothing else, so it froze
+          // XSPEC-343 R2. `names` was written by `init` and by nothing else, so it froze
   // on the day a project was set up while the shipped set kept growing. Every
   // install path now merges through this helper.
   describe('mergeInstalledNames', () => {

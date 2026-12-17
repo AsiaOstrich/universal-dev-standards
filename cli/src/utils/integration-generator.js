@@ -5,7 +5,7 @@ import { computeIntegrationBlockHash } from './hasher.js';
 import { UDS_MARKERS, SUPPORTED_AI_TOOLS, LEGACY_TOOL_MAPPINGS } from '../core/constants.js';
 import { locateMarkerBlock } from './marker-locator.js';
 import { resolveSelectedOptionSources, resolveStandardFilename, getAllStandards } from './registry.js';
-import { getAgentConfig, getAgentTier } from '../config/ai-agent-paths.js';
+import { getAgentConfig } from '../config/ai-agent-paths.js';
 import { STANDARD_ID_MAPPING } from './conversion-rules.js';
 
 /**
@@ -3696,15 +3696,6 @@ export function updateMarkedSection(existingContent, newMarkedContent, format) {
 }
 
 /**
- * Get tool file path
- * @param {string} tool - Tool name
- * @returns {string|null} File path or null if unknown tool
- */
-export function getToolFilePath(tool) {
-  return getToolFileName(tool) || null;
-}
-
-/**
  * Tool × manifest → the integration file this tool actually reads/writes.
  *
  * XSPEC-418 R2: honors a per-tool override recorded in
@@ -4051,20 +4042,3 @@ export function writeAgentsMdSummary(config, projectPath) {
   }
 }
 
-/**
- * Get all supported tools
- * @returns {string[]} Array of tool names
- */
-export function getSupportedTools() {
-  return Object.keys(SUPPORTED_AI_TOOLS).concat(Object.keys(LEGACY_TOOL_MAPPINGS)).filter((v, i, a) => a.indexOf(v) === i);
-}
-
-/**
- * Check if two tools share the same file
- * @param {string} tool1 - First tool name
- * @param {string} tool2 - Second tool name
- * @returns {boolean} True if tools share the same file
- */
-export function toolsShareFile(tool1, tool2) {
-  return getToolFileName(tool1) && getToolFileName(tool1) === getToolFileName(tool2);
-}

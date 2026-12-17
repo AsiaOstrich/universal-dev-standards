@@ -8,7 +8,6 @@ import { mkdirSync, writeFileSync, rmSync, existsSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import {
-  detectSelfAdoption,
   detectSelfAdoptionDetailed,
   formatSelfAdoptionRefuseMessage,
   formatSelfAdoptionForceWarning,
@@ -34,7 +33,7 @@ function cleanup(dir) {
   }
 }
 
-describe('detectSelfAdoption', () => {
+describe('detectSelfAdoptionDetailed — isSelfAdoption verdict', () => {
   let tempDir;
 
   afterEach(() => {
@@ -46,7 +45,7 @@ describe('detectSelfAdoption', () => {
     tempDir = makeTempDir('generic');
     // Simulate a typical adopter project layout (no UDS source markers).
     writeFileSync(join(tempDir, 'package.json'), JSON.stringify({ name: 'my-app' }));
-    expect(detectSelfAdoption(tempDir)).toBe(false);
+    expect(detectSelfAdoptionDetailed(tempDir).isSelfAdoption).toBe(false);
   });
 
   it('returns true when uds-manifest.json has project === "Universal Development Standards"', () => {
@@ -55,7 +54,7 @@ describe('detectSelfAdoption', () => {
       join(tempDir, 'uds-manifest.json'),
       JSON.stringify({ project: 'Universal Development Standards', version: '5.1.0-beta.7' })
     );
-    expect(detectSelfAdoption(tempDir)).toBe(true);
+    expect(detectSelfAdoptionDetailed(tempDir).isSelfAdoption).toBe(true);
   });
 
   it('returns false when uds-manifest.json exists but project field differs (adopter project)', () => {
@@ -65,7 +64,7 @@ describe('detectSelfAdoption', () => {
       join(tempDir, 'uds-manifest.json'),
       JSON.stringify({ project: 'some-adopter-project', version: '5.1.0-beta.7' })
     );
-    expect(detectSelfAdoption(tempDir)).toBe(false);
+    expect(detectSelfAdoptionDetailed(tempDir).isSelfAdoption).toBe(false);
   });
 
   it('returns true when cli/package.json name === "universal-dev-standards"', () => {
@@ -75,7 +74,7 @@ describe('detectSelfAdoption', () => {
       join(tempDir, 'cli', 'package.json'),
       JSON.stringify({ name: 'universal-dev-standards', version: '5.1.0-beta.7' })
     );
-    expect(detectSelfAdoption(tempDir)).toBe(true);
+    expect(detectSelfAdoptionDetailed(tempDir).isSelfAdoption).toBe(true);
   });
 
   it('returns false when cli/package.json has a different name (fork or lookalike)', () => {
@@ -85,19 +84,19 @@ describe('detectSelfAdoption', () => {
       join(tempDir, 'cli', 'package.json'),
       JSON.stringify({ name: 'my-universal-dev-standards-fork', version: '0.1.0' })
     );
-    expect(detectSelfAdoption(tempDir)).toBe(false);
+    expect(detectSelfAdoptionDetailed(tempDir).isSelfAdoption).toBe(false);
   });
 
   it('returns true when .uds-source-repo marker file exists', () => {
     tempDir = makeTempDir('marker');
     writeFileSync(join(tempDir, '.uds-source-repo'), '# marker');
-    expect(detectSelfAdoption(tempDir)).toBe(true);
+    expect(detectSelfAdoptionDetailed(tempDir).isSelfAdoption).toBe(true);
   });
 
   it('is tolerant of malformed uds-manifest.json (treats as no match)', () => {
     tempDir = makeTempDir('malformed-manifest');
     writeFileSync(join(tempDir, 'uds-manifest.json'), '{ not-json');
-    expect(detectSelfAdoption(tempDir)).toBe(false);
+    expect(detectSelfAdoptionDetailed(tempDir).isSelfAdoption).toBe(false);
   });
 
   it('reports all matched signals in detailed result', () => {

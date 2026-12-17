@@ -59,6 +59,8 @@
     "check:bundle-parity": "node scripts/check-bundle-parity.mjs",
     "prepack": "node scripts/prepack.mjs",
     "check:reachability": "node scripts/check-module-reachability.mjs",
+    "check:unused-exports": "node scripts/check-unused-exports.mjs",
+    "check:unused-exports:self-test": "node scripts/check-unused-exports.mjs --self-test",
     "check:orphan-matrix": "node scripts/check-standards-orphan-matrix.mjs",
     "check:plugin-manifest": "node scripts/check-plugin-manifest.mjs",
     "check:command-existence": "node scripts/check-command-existence.mjs",
@@ -85,6 +87,7 @@
     "globals": "17.15.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.0.3",
+    "typescript": "^5.9.3",
     "vite": "^8.3.0",
     "vitest": "^5.1.2"
   },

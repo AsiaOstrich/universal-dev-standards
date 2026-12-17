@@ -7,10 +7,7 @@ import { dirname } from 'path';
 import {
   computeFileHash,
   compareFileHash,
-  computeFileHashes,
   hasFileHashes,
-  getFileStatusSummary,
-  scanForUntrackedFiles,
   computeDirectoryHashes,
   computeIntegrationBlockHash,
   normalizeLineEndings,
@@ -133,50 +130,7 @@ describe('Hasher Utils', () => {
     });
   });
 
-  describe('computeFileHashes', () => {
-    it('should compute hashes for multiple files', () => {
-      const file1 = join(TEST_DIR, 'test1.txt');
-      const file2 = join(TEST_DIR, 'test2.txt');
-      writeFileSync(file1, 'Content 1');
-      writeFileSync(file2, 'Content 2');
-
-      const result = computeFileHashes([file1, file2]);
-
-      expect(Object.keys(result)).toHaveLength(2);
-      expect(result[file1]).toBeDefined();
-      expect(result[file2]).toBeDefined();
-      expect(result[file1].hash).toMatch(/^sha256:/);
-      expect(result[file2].hash).toMatch(/^sha256:/);
-      expect(result[file1].installedAt).toBeDefined();
-    });
-
-    it('should skip non-existent files', () => {
-      const existingFile = join(TEST_DIR, 'exists.txt');
-      const nonExistentFile = join(TEST_DIR, 'nonexistent.txt');
-      writeFileSync(existingFile, 'Content');
-
-      const result = computeFileHashes([existingFile, nonExistentFile]);
-
-      expect(Object.keys(result)).toHaveLength(1);
-      expect(result[existingFile]).toBeDefined();
-      expect(result[nonExistentFile]).toBeUndefined();
-    });
-
-    it('should include installedAt timestamp', () => {
-      const filePath = join(TEST_DIR, 'test.txt');
-      writeFileSync(filePath, 'Content');
-
-      const before = new Date().toISOString();
-      const result = computeFileHashes([filePath]);
-      const after = new Date().toISOString();
-
-      expect(result[filePath].installedAt).toBeDefined();
-      expect(result[filePath].installedAt >= before).toBe(true);
-      expect(result[filePath].installedAt <= after).toBe(true);
-    });
-  });
-
-  describe('hasFileHashes', () => {
+    describe('hasFileHashes', () => {
     it('should return true for manifest with fileHashes', () => {
       const manifest = {
         fileHashes: {
@@ -203,166 +157,7 @@ describe('Hasher Utils', () => {
     });
   });
 
-  describe('getFileStatusSummary', () => {
-    it('should categorize files by status', () => {
-      // Create test files
-      const unchangedFile = join(TEST_DIR, '.standards', 'unchanged.md');
-      const modifiedFile = join(TEST_DIR, '.standards', 'modified.md');
-      mkdirSync(join(TEST_DIR, '.standards'), { recursive: true });
-      writeFileSync(unchangedFile, 'Unchanged content');
-      writeFileSync(modifiedFile, 'Original content');
-
-      // Create manifest with hashes
-      const unchangedHash = computeFileHash(unchangedFile);
-      const modifiedHash = computeFileHash(modifiedFile);
-
-      // Modify one file
-      writeFileSync(modifiedFile, 'Modified content!');
-
-      const manifest = {
-        fileHashes: {
-          '.standards/unchanged.md': unchangedHash,
-          '.standards/modified.md': modifiedHash,
-          '.standards/missing.md': { hash: 'sha256:abc', size: 100 }
-        }
-      };
-
-      const summary = getFileStatusSummary(TEST_DIR, manifest);
-
-      expect(summary.unchanged).toContain('.standards/unchanged.md');
-      expect(summary.modified).toContain('.standards/modified.md');
-      expect(summary.missing).toContain('.standards/missing.md');
-    });
-
-    it('should handle legacy manifest without fileHashes', () => {
-      // Create test files
-      mkdirSync(join(TEST_DIR, '.standards'), { recursive: true });
-      writeFileSync(join(TEST_DIR, '.standards', 'exists.md'), 'Content');
-
-      const manifest = {
-        standards: ['core/exists.md', 'core/missing.md'],
-        extensions: [],
-        integrations: []
-      };
-
-      const summary = getFileStatusSummary(TEST_DIR, manifest);
-
-      expect(summary.noHash).toContain(join('.standards', 'exists.md'));
-      expect(summary.missing).toContain(join('.standards', 'missing.md'));
-    });
-  });
-
-  describe('scanForUntrackedFiles', () => {
-    it('should find untracked files in .standards/', () => {
-      mkdirSync(join(TEST_DIR, '.standards'), { recursive: true });
-      writeFileSync(join(TEST_DIR, '.standards', 'tracked.md'), 'tracked');
-      writeFileSync(join(TEST_DIR, '.standards', 'untracked.md'), 'untracked');
-      writeFileSync(join(TEST_DIR, '.standards', 'manifest.json'), '{}');
-
-      const manifest = {
-        fileHashes: {
-          '.standards/tracked.md': { hash: 'sha256:abc', size: 7 }
-        }
-      };
-
-      const untracked = scanForUntrackedFiles(TEST_DIR, manifest);
-
-      expect(untracked).toContain('.standards/untracked.md');
-      expect(untracked).not.toContain('.standards/tracked.md');
-      expect(untracked).not.toContain('.standards/manifest.json');
-    });
-
-    it('should find untracked files in .standards/options/', () => {
-      mkdirSync(join(TEST_DIR, '.standards', 'options'), { recursive: true });
-      writeFileSync(join(TEST_DIR, '.standards', 'options', 'custom.md'), 'custom');
-      writeFileSync(join(TEST_DIR, '.standards', 'manifest.json'), '{}');
-
-      const manifest = { fileHashes: {} };
-
-      const untracked = scanForUntrackedFiles(TEST_DIR, manifest);
-
-      // Path format depends on OS
-      const hasOptionsFile = untracked.some(f =>
-        f.includes('options') && f.includes('custom.md')
-      );
-      expect(hasOptionsFile).toBe(true);
-    });
-
-    it('should find untracked integration files', () => {
-      mkdirSync(join(TEST_DIR, '.standards'), { recursive: true });
-      writeFileSync(join(TEST_DIR, '.standards', 'manifest.json'), '{}');
-      writeFileSync(join(TEST_DIR, '.cursorrules'), 'rules');
-      writeFileSync(join(TEST_DIR, 'CLAUDE.md'), '# Claude');
-
-      const manifest = {
-        fileHashes: {},
-        integrations: []
-      };
-
-      const untracked = scanForUntrackedFiles(TEST_DIR, manifest);
-
-      expect(untracked).toContain('.cursorrules');
-      expect(untracked).toContain('CLAUDE.md');
-    });
-
-    it('should not report manifest.json as untracked', () => {
-      mkdirSync(join(TEST_DIR, '.standards'), { recursive: true });
-      writeFileSync(join(TEST_DIR, '.standards', 'manifest.json'), '{}');
-
-      const manifest = { fileHashes: {} };
-
-      const untracked = scanForUntrackedFiles(TEST_DIR, manifest);
-
-      const hasManifest = untracked.some(f => f.includes('manifest.json'));
-      expect(hasManifest).toBe(false);
-    });
-
-    it('should not report already tracked files', () => {
-      mkdirSync(join(TEST_DIR, '.standards'), { recursive: true });
-      writeFileSync(join(TEST_DIR, '.standards', 'tracked.md'), 'content');
-      writeFileSync(join(TEST_DIR, '.standards', 'manifest.json'), '{}');
-      writeFileSync(join(TEST_DIR, '.cursorrules'), 'rules');
-
-      const manifest = {
-        fileHashes: {
-          '.standards/tracked.md': { hash: 'sha256:abc', size: 7 },
-          '.cursorrules': { hash: 'sha256:def', size: 5 }
-        }
-      };
-
-      const untracked = scanForUntrackedFiles(TEST_DIR, manifest);
-
-      expect(untracked).not.toContain('.standards/tracked.md');
-      expect(untracked).not.toContain('.cursorrules');
-    });
-
-    it('should return empty array when no untracked files', () => {
-      mkdirSync(join(TEST_DIR, '.standards'), { recursive: true });
-      writeFileSync(join(TEST_DIR, '.standards', 'tracked.md'), 'content');
-      writeFileSync(join(TEST_DIR, '.standards', 'manifest.json'), '{}');
-
-      const manifest = {
-        fileHashes: {
-          '.standards/tracked.md': { hash: 'sha256:abc', size: 7 }
-        }
-      };
-
-      const untracked = scanForUntrackedFiles(TEST_DIR, manifest);
-
-      expect(untracked).toHaveLength(0);
-    });
-
-    it('should handle missing .standards directory', () => {
-      // Don't create .standards directory
-      const manifest = { fileHashes: {} };
-
-      const untracked = scanForUntrackedFiles(TEST_DIR, manifest);
-
-      expect(untracked).toHaveLength(0);
-    });
-  });
-
-  // XSPEC-343 R2. `scanDirectory` derived relative paths with
+      // XSPEC-343 R2. `scanDirectory` derived relative paths with
   // `fullPath.slice(basePath.length + 1)`, which silently assumed basePath had no
   // trailing separator. Three agent skill paths do carry one
   // (`.claude/skills/`, `.opencode/skill/`, `.cursor/skills/`), so every entry

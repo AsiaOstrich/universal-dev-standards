@@ -3,15 +3,14 @@ import { join, basename, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import {
   DIRECTORIES,
-  FILE_PATTERNS,
-  FILE_EXTENSIONS as EXTENSIONS
+  FILE_PATTERNS
 } from './constants.js';
 
 /**
  * UDS Path Resolution System
  * Centralized path management for all UDS operations
  *
- * Note: DIRECTORIES, FILE_PATTERNS, and EXTENSIONS are imported from constants.js
+ * Note: DIRECTORIES and FILE_PATTERNS are imported from constants.js
  * to maintain a single source of truth for these values.
  */
 
@@ -37,7 +36,7 @@ export const PATH_PRIORITY = {
 };
 
 // Re-export DIRECTORIES and FILE_PATTERNS for backward compatibility
-export { DIRECTORIES, FILE_PATTERNS, EXTENSIONS };
+export { DIRECTORIES, FILE_PATTERNS };
 
 /**
  * PathResolver class for centralized path management
@@ -369,30 +368,5 @@ export class PathResolver {
  * Legacy compatibility functions
  * These maintain compatibility with existing code
  */
-
-/**
- * Get source file path (legacy compatibility)
- * @param {string} sourcePath - Relative path
- * @returns {string|null} Absolute path or null
- */
-export function getSourcePath(sourcePath) {
-  return PathResolver.getStandardSource(sourcePath);
-}
-
-/**
- * Get repository root path (legacy compatibility)
- * @returns {string} Repository root path
- */
-export function getRepoRoot() {
-  return PathResolver.getRepoRoot();
-}
-
-/**
- * Get bundled files directory path (legacy compatibility)
- * @returns {string} Bundled root path
- */
-export function getBundledRoot() {
-  return PathResolver.getBundledRoot();
-}
 
 export default PathResolver;

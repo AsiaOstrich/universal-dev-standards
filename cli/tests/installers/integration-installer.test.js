@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { installIntegrations, generateClaudeMd, generateUniversalAgentsMd, INTEGRATION_MAPPINGS } from '../../src/installers/integration-installer.js';
+import { installIntegrations, generateUniversalAgentsMd, INTEGRATION_MAPPINGS } from '../../src/installers/integration-installer.js';
 import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,26 +14,22 @@ vi.mock('ora', () => ({
   }))
 }));
 
-vi.mock('../../src/utils/integration-generator.js', () => {
-  // getToolFilePath is the SAME vi.fn instance as the module's export, so a
-  // test's `getToolFilePath.mockReturnValue(...)` also drives
-  // resolveIntegrationTargetFile below (XSPEC-418 R2) — it delegates rather
-  // than duplicating a second, independently-configured stub.
-  const getToolFilePath = vi.fn();
-  return {
-    writeIntegrationFile: vi.fn(),
-    integrationFileExists: vi.fn(),
-    getToolFilePath,
-    resolveIntegrationTargetFile: vi.fn(
-      (tool, manifestLike) => manifestLike?.integrationTargets?.[tool] || getToolFilePath(tool)
-    ),
-    writeAgentsMdSummary: vi.fn(),
-    resolveContentModeForTool: vi.fn((tool, userMode) => {
-      if (userMode && userMode !== 'auto') return { contentMode: userMode, level: undefined };
-      return { contentMode: 'index', level: 2 };
-    })
-  };
-});
+// `toolFilePath` stands in for the default tool -> file lookup that the real resolveIntegrationTargetFile
+// falls back to (XSPEC-418 R2), so a test's `toolFilePath.mockReturnValue(...)` drives the mocked resolver.
+const { toolFilePath } = vi.hoisted(() => ({ toolFilePath: vi.fn() }));
+
+vi.mock('../../src/utils/integration-generator.js', () => ({
+  writeIntegrationFile: vi.fn(),
+  integrationFileExists: vi.fn(),
+  resolveIntegrationTargetFile: vi.fn(
+    (tool, manifestLike) => manifestLike?.integrationTargets?.[tool] || toolFilePath(tool)
+  ),
+  writeAgentsMdSummary: vi.fn(),
+  resolveContentModeForTool: vi.fn((tool, userMode) => {
+    if (userMode && userMode !== 'auto') return { contentMode: userMode, level: undefined };
+    return { contentMode: 'index', level: 2 };
+  })
+}));
 
 vi.mock('../../src/utils/copier.js', () => ({
   copyIntegration: vi.fn()
@@ -59,7 +55,7 @@ vi.mock('../../src/i18n/messages.js', () => ({
 
 // Import mocked modules
 import ora from 'ora';
-import { writeIntegrationFile, integrationFileExists, getToolFilePath, writeAgentsMdSummary } from '../../src/utils/integration-generator.js';
+import { writeIntegrationFile, integrationFileExists, writeAgentsMdSummary } from '../../src/utils/integration-generator.js';
 import { copyIntegration } from '../../src/utils/copier.js';
 
 describe('integration-installer', () => {
@@ -124,14 +120,14 @@ describe('integration-installer', () => {
         outputLanguage: 'english'
       };
 
-      getToolFilePath.mockImplementation(tool => {
+      toolFilePath.mockImplementation(tool => {
         const map = { cursor: '.cursorrules', windsurf: '.windsurfrules', cline: '.clinerules' };
         return map[tool];
       });
 
       writeIntegrationFile.mockImplementation((tool) => ({
         success: true,
-        path: getToolFilePath(tool),
+        path: toolFilePath(tool),
         blockHashInfo: {
           hash: `hash-${tool}`,
           startLine: 1,
@@ -202,7 +198,7 @@ describe('integration-installer', () => {
         outputLanguage: 'traditional-chinese'
       };
 
-      getToolFilePath.mockReturnValue('.cursorrules');
+      toolFilePath.mockReturnValue('.cursorrules');
       writeIntegrationFile.mockReturnValue({
         success: true,
         path: '.cursorrules',
@@ -238,7 +234,7 @@ describe('integration-installer', () => {
         outputLanguage: 'english'
       };
 
-      getToolFilePath.mockReturnValue('.cursorrules');
+      toolFilePath.mockReturnValue('.cursorrules');
       writeIntegrationFile.mockReturnValue({
         success: false,
         error: 'Template not found'
@@ -269,7 +265,7 @@ describe('integration-installer', () => {
       };
 
       // Both tools target AGENTS.md
-      getToolFilePath.mockReturnValue('AGENTS.md');
+      toolFilePath.mockReturnValue('AGENTS.md');
 
       writeIntegrationFile.mockReturnValue({
         success: true,
@@ -300,7 +296,7 @@ describe('integration-installer', () => {
         outputLanguage: 'english'
       };
 
-      getToolFilePath.mockReturnValue('.cursorrules');
+      toolFilePath.mockReturnValue('.cursorrules');
 
       // Generator fails
       writeIntegrationFile.mockReturnValue({
@@ -340,7 +336,7 @@ describe('integration-installer', () => {
         outputLanguage: 'english'
       };
 
-      getToolFilePath.mockReturnValue('.cursorrules');
+      toolFilePath.mockReturnValue('.cursorrules');
 
       writeIntegrationFile.mockReturnValue({
         success: false,
@@ -373,7 +369,7 @@ describe('integration-installer', () => {
         outputLanguage: 'english'
       };
 
-      getToolFilePath.mockReturnValue('.unknownrules');
+      toolFilePath.mockReturnValue('.unknownrules');
 
       writeIntegrationFile.mockReturnValue({
         success: false,
@@ -403,7 +399,7 @@ describe('integration-installer', () => {
         outputLanguage: 'english'
       };
 
-      getToolFilePath.mockReturnValue('.cursorrules');
+      toolFilePath.mockReturnValue('.cursorrules');
       writeIntegrationFile.mockReturnValue({ success: true, path: '.cursorrules' });
 
       // Act - Install without explicit categories
@@ -438,7 +434,7 @@ describe('integration-installer', () => {
         outputLanguage: 'traditional-chinese'
       };
 
-      getToolFilePath.mockReturnValue('.windsurfrules');
+      toolFilePath.mockReturnValue('.windsurfrules');
       writeIntegrationFile.mockReturnValue({ success: true, path: '.windsurfrules' });
 
       // Act - Install with enhanced config
@@ -477,7 +473,7 @@ describe('integration-installer', () => {
         level: 2,
       };
 
-      getToolFilePath.mockReturnValue('.cursorrules');
+      toolFilePath.mockReturnValue('.cursorrules');
       writeIntegrationFile.mockReturnValue({ success: true, path: '.cursorrules' });
 
       // Act - Install with init-flow config shape
@@ -510,7 +506,7 @@ describe('integration-installer', () => {
         level: 3,
       };
 
-      getToolFilePath.mockReturnValue('.windsurfrules');
+      toolFilePath.mockReturnValue('.windsurfrules');
       writeIntegrationFile.mockReturnValue({ success: true, path: '.windsurfrules' });
 
       // Act - Install with nested integrationConfigs
@@ -540,7 +536,7 @@ describe('integration-installer', () => {
         outputLanguage: 'english'
       };
 
-      getToolFilePath.mockImplementation(tool => {
+      toolFilePath.mockImplementation(tool => {
         const map = { cursor: '.cursorrules', windsurf: '.windsurfrules', cline: '.clinerules' };
         return map[tool];
       });
@@ -567,224 +563,7 @@ describe('integration-installer', () => {
     });
   });
 
-  describe('generateClaudeMd', () => {
-    const mockProjectPath = '/test/project';
-    let mockSpinner;
-
-    beforeEach(() => {
-      vi.clearAllMocks();
-      mockSpinner = {
-        start: vi.fn().mockReturnThis(),
-        succeed: vi.fn().mockReturnThis(),
-        warn: vi.fn().mockReturnThis(),
-        fail: vi.fn().mockReturnThis()
-      };
-      ora.mockReturnValue(mockSpinner);
-    });
-
-    afterEach(() => {
-      vi.resetAllMocks();
-    });
-
-    it('should_generate_claudemd_when_claude_code_selected_and_file_does_not_exist', async () => {
-      // Arrange - Claude Code selected, file doesn't exist
-      // installedStandards only has commit-message.ai.yaml → categories derived as ['commit-standards']
-      const config = {
-        aiTools: ['claude-code', 'cursor'],
-        installedStandards: ['commit-message.ai.yaml'],
-        contentMode: 'index',
-        level: 3,
-        commonLanguage: 'zh-tw',
-        outputLanguage: 'traditional-chinese'
-      };
-
-      integrationFileExists.mockReturnValue(false);
-      writeIntegrationFile.mockReturnValue({
-        success: true,
-        path: 'CLAUDE.md'
-      });
-
-      // Act - Generate CLAUDE.md
-      const result = await generateClaudeMd(config, mockProjectPath);
-
-      // Assert - File generated successfully
-      expect(result).toEqual({ path: 'CLAUDE.md', error: null });
-      expect(integrationFileExists).toHaveBeenCalledWith('claude-code', mockProjectPath, { integrationTargets: undefined });
-      expect(writeIntegrationFile).toHaveBeenCalledWith(
-        'claude-code',
-        expect.objectContaining({
-          tool: 'claude-code',
-          categories: ['commit-standards'],
-          languages: [],
-          exclusions: [],
-          customRules: [],
-          detailLevel: 'standard',
-          language: 'zh-tw',
-          installedStandards: ['commit-message.ai.yaml'],
-          contentMode: 'index',
-          level: 3,
-          outputLanguage: 'traditional-chinese'
-        }),
-        mockProjectPath
-      );
-      expect(mockSpinner.succeed).toHaveBeenCalledWith('Generated CLAUDE.md');
-    });
-
-    it('should_skip_generation_when_claude_code_not_selected', async () => {
-      // Arrange - Claude Code not in aiTools
-      const config = {
-        aiTools: ['cursor', 'windsurf'],
-        installedStandards: [],
-        contentMode: 'minimal',
-        level: 2,
-        commonLanguage: 'en',
-        outputLanguage: 'english'
-      };
-
-      // Act - Skip generation
-      const result = await generateClaudeMd(config, mockProjectPath);
-
-      // Assert - No file generated
-      expect(result).toEqual({ path: null, error: null });
-      expect(integrationFileExists).not.toHaveBeenCalled();
-      expect(writeIntegrationFile).not.toHaveBeenCalled();
-      expect(ora).not.toHaveBeenCalled();
-    });
-
-    it('should_skip_generation_when_claudemd_already_exists', async () => {
-      // Arrange - File already exists
-      const config = {
-        aiTools: ['claude-code'],
-        installedStandards: [],
-        contentMode: 'minimal',
-        level: 2,
-        commonLanguage: 'en',
-        outputLanguage: 'english'
-      };
-
-      integrationFileExists.mockReturnValue(true);
-
-      // Act - Skip existing file
-      const result = await generateClaudeMd(config, mockProjectPath);
-
-      // Assert - No file generated (already exists)
-      expect(result).toEqual({ path: null, error: null });
-      expect(integrationFileExists).toHaveBeenCalledWith('claude-code', mockProjectPath, { integrationTargets: undefined });
-      expect(writeIntegrationFile).not.toHaveBeenCalled();
-      expect(ora).not.toHaveBeenCalled();
-    });
-
-    it('should_return_error_when_generation_fails', async () => {
-      // Arrange - Generation fails
-      const config = {
-        aiTools: ['claude-code'],
-        installedStandards: [],
-        contentMode: 'minimal',
-        level: 2,
-        commonLanguage: 'en',
-        outputLanguage: 'english'
-      };
-
-      integrationFileExists.mockReturnValue(false);
-      writeIntegrationFile.mockReturnValue({
-        success: false,
-        error: 'Template rendering failed'
-      });
-
-      // Act - Failed generation
-      const result = await generateClaudeMd(config, mockProjectPath);
-
-      // Assert - Error returned
-      expect(result).toEqual({ path: null, error: 'Template rendering failed' });
-      expect(mockSpinner.warn).toHaveBeenCalledWith('Could not generate CLAUDE.md');
-    });
-
-    it('should_resolve_language_from_displayLanguage_when_commonLanguage_not_set', async () => {
-      // Arrange - Config from init-flow uses displayLanguage
-      const config = {
-        aiTools: ['claude-code'],
-        installedStandards: ['commit-message.ai.yaml'],
-        contentMode: 'index',
-        level: 3,
-        displayLanguage: 'zh-tw',
-        standardOptions: { output_language: 'traditional-chinese' }
-      };
-
-      integrationFileExists.mockReturnValue(false);
-      writeIntegrationFile.mockReturnValue({ success: true, path: 'CLAUDE.md' });
-
-      // Act - Generate with init-flow config shape
-      await generateClaudeMd(config, mockProjectPath);
-
-      // Assert - Language resolved from displayLanguage
-      expect(writeIntegrationFile).toHaveBeenCalledWith(
-        'claude-code',
-        expect.objectContaining({
-          language: 'zh-tw',
-          outputLanguage: 'traditional-chinese'
-        }),
-        mockProjectPath
-      );
-    });
-
-    it('should_use_default_values_when_config_fields_missing', async () => {
-      // Arrange - Minimal config (missing optional fields)
-      const config = {
-        aiTools: ['claude-code']
-        // All other fields omitted
-      };
-
-      integrationFileExists.mockReturnValue(false);
-      writeIntegrationFile.mockReturnValue({ success: true, path: 'CLAUDE.md' });
-
-      // Act - Generate with defaults
-      await generateClaudeMd(config, mockProjectPath);
-
-      // Assert - Default values used
-      expect(writeIntegrationFile).toHaveBeenCalledWith(
-        'claude-code',
-        expect.objectContaining({
-          installedStandards: [],
-          contentMode: 'minimal',
-          level: 2,
-          language: 'en',
-          outputLanguage: 'english'
-        }),
-        mockProjectPath
-      );
-    });
-
-    it('should_pass_empty_arrays_for_languages_exclusions_customrules', async () => {
-      // Arrange - Standard config
-      const config = {
-        aiTools: ['claude-code'],
-        installedStandards: ['testing.ai.yaml'],
-        contentMode: 'minimal',
-        level: 2,
-        commonLanguage: 'en',
-        outputLanguage: 'english'
-      };
-
-      integrationFileExists.mockReturnValue(false);
-      writeIntegrationFile.mockReturnValue({ success: true, path: 'CLAUDE.md' });
-
-      // Act - Generate file
-      await generateClaudeMd(config, mockProjectPath);
-
-      // Assert - Empty arrays for optional fields
-      expect(writeIntegrationFile).toHaveBeenCalledWith(
-        'claude-code',
-        expect.objectContaining({
-          languages: [],
-          exclusions: [],
-          customRules: []
-        }),
-        mockProjectPath
-      );
-    });
-  });
-
-  describe('installedStandards propagation', () => {
+    describe('installedStandards propagation', () => {
     const mockProjectPath = '/test/project';
 
     beforeEach(() => {
@@ -813,7 +592,7 @@ describe('integration-installer', () => {
         outputLanguage: 'english'
       };
 
-      getToolFilePath.mockReturnValue('.cursorrules');
+      toolFilePath.mockReturnValue('.cursorrules');
       writeIntegrationFile.mockReturnValue({ success: true, path: '.cursorrules' });
 
       // Act
@@ -841,7 +620,7 @@ describe('integration-installer', () => {
         outputLanguage: 'english'
       };
 
-      getToolFilePath.mockReturnValue('.cursorrules');
+      toolFilePath.mockReturnValue('.cursorrules');
       writeIntegrationFile.mockReturnValue({ success: true, path: '.cursorrules' });
 
       // Act
@@ -869,7 +648,7 @@ describe('integration-installer', () => {
         outputLanguage: 'english'
       };
 
-      getToolFilePath.mockReturnValue('.cursorrules');
+      toolFilePath.mockReturnValue('.cursorrules');
       writeIntegrationFile.mockReturnValue({ success: true, path: '.cursorrules' });
 
       // Act
@@ -897,7 +676,7 @@ describe('integration-installer', () => {
         outputLanguage: 'english'
       };
 
-      getToolFilePath.mockReturnValue('.cursorrules');
+      toolFilePath.mockReturnValue('.cursorrules');
       writeIntegrationFile.mockReturnValue({ success: true, path: '.cursorrules' });
 
       // Act
@@ -922,7 +701,7 @@ describe('integration-installer', () => {
         outputLanguage: 'english'
       };
 
-      getToolFilePath.mockReturnValue('.cursorrules');
+      toolFilePath.mockReturnValue('.cursorrules');
       writeIntegrationFile.mockReturnValue({ success: true, path: '.cursorrules' });
 
       // Act

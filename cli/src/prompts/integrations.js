@@ -125,7 +125,7 @@ export async function promptIntegrationMode() {
  * @param {Object} _detected - Detected project characteristics (for future use)
  * @returns {Promise<string[]>} Selected rule category IDs
  */
-// eslint-disable-next-line no-unused-vars
+ 
 export async function promptRuleCategories(_detected = {}) {
   const msg = t().integration.categories;
 
@@ -363,14 +363,6 @@ export async function promptRuleLanguage() {
   });
 
   return language;
-}
-
-/**
- * Get all rule categories
- * @returns {Object} Rule categories configuration
- */
-export function getRuleCategories() {
-  return RULE_CATEGORIES;
 }
 
 /**

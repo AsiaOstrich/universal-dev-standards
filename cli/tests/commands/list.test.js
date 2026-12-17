@@ -31,7 +31,6 @@ vi.mock('../../src/utils/copier.js', () => ({
   isInitialized: vi.fn(() => false),
   writeManifest: vi.fn(),
   getRepoRoot: vi.fn(() => '/mock/repo/root'),
-  getBundledRoot: vi.fn(() => '/mock/bundled/root'),
   setLanguage: vi.fn()
 }));
 

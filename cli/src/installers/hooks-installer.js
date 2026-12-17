@@ -734,22 +734,6 @@ function refreshScripts(projectPath, scripts, { recorder, force = false } = {}) 
 }
 
 /**
- * Scripts in the project that are unmodified copies of an EARLIER UDS version. Read-only.
- * Lets the other `uds update` forms (which do not manage hook scripts) say so instead of
- * leaving the adopter to find out from a hook that never fires.
- *
- * @returns {Array<{ path: string, since: string }>}
- */
-export function staleHookScripts(projectPath) {
-  // Advisory only: a notice about scripts must never be the reason `uds update` itself fails.
-  try {
-    return diffHookScripts(projectPath).stale;
-  } catch {
-    return [];
-  }
-}
-
-/**
  * Replace the hook scripts in the project that are unmodified copies of an EARLIER UDS, and nothing else.
  *
  * This is what the `uds update` forms that do not install hooks (`--apply`, plain `uds update`) use: no hook

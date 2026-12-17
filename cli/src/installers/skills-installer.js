@@ -356,31 +356,7 @@ export async function installCommands(skillsConfig, projectPath, messages, resul
   }
 }
 
-/**
- * Get summary of installed skills and commands
- *
- * @param {Object} results - Installation results
- * @returns {Object} Summary object
- */
-export function getInstallationSummary(results) {
-  return {
-    skills: {
-      count: results.skills?.length || 0,
-      names: results.skills || []
-    },
-    commands: {
-      count: results.commands?.length || 0,
-      names: results.commands || []
-    },
-    errors: {
-      count: results.errors?.length || 0,
-      messages: results.errors || []
-    }
-  };
-}
-
 export default {
   installSkills,
-  installCommands,
-  getInstallationSummary
+  installCommands
 };

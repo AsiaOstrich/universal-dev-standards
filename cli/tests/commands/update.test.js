@@ -39,7 +39,6 @@ vi.mock('fs', async (importOriginal) => {
 
 vi.mock('../../src/utils/hasher.js', () => ({
   computeFileHash: vi.fn(() => ({ hash: 'abc123', algorithm: 'sha256' })),
-  scanForUntrackedFiles: vi.fn(() => []),
   // XSPEC-384. An empty plan, i.e. "nothing to remove" — these tests mock
   // `fs.existsSync` to true for every path, so a real scan here would classify
   // the entire imaginary filesystem. The removal rule itself is covered
@@ -60,7 +59,6 @@ vi.mock('../../src/utils/hasher.js', () => ({
 // tests mock `fs.existsSync` to return true for everything, which would
 // otherwise trigger the real guard and refuse the command under test.
 vi.mock('../../src/utils/detect-self-adoption.js', () => ({
-  detectSelfAdoption: vi.fn(() => false),
   detectSelfAdoptionDetailed: vi.fn(() => ({ isSelfAdoption: false, signals: [] })),
   guardAgainstSelfAdoption: vi.fn(() => true),
   formatSelfAdoptionRefuseMessage: vi.fn(() => []),
@@ -165,7 +163,6 @@ vi.mock('../../src/utils/skills-installer.js', () => ({
 
 vi.mock('../../src/utils/integration-generator.js', () => ({
   writeIntegrationFile: vi.fn(() => ({ success: true, path: 'CLAUDE.md' })),
-  getToolFilePath: vi.fn(() => 'CLAUDE.md'),
   // XSPEC-418 R2/R3: honors manifest.integrationTargets like the real function.
   resolveIntegrationTargetFile: vi.fn((tool, manifestLike) => manifestLike?.integrationTargets?.[tool] || 'CLAUDE.md'),
   resolveContentModeForTool: vi.fn((tool, userMode) => {

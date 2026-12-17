@@ -9,16 +9,14 @@
 // `uds config` on an already-3.4.0 manifest silently downgraded it. This
 // tests the shared helper those call sites now use.
 import { describe, it, expect } from 'vitest';
-import { bumpManifestVersion, CURRENT_SCHEMA_VERSION, SUPPORTED_SCHEMA_VERSIONS } from '../../../src/core/manifest.js';
+import { bumpManifestVersion, CURRENT_SCHEMA_VERSION } from '../../../src/core/manifest.js';
 
 describe('bumpManifestVersion', () => {
   it('sanity: CURRENT_SCHEMA_VERSION is ahead of the old hardcoded literals', () => {
     // If this ever stops being true the whole defect class disappears —
     // proves the test corpus is still meaningful.
     for (const old of ['3.1.0', '3.2.0', '3.3.0']) {
-      expect(SUPPORTED_SCHEMA_VERSIONS.indexOf(old)).toBeLessThan(
-        SUPPORTED_SCHEMA_VERSIONS.indexOf(CURRENT_SCHEMA_VERSION)
-      );
+      expect(old.localeCompare(CURRENT_SCHEMA_VERSION, undefined, { numeric: true })).toBeLessThan(0);
     }
   });
 

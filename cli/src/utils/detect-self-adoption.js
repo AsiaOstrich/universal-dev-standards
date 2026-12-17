@@ -74,16 +74,6 @@ function hasSourceMarker(cwd) {
 }
 
 /**
- * Detect UDS self-adoption situation.
- *
- * @param {string} [cwd=process.cwd()] - Directory to inspect
- * @returns {boolean} True when cwd is (likely) the UDS source repo
- */
-export function detectSelfAdoption(cwd = process.cwd()) {
-  return detectSelfAdoptionDetailed(cwd).isSelfAdoption;
-}
-
-/**
  * Detect UDS self-adoption and return detailed signal breakdown.
  *
  * @param {string} [cwd=process.cwd()] - Directory to inspect

@@ -1,11 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
   parseReferences,
-  getCategoryStandardPaths,
-  getStandardCategory,
   compareStandardsWithReferences,
   calculateCategoriesFromStandards,
-  getStandardsForCategories,
   arraysEqual,
   getToolFromPath,
   CATEGORY_TO_STANDARDS,
@@ -171,63 +168,7 @@ reference: .standards/commit-message.ai.yaml`;
     });
   });
 
-  describe('getCategoryStandardPaths', () => {
-    it('should return paths for anti-hallucination category', () => {
-      const paths = getCategoryStandardPaths('anti-hallucination');
-
-      expect(paths).toHaveLength(2);
-      expect(paths).toContain('core/anti-hallucination.md');
-      expect(paths).toContain('core/guides/anti-hallucination-guide.md');
-    });
-
-    it('should return multiple paths for code-review category', () => {
-      const paths = getCategoryStandardPaths('code-review');
-
-      expect(paths).toHaveLength(2);
-      expect(paths).toContain('core/code-review-checklist.md');
-      expect(paths).toContain('core/checkin-standards.md');
-    });
-
-    it('should return empty array for unknown category', () => {
-      const paths = getCategoryStandardPaths('unknown-category');
-
-      expect(paths).toHaveLength(0);
-    });
-  });
-
-  describe('getStandardCategory', () => {
-    it('should return category for anti-hallucination.md', () => {
-      const category = getStandardCategory('core/anti-hallucination.md');
-
-      expect(category).toBe('anti-hallucination');
-    });
-
-    it('should return category for code-review-checklist.md', () => {
-      const category = getStandardCategory('core/code-review-checklist.md');
-
-      expect(category).toBe('code-review');
-    });
-
-    it('should return same category for checkin-standards.md', () => {
-      const category = getStandardCategory('core/checkin-standards.md');
-
-      expect(category).toBe('code-review');
-    });
-
-    it('should return null for unknown standard', () => {
-      const category = getStandardCategory('core/unknown-standard.md');
-
-      expect(category).toBeNull();
-    });
-
-    it('should work with just filename', () => {
-      const category = getStandardCategory('commit-message-guide.md');
-
-      expect(category).toBe('commit-standards');
-    });
-  });
-
-  describe('compareStandardsWithReferences', () => {
+      describe('compareStandardsWithReferences', () => {
     it('should detect orphaned references', () => {
       const manifestStandards = ['core/anti-hallucination.md'];
       const integrationRefs = ['anti-hallucination.md', 'old-removed-standard.md'];
@@ -416,43 +357,7 @@ reference: .standards/commit-message.ai.yaml`;
     });
   });
 
-  describe('getStandardsForCategories', () => {
-    it('should return standards for single category', () => {
-      const categories = ['anti-hallucination'];
-
-      const standards = getStandardsForCategories(categories);
-
-      expect(standards).toContain('anti-hallucination.md');
-    });
-
-    it('should return standards for multiple categories', () => {
-      const categories = ['anti-hallucination', 'commit-standards'];
-
-      const standards = getStandardsForCategories(categories);
-
-      expect(standards).toContain('anti-hallucination.md');
-      expect(standards).toContain('commit-message-guide.md');
-    });
-
-    it('should return multiple standards for category with multiple files', () => {
-      const categories = ['code-review'];
-
-      const standards = getStandardsForCategories(categories);
-
-      expect(standards).toContain('code-review-checklist.md');
-      expect(standards).toContain('checkin-standards.md');
-    });
-
-    it('should return empty array for unknown categories', () => {
-      const categories = ['unknown'];
-
-      const standards = getStandardsForCategories(categories);
-
-      expect(standards).toHaveLength(0);
-    });
-  });
-
-  describe('arraysEqual', () => {
+    describe('arraysEqual', () => {
     it('should return true for identical arrays', () => {
       expect(arraysEqual(['a', 'b', 'c'], ['a', 'b', 'c'])).toBe(true);
     });

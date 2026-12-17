@@ -17,13 +17,6 @@ export function isStableVersion(version) {
 }
 
 /**
- * True if `version` is any valid semver this tool recognises (stable or RC).
- */
-export function isValidVersion(version) {
-  return typeof version === 'string' && (SEMVER_REGEX.test(version) || RC_VERSION_REGEX.test(version));
-}
-
-/**
  * Parse an RC version string into its components.
  * Returns null for valid non-RC semver, throws for invalid format.
  */
@@ -48,17 +41,6 @@ export function parseRCVersion(version) {
 }
 
 /**
- * Increment the RC number (e.g., 1.2.0-rc.1 → 1.2.0-rc.2).
- */
-export function incrementRC(version) {
-  const parsed = parseRCVersion(version);
-  if (!parsed) {
-    throw new Error(`Cannot increment non-RC version: ${version}`);
-  }
-  return `${parsed.major}.${parsed.minor}.${parsed.patch}-rc.${parsed.preReleaseNumber + 1}`;
-}
-
-/**
  * Format a version string as a Git tag (add v prefix).
  */
 export function formatGitTag(version) {
@@ -66,24 +48,3 @@ export function formatGitTag(version) {
   return `v${version}`;
 }
 
-/**
- * Promote an RC version to stable by stripping the -rc.N suffix.
- */
-export function promoteVersion(version) {
-  const parsed = parseRCVersion(version);
-  if (!parsed) {
-    throw new Error(`Cannot promote non-RC version: ${version}`);
-  }
-  return `${parsed.major}.${parsed.minor}.${parsed.patch}`;
-}
-
-/**
- * Create a promotion record tracking RC → Stable transition.
- */
-export function createPromotionRecord(fromRC, toStable) {
-  return {
-    promoted_from: fromRC,
-    version: toStable,
-    promoted_at: new Date().toISOString(),
-  };
-}

@@ -253,12 +253,3 @@ function checkAiConfigReferences(projectPath, manifest) {
   return issues;
 }
 
-/**
- * Get the count of tracked files from a manifest
- * @param {Object} manifest
- * @returns {number}
- */
-export function getTrackedFileCount(manifest) {
-  if (!manifest || !manifest.fileHashes) return 0;
-  return Object.keys(manifest.fileHashes).length;
-}

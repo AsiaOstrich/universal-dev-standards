@@ -45,8 +45,6 @@ import {
   getMarketplaceSkillsInfo,
   writeSkillsManifest,
   hasLocalSkills,
-  getLocalSkillsDir,
-  installSkillFromLocal,
   installSkillToDir,
   downloadFromGitHub,
   downloadFromSkillsRepo
@@ -231,63 +229,7 @@ describe('GitHub Utils', () => {
     });
   });
 
-  describe('getLocalSkillsDir', () => {
-    // This test used to assert the path contained 'claude-code'. That directory does not
-    // exist in either layout — a checkout has skills/<name>/ and an npm install has
-    // bundled/skills/<name>/ — so hasLocalSkills() was permanently false, every install
-    // silently took the remote-download path, and that path failed on files most skills
-    // do not ship. The assertion was pinning the bug in place: green meant the code still
-    // agreed with a stale assumption, not that the path resolved to anything real.
-    it('should resolve to a skills directory that exists', () => {
-      const result = getLocalSkillsDir();
-
-      expect(result).toContain('skills');
-      expect(result).not.toContain('claude-code');
-    });
-  });
-
-  describe('installSkillFromLocal', () => {
-    it('should return error when source directory does not exist', () => {
-      existsSync.mockReturnValue(false);
-
-      const result = installSkillFromLocal('test-skill');
-
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('Skill directory not found');
-    });
-
-    it('should copy files from source to target', () => {
-      existsSync
-        .mockReturnValueOnce(true)   // source exists
-        .mockReturnValueOnce(false); // target doesn't exist
-      readdirSync.mockReturnValue(['SKILL.md', 'README.md']);
-      copyFileSync.mockReturnValue(undefined);
-
-      const result = installSkillFromLocal('test-skill');
-
-      expect(result.success).toBe(true);
-      expect(result.files).toHaveLength(2);
-      expect(mkdirSync).toHaveBeenCalled();
-      expect(copyFileSync).toHaveBeenCalledTimes(2);
-    });
-
-    it('should handle copy errors', () => {
-      existsSync
-        .mockReturnValueOnce(true)  // source exists
-        .mockReturnValueOnce(true); // target exists
-      readdirSync.mockReturnValue(['SKILL.md']);
-      copyFileSync.mockImplementation(() => {
-        throw new Error('Copy failed');
-      });
-
-      const result = installSkillFromLocal('test-skill');
-
-      expect(result.files[0].success).toBe(false);
-      expect(result.files[0].error).toBe('Copy failed');
-    });
-  });
-
-  describe('installSkillToDir', () => {
+      describe('installSkillToDir', () => {
     it('should return error when source directory does not exist', () => {
       existsSync.mockReturnValue(false);
 

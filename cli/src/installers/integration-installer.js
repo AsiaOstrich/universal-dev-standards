@@ -2,7 +2,6 @@ import { createSpinner } from '../utils/spinner.js';
 import { copyIntegration } from '../utils/copier.js';
 import {
   writeIntegrationFile,
-  integrationFileExists,
   resolveIntegrationTargetFile,
   writeAgentsMdSummary,
   resolveContentModeForTool
@@ -195,78 +194,6 @@ export async function installIntegrations(config, projectPath) {
   }
 
   return results;
-}
-
-/**
- * Generate CLAUDE.md for Claude Code if selected and not already existing
- *
- * @param {Object} config - Claude Code configuration
- * @param {Array<string>} config.aiTools - List of selected AI tools
- * @param {Array<string>} config.installedStandards - List of installed standard file names
- * @param {string} config.contentMode - Content mode ('minimal', 'index'; 'full' retired — XSPEC-357 R7)
- * @param {number} config.level - Adoption level (1-3)
- * @param {string} config.commonLanguage - Language setting ('en', 'zh-tw', 'zh-cn', 'bilingual')
- * @param {string} config.outputLanguage - Output language preference
- * @param {string} projectPath - Absolute path to the project directory
- * @returns {Promise<Object>} Generation results
- * @returns {string|null} .path - Path to CLAUDE.md if generated, null if skipped
- * @returns {string|null} .error - Error message if generation failed
- */
-export async function generateClaudeMd(config, projectPath) {
-  const {
-    aiTools = [],
-    installedStandards = [],
-    contentMode = 'minimal',
-    level = 2,
-  } = config;
-
-  // Resolve parameters (support both naming conventions from different callers)
-  const commonLanguage = config.commonLanguage || config.displayLanguage || 'en';
-  const outputLanguage = config.outputLanguage || config.commitLanguage || config.standardOptions?.output_language || config.standardOptions?.commit_language || 'english';
-
-  const msg = t().commands.init;
-
-  // Check if Claude Code is selected and its target file doesn't already exist
-  // XSPEC-418 R2: the target may be CLAUDE.local.md, not CLAUDE.md.
-  const claudeCodeSelected = aiTools.includes('claude-code');
-  if (!claudeCodeSelected || integrationFileExists('claude-code', projectPath, { integrationTargets: config.integrationTargets })) {
-    return { path: null, error: null };
-  }
-
-  const claudeSpinner = createSpinner(msg.generatingClaudeMd).start();
-
-  // Derive categories from installedStandards to avoid referencing non-installed standards
-  const categories = installedStandards.length > 0
-    ? calculateCategoriesFromStandards(installedStandards)
-    : ['anti-hallucination', 'commit-standards', 'code-review'];
-  // Resolve contentMode for claude-code based on tier
-  const claudeResolved = resolveContentModeForTool('claude-code', contentMode);
-  const claudeConfig = {
-    tool: 'claude-code',
-    categories,
-    languages: [],
-    exclusions: [],
-    customRules: [],
-    detailLevel: 'standard',
-    language: commonLanguage,
-    // Enhanced standards compliance fields
-    installedStandards,
-    contentMode: claudeResolved.contentMode,
-    level: claudeResolved.level ?? level,
-    // Pass output_language for dynamic commit standards generation
-    outputLanguage,
-    // XSPEC-418 R2
-    integrationTargets: config.integrationTargets
-  };
-
-  const result = writeIntegrationFile('claude-code', claudeConfig, projectPath);
-  if (result.success) {
-    claudeSpinner.succeed(msg.generatedClaudeMd);
-    return { path: result.path, error: null };
-  } else {
-    claudeSpinner.warn(msg.couldNotGenerateClaudeMd);
-    return { path: null, error: result.error };
-  }
 }
 
 /**

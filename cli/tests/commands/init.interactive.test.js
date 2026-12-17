@@ -47,7 +47,6 @@ vi.mock('../../src/config/ai-agent-paths.js');
 // real guard inspects process.cwd() (the UDS source repo) and would
 // refuse the command under test.
 vi.mock('../../src/utils/detect-self-adoption.js', () => ({
-  detectSelfAdoption: vi.fn(() => false),
   detectSelfAdoptionDetailed: vi.fn(() => ({ isSelfAdoption: false, signals: [] })),
   guardAgainstSelfAdoption: vi.fn(() => true),
   formatSelfAdoptionRefuseMessage: vi.fn(() => []),
@@ -160,7 +159,6 @@ describe('Init Command Interactive', () => {
 
     // Mock Registry
     vi.mocked(registry.getAllStandards).mockReturnValue([]);
-    vi.mocked(registry.getStandardsByLevel).mockReturnValue([]);
     vi.mocked(registry.getRepositoryInfo).mockReturnValue({
       standards: { version: '1.0.0' }, skills: { version: '1.0.0' }
     });

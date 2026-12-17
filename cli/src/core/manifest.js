@@ -8,11 +8,6 @@ import { getAllStandards } from '../utils/registry.js';
  */
 
 /**
- * Supported manifest schema versions
- */
-export const SUPPORTED_SCHEMA_VERSIONS = ['3.0.0', '3.1.0', '3.2.0', '3.3.0', '3.4.0'];
-
-/**
  * Current manifest schema version
  */
 export const CURRENT_SCHEMA_VERSION = '3.4.0';
@@ -150,12 +145,6 @@ const MANIFEST_SCHEMA = {
  * same name is not silently inherited.
  */
 export const PROVENANCE_SCHEMA_VERSION = 1;
-
-/**
- * Valid writers, used so a typo becomes an error rather than an unrecognised
- * provenance record that reads as "not ours".
- */
-export const PROVENANCE_WRITERS = ['init', 'update', 'config', 'sync'];
 
 /**
  * Record that UDS wrote a file.
@@ -383,46 +372,6 @@ export function createManifest(overrides = {}) {
       ...(overrides.commands || {})
     }
   };
-}
-
-/**
- * Merge updates into existing manifest
- * @param {Object} baseManifest - Base manifest
- * @param {Object} updates - Updates to apply
- * @returns {Object} Merged manifest
- */
-export function mergeManifest(baseManifest, updates) {
-  if (!baseManifest) {
-    return createManifest(updates);
-  }
-
-  const merged = {
-    ...baseManifest,
-    ...updates,
-    upstream: {
-      ...baseManifest.upstream,
-      ...(updates.upstream || {})
-    },
-    options: {
-      ...baseManifest.options,
-      ...(updates.options || {})
-    },
-    skills: {
-      ...baseManifest.skills,
-      ...(updates.skills || {})
-    },
-    commands: {
-      ...baseManifest.commands,
-      ...(updates.commands || {})
-    }
-  };
-
-  // Validate merged manifest
-  if (!validateManifest(merged)) {
-    throw new Error('Merged manifest is invalid');
-  }
-
-  return merged;
 }
 
 /**
@@ -709,62 +658,6 @@ function ensureRequiredFields(manifest) {
 }
 
 /**
- * Update upstream information
- * @param {Object} manifest - Manifest to update
- * @param {Object} upstream - New upstream info
- * @returns {Object} Updated manifest
- */
-export function updateUpstream(manifest, upstream) {
-  return {
-    ...manifest,
-    upstream: {
-      ...manifest.upstream,
-      ...upstream,
-      installed: new Date().toISOString()
-    }
-  };
-}
-
-/**
- * Add file hash to manifest
- * @param {Object} manifest - Manifest to update
- * @param {string} filePath - File path (relative to project root)
- * @param {string} hash - SHA-256 hash with 'sha256:' prefix
- * @param {number} size - File size in bytes
- * @returns {Object} Updated manifest
- */
-export function addFileHash(manifest, filePath, hash, size) {
-  const normalizedPath = filePath.replace(/\\/g, '/');
-  return {
-    ...manifest,
-    fileHashes: {
-      ...manifest.fileHashes,
-      [normalizedPath]: {
-        hash,
-        size,
-        installedAt: new Date().toISOString()
-      }
-    }
-  };
-}
-
-/**
- * Remove file hash from manifest
- * @param {Object} manifest - Manifest to update
- * @param {string} filePath - File path to remove
- * @returns {Object} Updated manifest
- */
-export function removeFileHash(manifest, filePath) {
-  const remainingHashes = Object.fromEntries(
-    Object.entries(manifest.fileHashes).filter(([key]) => key !== filePath)
-  );
-  return {
-    ...manifest,
-    fileHashes: remainingHashes
-  };
-}
-
-/**
  * Check if manifest needs migration
  * @param {Object} manifest - Manifest to check
  * @returns {boolean} True if migration is needed
@@ -813,42 +706,6 @@ export function bumpManifestVersion(manifest) {
   }
   // else: manifest.version is already at or ahead of CURRENT_SCHEMA_VERSION
   // (e.g. a newer version written by a future CLI) — leave it alone.
-}
-
-/**
- * Get all AI tools from manifest
- * @param {Object} manifest - Manifest
- * @returns {string[]} Array of AI tool names
- */
-export function getAITools(manifest) {
-  return manifest.aiTools || [];
-}
-
-/**
- * Get all installed standards paths
- * @param {Object} manifest - Manifest
- * @returns {string[]} Array of standard file paths
- */
-export function getStandards(manifest) {
-  return manifest.standards || [];
-}
-
-/**
- * Check if skills are installed
- * @param {Object} manifest - Manifest
- * @returns {boolean} True if skills are installed
- */
-export function areSkillsInstalled(manifest) {
-  return manifest.skills?.installed || false;
-}
-
-/**
- * Check if commands are installed
- * @param {Object} manifest - Manifest
- * @returns {boolean} True if commands are installed
- */
-export function areCommandsInstalled(manifest) {
-  return manifest.commands?.installed || false;
 }
 
 // Placeholder stored in `skills.names` when skills come from the Claude Code plugin marketplace.

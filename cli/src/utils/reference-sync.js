@@ -163,27 +163,6 @@ export function findBrokenPathMentions(content, projectPath) {
 }
 
 /**
- * Get standard source paths for a category
- *
- * @param {string} categoryId - Category ID (e.g., 'anti-hallucination')
- * @returns {string[]} - Array of standard source paths
- */
-export function getCategoryStandardPaths(categoryId) {
-  return CATEGORY_TO_STANDARDS[categoryId] || [];
-}
-
-/**
- * Get the category ID for a standard source path
- *
- * @param {string} sourcePath - Standard source path (e.g., 'core/anti-hallucination.md')
- * @returns {string|null} - Category ID or null if not mapped
- */
-export function getStandardCategory(sourcePath) {
-  const fileName = sourcePath.split('/').pop();
-  return STANDARD_TO_CATEGORY[fileName] || null;
-}
-
-/**
  * Reduce a standard to the identity all three of its spellings share.
  *
  * The same standard appears as a manifest stem (`commit-message`), a shipped
@@ -397,25 +376,6 @@ export function repairIntegrationConfigCategories(manifest) {
     repaired.push(file);
   }
   return repaired;
-}
-
-/**
- * Get all standard filenames that should be referenced for given categories
- *
- * @param {string[]} categories - Array of category IDs
- * @returns {string[]} - Array of standard filenames
- */
-export function getStandardsForCategories(categories) {
-  const standards = new Set();
-
-  for (const category of categories) {
-    const paths = getCategoryStandardPaths(category);
-    for (const path of paths) {
-      standards.add(path.split('/').pop());
-    }
-  }
-
-  return Array.from(standards);
 }
 
 /**
