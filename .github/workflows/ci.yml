@@ -707,7 +707,7 @@ jobs:
       - name: Count what ran and what was skipped
         if: ${{ always() }}
         shell: bash
-        run: node ../scripts/ci-vitest-summary.mjs ../e2e-result.json --title "E2E tests on ${{ matrix.os }}"
+        run: node ../scripts/ci-vitest-summary.mjs ../e2e-result.json --title "E2E tests on ${{ matrix.os }}" --timeout-ms 120000
 
   # XSPEC-469 R1 + R5 — every CHANGELOG `Unreleased` entry has a beta acceptance step (or an exemption with a
   # reason), and docs/PRE-RELEASE.md is what scripts/beta-acceptance/ generates from that list and the reports.

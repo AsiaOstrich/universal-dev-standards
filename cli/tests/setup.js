@@ -1,4 +1,4 @@
-import { vi, afterEach, afterAll } from 'vitest';
+import { vi, afterEach, afterAll, expect } from 'vitest';
 import { mkdirSync, existsSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
@@ -54,6 +54,14 @@ if (!process.env.UDS_TEST_REAL_HOME) {
 const isolated = isolatedHome({ prefix: 'uds-test-home-' });
 for (const [k, v] of Object.entries(isolated.env)) process.env[k] = v;
 afterAll(() => isolated.cleanup());
+
+// An end-to-end test starts real programs, and most of those calls already allow the program 60 to 300 s; the 30 s
+// default of vitest.config.js ended the test before its own program limit could. On windows-latest the 30 s was also
+// simply too close: runs of 2026-12-16 and 12-17 had passing tests at 29.2, 27.4 and 26.7 s, and one that failed at
+// 37.3 s (dev-platform #658). So every test under tests/e2e/ gets 120 s unless it states its own limit; unit tests keep 30 s,
+// where a slow test is itself worth knowing. The CI summary marks a test that used half of it (`--timeout-ms` in ci.yml).
+export const E2E_TEST_TIMEOUT_MS = 120000;
+if (/[\\/]tests[\\/]e2e[\\/]/.test(expect.getState().testPath || '')) vi.setConfig({ testTimeout: E2E_TEST_TIMEOUT_MS });
 
 // Test fixtures directory
 export const TEST_FIXTURES_DIR = join(__dirname, 'fixtures');
