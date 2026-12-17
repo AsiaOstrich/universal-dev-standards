@@ -6,11 +6,9 @@
 
 import { describe, it, expect } from 'vitest';
 import {
-  parseReleaseConfig,
-  getDefaultConfig,
   generateReleaseConfig,
   resolveReleaseWorkflow,
-  VALID_MODES,
+  VALID_MODES
 } from '../../../src/utils/release-config.js';
 
 describe('release-config', () => {
@@ -18,93 +16,11 @@ describe('release-config', () => {
   // AC-1: Release Mode Configuration
   // ============================================================
 
-  describe('parseReleaseConfig', () => {
-    it('should parse manual mode config', () => {
-      // Arrange
-      const raw = {
-        release: {
-          mode: 'manual',
-          versioning: 'semver',
-          pre_release_tag: 'rc',
-        },
-      };
-
-      // Act
-      const config = parseReleaseConfig(raw);
-
-      // Assert
-      expect(config.mode).toBe('manual');
-      expect(config.preReleaseTag).toBe('rc');
-      expect(config.versioning).toBe('semver');
-    });
-
-    it('should accept all three valid modes', () => {
-      // Arrange & Act & Assert
-      for (const mode of ['ci-cd', 'manual', 'hybrid']) {
-        expect(() => parseReleaseConfig({ release: { mode } })).not.toThrow();
-      }
-    });
-
-    it('should throw for invalid mode', () => {
-      // Arrange & Act & Assert
-      expect(() => parseReleaseConfig({ release: { mode: 'invalid' } })).toThrow();
-    });
-
-    it('should use default pre_release_tag rc for manual mode', () => {
-      // Arrange
-      const raw = { release: { mode: 'manual' } };
-
-      // Act
-      const config = parseReleaseConfig(raw);
-
-      // Assert
-      expect(config.preReleaseTag).toBe('rc');
-    });
-
-    it('should parse environments list', () => {
-      // Arrange
-      const raw = {
-        release: {
-          mode: 'manual',
-          environments: [
-            { name: 'staging', type: 'testing' },
-            { name: 'production', type: 'production', requires_staging_pass: true },
-          ],
-        },
-      };
-
-      // Act
-      const config = parseReleaseConfig(raw);
-
-      // Assert
-      expect(config.environments).toHaveLength(2);
-      expect(config.environments[1].requires_staging_pass).toBe(true);
-    });
-  });
-
-  // ============================================================
+    // ============================================================
   // AC-8: Non-interactive Default
   // ============================================================
 
-  describe('getDefaultConfig', () => {
-    it('should default to ci-cd mode', () => {
-      // Act
-      const config = getDefaultConfig();
-
-      // Assert
-      expect(config.mode).toBe('ci-cd');
-    });
-
-    it('should default versioning to semver', () => {
-      // Act
-      const config = getDefaultConfig();
-
-      // Assert
-      expect(config.versioning).toBe('semver');
-    });
-  });
-
-  describe('generateReleaseConfig', () => {
+    describe('generateReleaseConfig', () => {
     it('should generate YAML-compatible object for manual mode', () => {
       // Act
       const config = generateReleaseConfig('manual');

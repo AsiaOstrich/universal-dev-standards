@@ -341,45 +341,9 @@ export function getInstalledAgentsForTool(aiTool, level = 'project', projectPath
   }
 }
 
-/**
- * Install agents to multiple AI tools at once
- * @param {Array<{agent: string, level: string}>} installations - Array of installation targets
- * @param {string[]} agentNames - Agents to install (null = all)
- * @param {string} projectPath - Project root path
- * @returns {Object} Combined results
- */
-export async function installAgentsToMultipleTools(installations, agentNames = null, projectPath = null) {
-  const results = {
-    success: true,
-    installations: [],
-    totalInstalled: 0,
-    totalErrors: 0,
-    allFileHashes: {}
-  };
-
-  for (const { agent, level } of installations) {
-    const result = await installAgentsForTool(agent, level, agentNames, projectPath);
-    results.installations.push(result);
-
-    if (!result.success) {
-      results.success = false;
-    }
-    results.totalInstalled += result.installed.length;
-    results.totalErrors += result.errors.length;
-
-    // Merge file hashes from this installation
-    if (result.fileHashes) {
-      Object.assign(results.allFileHashes, result.fileHashes);
-    }
-  }
-
-  return results;
-}
-
 export default {
   installAgentsForTool,
   getInstalledAgentsForTool,
-  installAgentsToMultipleTools,
   getAvailableAgentNames,
   getAgentContent,
   parseAgentFrontmatter

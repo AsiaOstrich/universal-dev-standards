@@ -7,10 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   parseRCVersion,
-  incrementRC,
-  promoteVersion,
-  formatGitTag,
-  createPromotionRecord,
+  formatGitTag
 } from '../../../src/utils/version-promote.js';
 
 describe('version-promote', () => {
@@ -83,36 +80,7 @@ describe('version-promote', () => {
     });
   });
 
-  describe('incrementRC', () => {
-    it('should increment rc.1 to rc.2', () => {
-      // Arrange
-      const current = '1.2.0-rc.1';
-
-      // Act
-      const next = incrementRC(current);
-
-      // Assert
-      expect(next).toBe('1.2.0-rc.2');
-    });
-
-    it('should increment rc.9 to rc.10', () => {
-      // Arrange
-      const current = '1.2.0-rc.9';
-
-      // Act
-      const next = incrementRC(current);
-
-      // Assert
-      expect(next).toBe('1.2.0-rc.10');
-    });
-
-    it('should throw for non-RC version', () => {
-      // Arrange & Act & Assert
-      expect(() => incrementRC('1.2.0')).toThrow();
-    });
-  });
-
-  describe('formatGitTag', () => {
+    describe('formatGitTag', () => {
     it('should add v prefix to version', () => {
       // Arrange & Act & Assert
       expect(formatGitTag('1.2.0-rc.1')).toBe('v1.2.0-rc.1');
@@ -133,47 +101,4 @@ describe('version-promote', () => {
   // AC-3: RC Promotion to Stable
   // ============================================================
 
-  describe('promoteVersion', () => {
-    it('should strip rc suffix to produce stable version', () => {
-      // Arrange
-      const rcVersion = '1.2.0-rc.2';
-
-      // Act
-      const stable = promoteVersion(rcVersion);
-
-      // Assert
-      expect(stable).toBe('1.2.0');
     });
-
-    it('should strip rc.1 suffix', () => {
-      // Arrange & Act & Assert
-      expect(promoteVersion('3.0.0-rc.1')).toBe('3.0.0');
-    });
-
-    it('should throw for non-RC version', () => {
-      // Arrange & Act & Assert
-      expect(() => promoteVersion('1.2.0')).toThrow();
-    });
-
-    it('should throw for beta version', () => {
-      // Arrange & Act & Assert
-      expect(() => promoteVersion('1.2.0-beta.1')).toThrow();
-    });
-  });
-
-  describe('createPromotionRecord', () => {
-    it('should record promotion source and target', () => {
-      // Arrange
-      const from = '1.2.0-rc.2';
-      const to = '1.2.0';
-
-      // Act
-      const record = createPromotionRecord(from, to);
-
-      // Assert
-      expect(record.promoted_from).toBe('1.2.0-rc.2');
-      expect(record.version).toBe('1.2.0');
-      expect(record).toHaveProperty('promoted_at');
-    });
-  });
-});

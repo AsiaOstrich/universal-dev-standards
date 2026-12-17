@@ -54,103 +54,6 @@ export const SECTION_MAPPINGS = {
 };
 
 /**
- * Priority inference patterns
- * Maps text patterns to priority levels
- */
-export const PRIORITY_PATTERNS = [
-  { pattern: /\b(MUST|CRITICAL|REQUIRED|ALWAYS)\b/i, priority: 'required' },
-  { pattern: /\b(SHOULD|RECOMMENDED|PREFER)\b/i, priority: 'recommended' },
-  { pattern: /\b(MAY|OPTIONAL|CONSIDER)\b/i, priority: 'optional' },
-  { pattern: /\b(NEVER|MUST NOT|DO NOT)\b/i, priority: 'required' }
-];
-
-/**
- * Infer priority from text content
- * @param {string} text - Text to analyze
- * @returns {string} Priority level (required, recommended, optional)
- */
-export function inferPriority(text) {
-  for (const { pattern, priority } of PRIORITY_PATTERNS) {
-    if (pattern.test(text)) {
-      return priority;
-    }
-  }
-  return 'recommended'; // Default
-}
-
-/**
- * Trigger patterns by section type
- */
-export const TRIGGER_MAPPINGS = {
-  'commit-message': 'writing commit message',
-  'testing': 'writing tests',
-  'code-review': 'reviewing code',
-  'git-workflow': 'managing branches',
-  'documentation': 'writing documentation',
-  'changelog': 'updating changelog',
-  'versioning': 'determining version number',
-  'checkin': 'committing code',
-  'anti-hallucination': 'collaborating with AI',
-  'tdd': 'developing with TDD',
-  'sdd': 'developing with specs',
-  'logging': 'adding logging',
-  'error-code': 'defining error codes',
-  'refactoring': 'refactoring code',
-  'graceful-failure': 'handling failures'
-};
-
-/**
- * Get trigger text for a standard
- * @param {string} standardId - Standard identifier
- * @returns {string} Trigger description
- */
-export function getTrigger(standardId) {
-  return TRIGGER_MAPPINGS[standardId] || 'applying this standard';
-}
-
-/**
- * Sections to skip during conversion
- * These are metadata sections that don't need YAML representation
- */
-export const SKIP_SECTIONS = [
-  'Version History',
-  'References',
-  'License',
-  'Related Standards'
-];
-
-/**
- * Check if a section should be skipped
- * @param {string} sectionName - Section name
- * @returns {boolean} Whether to skip
- */
-export function shouldSkipSection(sectionName) {
-  return SKIP_SECTIONS.some(skip =>
-    sectionName.toLowerCase().includes(skip.toLowerCase())
-  );
-}
-
-/**
- * Validator patterns for common rules
- */
-export const VALIDATORS = {
-  'commit-subject': '^.{1,72}$',
-  'scope': '^[a-z][a-z0-9-]*$',
-  'version': '^\\d+\\.\\d+\\.\\d+(-[a-zA-Z0-9.]+)?$',
-  'branch-name': '^(feature|fix|docs|chore|hotfix)/[a-z0-9-]+$',
-  'commit-type': '^(feat|fix|docs|style|refactor|test|perf|build|ci|chore|revert|security)$'
-};
-
-/**
- * Get validator for a rule type
- * @param {string} ruleType - Type of rule
- * @returns {string|null} Regex validator or null
- */
-export function getValidator(ruleType) {
-  return VALIDATORS[ruleType] || null;
-}
-
-/**
  * Locale configurations
  */
 export const LOCALE_CONFIG = {
@@ -167,15 +70,6 @@ export const LOCALE_CONFIG = {
     aiDir: 'locales/zh-CN/ai/standards'
   }
 };
-
-/**
- * Get locale configuration
- * @param {string} locale - Locale code
- * @returns {Object|null} Locale config or null
- */
-export function getLocaleConfig(locale) {
-  return LOCALE_CONFIG[locale] || null;
-}
 
 /**
  * Get all supported locales

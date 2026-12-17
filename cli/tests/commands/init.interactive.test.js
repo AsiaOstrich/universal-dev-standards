@@ -160,7 +160,6 @@ describe('Init Command Interactive', () => {
 
     // Mock Registry
     vi.mocked(registry.getAllStandards).mockReturnValue([]);
-    vi.mocked(registry.getStandardsByLevel).mockReturnValue([]);
     vi.mocked(registry.getRepositoryInfo).mockReturnValue({
       standards: { version: '1.0.0' }, skills: { version: '1.0.0' }
     });

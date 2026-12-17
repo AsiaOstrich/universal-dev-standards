@@ -1,44 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import {
   UDS_MARKERS,
-  UDS_BLOCKS,
   SUPPORTED_AI_TOOLS,
   LEGACY_TOOL_MAPPINGS,
-  FILE_EXTENSIONS,
-  CONTENT_MODES,
-  STANDARDS_SCOPES,
-  STANDARD_FORMATS,
-  ADOPTION_LEVELS,
-  GIT_WORKFLOWS,
-  MERGE_STRATEGIES,
-  COMMIT_LANGUAGES,
-  TEST_LEVELS,
-  INSTALLATION_LOCATIONS,
-  SKILL_CATEGORIES,
   DIRECTORIES,
   FILE_PATTERNS,
-  HTTP_CONFIG,
-  GITHUB_CONFIG,
-  HASH_CONFIG,
-  VALIDATION_PATTERNS,
-  UI_CONFIG,
-  DEFAULTS,
-  FEATURE_FLAGS,
-  ENV_VARS,
-  CACHE_CONFIG,
-  FILE_SIZE_LIMITS,
-  TIMEOUTS,
-  ERROR_SEVERITY,
-  LOG_LEVELS,
   PERMISSIONS,
-  ENCODINGS,
-  STATUS_CODES,
-  isToolSupported,
   getNormalizedToolName,
   getToolConfig,
-  doesToolSupport,
-  getToolFormat,
-  getToolFileName
+  getToolFormat
 } from '../../../src/core/constants.js';
 
 describe('Core Constants', () => {
@@ -64,19 +34,7 @@ describe('Core Constants', () => {
     });
   });
 
-  describe('UDS_BLOCKS', () => {
-    it('should have all block types', () => {
-      expect(UDS_BLOCKS.INTRO).toBe('INTRO');
-      expect(UDS_BLOCKS.STANDARDS).toBe('STANDARDS');
-      expect(UDS_BLOCKS.COMMANDS).toBe('COMMANDS');
-      expect(UDS_BLOCKS.SKILLS).toBe('SKILLS');
-      expect(UDS_BLOCKS.AGENTS).toBe('AGENTS');
-      expect(UDS_BLOCKS.WORKFLOWS).toBe('WORKFLOWS');
-      expect(UDS_BLOCKS.REFERENCES).toBe('REFERENCES');
-    });
-  });
-
-  describe('SUPPORTED_AI_TOOLS', () => {
+    describe('SUPPORTED_AI_TOOLS', () => {
     it('should have claude-code configuration', () => {
       const claudeCode = SUPPORTED_AI_TOOLS['claude-code'];
       expect(claudeCode.name).toBe('Claude Code');
@@ -129,66 +87,7 @@ describe('Core Constants', () => {
     });
   });
 
-  describe('FILE_EXTENSIONS', () => {
-    it('should have correct extensions', () => {
-      expect(FILE_EXTENSIONS.MARKDOWN).toBe('.md');
-      expect(FILE_EXTENSIONS.AI_YAML).toBe('.ai.yaml');
-      expect(FILE_EXTENSIONS.YAML).toBe('.yaml');
-      expect(FILE_EXTENSIONS.JSON).toBe('.json');
-      expect(FILE_EXTENSIONS.WORKFLOW).toBe('.workflow.yaml');
-    });
-  });
-
-  describe('CONTENT_MODES', () => {
-    it('should have all content modes', () => {
-      expect(CONTENT_MODES.MINIMAL).toBe('minimal');
-      expect(CONTENT_MODES.INDEX).toBe('index');
-    });
-
-    // XSPEC-357 R7. `full` was a second name for `index`: the generator's only
-    // test on the mode is `=== 'minimal'`, so the two took the same branch and
-    // wrote identical bytes, while the prompt sold `full` as trading context
-    // budget for compliance. Asserting its absence keeps it from drifting back
-    // in as a "missing" mode — STANDARDS_SCOPES.FULL below is a different axis
-    // and legitimately still has one.
-    it('should not offer a retired "full" content mode', () => {
-      expect(CONTENT_MODES.FULL).toBeUndefined();
-      expect(Object.values(CONTENT_MODES)).not.toContain('full');
-    });
-  });
-
-  describe('STANDARDS_SCOPES', () => {
-    it('should have scope options', () => {
-      expect(STANDARDS_SCOPES.MINIMAL).toBe('minimal');
-      expect(STANDARDS_SCOPES.FULL).toBe('full');
-    });
-  });
-
-  describe('STANDARD_FORMATS', () => {
-    it('should have format options', () => {
-      expect(STANDARD_FORMATS.AI).toBe('ai');
-      expect(STANDARD_FORMATS.HUMAN).toBe('human');
-      expect(STANDARD_FORMATS.BOTH).toBe('both');
-    });
-  });
-
-  describe('ADOPTION_LEVELS', () => {
-    it('should have three levels', () => {
-      expect(ADOPTION_LEVELS.LEVEL_1).toBe(1);
-      expect(ADOPTION_LEVELS.LEVEL_2).toBe(2);
-      expect(ADOPTION_LEVELS.LEVEL_3).toBe(3);
-    });
-  });
-
-  describe('GIT_WORKFLOWS', () => {
-    it('should have workflow types', () => {
-      expect(GIT_WORKFLOWS.GITHUB_FLOW).toBe('github-flow');
-      expect(GIT_WORKFLOWS.GITFLOW).toBe('gitflow');
-      expect(GIT_WORKFLOWS.TRUNK_BASED).toBe('trunk-based');
-    });
-  });
-
-  describe('DIRECTORIES', () => {
+              describe('DIRECTORIES', () => {
     it('should have directory names', () => {
       expect(DIRECTORIES.STANDARDS).toBe('.standards');
       expect(DIRECTORIES.UDS).toBe('.uds');
@@ -210,51 +109,7 @@ describe('Core Constants', () => {
     });
   });
 
-  describe('HTTP_CONFIG', () => {
-    it('should have HTTP settings', () => {
-      expect(HTTP_CONFIG.TIMEOUT).toBe(30000);
-      expect(HTTP_CONFIG.MAX_RETRIES).toBe(3);
-      expect(HTTP_CONFIG.USER_AGENT).toMatch(/^UDS-CLI\//);
-    });
-  });
-
-  describe('GITHUB_CONFIG', () => {
-    it('should have GitHub settings', () => {
-      expect(GITHUB_CONFIG.REPO).toBe('AsiaOstrich/universal-dev-standards');
-      expect(GITHUB_CONFIG.API_BASE).toBe('https://api.github.com');
-      expect(GITHUB_CONFIG.DEFAULT_BRANCH).toBe('main');
-    });
-  });
-
-  describe('HASH_CONFIG', () => {
-    it('should have hash settings', () => {
-      expect(HASH_CONFIG.ALGORITHM).toBe('sha256');
-      expect(HASH_CONFIG.PREFIX).toBe('sha256:');
-      expect(HASH_CONFIG.ENCODING).toBe('hex');
-    });
-  });
-
-  describe('VALIDATION_PATTERNS', () => {
-    it('should have valid regex patterns', () => {
-      // Test semver pattern
-      expect(new RegExp(VALIDATION_PATTERNS.SEMVER).test('1.2.3')).toBe(true);
-      expect(new RegExp(VALIDATION_PATTERNS.SEMVER).test('1.2.3-beta.1')).toBe(true);
-      expect(new RegExp(VALIDATION_PATTERNS.SEMVER).test('invalid')).toBe(false);
-
-      // Test email pattern
-      expect(new RegExp(VALIDATION_PATTERNS.EMAIL).test('test@example.com')).toBe(true);
-      expect(new RegExp(VALIDATION_PATTERNS.EMAIL).test('invalid')).toBe(false);
-
-      // Test URL pattern
-      expect(new RegExp(VALIDATION_PATTERNS.URL).test('https://example.com')).toBe(true);
-      expect(new RegExp(VALIDATION_PATTERNS.URL).test('http://example.com/path')).toBe(true);
-
-      // Test repo pattern
-      expect(new RegExp(VALIDATION_PATTERNS.REPO).test('owner/repo')).toBe(true);
-    });
-  });
-
-  describe('PERMISSIONS', () => {
+          describe('PERMISSIONS', () => {
     it('should have correct bitwise values', () => {
       expect(PERMISSIONS.READABLE).toBe(1);  // 1 << 0 = 1
       expect(PERMISSIONS.WRITABLE).toBe(2);  // 1 << 1 = 2
@@ -273,50 +128,10 @@ describe('Core Constants', () => {
     });
   });
 
-  describe('DEFAULTS', () => {
-    it('should have default values', () => {
-      expect(DEFAULTS.LEVEL).toBe(2);
-      expect(DEFAULTS.FORMAT).toBe('ai');
-      expect(DEFAULTS.STANDARDS_SCOPE).toBe('minimal');
-      expect(DEFAULTS.CONTENT_MODE).toBe('index');
-      expect(DEFAULTS.WORKFLOW).toBe('github-flow');
-      expect(DEFAULTS.MERGE_STRATEGY).toBe('squash');
-      expect(DEFAULTS.COMMIT_LANGUAGE).toBe('english');
     });
-  });
-
-  describe('STATUS_CODES', () => {
-    it('should have status codes', () => {
-      expect(STATUS_CODES.SUCCESS).toBe('success');
-      expect(STATUS_CODES.ERROR).toBe('error');
-      expect(STATUS_CODES.WARNING).toBe('warning');
-      expect(STATUS_CODES.SKIPPED).toBe('skipped');
-      expect(STATUS_CODES.CANCELLED).toBe('cancelled');
-      expect(STATUS_CODES.IN_PROGRESS).toBe('in_progress');
-    });
-  });
-});
 
 describe('Helper Functions', () => {
-  describe('isToolSupported', () => {
-    it('should return true for supported tools', () => {
-      expect(isToolSupported('claude-code')).toBe(true);
-      expect(isToolSupported('cursor')).toBe(true);
-      expect(isToolSupported('opencode')).toBe(true);
-    });
-
-    it('should return true for legacy tool names', () => {
-      expect(isToolSupported('codex')).toBe(true);
-      expect(isToolSupported('copilot')).toBe(true);
-    });
-
-    it('should return false for unsupported tools', () => {
-      expect(isToolSupported('nonexistent')).toBe(false);
-      expect(isToolSupported('random-tool')).toBe(false);
-    });
-  });
-
-  describe('getNormalizedToolName', () => {
+    describe('getNormalizedToolName', () => {
     it('should return normalized name for legacy tools', () => {
       expect(getNormalizedToolName('codex')).toBe('opencode');
       expect(getNormalizedToolName('gemini-cli')).toBe('gemini-cli');
@@ -348,30 +163,7 @@ describe('Helper Functions', () => {
     });
   });
 
-  describe('doesToolSupport', () => {
-    it('should return true for supported features', () => {
-      expect(doesToolSupport('claude-code', 'skills')).toBe(true);
-      expect(doesToolSupport('claude-code', 'commands')).toBe(true);
-      expect(doesToolSupport('claude-code', 'agents')).toBe(true);
-      expect(doesToolSupport('claude-code', 'workflows')).toBe(true);
-    });
-
-    it('should return false for unsupported features', () => {
-      expect(doesToolSupport('cursor', 'commands')).toBe(false);
-      expect(doesToolSupport('cursor', 'agents')).toBe(false);
-    });
-
-    it('should handle legacy tool names', () => {
-      expect(doesToolSupport('copilot', 'skills')).toBe(true);
-    });
-
-    it('should return falsy for nonexistent tools', () => {
-      // Returns null when tool doesn't exist, which is falsy
-      expect(doesToolSupport('nonexistent', 'skills')).toBeFalsy();
-    });
-  });
-
-  describe('getToolFormat', () => {
+    describe('getToolFormat', () => {
     it('should return correct format', () => {
       expect(getToolFormat('claude-code')).toBe('markdown');
       expect(getToolFormat('cursor')).toBe('plaintext');
@@ -383,15 +175,4 @@ describe('Helper Functions', () => {
     });
   });
 
-  describe('getToolFileName', () => {
-    it('should return correct file name', () => {
-      expect(getToolFileName('claude-code')).toBe('CLAUDE.md');
-      expect(getToolFileName('cursor')).toBe('.cursorrules');
-      expect(getToolFileName('github-copilot')).toBe('.github/copilot-instructions.md');
-    });
-
-    it('should return fallback name for unknown tools', () => {
-      expect(getToolFileName('unknown')).toBe('unknown.md');
-    });
   });
-});

@@ -22,7 +22,7 @@
 import chalk from 'chalk';
 import { select } from '@inquirer/prompts';
 import { isPromptClosed } from '../utils/prompt-closed.js';
-import { messages, t } from '../i18n/messages.js';
+import { t } from '../i18n/messages.js';
 
 /**
  * What each workflow runs, in order. A string is a command UDS really registers and is shown as written in every language;
@@ -49,9 +49,6 @@ function buildWorkflows(text) {
     }),
   }));
 }
-
-/** The workflows in English (the language the commands were written in). */
-export const WORKFLOWS = buildWorkflows(messages.en.commands.quickstart);
 
 /** Print one workflow: its name, what it is for, and its numbered commands. */
 function printWorkflow(workflow) {

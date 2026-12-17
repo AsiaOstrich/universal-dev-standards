@@ -231,14 +231,6 @@ export function getRepoRoot() {
   return REPO_ROOT;
 }
 
-/**
- * Get bundled files directory path
- * @returns {string} Bundled root path
- */
-export function getBundledRoot() {
-  return BUNDLED_ROOT;
-}
-
 // Re-export manifest functions from core module for backward compatibility
 export { 
   writeManifest, 

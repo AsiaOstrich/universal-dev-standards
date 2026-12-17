@@ -8,8 +8,7 @@ import {
   getAgentContent,
   parseAgentFrontmatter,
   installAgentsForTool,
-  getInstalledAgentsForTool,
-  installAgentsToMultipleTools
+  getInstalledAgentsForTool
 } from '../../../src/utils/agents-installer.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -235,54 +234,7 @@ tools: ["Read", "Write", "Edit"]
     });
   });
 
-  describe('installAgentsToMultipleTools', () => {
-    it('should install to multiple tools at once', async () => {
-      const installations = [
-        { agent: 'claude-code', level: 'project' },
-        { agent: 'opencode', level: 'project' }
-      ];
-
-      const result = await installAgentsToMultipleTools(installations, ['code-architect'], TEST_DIR);
-
-      expect(result.success).toBe(true);
-      expect(result.installations).toHaveLength(2);
-      expect(result.totalInstalled).toBe(2);
-
-      // Verify both directories have files
-      expect(existsSync(join(TEST_DIR, '.claude/agents/code-architect.md'))).toBe(true);
-      expect(existsSync(join(TEST_DIR, '.opencode/agents/code-architect.md'))).toBe(true);
-    });
-
-    it('should track partial failures', async () => {
-      const installations = [
-        { agent: 'claude-code', level: 'project' },
-        { agent: 'antigravity', level: 'project' }  // Does not support agents
-      ];
-
-      const result = await installAgentsToMultipleTools(installations, ['code-architect'], TEST_DIR);
-
-      expect(result.success).toBe(false);  // One failed
-      expect(result.totalInstalled).toBe(1);  // Only claude-code succeeded
-      // The antigravity installation fails at tool support level, not individual agent level
-      // So totalErrors is 0 but success is false
-      expect(result.installations[1].success).toBe(false);
-      expect(result.installations[1].error).toContain('does not support agents');
-    });
-
-    it('should merge file hashes from all installations', async () => {
-      const installations = [
-        { agent: 'claude-code', level: 'project' },
-        { agent: 'opencode', level: 'project' }
-      ];
-
-      const result = await installAgentsToMultipleTools(installations, ['code-architect'], TEST_DIR);
-
-      expect(result.allFileHashes).toBeDefined();
-      expect(Object.keys(result.allFileHashes).length).toBeGreaterThanOrEqual(2);
-    });
-  });
-
-  describe('Agent Transformation', () => {
+    describe('Agent Transformation', () => {
     it('should not add header for Claude Code (native Task support)', async () => {
       const result = await installAgentsForTool('claude-code', 'project', ['code-architect'], TEST_DIR);
 

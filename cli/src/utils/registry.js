@@ -30,16 +30,6 @@ export function loadRegistry() {
 }
 
 /**
- * Get standards filtered by level
- * @deprecated Use getAllStandards() instead. Level system has been removed.
- * @param {number} _level - Ignored (kept for backward compatibility)
- * @returns {Array} All standards
- */
-export function getStandardsByLevel(_level) {
-  return getAllStandards();
-}
-
-/**
  * Get standards filtered by category
  * @param {string} category - Category name
  * @returns {Array} Standards matching the category
@@ -56,16 +46,6 @@ export function getStandardsByCategory(category) {
 export function getAllStandards() {
   const registry = loadRegistry();
   return registry.standards;
-}
-
-/**
- * Get adoption level info
- * @deprecated Level system has been removed.
- * @param {number} _level - Ignored
- * @returns {Object} Stub level info for backward compatibility
- */
-export function getLevelInfo(_level) {
-  return { name: 'All Standards', nameZh: '全部標準', nameZhCn: '全部标准', description: 'All available standards' };
 }
 
 /**
@@ -88,57 +68,12 @@ export function getRepositoryInfo() {
 }
 
 /**
- * Get standards that have skills
- * @returns {Array} Standards with skillName defined
- */
-export function getSkillStandards() {
-  const registry = loadRegistry();
-  return registry.standards.filter(s => s.skillName);
-}
-
-/**
- * Get reference standards (no skills)
- * @returns {Array} Standards without skills that need to be copied
- */
-export function getReferenceStandards() {
-  const registry = loadRegistry();
-  return registry.standards.filter(s => !s.skillName && s.category === 'reference');
-}
-
-/**
- * Get skill files mapping
- * @returns {Object} Mapping of skill names to their file paths
- */
-export function getSkillFiles() {
-  const registry = loadRegistry();
-  return registry.skillFiles || {};
-}
-
-/**
  * Get all skill names
  * @returns {string[]} Array of skill names
  */
 export function getAllSkillNames() {
   const registry = loadRegistry();
   return Object.keys(registry.skillFiles || {});
-}
-
-/**
- * Get standards that have options
- * @returns {Array} Standards with options defined
- */
-export function getStandardsWithOptions() {
-  const registry = loadRegistry();
-  return registry.standards.filter(s => s.options);
-}
-
-/**
- * Get option categories
- * @returns {Object} Option categories
- */
-export function getOptionCategories() {
-  const registry = loadRegistry();
-  return registry.optionCategories || {};
 }
 
 /**
@@ -179,32 +114,6 @@ export function findOption(standard, categoryKey, optionId) {
     return null;
   }
   return standard.options[categoryKey].choices.find(c => c.id === optionId) || null;
-}
-
-/**
- * Get default option for a category
- * @param {Object} standard - Standard object
- * @param {string} categoryKey - Option category key
- * @returns {string|null} Default option ID or null
- */
-export function getDefaultOption(standard, categoryKey) {
-  if (!standard.options || !standard.options[categoryKey]) {
-    return null;
-  }
-  return standard.options[categoryKey].default;
-}
-
-/**
- * Check if option category supports multi-select
- * @param {Object} standard - Standard object
- * @param {string} categoryKey - Option category key
- * @returns {boolean} True if multi-select
- */
-export function isMultiSelectOption(standard, categoryKey) {
-  if (!standard.options || !standard.options[categoryKey]) {
-    return false;
-  }
-  return standard.options[categoryKey].multiSelect === true;
 }
 
 /**

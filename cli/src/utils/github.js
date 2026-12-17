@@ -13,9 +13,6 @@ export {
   getSkillsDirForAgent,
   getCommandsDirForAgent,
   getSkillsSupportedAgents,
-  getCommandsSupportedAgents,
-  supportsMarketplace,
-  getFallbackSkillsPath,
   getAgentDisplayName,
   AVAILABLE_COMMANDS
 } from '../config/ai-agent-paths.js';
@@ -261,116 +258,6 @@ export function getSkillsDir() {
  */
 export function hasLocalSkills() {
   return existsSync(SKILLS_LOCAL_DIR);
-}
-
-/**
- * Get local skills directory path
- * @returns {string} Path to local skills directory
- */
-export function getLocalSkillsDir() {
-  return SKILLS_LOCAL_DIR;
-}
-
-/**
- * Install a single Skill from local directory
- * @param {string} skillName - Skill name (e.g., 'ai-collaboration-standards')
- * @returns {Object} Result with success status
- */
-export function installSkillFromLocal(skillName) {
-  const sourceDir = join(SKILLS_LOCAL_DIR, skillName);
-  const skillsDir = getSkillsDir();
-  const targetDir = join(skillsDir, skillName);
-
-  if (!existsSync(sourceDir)) {
-    return {
-      success: false,
-      skillName,
-      files: [],
-      error: `Skill directory not found: ${sourceDir}`,
-      path: null
-    };
-  }
-
-  // Ensure target directory exists
-  if (!existsSync(targetDir)) {
-    mkdirSync(targetDir, { recursive: true });
-  }
-
-  const results = [];
-  try {
-    const files = readdirSync(sourceDir);
-    for (const fileName of files) {
-      const sourceFile = join(sourceDir, fileName);
-      const targetFile = join(targetDir, fileName);
-
-      try {
-        copyFileSync(sourceFile, targetFile);
-        results.push({ file: fileName, success: true });
-      } catch (error) {
-        results.push({ file: fileName, success: false, error: error.message });
-      }
-    }
-  } catch (error) {
-    return {
-      success: false,
-      skillName,
-      files: results,
-      error: error.message,
-      path: null
-    };
-  }
-
-  const allSuccess = results.every(r => r.success);
-  return {
-    success: allSuccess,
-    skillName,
-    files: results,
-    path: targetDir
-  };
-}
-
-/**
- * Download and install a single Skill from remote repository
- * @param {string} skillName - Skill name (e.g., 'ai-collaboration-standards')
- * @param {string[]} skillFiles - Array of file paths relative to skills repo
- * @returns {Promise<Object>} Result with success status
- */
-export async function downloadSkill(skillName, skillFiles) {
-  // Prefer local installation if available
-  if (hasLocalSkills()) {
-    return installSkillFromLocal(skillName);
-  }
-
-  // Fall back to remote download
-  const skillsDir = getSkillsDir();
-  const targetDir = join(skillsDir, skillName);
-
-  // Ensure target directory exists
-  if (!existsSync(targetDir)) {
-    mkdirSync(targetDir, { recursive: true });
-  }
-
-  const results = [];
-  for (const filePath of skillFiles) {
-    const fileName = basename(filePath);
-    const targetFile = join(targetDir, fileName);
-
-    try {
-      const content = await downloadFromSkillsRepo(filePath);
-      writeFileSync(targetFile, content);
-      results.push({ file: fileName, success: true });
-    } catch (error) {
-      results.push({ file: fileName, success: false, error: error.message });
-    }
-  }
-
-  const allSuccess = results.every(r => r.success);
-  return {
-    success: allSuccess,
-    skillName,
-    files: results,
-    path: targetDir
-  };
 }
 
 /**

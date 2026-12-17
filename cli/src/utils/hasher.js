@@ -2,7 +2,6 @@ import { createHash } from 'crypto';
 import { readFileSync, existsSync, readdirSync } from 'fs';
 import { join, relative } from 'path';
 import { UDS_MARKERS } from '../core/constants.js';
-import { resolveIntegrationFile } from '../core/constants.js';
 import { isProvenanceEstablished } from '../core/manifest.js';
 import { locateMarkerBlock, AmbiguousMarkerError } from './marker-locator.js';
 
@@ -110,100 +109,12 @@ export function compareFileHash(filePath, storedInfo) {
 }
 
 /**
- * Compute hashes for multiple files
- * @param {string[]} filePaths - Array of absolute file paths
- * @returns {Object} Map of relative path to hash info
- */
-export function computeFileHashes(filePaths) {
-  const hashes = {};
-  const now = new Date().toISOString();
-
-  for (const filePath of filePaths) {
-    const result = computeFileHash(filePath);
-    if (result) {
-      hashes[filePath] = {
-        ...result,
-        installedAt: now
-      };
-    }
-  }
-
-  return hashes;
-}
-
-/**
  * Check if manifest has file hashes (for backward compatibility)
  * @param {Object} manifest - Manifest object
  * @returns {boolean} True if manifest has fileHashes
  */
 export function hasFileHashes(manifest) {
   return !!(manifest.fileHashes && Object.keys(manifest.fileHashes).length > 0);
-}
-
-/**
- * Get file status summary from manifest
- * @param {string} projectPath - Project root path
- * @param {Object} manifest - Manifest object with fileHashes
- * @returns {Object} { unchanged: [], modified: [], missing: [], noHash: [] }
- */
-export function getFileStatusSummary(projectPath, manifest) {
-  const summary = {
-    unchanged: [],
-    modified: [],
-    missing: [],
-    noHash: []
-  };
-
-  if (!hasFileHashes(manifest)) {
-    // Legacy manifest - check existence only
-    const allFiles = [
-      ...manifest.standards.map(s => ({
-        source: s,
-        target: join('.standards', s.split('/').pop())
-      })),
-      ...manifest.extensions.filter(e => typeof e === 'string').map(e => ({
-        source: e,
-        target: join('.standards', e.split('/').pop())
-      })),
-      // `integrations` holds file names in most repos and tool keys in some
-      // (XSPEC-343 R1) — resolve so both shapes yield a real path.
-      ...manifest.integrations.map(i => {
-        const f = resolveIntegrationFile(i) || i;
-        return { source: f, target: f };
-      })
-    ];
-
-    for (const file of allFiles) {
-      const fullPath = join(projectPath, file.target);
-      if (existsSync(fullPath)) {
-        summary.noHash.push(file.target);
-      } else {
-        summary.missing.push(file.target);
-      }
-    }
-
-    return summary;
-  }
-
-  // Check each file with hash
-  for (const [relativePath, hashInfo] of Object.entries(manifest.fileHashes)) {
-    const fullPath = join(projectPath, relativePath);
-    const status = compareFileHash(fullPath, hashInfo);
-
-    switch (status) {
-      case 'unchanged':
-        summary.unchanged.push(relativePath);
-        break;
-      case 'modified':
-        summary.modified.push(relativePath);
-        break;
-      case 'missing':
-        summary.missing.push(relativePath);
-        break;
-    }
-  }
-
-  return summary;
 }
 
 /**
@@ -238,61 +149,6 @@ function scanDirectory(dirPath, basePath) {
   }
 
   return files;
-}
-
-/**
- * Scan for untracked files in .standards/ and integration locations
- *
- * ⚠ "Untracked" here means only "absent from `manifest.fileHashes`". It is NOT
- * an ownership predicate, and must not be used to decide what may be deleted —
- * that is what it was used for, and it is why a user's hand-written file was
- * removed without warning (issue #168). Use `planStandardsRemovals` /
- * `classifyFileOwnership`, which separate "did UDS write this" from "is this
- * still shipped". This function survives for reporting callers that genuinely
- * want the hash-table question. (XSPEC-384 R1)
- *
- * @param {string} projectPath - Project root path
- * @param {Object} manifest - Manifest object
- * @returns {string[]} Array of relative paths to untracked files
- */
-export function scanForUntrackedFiles(projectPath, manifest) {
-  const untracked = [];
-  const trackedPaths = new Set(Object.keys(manifest.fileHashes || {}));
-
-  // 1. Scan .standards/ directory (excluding manifest.json)
-  const standardsDir = join(projectPath, '.standards');
-  if (existsSync(standardsDir)) {
-    const standardsFiles = scanDirectory(standardsDir, projectPath);
-    for (const relPath of standardsFiles) {
-      // Skip manifest.json itself
-      if (relPath === '.standards/manifest.json' ||
-          relPath === '.standards\\manifest.json') {
-        continue;
-      }
-      if (!trackedPaths.has(relPath)) {
-        untracked.push(relPath);
-      }
-    }
-  }
-
-  // 2. Scan for known integration files in project root
-  const knownIntegrations = [
-    '.cursorrules',
-    '.windsurfrules',
-    '.clinerules',
-    '.github/copilot-instructions.md',
-    'CLAUDE.md',
-    '.agents/AGENTS.md'
-  ];
-
-  for (const intFile of knownIntegrations) {
-    const fullPath = join(projectPath, intFile);
-    if (existsSync(fullPath) && !trackedPaths.has(intFile)) {
-      untracked.push(intFile);
-    }
-  }
-
-  return untracked;
 }
 
 /**
@@ -629,52 +485,6 @@ export function computeDirectoryHashes(dirPath, baseKey = '') {
   }
 
   return hashes;
-}
-
-/**
- * Compare directory contents against stored hashes
- * @param {string} dirPath - Directory to check
- * @param {Object} storedHashes - Map of key to { hash, size }
- * @param {string} baseKey - Base key prefix used when computing hashes
- * @returns {Object} { unchanged: [], modified: [], missing: [], added: [] }
- */
-export function compareDirectoryHashes(dirPath, storedHashes, baseKey = '') {
-  const result = {
-    unchanged: [],
-    modified: [],
-    missing: [],
-    added: []
-  };
-
-  // Get current files
-  const currentHashes = computeDirectoryHashes(dirPath, baseKey);
-  const currentKeys = new Set(Object.keys(currentHashes));
-  const storedKeys = new Set(Object.keys(storedHashes));
-
-  // Check stored files
-  for (const key of storedKeys) {
-    if (!currentKeys.has(key)) {
-      result.missing.push(key);
-    } else {
-      const stored = storedHashes[key];
-      const current = currentHashes[key];
-
-      if (stored.hash === current.hash && stored.size === current.size) {
-        result.unchanged.push(key);
-      } else {
-        result.modified.push(key);
-      }
-    }
-  }
-
-  // Check for added files
-  for (const key of currentKeys) {
-    if (!storedKeys.has(key)) {
-      result.added.push(key);
-    }
-  }
-
-  return result;
 }
 
 /**

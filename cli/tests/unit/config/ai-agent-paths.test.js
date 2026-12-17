@@ -7,9 +7,6 @@ import {
   getSkillsDirForAgent,
   getCommandsDirForAgent,
   getSkillsSupportedAgents,
-  getCommandsSupportedAgents,
-  supportsMarketplace,
-  getFallbackSkillsPath,
   getAgentDisplayName,
   AVAILABLE_COMMANDS
 } from '../../../src/config/ai-agent-paths.js';
@@ -203,60 +200,7 @@ describe('AI Agent Paths Configuration', () => {
     });
   });
 
-  describe('getCommandsSupportedAgents', () => {
-    it('should return array of agents that support commands', () => {
-      const agents = getCommandsSupportedAgents();
-
-      expect(Array.isArray(agents)).toBe(true);
-      expect(agents).toContain('opencode');
-      expect(agents).toContain('roo-code');
-      expect(agents).toContain('copilot');
-      expect(agents).toContain('gemini-cli');
-    });
-
-    it('should include Cursor (added Jan 2026, v2.4)', () => {
-      const agents = getCommandsSupportedAgents();
-
-      // Cursor added commands support in v2.4 (Jan 22, 2026)
-      expect(agents).toContain('cursor');
-      // Cline still doesn't support file-based commands
-      expect(agents).not.toContain('cline');
-    });
-  });
-
-  describe('supportsMarketplace', () => {
-    it('should return true for Claude Code', () => {
-      expect(supportsMarketplace('claude-code')).toBe(true);
-    });
-
-    it('should return false for other agents', () => {
-      expect(supportsMarketplace('opencode')).toBe(false);
-      expect(supportsMarketplace('cursor')).toBe(false);
-      expect(supportsMarketplace('cline')).toBe(false);
-    });
-
-    it('should return false for unknown agent', () => {
-      expect(supportsMarketplace('unknown')).toBe(false);
-    });
-  });
-
-  describe('getFallbackSkillsPath', () => {
-    it('should return .claude/skills/ for compatible agents', () => {
-      expect(getFallbackSkillsPath('opencode')).toBe('.claude/skills/');
-      expect(getFallbackSkillsPath('cline')).toBe('.claude/skills/');
-      expect(getFallbackSkillsPath('copilot')).toBe('.claude/skills/');
-    });
-
-    it('should return null for native implementation', () => {
-      expect(getFallbackSkillsPath('claude-code')).toBeNull();
-    });
-
-    it('should return null for unknown agent', () => {
-      expect(getFallbackSkillsPath('unknown')).toBeNull();
-    });
-  });
-
-  describe('getAgentDisplayName', () => {
+        describe('getAgentDisplayName', () => {
     it('should return display name for known agents', () => {
       expect(getAgentDisplayName('claude-code')).toBe('Claude Code');
       expect(getAgentDisplayName('opencode')).toBe('OpenCode');

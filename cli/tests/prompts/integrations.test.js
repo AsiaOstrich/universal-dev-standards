@@ -38,7 +38,6 @@ import {
   promptMergeStrategy,
   promptDetailLevel,
   promptRuleLanguage,
-  getRuleCategories,
   getLanguageRules,
   promptIntegrationConfig
 } from '../../src/prompts/integrations.js';
@@ -236,29 +235,7 @@ describe('Integration Prompts', () => {
     });
   });
 
-  describe('getRuleCategories', () => {
-    it('should return rule categories object', () => {
-      const categories = getRuleCategories();
-
-      expect(categories).toHaveProperty('anti-hallucination');
-      expect(categories).toHaveProperty('commit-standards');
-      expect(categories).toHaveProperty('code-review');
-      expect(categories).toHaveProperty('testing');
-    });
-
-    it('should have required properties for each category', () => {
-      const categories = getRuleCategories();
-
-      for (const [, category] of Object.entries(categories)) {
-        expect(category).toHaveProperty('name');
-        expect(category).toHaveProperty('nameZh');
-        expect(category).toHaveProperty('description');
-        expect(category).toHaveProperty('default');
-      }
-    });
-  });
-
-  describe('getLanguageRules', () => {
+    describe('getLanguageRules', () => {
     it('should return language rules object', () => {
       const rules = getLanguageRules();
 

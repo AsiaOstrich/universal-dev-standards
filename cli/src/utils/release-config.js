@@ -11,47 +11,6 @@ export const RELEASE_MODE_LABELS = { 'ci-cd': 'CI/CD', manual: 'Manual (RC)', hy
 const MANUAL_MODES = ['manual', 'hybrid'];
 
 /**
- * Parse and validate a raw release config object.
- */
-export function parseReleaseConfig(raw) {
-  const release = raw?.release;
-  if (!release) {
-    return getDefaultConfig();
-  }
-
-  const rawMode = release.mode;
-  if (rawMode && !VALID_MODES.includes(rawMode)) {
-    throw new Error(`Invalid release mode: "${rawMode}". Valid modes: ${VALID_MODES.join(', ')}`);
-  }
-  const resolvedMode = rawMode || 'ci-cd';
-
-  return {
-    mode: resolvedMode,
-    versioning: release.versioning || 'semver',
-    preReleaseTag: release.pre_release_tag || (MANUAL_MODES.includes(resolvedMode) ? 'rc' : undefined),
-    environments: release.environments || [],
-    manifest: release.manual?.manifest ?? MANUAL_MODES.includes(resolvedMode),
-    manifestPath: release.manual?.manifest_path || 'build-manifest.json',
-    deploymentLog: release.manual?.deployment_log || 'deployments.yaml',
-  };
-}
-
-/**
- * Get the default release config (CI/CD mode).
- */
-export function getDefaultConfig() {
-  return {
-    mode: 'ci-cd',
-    versioning: 'semver',
-    preReleaseTag: undefined,
-    environments: [],
-    manifest: false,
-    manifestPath: 'build-manifest.json',
-    deploymentLog: 'deployments.yaml',
-  };
-}
-
-/**
  * Generate a release config object suitable for YAML serialization.
  */
 export function generateReleaseConfig(mode) {

@@ -2,14 +2,9 @@ import { describe, it, expect } from 'vitest';
 import {
   loadRegistry,
   getAllStandards,
-  getStandardsByLevel,
   getStandardsByCategory,
-  getLevelInfo,
   getCategoryInfo,
   getRepositoryInfo,
-  getSkillStandards,
-  getReferenceStandards,
-  getSkillFiles,
   resolveStandardFilename,
   getAllSkillNames
 } from '../../../src/utils/registry.js';
@@ -41,25 +36,7 @@ describe('Registry Utils', () => {
     });
   });
 
-  describe('getStandardsByLevel (deprecated)', () => {
-    it('should return all standards regardless of level parameter', () => {
-      const all = getAllStandards();
-      const level1 = getStandardsByLevel(1);
-      const level2 = getStandardsByLevel(2);
-      const level3 = getStandardsByLevel(3);
-      expect(level1.length).toBe(all.length);
-      expect(level2.length).toBe(all.length);
-      expect(level3.length).toBe(all.length);
-    });
-
-    it('should be an alias for getAllStandards', () => {
-      const all = getAllStandards();
-      const byLevel = getStandardsByLevel(1);
-      expect(byLevel).toEqual(all);
-    });
-  });
-
-  describe('getStandardsByCategory', () => {
+    describe('getStandardsByCategory', () => {
     it('should return only skill standards', () => {
       const skills = getStandardsByCategory('skill');
       expect(skills.every(s => s.category === 'skill')).toBe(true);
@@ -77,19 +54,7 @@ describe('Registry Utils', () => {
     });
   });
 
-  describe('getLevelInfo (deprecated)', () => {
-    it('should return stub info regardless of level parameter', () => {
-      const info1 = getLevelInfo(1);
-      const info2 = getLevelInfo(2);
-      const info3 = getLevelInfo(3);
-      const expected = { name: 'All Standards', nameZh: '全部標準', nameZhCn: '全部标准', description: 'All available standards' };
-      expect(info1).toEqual(expected);
-      expect(info2).toEqual(expected);
-      expect(info3).toEqual(expected);
-    });
-  });
-
-  describe('getCategoryInfo', () => {
+    describe('getCategoryInfo', () => {
     it('should return skill category info', () => {
       const info = getCategoryInfo('skill');
       expect(info.name).toBe('Skill');
@@ -111,29 +76,7 @@ describe('Registry Utils', () => {
     });
   });
 
-  describe('getSkillStandards', () => {
-    it('should return only standards with skillName', () => {
-      const skills = getSkillStandards();
-      expect(skills.every(s => s.skillName)).toBe(true);
-    });
-  });
-
-  describe('getReferenceStandards', () => {
-    it('should return reference standards without skills', () => {
-      const refs = getReferenceStandards();
-      expect(refs.every(s => !s.skillName && s.category === 'reference')).toBe(true);
-    });
-  });
-
-  describe('getSkillFiles', () => {
-    it('should return skill files mapping', () => {
-      const files = getSkillFiles();
-      expect(files).toBeInstanceOf(Object);
-      expect(files['ai-collaboration-standards']).toBeDefined();
-    });
-  });
-
-  describe('getAllSkillNames', () => {
+        describe('getAllSkillNames', () => {
     it('should return array of skill names', () => {
       const names = getAllSkillNames();
       expect(names).toBeInstanceOf(Array);

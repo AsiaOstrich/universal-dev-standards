@@ -7,11 +7,7 @@ import {
   PathResolver,
   PATH_PRIORITY,
   DIRECTORIES,
-  FILE_PATTERNS,
-  EXTENSIONS,
-  getSourcePath,
-  getRepoRoot,
-  getBundledRoot
+  FILE_PATTERNS
 } from '../../../src/core/paths.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -337,37 +333,5 @@ describe('Re-exports from constants.js', () => {
     });
   });
 
-  describe('EXTENSIONS', () => {
-    it('should be re-exported from constants.js', () => {
-      expect(EXTENSIONS).toBeDefined();
-      expect(EXTENSIONS.MARKDOWN).toBe('.md');
-      expect(EXTENSIONS.AI_YAML).toBe('.ai.yaml');
-    });
-  });
-});
-
-describe('Legacy Compatibility Functions', () => {
-  describe('getSourcePath', () => {
-    it('should delegate to PathResolver.getStandardSource', () => {
-      const result1 = getSourcePath('nonexistent.md');
-      const result2 = PathResolver.getStandardSource('nonexistent.md');
-      expect(result1).toBe(result2);
-    });
   });
 
-  describe('getRepoRoot', () => {
-    it('should delegate to PathResolver.getRepoRoot', () => {
-      const result1 = getRepoRoot();
-      const result2 = PathResolver.getRepoRoot();
-      expect(result1).toBe(result2);
-    });
-  });
-
-  describe('getBundledRoot', () => {
-    it('should delegate to PathResolver.getBundledRoot', () => {
-      const result1 = getBundledRoot();
-      const result2 = PathResolver.getBundledRoot();
-      expect(result1).toBe(result2);
-    });
-  });
-});

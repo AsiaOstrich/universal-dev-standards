@@ -18,7 +18,6 @@ import {
   getSkillsDirForAgent,
   getCommandsDirForAgent,
   getSkillsSupportedAgents,
-  getCommandsSupportedAgents,
   getCommandFileExtension
 } from '../config/ai-agent-paths.js';
 import { computeDirectoryHashes, computeFileHash, normalizeLineEndings } from './hasher.js';

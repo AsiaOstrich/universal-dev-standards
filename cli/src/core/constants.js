@@ -28,20 +28,6 @@ export const UDS_MARKERS = {
 };
 
 /**
- * UDS block markers for content integration
- * Used to mark different types of content blocks
- */
-export const UDS_BLOCKS = {
-  INTRO: 'INTRO',
-  STANDARDS: 'STANDARDS',
-  COMMANDS: 'COMMANDS',
-  SKILLS: 'SKILLS',
-  AGENTS: 'AGENTS',
-  WORKFLOWS: 'WORKFLOWS',
-  REFERENCES: 'REFERENCES'
-};
-
-/**
  * Supported AI tools and their configurations
  */
 export const SUPPORTED_AI_TOOLS = {
@@ -140,112 +126,6 @@ export const LEGACY_TOOL_MAPPINGS = {
 };
 
 /**
- * File format extensions
- */
-export const FILE_EXTENSIONS = {
-  MARKDOWN: '.md',
-  AI_YAML: '.ai.yaml',
-  YAML: '.yaml',
-  YML: '.yml',
-  JSON: '.json',
-  WORKFLOW: '.workflow.yaml',
-  AGENT: '.md'
-};
-
-/**
- * Content modes for integration files
- */
-// `FULL: 'full'` was removed here (XSPEC-357 R7). It never produced different
-// output from INDEX — the generator's only test on the mode is `=== 'minimal'`
-// — so it was a second name for one behaviour, offered to adopters as a
-// distinct choice. See SUPPORTED_CONTENT_MODES in core/manifest.js.
-export const CONTENT_MODES = {
-  MINIMAL: 'minimal',    // Reference-only content
-  INDEX: 'index'         // Standard index with descriptions + compliance instructions
-};
-
-/**
- * Standards scope options
- */
-export const STANDARDS_SCOPES = {
-  MINIMAL: 'minimal',    // Core standards only
-  FULL: 'full'          // All standards including extensions
-};
-
-/**
- * Standard file formats
- */
-export const STANDARD_FORMATS = {
-  AI: 'ai',          // AI-optimized format (.ai.yaml)
-  HUMAN: 'human',     // Human-readable format (.md)
-  BOTH: 'both'        // Both formats installed
-};
-
-/**
- * Adoption levels
- */
-export const ADOPTION_LEVELS = {
-  LEVEL_1: 1,  // Core standards only
-  LEVEL_2: 2,  // Core + workflow standards
-  LEVEL_3: 3   // Full standards suite
-};
-
-/**
- * Git workflow types
- */
-export const GIT_WORKFLOWS = {
-  GITHUB_FLOW: 'github-flow',
-  GITFLOW: 'gitflow',
-  TRUNK_BASED: 'trunk-based'
-};
-
-/**
- * Merge strategies
- */
-export const MERGE_STRATEGIES = {
-  MERGE: 'merge',
-  SQUASH: 'squash',
-  REBASE: 'rebase'
-};
-
-/**
- * Commit message languages
- */
-export const COMMIT_LANGUAGES = {
-  ENGLISH: 'english',
-  CHINESE: 'chinese',
-  BILINGUAL: 'bilingual'
-};
-
-/**
- * Test levels
- */
-export const TEST_LEVELS = {
-  UNIT_TESTING: 'unit-testing',
-  INTEGRATION_TESTING: 'integration-testing',
-  E2E_TESTING: 'e2e-testing'
-};
-
-/**
- * Installation locations
- */
-export const INSTALLATION_LOCATIONS = {
-  PROJECT: 'project',
-  USER: 'user',
-  MARKETPLACE: 'marketplace'
-};
-
-/**
- * Skill categories
- */
-export const SKILL_CATEGORIES = {
-  AGENTS: 'agents',
-  WORKFLOWS: 'workflows',
-  COMMANDS: 'commands',
-  UTILITIES: 'utilities'
-};
-
-/**
  * Directory structure constants
  */
 export const DIRECTORIES = {
@@ -277,155 +157,6 @@ export const FILE_PATTERNS = {
 };
 
 /**
- * HTTP configuration
- */
-export const HTTP_CONFIG = {
-  TIMEOUT: 30000, // 30 seconds
-  MAX_RETRIES: 3,
-  RETRY_DELAY: 1000, // 1 second
-  USER_AGENT: 'UDS-CLI/4.1.0'
-};
-
-/**
- * GitHub configuration
- */
-export const GITHUB_CONFIG = {
-  REPO: 'AsiaOstrich/universal-dev-standards',
-  API_BASE: 'https://api.github.com',
-  RAW_BASE: 'https://raw.githubusercontent.com',
-  DEFAULT_BRANCH: 'main'
-};
-
-/**
- * Hash algorithm and format
- */
-export const HASH_CONFIG = {
-  ALGORITHM: 'sha256',
-  PREFIX: 'sha256:',
-  ENCODING: 'hex'
-};
-
-/**
- * Validation patterns
- */
-export const VALIDATION_PATTERNS = {
-  SEMVER: '^\\d+\\.\\d+\\.\\d+(-[a-zA-Z0-9.-]+)?(\\+[a-zA-Z0-9.-]+)?$',
-  EMAIL: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$',
-  URL: '^https?://[^\\s/$.?#].[^\\s]*$',
-  REPO: '^[\\w-]+/[\\w-]+$'
-};
-
-/**
- * UI configuration
- */
-export const UI_CONFIG = {
-  MAX_WIDTH: 80,
-  INDENT_SIZE: 2,
-  TABLE_MIN_WIDTH: 60,
-  PROGRESS_BAR_WIDTH: 40,
-  SPINNER_FRAMES: ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'],
-  COLORS: {
-    SUCCESS: 'green',
-    ERROR: 'red',
-    WARNING: 'yellow',
-    INFO: 'blue',
-    HIGHLIGHT: 'magenta'
-  }
-};
-
-/**
- * Default configuration values
- */
-export const DEFAULTS = {
-  LEVEL: ADOPTION_LEVELS.LEVEL_2,
-  FORMAT: STANDARD_FORMATS.AI,
-  STANDARDS_SCOPE: STANDARDS_SCOPES.MINIMAL,
-  CONTENT_MODE: CONTENT_MODES.INDEX,
-  WORKFLOW: GIT_WORKFLOWS.GITHUB_FLOW,
-  MERGE_STRATEGY: MERGE_STRATEGIES.SQUASH,
-  COMMIT_LANGUAGE: COMMIT_LANGUAGES.ENGLISH,
-  TEST_LEVELS: [TEST_LEVELS.UNIT_TESTING, TEST_LEVELS.INTEGRATION_TESTING]
-};
-
-/**
- * AGENTS.md universal output flag
- * When true, AGENTS.md is generated as a universal summary regardless of tool selection
- */
-export const AGENTS_MD_UNIVERSAL = 'agents-md-universal';
-
-/**
- * Feature flags (for experimental features)
- */
-export const FEATURE_FLAGS = {
-  BETA_FEATURES: false,
-  DEBUG_MODE: false,
-  VERBOSE_LOGGING: false,
-  FORCE_UPDATE: false
-};
-
-/**
- * Environment variable names
- */
-export const ENV_VARS = {
-  UDS_DEBUG: 'UDS_DEBUG',
-  UDS_NO_COLOR: 'UDS_NO_COLOR',
-  UDS_CACHE_DIR: 'UDS_CACHE_DIR',
-  UDS_GITHUB_TOKEN: 'GITHUB_TOKEN',
-  UDS_OFFLINE: 'UDS_OFFLINE'
-};
-
-/**
- * Cache configuration
- */
-export const CACHE_CONFIG = {
-  DEFAULT_TTL: 3600000, // 1 hour in milliseconds
-  MAX_SIZE: 100 * 1024 * 1024, // 100MB
-  CLEANUP_INTERVAL: 300000 // 5 minutes
-};
-
-/**
- * File size limits
- */
-export const FILE_SIZE_LIMITS = {
-  MAX_STANDARD_SIZE: 1024 * 1024, // 1MB
-  MAX_INTEGRATION_SIZE: 512 * 1024, // 512KB
-  MAX_MANIFEST_SIZE: 64 * 1024, // 64KB
-  MAX_CACHE_FILE_SIZE: 10 * 1024 * 1024 // 10MB
-};
-
-/**
- * Timeout values (in milliseconds)
- */
-export const TIMEOUTS = {
-  FILE_OPERATION: 5000, // 5 seconds
-  NETWORK_REQUEST: 30000, // 30 seconds
-  PROMPT_RESPONSE: 120000, // 2 minutes
-  CACHE_OPERATION: 1000, // 1 second
-  VALIDATION: 5000 // 5 seconds
-};
-
-/**
- * Error severity levels
- */
-export const ERROR_SEVERITY = {
-  LOW: 'low',
-  MEDIUM: 'medium',
-  HIGH: 'high',
-  CRITICAL: 'critical'
-};
-
-/**
- * Log levels
- */
-export const LOG_LEVELS = {
-  DEBUG: 0,
-  INFO: 1,
-  WARN: 2,
-  ERROR: 3,
-  FATAL: 4
-};
-
-/**
  * Permission flags
  */
 export const PERMISSIONS = {
@@ -436,41 +167,8 @@ export const PERMISSIONS = {
 };
 
 /**
- * Character encodings
- */
-export const ENCODINGS = {
-  UTF8: 'utf8',
-  ASCII: 'ascii',
-  BASE64: 'base64',
-  HEX: 'hex'
-};
-
-/**
- * Status codes
- */
-export const STATUS_CODES = {
-  SUCCESS: 'success',
-  ERROR: 'error',
-  WARNING: 'warning',
-  SKIPPED: 'skipped',
-  CANCELLED: 'cancelled',
-  TIMEOUT: 'timeout',
-  IN_PROGRESS: 'in_progress'
-};
-
-/**
  * Helper functions for constants
  */
-
-/**
- * Check if a tool is supported
- * @param {string} tool - Tool name
- * @returns {boolean} True if supported
- */
-export function isToolSupported(tool) {
-  return Object.hasOwn(SUPPORTED_AI_TOOLS, tool) ||
-         Object.hasOwn(SUPPORTED_AI_TOOLS, LEGACY_TOOL_MAPPINGS[tool]);
-}
 
 /**
  * Get normalized tool name
@@ -492,17 +190,6 @@ export function getToolConfig(tool) {
 }
 
 /**
- * Check if tool supports a specific feature
- * @param {string} tool - Tool name
- * @param {string} feature - Feature name
- * @returns {boolean} True if supported
- */
-export function doesToolSupport(tool, feature) {
-  const config = getToolConfig(tool);
-  return config && config.supports && config.supports.includes(feature);
-}
-
-/**
  * Get file format for a tool
  * @param {string} tool - Tool name
  * @returns {string} File format ('markdown', 'plaintext', 'yaml', etc.)
@@ -512,34 +199,14 @@ export function getToolFormat(tool) {
   return config ? config.format : 'markdown';
 }
 
-/**
- * Get integration file name for a tool
- * @param {string} tool - Tool name
- * @returns {string} File name
- */
-export function getToolFileName(tool) {
-  const config = getToolConfig(tool);
-  return config ? config.file : `${tool}.md`;
-}
-
 export default {
   UDS_MARKERS,
   SUPPORTED_AI_TOOLS,
-  FILE_EXTENSIONS,
-  CONTENT_MODES,
-  STANDARDS_SCOPES,
-  STANDARD_FORMATS,
-  DEFAULTS,
   DIRECTORIES,
-  VALIDATION_PATTERNS,
-  ENV_VARS,
   // Helper functions
-  isToolSupported,
   getNormalizedToolName,
   getToolConfig,
-  doesToolSupport,
-  getToolFormat,
-  getToolFileName
+  getToolFormat
 };
 
 /**
