@@ -40,6 +40,7 @@ export default defineConfig({
         statements: 60
       }
     },
+    // unit tests; tests/setup.js gives every test under tests/e2e/ 120 s
     testTimeout: 30000,
     // 120 s, not 30: on windows-latest the afterAll that deletes an e2e test's scratch projects can take longer
     // than 30 s when each project holds a full skills install (main run 38671926068, xspec-486: "Hook timed out
