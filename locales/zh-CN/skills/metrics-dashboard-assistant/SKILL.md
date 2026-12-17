@@ -5,6 +5,7 @@ translation_version: 1.2.0
 last_synced: 2026-10-11
 source_hash: 75a71b22eabf
 status: current
+translation_status: current
 description: |
   [UDS] 长期追踪开发指标、代码质量指标与技术债。
   Use when: 评估项目的持续健康状态、分类技术债并观察其趋势、向团队汇报代码质量。

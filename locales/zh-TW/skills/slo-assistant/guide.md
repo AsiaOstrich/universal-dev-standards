@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-06-02
 source_hash: 3c3397aec3fe
 status: current
+translation_status: current
 scope: universal
 description: |
   引導 SLI/SLO/Error Budget 的定義與管理。

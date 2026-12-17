@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-07-16
 source_hash: 2b8128b920e5
 status: current
+translation_status: current
 scope: universal
 description: |
   指导 runbook 的创建、组织与验证。

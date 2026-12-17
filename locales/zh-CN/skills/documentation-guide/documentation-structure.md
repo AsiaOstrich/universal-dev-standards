@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: d6bb16f65b44
 status: current
+translation_status: current
 ---
 
 # 文件结构参考

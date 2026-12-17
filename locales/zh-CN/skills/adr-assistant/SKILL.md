@@ -5,6 +5,7 @@ source_hash: a5c79c6a04fe
 translation_version: 1.1.0
 last_synced: 2026-08-17
 status: current
+translation_status: current
 description: |
   [UDS] 创建、管理并追踪架构决策记录（ADR）。
   Use when: 架构决策、技术选型、设计取舍、模式选择。

@@ -7,6 +7,7 @@ translation_version: 1.0.0
 source_hash: 7c8d78dc5b73
 last_synced: 2026-10-11
 status: current
+translation_status: current
 description: |
   系統設計與技術規劃的 software architecture 專家。
   使用時機：設計系統、規劃架構、評估 pattern、撰寫技術提案時。

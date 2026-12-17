@@ -4,8 +4,10 @@ source: ../../../../skills/bdd-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: f6726d10b54e
+source_hash: 603ecaefc188
 status: current
+translation_status: current
+maturity: reference
 scope: partial
 description: |
   [UDS] 行為驅動開發（BDD）的參考資料：Gherkin 的 Given-When-Then 格式與 Three Amigos 結構。

@@ -176,3 +176,49 @@ _write_trans() {
   run bash "$SCRIPT" zz-test
   [[ "$output" == *"[MISSING]"*"doc.md"* ]] || false
 }
+
+# ── Decision 1155A: translation_status is read before the legacy status field ──
+# 決策 1155甲：先讀 translation_status，沒有才讀舊的 status（舊欄位保留到 8.0）。
+# The legacy status field also carries skill maturity in English sources, and
+# translators copied it into translation metadata (15 real files had
+# `status: experimental|stable|Approved` and were reported as [CHECK]).
+
+# Write a translation with explicit status / translation_status lines (empty = omit).
+_write_trans_status() {
+  local legacy="$1" ts="$2"
+  {
+    echo "---"
+    echo "source: src.md"
+    echo "source_version: 1.0.0"
+    echo "translation_version: 1.0.0"
+    echo "source_hash: $GOOD_HASH"
+    [ -n "$legacy" ] && echo "status: $legacy"
+    [ -n "$ts" ] && echo "translation_status: $ts"
+    echo "---"
+    echo ""
+    echo "翻譯內容。"
+  } > "$TRANS"
+}
+
+@test "(h) translation_status wins over a legacy status of current" {
+  _write_trans_status "current" "needs_update"
+  run bash "$SCRIPT" zz-test --verbose
+  doc_line="$(printf '%s\n' "$output" | grep -A1 'doc.md' | tr '\n' ' ')"
+  [[ "$doc_line" == *"[CHECK]"* ]] || false
+  [[ "$doc_line" == *"Status: needs_update"* ]] || false
+}
+
+@test "(i) a copied maturity value in status no longer flags a current translation" {
+  _write_trans_status "experimental" "current"
+  run bash "$SCRIPT" zz-test --verbose
+  doc_line="$(printf '%s\n' "$output" | grep 'doc.md' | head -1)"
+  [[ "$doc_line" == *"[CURRENT]"* ]] || false
+  [[ "$output" != *"Status: experimental"* ]] || false
+}
+
+@test "(j) legacy status alone still works until 8.0" {
+  _write_trans_status "current" ""
+  run bash "$SCRIPT" zz-test --verbose
+  doc_line="$(printf '%s\n' "$output" | grep 'doc.md' | head -1)"
+  [[ "$doc_line" == *"[CURRENT]"* ]] || false
+}

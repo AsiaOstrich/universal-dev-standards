@@ -4,8 +4,10 @@ source: ../../../../skills/docs-generator/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-12
-source_hash: ebe4f6398ca1
+source_hash: 99d3fae6da6f
 status: current
+translation_status: current
+maturity: stable
 scope: universal
 description: |
   [UDS] 從專案原始檔產生使用文件（速查表、參考手冊、使用指南）。

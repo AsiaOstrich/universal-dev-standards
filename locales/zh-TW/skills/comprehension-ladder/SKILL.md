@@ -6,6 +6,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-05
 source_hash: 7c69dc2bfc9f
 status: current
+translation_status: current
 scope: universal
 description: |
   [UDS] 把一段難懂的 AI 輸出換成較好懂的形式：受控文字、Mermaid 圖、單檔 HTML 解說頁。所有形式都來自同一份大綱，所以形式會變，事實不會變。

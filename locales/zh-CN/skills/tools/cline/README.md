@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: aa6032ec2e4e
 status: current
+translation_status: current
 ---
 
 # Cline 规则

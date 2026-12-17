@@ -5,6 +5,7 @@ translation_version: 1.2.0
 last_synced: 2026-10-11
 source_hash: f76e00f19dff
 status: current
+translation_status: current
 ---
 
 # 通用開發 Skills

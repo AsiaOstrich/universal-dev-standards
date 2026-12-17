@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 77b62e5cf96f
 status: current
+translation_status: current
 scope: universal
 description: |
   创建与管理架构决策记录（ADR）的指南。

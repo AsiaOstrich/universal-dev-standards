@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-12
 source_hash: 8d19b66b3220
 status: current
+translation_status: current
 scope: universal
 description: |
   [UDS] 撰寫符合 INVEST 準則的使用者故事與需求。

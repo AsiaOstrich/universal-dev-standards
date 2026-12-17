@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-08-17
 source_hash: 66f5ad727df3
 status: current
+translation_status: current
 description: |
   [UDS] 把目前的軟體開發階段對應到正確的 UDS 指令與 Skill。
   Use when: 不確定手上的任務該用哪個 UDS 指令、初次上手 UDS、帶著一個功能從規劃走到發布。

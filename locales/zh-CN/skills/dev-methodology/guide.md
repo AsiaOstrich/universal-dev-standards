@@ -3,8 +3,10 @@ source: ../../../../skills/dev-methodology/guide.md
 source_version: 2.0.0
 translation_version: 2.0.0
 last_synced: 2026-06-10
-source_hash: 0b4eb7c53f73
+source_hash: 42284df1ad24
 status: current
+translation_status: current
+maturity: experimental
 scope: partial
 description: |
   管理并引导开发者完成进行中的开发方法论工作流。

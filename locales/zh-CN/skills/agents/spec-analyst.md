@@ -7,6 +7,7 @@ translation_version: 1.1.0
 source_hash: 2dc20658b262
 last_synced: 2026-10-11
 status: current
+translation_status: current
 description: |
   用于需求提取与 spec 生成的规格分析专家。
   使用时机：分析需求、从代码提取 spec、创建规格、需求澄清。

@@ -3,6 +3,7 @@ description: [UDS] Generate E2E test skeletons from BDD scenarios with framework
 allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*)
 argument-hint: "[feature-file | --analyze] [options]"
 status: experimental
+maturity: experimental
 ---
 
 # E2E Assistant | E2E 助手

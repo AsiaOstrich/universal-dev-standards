@@ -7,6 +7,7 @@ translation_version: 1.0.0
 source_hash: 43095deb0e7c
 last_synced: 2026-10-11
 status: current
+translation_status: current
 description: |
   測試策略專家，負責測試設計、覆蓋率分析與品質保證。
   使用時機：設計測試、分析覆蓋率、實作 TDD/BDD、撰寫測試計畫。

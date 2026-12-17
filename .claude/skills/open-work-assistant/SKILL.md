@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-11-27
 source_hash: 7800a4c23154
 status: current
+translation_status: current
 scope: universal
 description: |
   [UDS] 選用的小幫手，幫忙追蹤跨工作階段仍未完成的工作：便宜的收件點、每個等待都有解除條件、下一步點名真實的東西。

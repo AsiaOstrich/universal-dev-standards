@@ -3,8 +3,10 @@ source: ../../../../skills/audit-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 406861ad5cff
+source_hash: 518b65690150
 status: current
+translation_status: current
+maturity: stable
 description: |
   [UDS] 诊断 UDS 安装的健康状态，并向上游提交结构化反馈。
   Use when: .standards/ 看起来损坏或不同步、验证 manifest 完整性、反馈既有 UDS 标准用起来的摩擦点。

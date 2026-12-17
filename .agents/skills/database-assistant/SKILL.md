@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-12
 source_hash: 1cf7bf71b996
 status: current
+translation_status: current
 scope: universal
 description: |
   引導資料庫設計、遷移與查詢最佳化。

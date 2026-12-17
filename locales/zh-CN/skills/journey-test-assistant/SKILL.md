@@ -4,8 +4,10 @@ source: ../../../../skills/journey-test-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-08-17
-source_hash: 62c9c1574b9f
+source_hash: 3db28889e983
 status: current
+translation_status: current
+maturity: stable
 scope: partial
 description: |
   [UDS] 从项目描述生成连贯的用户旅程测试计划（TESTPLAN）与旅程 E2E 骨架。

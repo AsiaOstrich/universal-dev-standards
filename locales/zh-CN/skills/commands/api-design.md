@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 87c3d9df679c
 status: current
+translation_status: current
 ---
 
 ---

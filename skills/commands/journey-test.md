@@ -4,6 +4,7 @@ description: [UDS] Generate coherent user journey test plans (TESTPLAN) and E2E 
 allowed-tools: Read, Write, Grep, Glob
 argument-hint: "[project description | --analyze | --archetype A1|A2|A3]"
 status: stable
+maturity: stable
 ---
 
 # /journey-test Command

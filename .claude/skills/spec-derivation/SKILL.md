@@ -4,7 +4,7 @@ source: ../../../../skills/spec-derivation/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-12
-source_hash: bb58d7a7d687
+source_hash: b5377fc41e05
 scope: partial
 description: |
   [UDS] 從已核准的規格推導出 BDD 場景、TDD 骨架、整合與 E2E 測試，以及 ATDD 表格。
@@ -14,6 +14,7 @@ description: |
 allowed-tools: Read, Write, Grep, Glob
 argument-hint: "[all|bdd|tdd|it|e2e|atdd] <spec-file>"
 prerequisites: ["spec-approved"]
+maturity: stable
 ---
 
 # 正向推演

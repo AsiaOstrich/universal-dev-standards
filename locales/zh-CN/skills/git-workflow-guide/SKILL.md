@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: a1438a0fe0f2
 status: current
+translation_status: current
 name: git-flow
 description: |
   引导 Git 分支策略、分支命名与合并操作。

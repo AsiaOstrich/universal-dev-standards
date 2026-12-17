@@ -5,6 +5,7 @@ translation_version: 1.3.0
 last_synced: 2026-08-17
 source_hash: 49b6f9e0c6a4
 status: current
+translation_status: current
 name: testing-guide
 description: |
   測試金字塔，以及 UT/IT/ST/E2E 的測試撰寫標準。

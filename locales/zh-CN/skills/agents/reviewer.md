@@ -7,6 +7,7 @@ translation_version: 1.1.0
 source_hash: d6df624691df
 last_synced: 2026-10-11
 status: current
+translation_status: current
 description: |
   代码审查专家，负责质量评估、security analysis 与最佳实践落实。
   使用时机：审查 pull request、检查代码质量、security audit、合并前审查。

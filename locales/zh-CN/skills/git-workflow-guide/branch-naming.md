@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: dd302ca63258
 status: current
+translation_status: current
 ---
 
 # 分支命名参考

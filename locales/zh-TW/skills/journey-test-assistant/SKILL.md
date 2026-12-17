@@ -4,7 +4,7 @@ source: ../../../../skills/journey-test-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-12
-source_hash: 62c9c1574b9f
+source_hash: 3db28889e983
 scope: partial
 description: |
   [UDS] 從專案描述產生連貫的使用者旅程測試計畫（TESTPLAN）與旅程 E2E 骨架。
@@ -14,6 +14,8 @@ description: |
 allowed-tools: Read, Write, Grep, Glob
 argument-hint: "[專案描述 | --analyze | --archetype A1|A2|A3]"
 status: stable
+translation_status: current
+maturity: stable
 ---
 
 # 旅程測試助手

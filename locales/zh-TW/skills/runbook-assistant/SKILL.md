@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-12
 source_hash: f11a4927fe55
 status: current
+translation_status: current
 scope: universal
 description: |
   引導 Runbook 的撰寫、維護與演練。

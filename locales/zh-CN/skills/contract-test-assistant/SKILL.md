@@ -5,6 +5,7 @@ source_hash: b70b27fd7177
 translation_version: 1.1.0
 last_synced: 2026-10-16
 status: current
+translation_status: current
 description: |
   [UDS] 引导 API 与微服务的契约测试策略。
   Use when: API 契约、微服务、消费者驱动测试、提供者验证。

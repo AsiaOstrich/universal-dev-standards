@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: 11f1ca291530
 status: current
+translation_status: current
 scope: universal
 description: |
   引導 API 設計，遵循 REST、GraphQL 與 gRPC 最佳實踐。

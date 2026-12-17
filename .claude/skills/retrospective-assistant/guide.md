@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-12
 source_hash: 7911a20c3dc1
 status: current
+translation_status: current
 scope: universal
 description: |
   引導結構化團隊回顧的指南。

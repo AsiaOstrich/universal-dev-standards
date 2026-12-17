@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 99c24f7db172
 status: current
+translation_status: current
 ---
 
 # BDD 工作流程指南

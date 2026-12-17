@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: e2d34e41eac2
 status: current
+translation_status: current
 description: |
   引导 SLI 选取、SLO 设置与 Error Budget 管理。
   Use when: 定义服务质量目标、建立以 SLO 为基础的告警、Error Budget 策略。

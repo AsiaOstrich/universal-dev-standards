@@ -6,6 +6,7 @@ translation_version: 1.3.0
 last_synced: 2026-12-04
 source_hash: 080ce6dfbfb7
 status: current
+translation_status: current
 scope: universal
 description: |
   引導安全審查與弱點評估，遵循 OWASP 標準。

@@ -9,6 +9,7 @@ translation_version: 1.2.0
 last_synced: 2026-10-11
 source_hash: 391e36faec3a
 status: current
+translation_status: current
 ---
 
 # 规格驱动开发指南

@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 204f37312d01
 status: current
+translation_status: current
 description: "[UDS] 引导 Runbook 创建、维护、演练和覆盖率报告"
 ---
 

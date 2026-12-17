@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: dda4a6a6adcf
 status: current
+translation_status: current
 ---
 
 # Pre-Commit Checklist（提交前检查清单）

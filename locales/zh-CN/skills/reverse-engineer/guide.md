@@ -9,6 +9,7 @@ translation_version: 2.0.0
 last_synced: 2026-10-16
 source_hash: a97db6ef1238
 status: current
+translation_status: current
 ---
 
 # 系统考古指南 —— 跨 3 个维度的反向工程

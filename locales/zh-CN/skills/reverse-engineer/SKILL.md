@@ -1,10 +1,12 @@
 ---
 source: ../../../../skills/reverse-engineer/SKILL.md
 source_version: 1.2.0
-source_hash: b340e9fbb301
+source_hash: 56c84a147616
 translation_version: 1.3.0
 last_synced: 2026-10-16
 status: current
+translation_status: current
+maturity: stable
 description: |
   [UDS] 系统考古——从逻辑、数据、运行时三个维度对既有系统做逆向工程。
   Use when: 为没有文档的系统补上文档、从既有代码回推规格、绘制未知的数据模型或运行时拓扑。

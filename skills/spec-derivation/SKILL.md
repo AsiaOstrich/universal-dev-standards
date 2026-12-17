@@ -10,6 +10,7 @@ allowed-tools: Read, Write, Grep, Glob
 argument-hint: "[all|bdd|tdd|it|e2e|atdd] <spec-file>"
 prerequisites: ["spec-approved"]
 status: stable
+maturity: stable
 # 2026-08-18: `disable-model-invocation: true` removed, and a status recorded.
 #
 # The flag was applied by d415937e alongside the description rewrite and, like

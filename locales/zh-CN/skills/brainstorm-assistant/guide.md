@@ -6,6 +6,7 @@ source_hash: f789b3bbc31a
 translation_version: 4.2.0
 last_synced: 2026-08-21
 status: current
+translation_status: current
 description: |
   指导在编写规格前进行结构化 AI 辅助头脑风暴。
   使用时机：模糊想法、功能探索、问题重构、创意发想。

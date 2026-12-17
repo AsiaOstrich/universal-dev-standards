@@ -3,8 +3,10 @@ source: ../../../../skills/project-discovery/SKILL.md
 source_version: 1.1.0
 translation_version: 1.2.0
 last_synced: 2026-10-11
-source_hash: c52920f316a7
+source_hash: ed9564104cd3
 status: current
+translation_status: current
+maturity: stable
 description: |
   [UDS] 在既有代码库新增功能之前，评估项目健康度、架构与风险。
   Use when: 接手不熟悉或老旧的项目、动工前先估算风险、建立风险登记簿。

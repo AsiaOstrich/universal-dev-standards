@@ -6,6 +6,8 @@ source_hash: d543b24b2422
 translation_version: 1.3.0
 last_synced: 2026-08-17
 status: current
+translation_status: current
+maturity: stable
 description: |
   [UDS] 系統考古——從邏輯、資料、執行環境三個維度對既有系統做反向工程。
   Use when: 為沒有文件的系統補上文件、從既有程式碼回推規格、繪製未知的資料模型或執行環境拓樸。

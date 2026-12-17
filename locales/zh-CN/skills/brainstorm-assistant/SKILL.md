@@ -6,6 +6,7 @@ source_hash: 02e63146c84e
 translation_version: 4.3.0
 last_synced: 2026-08-24
 status: current
+translation_status: current
 description: |
   [UDS] 在规格出现之前执行的结构化多角色头脑风暴，并附带评分质量关卡。
   Use when: 想法还很模糊、在敲定方向前探索替代方案、需要多样性而不是第一个看似合理的答案。

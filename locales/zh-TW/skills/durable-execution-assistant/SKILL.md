@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-12
 source_hash: b7b644cafbce
 status: current
+translation_status: current
 scope: partial
 description: |
   [UDS] 引導容錯工作流程設計，包含檢查點、重試策略與回滾計畫。

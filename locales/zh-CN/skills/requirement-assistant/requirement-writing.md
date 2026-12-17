@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 49b6cb707806
 status: current
+translation_status: current
 ---
 
 # 需求撰写指南

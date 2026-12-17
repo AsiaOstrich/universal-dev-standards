@@ -5,6 +5,7 @@ translation_version: 1.2.0
 last_synced: 2026-10-11
 source_hash: f72f7ffb6422
 status: current
+translation_status: current
 description: |
   引导事故响应、根因分析与事后复盘文档撰写。
   Use when: 生产环境事故、服务中断响应、撰写事后复盘、根因分析（RCA）。

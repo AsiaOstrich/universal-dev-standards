@@ -5,6 +5,7 @@ translation_version: 2.1.0
 last_synced: 2026-10-11
 source_hash: 22be2c4ae81e
 status: current
+translation_status: current
 description: |
   [UDS] 引导重构决策与策略选择，包含「重构还是重写」这个判断。
   Use when: 代码已经难以修改、在战术性与架构性重构之间做选择、要在老旧代码里安全地动手。

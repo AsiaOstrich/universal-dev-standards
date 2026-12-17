@@ -12,6 +12,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-12
 source_hash: 92a0c87239f4
 status: current
+translation_status: current
 ---
 
 # 錯誤碼指南

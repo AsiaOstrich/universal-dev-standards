@@ -9,6 +9,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-16
 source_hash: 60226e3fc23b
 status: current
+translation_status: current
 ---
 
 # 测试覆盖助手

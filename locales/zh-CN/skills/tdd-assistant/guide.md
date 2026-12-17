@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-16
 source_hash: dfe1437a04b0
 status: current
+translation_status: current
 description: |
   引导开发者完成测试驱动开发工作流程。
   使用时机：先写测试、实践 TDD、红-绿-重构循环、BDD 场景。

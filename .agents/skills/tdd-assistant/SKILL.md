@@ -4,8 +4,10 @@ source: ../../../../skills/tdd-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-12
-source_hash: 63e273612cc3
+source_hash: c6addbcb97ca
 status: current
+translation_status: current
+maturity: reference
 scope: partial
 description: |
   [UDS] 測試驅動開發（TDD）的參考資料：紅-綠-重構循環、FIRST 原則與 Arrange-Act-Assert 結構。

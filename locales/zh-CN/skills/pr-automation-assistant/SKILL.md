@@ -3,8 +3,10 @@ source: ../../../../skills/pr-automation-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: a54acd269f70
+source_hash: 49ff5a7c7b46
 status: current
+translation_status: current
+maturity: reference
 description: |
   引导 pull request 创建、审查自动化与合并策略。
   Use when: 创建 PR、自动化审查流程、配置合并策略。

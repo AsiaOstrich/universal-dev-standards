@@ -4,8 +4,10 @@ source: ../../../../skills/audit-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 406861ad5cff
+source_hash: 518b65690150
 status: current
+translation_status: current
+maturity: stable
 scope: universal
 description: |
   [UDS] 診斷 UDS 安裝的健康狀態，並向上游提交結構化回饋。

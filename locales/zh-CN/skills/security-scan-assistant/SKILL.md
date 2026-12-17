@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: 731552ef9632
 status: current
+translation_status: current
 description: |
   引导自动化安全扫描、依赖包审计与密钥检测。
   Use when: 依赖包审计、CVE 扫描、密钥检测、许可证合规。

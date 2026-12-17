@@ -3,8 +3,10 @@ source: ../../../../skills/changelog-guide/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 99bb715ce149
+source_hash: 384494476a07
 status: current
+translation_status: current
+maturity: stable
 description: |
   [UDS] 以 Keep a Changelog 格式生成并维护 CHANGELOG.md 条目。
   Use when: 从 commit 历史撰写变更日志条目、填写 Unreleased 区段、将变更分类为 Added/Changed/Fixed。

@@ -5,6 +5,7 @@ translation_version: 1.3.0
 last_synced: 2026-08-17
 source_hash: 372f9eca773d
 status: current
+translation_status: current
 name: testing
 description: |
   测试金字塔，以及 UT/IT/ST/E2E 的测试编写标准。

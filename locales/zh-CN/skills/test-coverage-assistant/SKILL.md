@@ -5,6 +5,7 @@ translation_version: 1.2.0
 last_synced: 2026-10-11
 source_hash: a54fe2543e47
 status: current
+translation_status: current
 description: |
   [UDS] 以八维度框架分析代码层级的测试覆盖率，并建议该优先补上哪些缺口。
   Use when: 覆盖率数字看起来很健康但缺陷照样流出、要在行覆盖率之外判断测试完整性、设定覆盖率目标。

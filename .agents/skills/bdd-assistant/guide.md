@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: b428d2d778bd
 status: current
+translation_status: current
 scope: partial
 description: |
   引導開發者完成行為驅動開發工作流程。

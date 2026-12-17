@@ -11,6 +11,7 @@ translation_version: 1.5.0
 last_synced: 2026-08-17
 source_hash: ca969fdf7847
 status: current
+translation_status: current
 ---
 
 # 日志指南

@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-12
 source_hash: d03e1fe37053
 status: current
+translation_status: current
 scope: universal
 description: |
   語意化版本控制和變更日誌格式化的軟體發布標準。

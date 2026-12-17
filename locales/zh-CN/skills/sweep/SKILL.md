@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-08-17
 source_hash: 85af5ee0d1f4
 status: current
+translation_status: current
 scope: universal
 description: |
   扫描代码库中的调试残留与代码质量问题；可选择自动修正安全的模式。

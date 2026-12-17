@@ -3,8 +3,9 @@ source: ../../../../skills/commands/bdd.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: f3e5c2af38e5
+source_hash: 919baf499827
 status: experimental
+translation_status: current
 ---
 
 ---
@@ -12,6 +13,7 @@ description: [UDS] Guide through Behavior-Driven Development workflow
 allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*), Bash(npx:*)
 argument-hint: "[要實作的行為或場景 | behavior or scenario to implement]"
 status: experimental
+maturity: experimental
 ---
 
 # BDD 助手

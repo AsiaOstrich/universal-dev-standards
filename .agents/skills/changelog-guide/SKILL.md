@@ -4,8 +4,10 @@ source: ../../../../skills/changelog-guide/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 99bb715ce149
+source_hash: 384494476a07
 status: current
+translation_status: current
+maturity: stable
 scope: partial
 description: |
   [UDS] 以 Keep a Changelog 格式產生並維護 CHANGELOG.md 條目。

@@ -9,6 +9,7 @@ description: |
 allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*)
 argument-hint: "[feature file or --analyze | .feature 檔案或 --analyze]"
 status: experimental
+maturity: experimental
 ---
 
 # E2E Assistant | E2E 助手

@@ -5,6 +5,7 @@ translation_version: 2.0.0
 last_synced: 2026-10-16
 source_hash: 33473a56171a
 status: current
+translation_status: current
 scope: partial
 description: |
   创建并维护 AI 指令文件（CLAUDE.md、AGENTS.md、.cursor/rules/ 等），并采用适当结构。

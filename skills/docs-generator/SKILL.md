@@ -9,6 +9,7 @@ description: |
 allowed-tools: Read, Write, Grep, Glob, Bash(*)
 argument-hint: "[config file | 設定檔]"
 status: stable
+maturity: stable
 # 2026-08-18: `disable-model-invocation: true` removed, and a status recorded.
 #
 # The flag was applied by d415937e alongside the description rewrite and, like

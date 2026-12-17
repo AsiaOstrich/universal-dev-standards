@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-12
 source_hash: 37634d6e935e
 status: current
+translation_status: current
 scope: universal
 description: |
   引導需求撰寫、使用者故事建立與功能規格制定。

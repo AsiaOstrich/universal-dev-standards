@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-16
 source_hash: d20c12a0252c
 status: current
+translation_status: current
 description: |
   遵循約定式提交标准格式化提交消息。
   使用时机：撰写提交消息、git commit、檢视提交历史。

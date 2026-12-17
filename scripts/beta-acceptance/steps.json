@@ -15750,6 +15750,97 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "skill-status-split-en",
+      "workspace": "skill-status-split-en",
+      "title": "uds init installs English skills that carry maturity: next to the legacy status: (decision 1155A)",
+      "titleZh": "uds init 安裝的英文技能在舊的 status: 旁邊多帶 maturity:（決策 1155甲）",
+      "changelog": [
+        "Skill files now keep maturity and translation state in two separate fields",
+        "The status field in skill files is deprecated and will be removed in 8.0"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--mode",
+        "skills",
+        "--format",
+        "ai"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ],
+        "files": [
+          {
+            "path": ".claude/skills/commit-standards/SKILL.md",
+            "contains": [
+              "status: stable",
+              "maturity: stable"
+            ]
+          },
+          {
+            "path": ".claude/skills/code-review-assistant/SKILL.md",
+            "contains": [
+              "status: reference",
+              "maturity: reference"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "skill-status-split-zh",
+      "workspace": "skill-status-split-zh",
+      "title": "uds init --locale zh-tw installs translated skills that carry translation_status: and the source's maturity: next to the legacy status: (decision 1155A)",
+      "titleZh": "uds init --locale zh-tw 安裝的翻譯技能在舊的 status: 旁邊多帶 translation_status: 與原文的 maturity:（決策 1155甲）",
+      "changelog": [
+        "Skill files now keep maturity and translation state in two separate fields",
+        "The status field in skill files is deprecated and will be removed in 8.0"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--mode",
+        "skills",
+        "--format",
+        "ai",
+        "--locale",
+        "zh-tw"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ],
+        "files": [
+          {
+            "path": ".claude/skills/commit-standards/SKILL.md",
+            "contains": [
+              "source: ../../../../skills/commit-standards/SKILL.md",
+              "status: current",
+              "translation_status: current",
+              "maturity: stable"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

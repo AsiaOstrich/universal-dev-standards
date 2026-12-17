@@ -5,6 +5,7 @@ source_hash: 317e388b2b82
 translation_version: 1.1.0
 last_synced: 2026-08-17
 status: current
+translation_status: current
 description: |
   [UDS] 引导系统性的代码迁移、框架升级与技术现代化。
   Use when: 规划框架或主版本升级、评估迁移风险、在 API 迁移前先抓取契约测试的固定样本。

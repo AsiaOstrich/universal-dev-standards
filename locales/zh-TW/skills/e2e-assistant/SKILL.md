@@ -4,8 +4,10 @@ source: ../../../../skills/e2e-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-12
-source_hash: 847c1498d429
+source_hash: 9eeb47f8ce59
 status: current
+translation_status: current
+maturity: experimental
 scope: partial
 description: |
   [UDS] 從 BDD 的 .feature 場景產生 E2E 測試骨架，並支援框架偵測與覆蓋缺口分析。

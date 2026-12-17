@@ -9,6 +9,7 @@ description: |
 allowed-tools: Read, Grep, Glob, Bash(pg_dump:*), Bash(mysql:*), Bash(sqlite3:*), Bash(npm run:*), Bash(cat:*), Bash(docker:*)
 argument-hint: "[spec|data|runtime|bdd|tdd] <input>"
 status: stable
+maturity: stable
 # 2026-08-18: `disable-model-invocation: true` removed, and a status recorded.
 #
 # The flag was applied by d415937e alongside the description rewrite and, like

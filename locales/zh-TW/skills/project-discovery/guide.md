@@ -10,6 +10,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-12
 source_hash: bd8ecb9edb1f
 status: current
+translation_status: current
 ---
 
 # 專案現況評估指南

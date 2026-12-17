@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-12
 source_hash: a3b373e5833d
 status: current
+translation_status: current
 ---
 
 # 需求完整性檢查清單

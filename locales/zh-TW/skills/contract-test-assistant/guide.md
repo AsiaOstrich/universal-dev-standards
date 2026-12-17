@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-12
 source_hash: fcc8d98bc6bf
 status: current
+translation_status: current
 scope: universal
 description: |
   合約測試策略與實作指南。

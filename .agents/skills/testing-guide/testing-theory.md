@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-12
 source_hash: dc434451d597
 status: current
+translation_status: current
 ---
 
 # Testing Theory Knowledge Base

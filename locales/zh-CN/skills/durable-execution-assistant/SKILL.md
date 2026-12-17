@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: b7b644cafbce
 status: current
+translation_status: current
 description: |
   [UDS] 引导容错工作流设计，包含检查点、重试策略与回滚计划。
   Use when: 长时间运行的工作流总是中途失败、设计检查点的粒度、选择重试或退避策略。

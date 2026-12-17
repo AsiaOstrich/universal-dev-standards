@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-07-30
 source_hash: 7921f66da47d
 status: current
+translation_status: current
 ---
 
 # Knowledge Graph — 詳細指南

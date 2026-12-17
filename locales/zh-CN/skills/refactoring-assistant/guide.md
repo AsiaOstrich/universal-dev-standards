@@ -5,6 +5,7 @@ translation_version: 2.0.0
 last_synced: 2026-10-16
 source_hash: 40b6adf241b1
 status: current
+translation_status: current
 description: |
   引导重构决策和大规模代码改进。
   使用时机：重构代码、遗留系统现代化、技术债、重写决策。

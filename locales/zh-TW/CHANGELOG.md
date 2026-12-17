@@ -29,8 +29,13 @@ status: current
 
 ### 變更
 
+- **技能檔的成熟度與翻譯狀態改用兩個欄位分開記（dev-platform 決策 1155甲）。** `status` 欄位原本同時記兩件無關的事：英文技能用它記成熟度（`reference`、`stable`、`experimental`），翻譯檔用它記翻譯是否跟上原文（`current`）。8 份翻譯照抄了英文的成熟度，`scripts/check-translation-sync.sh` 因此回報 `[CHECK] Status: experimental (should be 'current'?)`，其實它們的原文雜湊是對得上的。現在英文技能另帶 `maturity:`（24 份），它們的翻譯帶同一個值（46 份），所以安裝翻譯版也看得到；翻譯另帶 `translation_status:`（325 份）——後者就是 `documentation-writing-standards` 原本就為翻譯文件定義的欄位。`check-translation-sync.sh` 與 `.ps1` 先讀 `translation_status`，沒有才讀 `status`；`split-bilingual.ts` 兩個都寫。8 筆誤報的 `[CHECK]` 消失（36 筆降為 28 筆；剩下的 28 筆是完全沒有狀態欄位的翻譯）。原文只多了 `maturity:` 一行、翻譯也加了同一行、且翻譯原本雜湊相符的，更新了翻譯的 `source_hash`（44 份）；內容漂移維持 16 筆。
 - **標準不再帶手寫的「最後更新」行（dev-platform 決策 972，XSPEC-392 R2 第 3 點與 R4）。** 每份 `core/*.md` 標準與它的 zh-TW、zh-CN 翻譯，原本開頭都有 `**Last Updated**:`、`**最後更新**:`、`**最后更新**:` 或 `**更新日期**:`，後面接一個人手打的日期。`core/` 有 98 份用英文 `**Last Updated**:` 寫法，其中 26 份比檔案最後一次內容變更還舊，最多差 149 天，讀者會以為標準比實際更舊。這一行已從 320 個檔案移除（`版本 | 狀態 | 更新日期` 的標頭保留版本與狀態）。標準的更新日期以 git 為準：`git log -1 -- <檔案>`。以 `--format human` 或 `--format both` 設定的專案，在 `uds update` 後拿到的 `.md` 副本不再有這一行；`.ai.yaml` 副本不受影響，因為它的 `meta.updated` 早已取自 git（XSPEC-392 R2），沒有任何東西讀過那行手寫日期。`cli/src/utils/md-parser.js` 與 `scripts/transform/md-parser.js` 不再解析它，`scripts/check-no-handwritten-updated.mjs`（`npm run check:no-handwritten-updated`）會在 `core/`、`options/` 或其語系資料夾的任何標準再次出現這一行時失敗。技能、整合、方法論與 `docs/` 仍有這一行；不在本次變更範圍。
 - **行為變更：`uds update --with-hooks` 與 `uds init --with-hooks` 現在只接上「你的專案已安裝的標準」的 hook（dev-platform 決策 967、看板 #545）。** 以前兩者都會走訪 UDS 出貨的每個標準、接上每個 `enforcement:` hook，所以從沒安裝 `turn-completion-integrity` 的專案，仍會在 `.claude/settings.json` 得到它的 `Stop` hook，Codex、Gemini CLI 與 Antigravity 也會得到這個標準的轉接。現在標準只有在專案的 `.standards/manifest.json` `standards` 清單裡才貢獻 hook（`uds init` 則是 `init` 剛安裝的標準）。hook 屬於專案沒裝的標準的工具，會回報 `not wired`、什麼都不寫（結束碼 0，不算失敗）；列表底下有一行點名被略過的標準。**已經接上的 hook 一律不移除**，不管它的標準有沒有裝：這個變更只是不再新增。**誰會感受到差異：**在舊版跑過 `uds update --with-hooks` 或 `uds init --with-hooks`、又想要一個自己沒安裝的標準的 hook 的專案，這一版的 `--with-hooks` 不會再給它；跑 `uds update --with-hooks` 並預期事後四個 hook（commit-message、security-standards、logging、turn-completion-integrity）都在的腳本，必須先安裝缺少的標準。`scripts/hooks/` 裡的 hook 腳本仍然整批複製（沒有設定項目的腳本不會執行），而 `uds check` 本來就只看已安裝的標準，所以它的輸出不變。**要做什麼：**要得到你沒裝的標準的 hook，先跑 `uds update --add-standard <id>`，再跑 `uds update --with-hooks`；`uds update --plan --with-hooks` 會顯示哪些 hook 會被接上、哪些標準被略過。**如何檢查：**在沒有 `turn-completion-integrity` 的專案跑 `uds update --with-hooks --ai-tool claude-code`：`.claude/settings.json` 有三個 hook 指令、沒有 `Stop` 項目，輸出最後有一行 `Not wired: 1 standard(s)`。
+
+### 棄用
+
+- **技能檔的 `status` 欄位已棄用，將於 8.0 移除（dev-platform 決策 1155甲）。** 英文技能請讀 `maturity`，翻譯請讀 `translation_status`。在那之前出貨的檔案新舊欄位並存，讀 `status` 的工具不受影響。
 
 ### 修正
 

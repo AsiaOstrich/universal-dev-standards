@@ -4,8 +4,10 @@ source: ../../../../skills/atdd-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 97eed4a329dc
+source_hash: cc8f2129b591
 status: current
+translation_status: current
+maturity: reference
 scope: partial
 description: |
   [UDS] 驗收測試驅動開發（ATDD）的參考資料：INVEST 準則、Gherkin 驗收條件格式與 Three Amigos 結構。

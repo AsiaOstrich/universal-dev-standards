@@ -6,6 +6,7 @@ translation_version: 1.3.0
 last_synced: 2026-08-17
 source_hash: 195f50bcbfb7
 status: current
+translation_status: current
 description: |
   [UDS] 在寫程式碼之前建立並審查規格文件——規格格式、狀態與差異操作。
   Use when: 某項變更需要先有書面規格、審查規格的完整性、用 delta 區段修訂既有規格。

@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-05
 source_hash: a2b33f2ef215
 status: current
+translation_status: current
 scope: universal
 description: |
   理解阶梯技能的评估案例与跑法：5 段原文，各附理解题、标准答案与防护违反检查。尚未实跑。

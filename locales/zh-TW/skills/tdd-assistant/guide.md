@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-12
 source_hash: dfe1437a04b0
 status: current
+translation_status: current
 scope: partial
 description: |
   引導開發者完成測試驅動開發工作流程。

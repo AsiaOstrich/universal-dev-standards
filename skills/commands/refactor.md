@@ -3,6 +3,7 @@ description: [UDS] Guide refactoring decisions and strategy selection
 allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*), Bash(npx:*)
 argument-hint: "[scope: tactical | strategic | legacy | decide | debt]"
 status: stable
+maturity: stable
 ---
 
 # /refactor Command | /refactor 命令

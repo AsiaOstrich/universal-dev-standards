@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: 6ffc68da3591
 status: current
+translation_status: current
 ---
 
 # 确定性标签参考

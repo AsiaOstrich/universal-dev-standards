@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-12-15
 source_hash: f51e1cfd01e3
 status: current
+translation_status: current
 scope: universal
 description: |
   [UDS] 把重复的手动流程转成范围界定得宜的 Skill，过程中拿捏恰当的流程分量。

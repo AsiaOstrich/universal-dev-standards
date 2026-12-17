@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: 828b2b276eea
 status: current
+translation_status: current
 ---
 
 # 测试金字塔指南

@@ -6,6 +6,7 @@ translation_version: 1.2.0
 last_synced: 2026-10-12
 source_hash: 75a71b22eabf
 status: current
+translation_status: current
 scope: universal
 description: |
   [UDS] 長期追蹤開發指標、程式碼品質指標與技術債。

@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-16
 source_hash: 10e5e8da5ac4
 status: current
+translation_status: current
 scope: partial
 description: |
   引导团队完成验收测试驱动开发工作流程。

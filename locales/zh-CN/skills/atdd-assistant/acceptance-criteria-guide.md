@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 0a83ab81b0be
 status: current
+translation_status: current
 ---
 
 # 验收标准撰写指南

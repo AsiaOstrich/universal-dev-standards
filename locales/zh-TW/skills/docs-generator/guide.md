@@ -9,6 +9,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-16
 source_hash: d132a50f69e4
 status: current
+translation_status: current
 ---
 
 # 文件產生器技能

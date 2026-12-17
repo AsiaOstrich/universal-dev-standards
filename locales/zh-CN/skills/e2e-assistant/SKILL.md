@@ -3,8 +3,10 @@ source: ../../../../skills/e2e-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 847c1498d429
+source_hash: 9eeb47f8ce59
 status: current
+translation_status: current
+maturity: experimental
 description: |
   [UDS] 从 BDD 的 .feature 场景生成 E2E 测试骨架，并支持框架检测与覆盖缺口分析。
   Use when: 把已完成的 .feature 场景转成可运行的 E2E 骨架、检测项目使用的 E2E 框架、找出没有 E2E 覆盖的 AC。
