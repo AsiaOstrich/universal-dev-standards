@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.0.0
 translation_version: 7.0.0
 last_synced: 2026-12-08
-source_hash: 58df1fc927cb
+source_hash: edf90e18abe4
 status: current
 ---
 
@@ -36,6 +36,38 @@ status: current
 ### 弃用
 
 - **技能档的 `status` 字段已弃用，将于 8.0 移除（dev-platform 决策 1155甲）。** 英文技能请读 `maturity`，翻译请读 `translation_status`。在那之前出货的文件新旧字段并存，读 `status` 的工具不受影响。
+
+### 移除
+
+- **移除 `cli/src` 中 138 个没有任何程式在用的汇出，并新增 `npm run check:unused-exports`，让这个数字只能变少（dev-platform 决策 1159甲，看板 #659）。** 2026-12-17 的量测找到 109 个汇出，`cli/src`、`cli/bin`、`cli/scripts`、`scripts/` 里没有任何程式呼叫它们，只有它们自己的测试在用。删掉之后又有 30 个变成没人用（原本只被第一批呼叫），所以一共少了 138 个名字：134 个宣告、`utils/github.js` 的三个转汇出名称，以及 `core/paths.js` 的 `EXTENSIONS` 别名。约 2,700 行原始码，以及只测这些函式的 253 个测试用例（约 2,700 行）一并删除。这些名字都没有列在套件入口 `cli/src/index.js`，`uds` 的任何指令行为都没变。**但 `cli/package.json` 没有 `exports` 栏位，所以有程式可以用深层路径（例如 `universal-dev-standards/src/utils/hasher.js`）直接 import 它们。如果你的程式这样用，以下是不再存在的名字：**
+  - `src/commands/quickstart.js`: `WORKFLOWS`
+  - `src/config/ai-agent-paths.js`: `AVAILABLE_AGENTS`, `AVAILABLE_WORKFLOWS`, `getAgentTier`, `getCommandsSupportedAgents`, `getFallbackSkillsPath`, `getTaskSupportedAgents`, `getWorkflowsDirForAgent`, `getWorkflowsSupportedAgents`, `supportsMarketplace`
+  - `src/core/constants.js`: `ADOPTION_LEVELS`, `AGENTS_MD_UNIVERSAL`, `CACHE_CONFIG`, `COMMIT_LANGUAGES`, `CONTENT_MODES`, `DEFAULTS`, `ENCODINGS`, `ENV_VARS`, `ERROR_SEVERITY`, `FEATURE_FLAGS`, `FILE_EXTENSIONS`, `FILE_SIZE_LIMITS`, `GITHUB_CONFIG`, `GIT_WORKFLOWS`, `HASH_CONFIG`, `HTTP_CONFIG`, `INSTALLATION_LOCATIONS`, `LOG_LEVELS`, `MERGE_STRATEGIES`, `SKILL_CATEGORIES`, `STANDARDS_SCOPES`, `STANDARD_FORMATS`, `STATUS_CODES`, `TEST_LEVELS`, `TIMEOUTS`, `UDS_BLOCKS`, `UI_CONFIG`, `VALIDATION_PATTERNS`, `doesToolSupport`, `getToolFileName`, `isToolSupported`
+  - `src/core/errors.js`: `AIError`, `ERROR_MESSAGES`, `FileError`, `ManifestError`, `NetworkError`, `ValidationError`, `asyncErrorHandler`, `createError`, `handleResult`, `isNetworkError`, `isRecoverableError`, `isUserError`, `logError`, `normalizeError`, `syncErrorHandler`
+  - `src/core/manifest.js`: `PROVENANCE_WRITERS`, `SUPPORTED_SCHEMA_VERSIONS`, `addFileHash`, `areCommandsInstalled`, `areSkillsInstalled`, `getAITools`, `getStandards`, `mergeManifest`, `removeFileHash`, `updateUpstream`
+  - `src/core/paths.js`: `EXTENSIONS`, `getBundledRoot`, `getRepoRoot`, `getSourcePath`
+  - `src/installers/hooks-installer.js`: `staleHookScripts`
+  - `src/installers/integration-installer.js`: `generateClaudeMd`
+  - `src/installers/skills-installer.js`: `getInstallationSummary`
+  - `src/prompts/init.js`: `promptInstallMode`, `promptIntegrations`, `promptLocale`, `promptSkillsUpdate`, `promptSkillsUpgrade`, `promptStandardsScope`
+  - `src/prompts/integrations.js`: `getRuleCategories`
+  - `src/utils/agent-adapter.js`: `adaptAgentForTool`, `checkAgentToolCompatibility`
+  - `src/utils/agents-installer.js`: `installAgentsToMultipleTools`
+  - `src/utils/context-chunker.js`: `DEFAULT_CONFIG`, `chunkContent`, `chunkFiles`, `detectContentType`, `findSemanticBoundaries`, `mergeChunks`, `recommendChunkingMode`, `tokensToChars`
+  - `src/utils/conversion-rules.js`: `PRIORITY_PATTERNS`, `SKIP_SECTIONS`, `TRIGGER_MAPPINGS`, `VALIDATORS`, `getLocaleConfig`, `getTrigger`, `getValidator`, `inferPriority`, `shouldSkipSection`
+  - `src/utils/copier.js`: `getBundledRoot`
+  - `src/utils/detect-self-adoption.js`: `detectSelfAdoption`
+  - `src/utils/github.js`: `downloadSkill`, `getCommandsSupportedAgents`, `getFallbackSkillsPath`, `getLocalSkillsDir`, `installSkillFromLocal`, `supportsMarketplace`
+  - `src/utils/hasher.js`: `compareDirectoryHashes`, `computeFileHashes`, `getFileStatusSummary`, `scanForUntrackedFiles`
+  - `src/utils/health-checker.js`: `getTrackedFileCount`
+  - `src/utils/integration-generator.js`: `getSupportedTools`, `getToolFilePath`, `toolsShareFile`
+  - `src/utils/md-parser.js`: `extractRules`, `generateId`, `inferSourcePath`
+  - `src/utils/reference-sync.js`: `getCategoryStandardPaths`, `getStandardCategory`, `getStandardsForCategories`
+  - `src/utils/registry.js`: `getDefaultOption`, `getLevelInfo`, `getOptionCategories`, `getReferenceStandards`, `getSkillFiles`, `getSkillStandards`, `getStandardsByLevel`, `getStandardsWithOptions`, `isMultiSelectOption`
+  - `src/utils/release-config.js`: `getDefaultConfig`, `parseReleaseConfig`
+  - `src/utils/version-promote.js`: `createPromotionRecord`, `incrementRC`, `isValidVersion`, `promoteVersion`
+  - `src/vibe/micro-spec.js`: `microSpec`
+  另有六个没人用的汇出刻意保留，连同读取它们的文字一起记在 `cli/scripts/unused-exports-baseline.json`：`AVAILABLE_COMMANDS`（两支 shell 脚本把它当文字从原始码抽出来）、`PERMISSIONS`、`FILE_PATTERNS`、`UDSError`（`cli/scripts/test-refactoring.sh` 会检查），以及 `_testing`、`clearCache`（有在用的程式的测试接口）。新的检查 `cli/scripts/check-unused-exports.mjs` 向 TypeScript 查 `cli/src` 每个汇出的所有引用；出现不在名单上的没人用汇出就失败，名单上的名字已经不存在、已有人用、或不再被它的文字使用者读到，也失败。它在 CI 的可达性检查之后执行，`npm run check:ci-parity` 也会跑。`typescript` 只加进 `cli/` 的开发相依，套件执行时不载入它。
 
 ### 修复
 

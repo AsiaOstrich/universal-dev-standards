@@ -120,6 +120,10 @@
     {
       "changelog": "Maintainer tooling: `npm run eval:ablation -- --stripped-gotchas` adds a fourth arm that runs the skill without its Gotchas section",
       "reason": "Maintainer tooling in cli/scripts/, which is not in the npm package (cli/package.json \"files\" lists bin, src, bundled, standards-registry.json and README.md only); uds init, uds update, uds check and everything an adopter installs behave as before, so there is no behavior in the acceptance runner's installed CLI to observe. Tested from the entry by cli/tests/unit/scripts/skill-ablation-eval.test.js, which runs the command written in package.json \"scripts\" with --stripped-gotchas and a stub executor module (never a real agent or model), reads back the skill text the arm fed the runner and the JSON report, and goes red when the arm keeps the Gotchas section, when it also strips the description, when a gain inside the noise band is reported as effective, and when the flag is not wired to the arm."
+    },
+    {
+      "changelog": "Removed 138 exports of `cli/src` that no code used",
+      "reason": "Internal exports that no `uds` command, script or hook calls, deleted, and a repository check (npm run check:unused-exports, not in the npm package) that keeps the count from growing; no installed command behaves differently. Tested from the check's entry by cli/tests/unit/scripts/check-unused-exports.test.js (adds an unused export, empties the scan root, takes the CI step out: each goes red); the commands themselves are covered by the existing command tests and by acceptance steps that run uds list, init, check and update."
     }
   ],
   "steps": [

@@ -180,6 +180,20 @@ jobs:
       - name: Check module reachability
         run: npm run check:reachability
 
+      # The export-level counterpart of the step above. Reachability asks whether anyone can reach a FILE; this asks
+      # whether anyone uses each EXPORT of it. 2026-12-17: 114 of 915 exports in cli/src were used by no code (only
+      # by their own tests), and they were deleted together with this step. The count of such exports may only go
+      # down: cli/scripts/unused-exports-baseline.json lists the few kept on purpose, each with the text that reads it.
+      #
+      # It rides in this job (same checkout, same `npm ci`) instead of a job of its own, so it costs seconds, not a
+      # runner start. The price is this job's `cli/**` path filter: a change confined to the repo-root scripts/ does not
+      # run it here. `npm run check:ci-parity` runs every step of every job regardless of filters.
+      - name: Prove the unused-exports check can fail before trusting that it passed
+        run: node scripts/check-unused-exports.mjs --self-test
+
+      - name: Check unused exports
+        run: npm run check:unused-exports
+
   # XSPEC-458 R4 — standards orphan matrix.
   #
   # A standard in the registry that nothing installs, indexes, wraps in a skill, checks or calls is shipped

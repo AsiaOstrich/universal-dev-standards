@@ -33,6 +33,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - **The `status` field in skill files is deprecated and will be removed in 8.0 (dev-platform decision 1155A).** Read `maturity` in English skills and `translation_status` in translations. Both fields stay in the shipped files until then, so a tool that reads `status` keeps working.
 
+### Removed
+
+- **Removed 138 exports of `cli/src` that no code used, and added `npm run check:unused-exports`, which keeps that number from growing (dev-platform decision 1159A, board #659).** A measurement on 2026-12-17 found 109 exports that no code in `cli/src`, `cli/bin`, `cli/scripts` or `scripts/` called; only their own tests did. Deleting them made 30 more unused (they were called only by the first group), so 138 names are gone: 134 declarations, three re-export names in `utils/github.js` and the `EXTENSIONS` alias in `core/paths.js`. About 2,700 lines of source and 253 test cases (about 2,700 lines) that tested only those functions went with them. None of the names was listed in the package entry `cli/src/index.js`, and no `uds` command changes. **But `cli/package.json` has no `exports` field, so a program could import these by a deep path such as `universal-dev-standards/src/utils/hasher.js`. If yours does, these are the names that no longer exist:**
+  - `src/commands/quickstart.js`: `WORKFLOWS`
+  - `src/config/ai-agent-paths.js`: `AVAILABLE_AGENTS`, `AVAILABLE_WORKFLOWS`, `getAgentTier`, `getCommandsSupportedAgents`, `getFallbackSkillsPath`, `getTaskSupportedAgents`, `getWorkflowsDirForAgent`, `getWorkflowsSupportedAgents`, `supportsMarketplace`
+  - `src/core/constants.js`: `ADOPTION_LEVELS`, `AGENTS_MD_UNIVERSAL`, `CACHE_CONFIG`, `COMMIT_LANGUAGES`, `CONTENT_MODES`, `DEFAULTS`, `ENCODINGS`, `ENV_VARS`, `ERROR_SEVERITY`, `FEATURE_FLAGS`, `FILE_EXTENSIONS`, `FILE_SIZE_LIMITS`, `GITHUB_CONFIG`, `GIT_WORKFLOWS`, `HASH_CONFIG`, `HTTP_CONFIG`, `INSTALLATION_LOCATIONS`, `LOG_LEVELS`, `MERGE_STRATEGIES`, `SKILL_CATEGORIES`, `STANDARDS_SCOPES`, `STANDARD_FORMATS`, `STATUS_CODES`, `TEST_LEVELS`, `TIMEOUTS`, `UDS_BLOCKS`, `UI_CONFIG`, `VALIDATION_PATTERNS`, `doesToolSupport`, `getToolFileName`, `isToolSupported`
+  - `src/core/errors.js`: `AIError`, `ERROR_MESSAGES`, `FileError`, `ManifestError`, `NetworkError`, `ValidationError`, `asyncErrorHandler`, `createError`, `handleResult`, `isNetworkError`, `isRecoverableError`, `isUserError`, `logError`, `normalizeError`, `syncErrorHandler`
+  - `src/core/manifest.js`: `PROVENANCE_WRITERS`, `SUPPORTED_SCHEMA_VERSIONS`, `addFileHash`, `areCommandsInstalled`, `areSkillsInstalled`, `getAITools`, `getStandards`, `mergeManifest`, `removeFileHash`, `updateUpstream`
+  - `src/core/paths.js`: `EXTENSIONS`, `getBundledRoot`, `getRepoRoot`, `getSourcePath`
+  - `src/installers/hooks-installer.js`: `staleHookScripts`
+  - `src/installers/integration-installer.js`: `generateClaudeMd`
+  - `src/installers/skills-installer.js`: `getInstallationSummary`
+  - `src/prompts/init.js`: `promptInstallMode`, `promptIntegrations`, `promptLocale`, `promptSkillsUpdate`, `promptSkillsUpgrade`, `promptStandardsScope`
+  - `src/prompts/integrations.js`: `getRuleCategories`
+  - `src/utils/agent-adapter.js`: `adaptAgentForTool`, `checkAgentToolCompatibility`
+  - `src/utils/agents-installer.js`: `installAgentsToMultipleTools`
+  - `src/utils/context-chunker.js`: `DEFAULT_CONFIG`, `chunkContent`, `chunkFiles`, `detectContentType`, `findSemanticBoundaries`, `mergeChunks`, `recommendChunkingMode`, `tokensToChars`
+  - `src/utils/conversion-rules.js`: `PRIORITY_PATTERNS`, `SKIP_SECTIONS`, `TRIGGER_MAPPINGS`, `VALIDATORS`, `getLocaleConfig`, `getTrigger`, `getValidator`, `inferPriority`, `shouldSkipSection`
+  - `src/utils/copier.js`: `getBundledRoot`
+  - `src/utils/detect-self-adoption.js`: `detectSelfAdoption`
+  - `src/utils/github.js`: `downloadSkill`, `getCommandsSupportedAgents`, `getFallbackSkillsPath`, `getLocalSkillsDir`, `installSkillFromLocal`, `supportsMarketplace`
+  - `src/utils/hasher.js`: `compareDirectoryHashes`, `computeFileHashes`, `getFileStatusSummary`, `scanForUntrackedFiles`
+  - `src/utils/health-checker.js`: `getTrackedFileCount`
+  - `src/utils/integration-generator.js`: `getSupportedTools`, `getToolFilePath`, `toolsShareFile`
+  - `src/utils/md-parser.js`: `extractRules`, `generateId`, `inferSourcePath`
+  - `src/utils/reference-sync.js`: `getCategoryStandardPaths`, `getStandardCategory`, `getStandardsForCategories`
+  - `src/utils/registry.js`: `getDefaultOption`, `getLevelInfo`, `getOptionCategories`, `getReferenceStandards`, `getSkillFiles`, `getSkillStandards`, `getStandardsByLevel`, `getStandardsWithOptions`, `isMultiSelectOption`
+  - `src/utils/release-config.js`: `getDefaultConfig`, `parseReleaseConfig`
+  - `src/utils/version-promote.js`: `createPromotionRecord`, `incrementRC`, `isValidVersion`, `promoteVersion`
+  - `src/vibe/micro-spec.js`: `microSpec`
+  Six unused exports stay on purpose, each with the text that reads it, in `cli/scripts/unused-exports-baseline.json`: `AVAILABLE_COMMANDS` (two shell scripts cut it out of the source as text), `PERMISSIONS`, `FILE_PATTERNS` and `UDSError` (checked by `cli/scripts/test-refactoring.sh`), and `_testing` and `clearCache` (test seams of live code). The new check, `cli/scripts/check-unused-exports.mjs`, asks TypeScript for every reference to every export of `cli/src` and fails on an unused export that is not on that list, and on a listed one that is gone, now used, or no longer read by its text user. It runs in CI after the reachability check and in `npm run check:ci-parity`. `typescript` is added to `cli/` as a development dependency only; nothing in the package loads it.
+
 ### Fixed
 
 - **`uds report` has data now: the installed logging hook writes the local record `.standards/telemetry.jsonl` that it reads (dev-platform decision 1131).** `recordTelemetry()` in `scripts/hooks/telemetry-wrapper.mjs` had no caller, so no shipped hook ever wrote that file and `uds report` always said "No telemetry data". `check-logging-standard.mjs` (the `logging` standard) now calls it just before it exits, with the same fields SPEC-TELEMETRY-001 documents (`timestamp`, `standard_id`, `hook_type`, `result`, `duration_ms`). **This is on by default and has no switch:** SPEC-TELEMETRY-001 gives the local record none, only the upload (SPEC-TELEMETRY-002) is opt-in, and nothing in this record leaves the machine. **What you will see:** a new untracked file `.standards/telemetry.jsonl` in your project after the first run of the hook (add it to `.gitignore` if you do not want it in `git status`); it is cut to its newer half above 2 MB. If the file cannot be written, the hook prints one line to stderr (`[uds] could not write .standards/telemetry.jsonl; ...`) and keeps its own exit code. `uds init --with-hooks` asks each installed hook `--languages`; the logging hook now answers that question without counting it as a run, so a fresh project starts with no record. **Checked:** `cli/tests/e2e/telemetry-local-record-through-hook.test.js` runs `uds init --with-hooks`, runs the installed hook twice (fail, then pass), runs `uds report` and reads the row `logging 2 50.0%` back; cutting the `recordTelemetry` line in the hook turns it red. **Not done:** only the `logging` hook records; the other shipped hooks still write nothing, so `uds report` lists the `logging` standard only.
