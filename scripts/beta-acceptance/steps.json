@@ -15879,6 +15879,58 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "terminal-control-characters-setup",
+      "workspace": "terminal-control-characters",
+      "title": "uds init sets up the project whose manifest the next step fills with an escape sequence",
+      "titleZh": "uds init 建立專案，供下一步在 manifest 放入終端控制碼",
+      "changelog": [],
+      "smoke": true,
+      "prepare": [
+        {
+          "gitInit": true
+        }
+      ],
+      "uds": [
+        "init",
+        "-y"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "terminal-control-characters-check",
+      "workspace": "terminal-control-characters",
+      "title": "uds check shows an escape sequence held by the manifest as text, so it cannot clear the screen",
+      "titleZh": "uds check 把 manifest 裡的終端控制碼顯示成文字，不會清掉畫面",
+      "changelog": [
+        "Names read from your project can no longer drive your terminal"
+      ],
+      "prepare": [
+        {
+          "setManifest": {
+            "upstream.version": "6.0.0\u001b[2JX"
+          }
+        }
+      ],
+      "uds": [
+        "check",
+        "--offline"
+      ],
+      "expect": {
+        "contains": [
+          "6.0.0\\u001b[2JX"
+        ],
+        "notContains": [
+          "\u001b[2J"
+        ]
+      }
     }
   ]
 }
