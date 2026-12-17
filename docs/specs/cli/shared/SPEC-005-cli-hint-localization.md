@@ -42,6 +42,8 @@ Added `listHint` translation strings to all three locales at the root level (sam
 
 ### 3.3 Functions Modified
 
+> **7.1**: five functions in this table, `promptSkillsUpdate`, `promptStandardsScope`, `promptInstallMode`, `promptIntegrations` and `promptSkillsUpgrade`, were removed in 7.1 with the other unused exports of `cli/src` (dev-platform decision 1159A): nothing called them. `promptLevel` and `promptAdoptionLevel` went earlier, with the level system. The other rows still exist.
+
 | Function | Type | Changes |
 |----------|------|---------|
 | `promptDisplayLanguage` | List | Added suffix, listHint display |

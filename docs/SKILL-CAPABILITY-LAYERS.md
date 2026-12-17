@@ -2,9 +2,9 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/docs/SKILL-CAPABILITY-LAYERS.md) | [简体中文](../locales/zh-CN/docs/SKILL-CAPABILITY-LAYERS.md)
 >
-> **Version**: 1.2.0
-> **Last Updated**: 2026-12-08
-> **Applies to**: UDS 7.0 and later (dev-platform XSPEC-500 R1, R2, R3, R4, R5, R7, R8; UDS issue #278). `uds skill-rewrite`, `uds calibrate`, the stamps and `uds check --now` arrive in a 7.x release after 7.0.0
+> **Version**: 1.2.1
+> **Last Updated**: 2026-12-17
+> **Applies to**: UDS 7.0 and later (dev-platform XSPEC-500 R1, R2, R3, R4, R5, R7, R8; UDS issue #278). `uds skill-rewrite`, `uds calibrate`, the stamps and `uds check --now` arrive in 7.1.0
 
 A skill written for a model that follows instructions literally (numbered steps, nothing left to judgment) reads as clutter to a model with a high ceiling, and the other way round a skill written as goals and constraints leaves a literal model guessing. `core/model-selection.md` says so for dispatching work. This page is how a **skill** carries that: one shared body, plus an optional overlay for each **capability layer**, composed when `uds init` or `uds update` installs it.
 
@@ -98,7 +98,7 @@ To adapt a skill to your model, put your text in:
 
 ## 5. Rewriting a skill for your model, and the guard
 
-`uds skill-rewrite` adopts a rewrite of a skill as your own overlay, or refuses it. **It calls no model**: it is the gate between a rewrite and the measurement that vouches for it. Writing the rewrite and measuring it on your model is your own work (the calibration questions are not shipped yet, see section 6); what the command needs is the result.
+`uds skill-rewrite` adopts a rewrite of a skill as your own overlay, or refuses it. **It calls no model**: it is the gate between a rewrite and the measurement that vouches for it. Writing the rewrite and measuring it on your model is your own work (the calibration questions are in the repository but nothing asks a real model yet, see section 6); what the command needs is the result.
 
 ```
 uds skill-rewrite tdd-assistant --candidate my-rewrite.md --measurements my-scores.json

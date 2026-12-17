@@ -35,7 +35,7 @@ Added `labels` sub-objects to translation resources in `cli/src/i18n/messages.js
 | `scope.labels` | `minimal`, `full` |
 | `methodology.labels` | `tdd`, `bdd`, `sdd`, `atdd`, `none` |
 
-Modified 7 prompt functions in `cli/src/prompts/init.js` to use `msg.labels.*` instead of hardcoded strings:
+Modified 7 prompt functions in `cli/src/prompts/init.js` to use `msg.labels.*` instead of hardcoded strings (`promptStandardsScope` was removed in 7.1 because nothing called it; `promptLevel` and `promptAdoptionLevel` went earlier with the level system; the other four still exist):
 - `promptContentMode`
 - `promptLevel`
 - `promptFormat`

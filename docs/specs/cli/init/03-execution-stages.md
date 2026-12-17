@@ -126,6 +126,8 @@ function selectStandardsToCopy(config) {
   const standards = [];
 
   // Core standards based on level
+  // 7.1: getStandardsByLevel() was removed (unused). It ignored its argument and returned getAllStandards() of
+  // cli/src/utils/registry.js, which is what to call now.
   const coreByLevel = getStandardsByLevel(config.level);
   for (const standard of coreByLevel) {
     const source = getStandardSource(standard, config.format);

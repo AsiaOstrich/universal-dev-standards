@@ -11,6 +11,8 @@
 
 This specification defines the workflow installation logic for the `uds workflow install` subcommand.
 
+> **7.1 note**: `getWorkflowsDirForAgent()`, used below to find the target directory, was removed in 7.1 with the other unused exports of `cli/src` (dev-platform decision 1159A); nothing called it. `uds --help` lists no `workflow` subcommand in 7.1, so read this specification as a design record, not as a description of a shipped command.
+
 ---
 
 ## Command Synopsis
@@ -41,7 +43,7 @@ Options:
 │      └── Tool must support workflows (supportsWorkflows = true)             │
 │                                                                              │
 │   3. Determine target directory                                              │
-│      └── getWorkflowsDirForAgent(tool, location, projectPath)               │
+│      └── getWorkflowsDirForAgent(tool, location, projectPath)  [removed 7.1]│
 │                                                                              │
 │   4. Copy workflow files                                                     │
 │      ├── WORKFLOW.md                                                         │

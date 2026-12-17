@@ -13,6 +13,9 @@ This specification defines the standardized error handling system for the UDS CL
 
 本規格定義 UDS CLI 的標準化錯誤處理系統。該系統提供錯誤類別層次結構、錯誤碼登錄表，以及用於在所有 CLI 命令中一致建立、處理和報告錯誤的工具函數。
 
+> **7.1 note / 7.1 註記**: Most of what this specification describes was removed in 7.1 (dev-platform decision 1159A), because no code used it: the subclasses `ManifestError`, `FileError`, `NetworkError`, `ValidationError` and `AIError`, `ERROR_MESSAGES`, `createError`, `handleResult`, `normalizeError`, `isUserError`, `isNetworkError`, `isRecoverableError`, `asyncErrorHandler` and `syncErrorHandler`. `cli/src/core/errors.js` now exports `UDSError`, `ERROR_CODES`, `createResult`, `success` and `failure`. Read the rest of this specification as a design record.
+> 本規格描述的大部分內容已於 7.1 移除（因為沒有任何程式在用）：上列子類別、`ERROR_MESSAGES` 與各個工具函式。`cli/src/core/errors.js` 現在只匯出 `UDSError`、`ERROR_CODES`、`createResult`、`success` 與 `failure`。其餘內容請當作設計紀錄閱讀。
+
 ---
 
 ## Motivation

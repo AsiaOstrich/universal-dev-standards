@@ -38,9 +38,9 @@ cli/src/prompts/integrations.js
 | `promptAITools(detected)` | string[] | init, configure |
 | `promptSkillsInstallLocation(agents)` | AgentInstallation[] | init, configure |
 | `promptLevel()` | 1 \| 2 \| 3 | init, configure |
-| `promptStandardsScope()` | 'minimal' \| 'full' | init |
+| ~~`promptStandardsScope()`~~ (removed in 7.1; not called since 5.0) | 'minimal' \| 'full' | - |
 | `promptContentMode()` | 'minimal' \| 'index' \| 'full' | init, configure |
-| `promptLocale()` | 'en' \| 'zh-TW' \| 'zh-CN' | init, configure |
+| ~~`promptLocale()`~~ (removed in 7.1; not called since 5.0, `promptDisplayLanguage()` picks the locale) | 'en' \| 'zh-TW' \| 'zh-CN' | - |
 | `promptFormat()` | 'ai' \| 'human' \| 'both' | init |
 | `promptLanguage(detected)` | string[] | init |
 | `promptFramework(detected)` | string[] | init |

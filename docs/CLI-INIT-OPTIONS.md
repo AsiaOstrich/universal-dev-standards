@@ -2,8 +2,8 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/docs/CLI-INIT-OPTIONS.md) | [简体中文](../locales/zh-CN/docs/CLI-INIT-OPTIONS.md)
 >
-> **Version**: 3.9.0
-> **Last Updated**: 2026-12-08
+> **Version**: 3.10.0
+> **Last Updated**: 2026-12-17
 
 This document provides detailed explanations for every option in the `uds init` command, including use cases, effects, and recommended choices.
 
@@ -85,7 +85,7 @@ Select the AI coding assistants you use in your project. The CLI will generate c
 
 | Scenario | Recommended Choice |
 |----------|-------------------|
-| Primarily using Claude Code | Select only Claude Code, can use minimal scope |
+| Primarily using Claude Code | Select only Claude Code |
 | Team members use different tools | Select all tools used by the team |
 | Want the most complete rule coverage | Select Claude Code + other tools |
 
@@ -221,68 +221,11 @@ Which AI tools do you use?
 
 ## 3. Standards Scope
 
-### Interactive Prompt
+> **This is not a choice any more.** `uds init` does not ask which standards to copy, and it has no option for it. An earlier version of this guide described a prompt ("How should standards be installed? Lean / Complete") that chose between copying only the Reference standards and copying the Reference and Skill standards. That prompt is not in the `uds init` flow: the function behind it, `promptStandardsScope()`, has not been called since 5.0 (the release that made `uds init` install every standard), and it was removed in 7.1.
 
-```
-? How should standards be installed?
-❯ Lean (推薦) - Reference docs only, Skills handle the rest
-  Complete - All standards as local files
-```
+`uds init` still stores a scope value (`minimal` when it installs skills, `full` with `--skills-location none`), but nothing reads it. `uds init -y --skills-location project` and `uds init -y --skills-location none` copy the same standards into `.standards/` (73 of them when this was measured on 2026-12-17).
 
-### Description
-
-Determines the scope of standards copied to the `.standards/` directory. **This option only appears when Skills are installed**.
-
-### Options
-
-| Scope | Copied Content | Use Case |
-|-------|----------------|----------|
-| **Minimal** (Recommended) | Reference category standards only | Skills installed, avoid duplication |
-| **Full** | Reference + Skill category standards | No Skills, or need complete documentation |
-
-### Detailed Explanation
-
-#### Minimal Scope
-
-Only copies **Reference** category standards (those without corresponding Skills):
-
-```
-.standards/
-├── checkin-standards.md          # Reference
-├── spec-driven-development.md    # Reference
-├── project-structure.md          # Reference
-└── documentation-writing-standards.md  # Reference
-```
-
-**Use Cases**:
-- ✅ Skills installed (Marketplace / User / Project)
-- ✅ Want to avoid Skill and document duplication
-- ✅ Want a smaller `.standards/` directory
-
-#### Full Scope
-
-Copies **Reference + Skill** category standards:
-
-```
-.standards/
-├── anti-hallucination.md         # Skill category
-├── commit-message-guide.md       # Skill category
-├── code-review-checklist.md      # Skill category
-├── git-workflow.md               # Skill category
-├── testing-standards.md          # Skill category
-├── checkin-standards.md          # Reference category
-├── spec-driven-development.md    # Reference category
-└── ...
-```
-
-**Use Cases**:
-- ✅ No Skills installed
-- ✅ Need complete local documentation reference
-- ✅ Team members don't use Claude Code
-
-### Important Reminder
-
-> **Principle**: For standards with Skills, use the Skill **OR** copy the document — **never both**.
+To see which standards a project has, read `standards` in `.standards/manifest.json`. To add one that `uds init` did not install, use `uds update --add-standard <id>`.
 
 ---
 
@@ -532,11 +475,9 @@ Based on project language, framework, and locale settings, copy corresponding ex
 
 ### 6.3 Locale Extensions
 
-#### Interactive Prompt
+#### How It Is Chosen
 
-```
-? Use Traditional Chinese (繁體中文) locale? (y/N)
-```
+There is no separate locale question. The first question of `uds init` is the display language (English, 繁體中文 or 简体中文), and the locale extension is installed to match it. An earlier version of this guide showed a "Use Traditional Chinese locale? (y/N)" prompt; the function behind it, `promptLocale()`, has not been called since 5.0 and was removed in 7.1. Without a prompt (`-y`), `--locale zh-tw` (or `zh-cn`, `en`) sets it.
 
 | Extension | File | Description |
 |-----------|------|-------------|
@@ -810,7 +751,7 @@ uds init --experimental
 |--------|-------------------|---------------|---------|
 | AI Tools | `promptAITools()` | - (detected) | Auto-detect |
 | Skills Location | `promptSkillsInstallLocation()` | `--skills-location` | `project` |
-| Standards Scope | `promptStandardsScope()` | - | Depends on Skills |
+| Standards Scope | - (not asked; see [Standards Scope](#3-standards-scope)) | - | - |
 | Format | `promptFormat()` | `-f, --format` | `ai` |
 | Git Workflow | `promptGitWorkflow()` | `--workflow` | `github-flow` |
 | Merge Strategy | `promptMergeStrategy()` | `--merge-strategy` | `squash` |
@@ -818,7 +759,7 @@ uds init --experimental
 | Test Levels | `promptTestLevels()` | `--test-levels` | `unit,integration` |
 | Language | `promptLanguage()` | `--lang` | Auto-detect |
 | Framework | `promptFramework()` | `--framework` | Auto-detect |
-| Locale | `promptLocale()` | `--locale` | - |
+| Display language and locale | `promptDisplayLanguage()` (the first prompt; the locale is installed to match) | `--locale` | `.uds/install.yaml`, `~/.udsrc`, `UDS_LOCALE`, then `LANG`; otherwise `en` |
 | Content Mode | `promptContentMode()` | `--content-mode` | `index` |
 | Capability layer | `promptCapabilityTier()` | `--capability-tier` | `standard` (asked when nothing says; see [Skill Capability Layers](SKILL-CAPABILITY-LAYERS.md)) |
 | Methodology | `promptMethodology()` | - | `null` (requires `-E`) |
@@ -831,7 +772,7 @@ uds init --experimental
 | Experimental | `-E, --experimental` | Enable experimental features (methodology selection) |
 | AGENTS.md | `--agents-md` | Generate AGENTS.md universal summary (default: yes if no codex/opencode) |
 | No AGENTS.md | `--no-agents-md` | Skip AGENTS.md generation |
-| Enforcement Hooks | `--with-hooks` | Install enforcement hooks (commit-msg, security, logging) |
+| Enforcement Hooks | `--with-hooks` | Install the enforcement hooks declared by the installed standards (commit-message, security, logging, the skill-use record, and turn-completion when that standard is installed) |
 | No git hooks | `--no-git-hooks` | Do not install the git commit-msg hook (installed by default; see [Commit Message Check](#commit-message-check-git-commit-msg-hook)) |
 | Content Layout | `--content-layout` | Content layout (`flat`, `layered`) - default: `flat` |
 | Claude Code target | `--claude-target` | Where the Claude Code integration content is written: `project` (`CLAUDE.md`, default) or `local` (`CLAUDE.local.md`) |
@@ -890,9 +831,32 @@ uds check                                # reports the hook's state under [commi
 - **`uds check`** reports one of four states under `[commit-msg]`: active, off (opted out), someone else's hook that does not run the UDS check, or no hook in this clone. Only "active" reads as checked, and none of them changes the exit code of `uds check --ci`.
 - **`uds uninstall`** removes the hook UDS wrote when it is untouched, and keeps an edited one.
 
+### Features You Have Not Turned On (`uds update`, `uds check`)
+
+Some features change how a project behaves, and `uds update` never turns them on by itself in a project that already exists. They are listed in a registry that ships with the package (`cli/opt-in-features.json`). `uds update` (plain, `--plan`, `--apply` and `--force`) prints one line for each feature that the project has not turned on and has not asked to stop hearing about, and `uds check` prints the same lines. Today the registry has one feature, the git `commit-msg` hook (code `commit-msg-hook`, see above); `uds check` has its own, fuller `[commit-msg]` line for it, so it is not printed twice.
+
+```bash
+uds update --dismiss-hint commit-msg-hook      # stop `uds update` from listing this feature for this project
+uds update --plan --dismiss-hint commit-msg-hook   # says what it would record, writes nothing
+```
+
+- `--dismiss-hint <code>` records `optInHints.dismissed.<code>` in `.standards/manifest.json`. An unknown code exits 1 and lists the codes there are. The record survives `update --apply`, `update --force`, an upgrade from an older manifest and `check --restore`; the next real `uds update` removes it once the feature is on.
+- For the commit-msg hook, `--no-git-hooks` does the same job and also makes `uds check` report the hook as off (opted out). `--dismiss-hint commit-msg-hook` stops the line in `uds update` only: `uds check` keeps its own `[commit-msg]` line while the clone has no hook.
+- A feature that will be on by default for existing projects from some version says so in its line ("Will be on by default from X.Y.").
+- The 24-hour "new version available" notice adds a line when the newest release lists opt-in features that your version does not know. `UDS_NO_UPDATE_CHECK=1` turns the notice off.
+- A registry that cannot be read is reported on screen and never changes an exit code.
+
+### The Skill-Use Record (`log-skill-use`)
+
+`ai-instruction-standards` declares a hook, `scripts/hooks/log-skill-use.mjs`, that records which skills the model calls. It is installed by `--with-hooks` like the other hooks (so only in a project that has `ai-instruction-standards`, which `uds init` installs by default), as a `PreToolUse` entry with the matcher `Skill`.
+
+- It appends one line, `{"timestamp":"<ISO time>","skill_name":"<name>"}`, to `.standards/skill-use.jsonl` for each skill call. It never records the user name or the skill arguments. A payload it cannot read is written with `skill_name` `"unreadable"`.
+- The file stays on your machine, nothing is uploaded, and it is cut to its newer half above 2 MB. The hook always exits 0, so it can never stop a skill call. Add `.standards/skill-use.jsonl` to `.gitignore` if you do not want it in `git status`.
+- `uds report` reads the file and lists how many times the model called each installed skill, and which installed skills it never called (`uds report --since YYYY-MM-DD` counts from that day, in UTC). It counts calls the model made. Whether Claude Code also runs the hook when you type `/name` yourself has not been measured, so a count is not "skills you used", and a count says nothing about whether a skill helped.
+
 ### Enforcement Hooks Beyond Claude Code
 
-`--with-hooks` always installs into `.claude/settings.json`. One of the four
+`--with-hooks` always installs into `.claude/settings.json`. One of the five
 hook-backed standards — `turn-completion-integrity` (see CHANGELOG,
 Unreleased) — is also installed for **Codex**, **Gemini CLI** (legacy) and
 **Antigravity CLI** (`agy`), gated on
@@ -908,8 +872,8 @@ non-interactive tools flag):
 
 Nothing is written for a tool you did not select — `uds init` does not create
 a `.codex/`, `.gemini/` or `.agents/` directory in a project that doesn't use them. The
-other three hook-backed standards (commit-message validation, logging,
-security) are still wired for Claude Code only (commit-message validation also
+other four hook-backed standards (commit-message validation, logging,
+security, and the skill-use record of `ai-instruction-standards`) are still wired for Claude Code only (commit-message validation also
 has the git `commit-msg` hook above, which does not depend on a tool); see
 [Supported harnesses](../core/turn-completion-integrity.md#supported-harnesses)
 for why turn-completion-integrity is the one extended so far, and for Cursor's
