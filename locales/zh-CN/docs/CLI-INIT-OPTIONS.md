@@ -1,9 +1,9 @@
 ---
 source: ../../../docs/CLI-INIT-OPTIONS.md
-source_version: 3.9.0
-translation_version: 3.9.0
-last_synced: 2026-12-08
-source_hash: 3d274cff77c1
+source_version: 3.10.0
+translation_version: 3.10.0
+last_synced: 2026-12-17
+source_hash: b8a19ba684ee
 status: current
 ---
 
@@ -11,8 +11,8 @@ status: current
 
 > **语言**: [English](../../../docs/CLI-INIT-OPTIONS.md) | [繁體中文](../../zh-TW/docs/CLI-INIT-OPTIONS.md) | 简体中文
 >
-> **版本**: 3.9.0
-> **最后更新**: 2026-12-08
+> **版本**: 3.10.0
+> **最后更新**: 2026-12-17
 
 本文档详细说明 `uds init` 命令的每一个选项，包含使用情境、影响范围和建议选择。
 
@@ -94,7 +94,7 @@ status: current
 
 | 情境 | 建议选择 |
 |------|----------|
-| 主要使用 Claude Code | 只选 Claude Code，可使用 minimal scope |
+| 主要使用 Claude Code | 只选 Claude Code |
 | 团队成员使用不同工具 | 选择所有团队使用的工具 |
 | 想要最完整的规则覆盖 | 选择 Claude Code + 其他工具 |
 
@@ -230,68 +230,11 @@ your-project/
 
 ## 3. Standards Scope（标准范围）
 
-### 交互式提示
+> **这已经不是一个选项了。** `uds init` 不会问要复制哪些标准，也没有对应的选项。本指南先前描述过一个提示（“How should standards be installed? Lean / Complete”），用来在“只复制 Reference 标准”与“复制 Reference 加 Skill 标准”之间选择。`uds init` 的流程里没有这个提示：它背后的函数 `promptStandardsScope()` 自 5.0（让 `uds init` 安装所有标准的那个版本）起就没有被调用过，并已在 7.1 移除。
 
-```
-? How should standards be installed?
-❯ Lean (推荐) - Reference docs only, Skills handle the rest
-  Complete - All standards as local files
-```
+`uds init` 内部仍会存一个范围值（安装 Skills 时是 `minimal`，`--skills-location none` 时是 `full`），但没有任何代码读它。`uds init -y --skills-location project` 与 `uds init -y --skills-location none` 会把同一批标准复制到 `.standards/`（2026-12-17 实测是 73 份）。
 
-### 说明
-
-决定复制到 `.standards/` 目录的标准范围。**仅当 Skills 已安装时才会显示此选项**。
-
-### 选项
-
-| 范围 | 复制内容 | 适用情境 |
-|------|----------|----------|
-| **Minimal** (推荐) | 只有 Reference 类别标准 | 已安装 Skills，避免重复 |
-| **Full** | Reference + Skill 类别标准 | 未安装 Skills，或需要完整文档 |
-
-### 详细说明
-
-#### Minimal 范围
-
-只复制 **Reference** 类别的标准（没有对应 Skill 的标准）：
-
-```
-.standards/
-├── checkin-standards.md          # Reference
-├── spec-driven-development.md    # Reference
-├── project-structure.md          # Reference
-└── documentation-writing-standards.md  # Reference
-```
-
-**适用情境**：
-- ✅ 已安装 Skills（Marketplace / User / Project）
-- ✅ 想要避免 Skill 与文档重复
-- ✅ 想要较小的 `.standards/` 目录
-
-#### Full 范围
-
-复制 **Reference + Skill** 类别的标准：
-
-```
-.standards/
-├── anti-hallucination.md         # Skill 类别
-├── commit-message-guide.md       # Skill 类别
-├── code-review-checklist.md      # Skill 类别
-├── git-workflow.md               # Skill 类别
-├── testing-standards.md          # Skill 类别
-├── checkin-standards.md          # Reference 类别
-├── spec-driven-development.md    # Reference 类别
-└── ...
-```
-
-**适用情境**：
-- ✅ 未安装 Skills
-- ✅ 需要完整的本地文档参考
-- ✅ 团队成员不使用 Claude Code
-
-### 重要提醒
-
-> **原则**：对于有 Skill 的标准，使用 Skill **或**复制文档 — **不要同时使用两者**。
+要看项目有哪些标准，读 `.standards/manifest.json` 的 `standards`。要补装 `uds init` 没装的标准，用 `uds update --add-standard <id>`。
 
 ---
 
@@ -541,11 +484,9 @@ main ─────────────────────────
 
 ### 6.3 Locale Extensions（地区扩展）
 
-#### 交互式提示
+#### 如何决定
 
-```
-? Use Traditional Chinese (繁体中文) locale? (y/N)
-```
+没有独立的地区问题。`uds init` 的第一个问题是显示语言（English、繁体中文或简体中文），地区扩展会跟着安装。本指南先前画过一个“Use Traditional Chinese locale? (y/N)”提示；它背后的函数 `promptLocale()` 自 5.0 起就没有被调用过，并已在 7.1 移除。非交互模式（`-y`）用 `--locale zh-tw`（或 `zh-cn`、`en`）设置。
 
 | 扩展 | 文件 | 说明 |
 |------|------|------|
@@ -816,7 +757,7 @@ uds init --experimental
 |------|------------|----------|--------|
 | AI Tools | `promptAITools()` | - (检测) | 自动检测 |
 | Skills Location | `promptSkillsInstallLocation()` | `--skills-location` | `project` |
-| Standards Scope | `promptStandardsScope()` | - | 依 Skills 决定 |
+| Standards Scope | -（不会询问；见[标准范围](#3-standards-scope标准范围)） | - | - |
 | Format | `promptFormat()` | `-f, --format` | `ai` |
 | Git Workflow | `promptGitWorkflow()` | `--workflow` | `github-flow` |
 | Merge Strategy | `promptMergeStrategy()` | `--merge-strategy` | `squash` |
@@ -824,7 +765,7 @@ uds init --experimental
 | Test Levels | `promptTestLevels()` | `--test-levels` | `unit,integration` |
 | Language | `promptLanguage()` | `--lang` | 自动检测 |
 | Framework | `promptFramework()` | `--framework` | 自动检测 |
-| Locale | `promptLocale()` | `--locale` | - |
+| 显示语言与地区 | `promptDisplayLanguage()`（第一个问题；地区扩展跟着安装） | `--locale` | 依次为 `.uds/install.yaml`、`~/.udsrc`、`UDS_LOCALE`、`LANG`；都没有就是 `en` |
 | Content Mode | `promptContentMode()` | `--content-mode` | `index` |
 | Capability layer（能力层） | `promptCapabilityTier()` | `--capability-tier` | `standard`（没有任何设置时询问；见 [Skill 能力层](SKILL-CAPABILITY-LAYERS.md)） |
 | Methodology | `promptMethodology()` | - | `null` (需 `-E`) |
@@ -837,7 +778,7 @@ uds init --experimental
 | 实验性功能 | `-E, --experimental` | 启用实验性功能（开发方法论选择） |
 | AGENTS.md | `--agents-md` | 生成 AGENTS.md 通用摘要（默认：未选 codex/opencode 时自动生成） |
 | 不生成 AGENTS.md | `--no-agents-md` | 跳过 AGENTS.md 生成 |
-| 强制执行 Hooks | `--with-hooks` | 安装强制执行 hooks（commit-msg、security、logging） |
+| 强制执行 Hooks | `--with-hooks` | 安装已安装标准所声明的强制执行 hooks（commit message、security、logging、技能使用记录，以及安装了 turn-completion 标准时的 turn-completion） |
 | 不装 git hooks | `--no-git-hooks` | 不安装 git commit-msg hook（默认会安装；见[提交信息检查](#提交信息检查git-commit-msg-hook)） |
 | 内容布局 | `--content-layout` | 内容布局（`flat`、`layered`）- 默认：`flat` |
 | Claude Code 目标文件 | `--claude-target` | Claude Code 集成内容要写到哪里：`project`（`CLAUDE.md`，默认）或 `local`（`CLAUDE.local.md`） |
@@ -892,9 +833,32 @@ uds check                                # 在 [commit-msg] 下报告这个 hook
 - **`uds check`** 在 `[commit-msg]` 下报告四种状态之一：运作中、已关闭（选择不装）、别人的 hook 且没有执行 UDS 检查、这份 clone 没有 hook。只有“运作中”读起来是已检查，而且四种都不会改变 `uds check --ci` 的退出码。
 - **`uds uninstall`** 会移除 UDS 写入且没被改过的 hook，被改过的会保留。
 
+### 还没开启的功能（`uds update`、`uds check`）
+
+有些功能会改变项目的行为，而 `uds update` 绝不会在已有项目里自己把它们打开。它们登记在随包出货的登记表里（`cli/opt-in-features.json`）。`uds update`（单独运行、`--plan`、`--apply`、`--force`）会为每个“项目还没开、也没要求别再提”的功能打印一行，`uds check` 打印同样的行。目前登记表只有一个功能：git `commit-msg` hook（代号 `commit-msg-hook`，见上）；`uds check` 对它另有更完整的 `[commit-msg]` 行，所以不会打印两次。
+
+```bash
+uds update --dismiss-hint commit-msg-hook      # 让 `uds update` 不再为这个项目列出这个功能
+uds update --plan --dismiss-hint commit-msg-hook   # 说明它会记录什么，不写入任何东西
+```
+
+- `--dismiss-hint <代号>` 会在 `.standards/manifest.json` 记下 `optInHints.dismissed.<代号>`。代号不存在时退出码为 1，并列出现有的代号。这条记录在 `update --apply`、`update --force`、从旧版 manifest 升级与 `check --restore` 之后都还在；功能开启后，下一次真正的 `uds update` 会把它移除。
+- 对 commit-msg hook 来说，`--no-git-hooks` 做同样的事，而且还会让 `uds check` 把这个 hook 报告为已关闭（选择不装）。`--dismiss-hint commit-msg-hook` 只会让 `uds update` 不再打印那一行：只要这份 clone 没有 hook，`uds check` 仍会保留它自己的 `[commit-msg]` 行。
+- 计划从某个版本起对已有项目默认开启的功能，会在它那一行写明（"Will be on by default from X.Y."）。
+- 每 24 小时一次的“有新版本”通知，在最新版列出你这个版本不认识的 opt-in 功能时，会多一行。`UDS_NO_UPDATE_CHECK=1` 会关掉这个通知。
+- 读不到登记表时，会在屏幕上报告，而且绝不改变退出码。
+
+### 技能使用记录（`log-skill-use`）
+
+`ai-instruction-standards` 声明了一个 hook，`scripts/hooks/log-skill-use.mjs`，用来记录模型调用了哪些技能。它和其他 hook 一样由 `--with-hooks` 安装（所以只会装进有 `ai-instruction-standards` 的项目；`uds init` 默认会安装它），形式是 matcher 为 `Skill` 的 `PreToolUse` 条目。
+
+- 每次技能调用，它会在 `.standards/skill-use.jsonl` 追加一行：`{"timestamp":"<ISO 时间>","skill_name":"<名称>"}`。它绝不记录用户名或技能的参数。读不懂的内容会以 `skill_name` 为 `"unreadable"` 写入。
+- 这个文件只留在你的机器上，不会上传；超过 2 MB 时会被裁成较新的一半。hook 一律以 0 退出，所以绝不会拦下技能调用。不想让它出现在 `git status` 的话，把 `.standards/skill-use.jsonl` 加进 `.gitignore`。
+- `uds report` 读这个文件，列出模型调用了每个已安装技能几次，以及哪些已安装技能从未被调用（`uds report --since YYYY-MM-DD` 从那一天起算，按 UTC 计）。它统计的是模型发起的调用。你自己输入 `/名称` 时 Claude Code 是否也会运行这个 hook，目前没有测过，所以次数不等于“你用了哪些技能”，也不代表某个技能有没有用。
+
 ### Claude Code 以外的强制执行 Hooks
 
-`--with-hooks` 一定会安装进 `.claude/settings.json`。四个有 hook 支持的标准
+`--with-hooks` 一定会安装进 `.claude/settings.json`。五个有 hook 支持的标准
 之一——`turn-completion-integrity`（见 CHANGELOG，Unreleased）——也会装进
 **Codex**、**Gemini CLI**（过时）与 **Antigravity CLI**（`agy`），门槛是你有没有在 [AI 工具选择](#1-ai-工具选择)
 里选了那个工具（或用非交互模式的工具标志带入）：
@@ -906,8 +870,8 @@ uds check                                # 在 [commit-msg] 下报告这个 hook
 | Antigravity CLI | `.agents/hooks.json` | 选了 **Google Antigravity** |
 
 没选的工具不会写入任何东西——`uds init` 不会在没用到 Codex、Gemini CLI 或 Antigravity
-的项目里创建 `.codex/`、`.gemini/` 或 `.agents/` 目录。其余三个有 hook 支持的标准
-（commit message 校验、logging、security）目前仍只接到 Claude Code
+的项目里创建 `.codex/`、`.gemini/` 或 `.agents/` 目录。其余四个有 hook 支持的标准
+（commit message 校验、logging、security，以及 `ai-instruction-standards` 的技能使用记录）目前仍只接到 Claude Code
 （commit message 校验另有上面不依赖工具的 git `commit-msg` hook）；
 为什么目前只推广 turn-completion-integrity，以及 Cursor 的现状
 （已评估、不支持），见

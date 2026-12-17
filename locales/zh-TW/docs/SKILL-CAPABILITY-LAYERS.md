@@ -1,9 +1,9 @@
 ---
 source: ../../../docs/SKILL-CAPABILITY-LAYERS.md
-source_version: 1.2.0
-translation_version: 1.2.0
-last_synced: 2026-12-08
-source_hash: 1bd3242e27e2
+source_version: 1.2.1
+translation_version: 1.2.1
+last_synced: 2026-12-17
+source_hash: d5240e790f7c
 status: current
 ---
 
@@ -11,9 +11,9 @@ status: current
 
 > **Language**: [English](../../../docs/SKILL-CAPABILITY-LAYERS.md) | 繁體中文 | [简体中文](../../zh-CN/docs/SKILL-CAPABILITY-LAYERS.md)
 >
-> **版本**: 1.2.0
-> **最後更新**: 2026-12-08
-> **適用於**: UDS 7.0 及之後（dev-platform XSPEC-500 的 R1、R2、R3、R4、R5、R7、R8；UDS issue #278）。`uds skill-rewrite`、`uds calibrate`、驗證戳與 `uds check --now` 隨 7.0.0 之後的 7.x 版推出
+> **版本**: 1.2.1
+> **最後更新**: 2026-12-17
+> **適用於**: UDS 7.0 及之後（dev-platform XSPEC-500 的 R1、R2、R3、R4、R5、R7、R8；UDS issue #278）。`uds skill-rewrite`、`uds calibrate`、驗證戳與 `uds check --now` 隨 7.1.0 推出
 
 為「照字面執行的模型」寫的 skill（編號步驟、不留任何判斷空間），對上限高的模型是雜訊；反過來，寫成目標與約束的 skill，會讓照字面執行的模型自己亂猜。`core/model-selection.md` 對「派工」說過這件事。這一頁講的是 **skill** 怎麼承載它：一份共同本體，加上每個**能力層**各一份可有可無的覆蓋層，在 `uds init` 或 `uds update` 安裝時組合起來。
 
@@ -107,7 +107,7 @@ Capability layer: fast → capable  (from --capability-tier)
 
 ## 5. 為你的模型改寫 skill，以及守門
 
-`uds skill-rewrite` 把某個 skill 的改寫版採用為你自己的覆蓋層，或拒絕它。**它不呼叫任何模型**：它是「改寫版」與「為它作證的量測」之間的關卡。寫出改寫版、並在你的模型上量測，是你自己的工作（校準題組還沒出貨，見第 8 節）；指令需要的是量測結果。
+`uds skill-rewrite` 把某個 skill 的改寫版採用為你自己的覆蓋層，或拒絕它。**它不呼叫任何模型**：它是「改寫版」與「為它作證的量測」之間的關卡。寫出改寫版、並在你的模型上量測，是你自己的工作（校準題組已在倉庫裡，但還沒有任何東西去問真的模型，見第 6 節）；指令需要的是量測結果。
 
 ```
 uds skill-rewrite tdd-assistant --candidate my-rewrite.md --measurements my-scores.json

@@ -2,8 +2,8 @@
 source: ../../../docs/TELEMETRY-UPLOAD.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-12-14
-source_hash: 036dddb23568
+last_synced: 2026-12-17
+source_hash: 9a55fc833bb1
 status: current
 ---
 
@@ -17,7 +17,7 @@ UDS 的 hook 可以在每次執行後，把一筆很小的紀錄送到遙測伺�
 
 ## 哪些 hook 會送
 
-目前只有一個出貨的 hook 會送：`scripts/hooks/check-logging-standard.mjs`（`logging` 標準，Claude Code 的 `PostToolUse` 事件）。其他 hook（`commit-message`、`security-standards`、`turn-completion-integrity`）即使開了上傳也還不會送任何東西。這個 hook 必須是用 `uds init --with-hooks` 或 `uds update --with-hooks` 裝的，且專案有 `logging` 標準，才會送。
+目前只有一個出貨的 hook 會送：`scripts/hooks/check-logging-standard.mjs`（`logging` 標準，Claude Code 的 `PostToolUse` 事件）。其他 hook（`commit-message`、`security-standards`、`turn-completion-integrity`）即使開了上傳也還不會送任何東西。`ai-instruction-standards` 的技能使用 hook（`log-skill-use`）只寫本機檔 `.standards/skill-use.jsonl`，完全沒有上傳。這個 hook 必須是用 `uds init --with-hooks` 或 `uds update --with-hooks` 裝的，且專案有 `logging` 標準，才會送。
 
 ## 怎麼開
 
@@ -70,4 +70,4 @@ UDS 的 hook 可以在每次執行後，把一筆很小的紀錄送到遙測伺�
 
 ## 相關但不同的東西
 
-`uds report` 讀的是本機檔 `.standards/telemetry.jsonl`。`logging` hook 每次執行都會寫一行進去（`timestamp`、`standard_id`、`hook_type`、`result`、`duration_ms`）。這個本機紀錄預設開啟、沒有開關、不會離開本機；只有上述上傳是 opt-in，兩者互相獨立：開或關上傳都不影響這個檔。檔案超過 2 MB 時會截掉較舊的一半。寫入失敗時 hook 會在 stderr 印一行，結束碼不變。目前只有 `logging` hook 會記錄，所以報告只列這一個標準。若不想讓它出現在 `git status`，請把 `.standards/telemetry.jsonl` 加進 `.gitignore`。
+`uds report` 讀的是本機檔 `.standards/telemetry.jsonl`。`logging` hook 每次執行都會寫一行進去（`timestamp`、`standard_id`、`hook_type`、`result`、`duration_ms`）。這個本機紀錄預設開啟、沒有開關、不會離開本機；只有上述上傳是 opt-in，兩者互相獨立：開或關上傳都不影響這個檔。檔案超過 2 MB 時會截掉較舊的一半。寫入失敗時 hook 會在 stderr 印一行，結束碼不變。目前只有 `logging` hook 會記錄，所以報告的 hook 表格只列這一個標準。報告的第二部分（技能呼叫次數）讀的是另一個檔 `.standards/skill-use.jsonl`，由 `log-skill-use` hook 寫入；見[強制執行 Hooks](CLI-INIT-OPTIONS.md#技能使用紀錄log-skill-use)。若不想讓它出現在 `git status`，請把 `.standards/telemetry.jsonl` 加進 `.gitignore`。
