@@ -6665,8 +6665,10 @@
           {
             "path": ".claude/settings.json",
             "contains": [
-              "node scripts/hooks/validate-commit-msg.mjs",
-              "node scripts/hooks/check-turn-completion.mjs"
+              "node scripts/hooks/validate-commit-msg.mjs"
+            ],
+            "notContains": [
+              "check-turn-completion"
             ]
           },
           {
@@ -8277,6 +8279,36 @@
             "path": ".standards/manifest.json",
             "contains": [
               "\"locale\": \"zh-TW\""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "r4b-update-add-turn-completion",
+      "workspace": "r4b-update",
+      "title": "uds update --apply --add-standard turn-completion-integrity installs the standard that declares the Codex hook (a hook is wired only for an installed standard)",
+      "titleZh": "uds update --apply --add-standard turn-completion-integrity 安裝宣告 Codex hook 的標準（只有裝了該標準，hook 才會接上）",
+      "changelog": [],
+      "smoke": true,
+      "uds": [
+        "update",
+        "--apply",
+        "--yes",
+        "--offline",
+        "--add-standard",
+        "turn-completion-integrity"
+      ],
+      "expect": {
+        "contains": [
+          "Reconciliation complete"
+        ],
+        "files": [
+          {
+            "path": ".standards/turn-completion-integrity.ai.yaml",
+            "contains": [
+              "id: turn-completion-integrity"
             ]
           }
         ]
@@ -15842,6 +15874,31 @@
               "translation_status: current",
               "maturity: stable"
             ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "xspec537-dismiss-init",
+      "workspace": "xspec537-dismiss",
+      "title": "uds init sets up the project for the --dismiss-hint step",
+      "titleZh": "uds init 建立專案，供 --dismiss-hint 步驟使用",
+      "changelog": [],
+      "smoke": true,
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "none"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ],
+        "files": [
+          {
+            "path": ".standards/manifest.json"
           }
         ]
       }
