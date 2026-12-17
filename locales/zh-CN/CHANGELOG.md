@@ -1,9 +1,9 @@
 ---
 source: ../../CHANGELOG.md
-source_version: 7.0.0
-translation_version: 7.0.0
+source_version: 7.1.0-beta.1
+translation_version: 7.1.0-beta.1
 last_synced: 2026-12-18
-source_hash: da4c542e1bbb
+source_hash: a09a39bebe30
 status: current
 ---
 
@@ -17,6 +17,10 @@ status: current
 并且本项目遵循[语义化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+## [7.1.0-beta.1] - 2026-12-18
+
+*预览版，以 `npm install -g universal-dev-standards@beta` 安装。**升级前请先读：** `uds update --with-hooks` 与 `uds init --with-hooks` 现在只接上项目已安装标准的 hook（见“变更”）；你已经有的 hook 会保留。最大的新行为：`uds update` 与 `uds check` 会逐行列出项目还没开启的功能，每一个都可以回答“不要再问”。另外：`uds report` 第一次有数据可看，包括模型调用每个已安装技能的次数；从项目读到的名称不能再操控你的终端。技能文件的 `status` 字段已弃用，8.0 会移除。*
 
 ### 新增
 

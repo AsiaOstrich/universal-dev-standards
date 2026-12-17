@@ -30,11 +30,11 @@ Run this once on each machine you test on — Windows (PowerShell, cmd or Git Ba
 在你測試的每一台機器上執行一次——Windows（PowerShell、cmd 或 Git Bash）、macOS、Linux。需要 Node 22.13 以上與網路。在 repository 的複本裡執行：
 
 ```bash
-node scripts/beta-acceptance/run.mjs --version 7.0.0
+node scripts/beta-acceptance/run.mjs --version 7.1.0-beta.1
 ```
 
-It installs the published 7.0.0 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
-它把已發布的 7.0.0 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
+It installs the published 7.1.0-beta.1 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
+它把已發布的 7.1.0-beta.1 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
 This list is generated from `scripts/beta-acceptance/steps.json`: 472 steps (464 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
 本清單由 `scripts/beta-acceptance/steps.json` 產生：共 472 步（464 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
@@ -1041,7 +1041,7 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 472 steps (464
 334. `xspec483-both-init` — uds init --format both installs the human and the AI copy of every standard (XSPEC-483).
    uds init --format both 同時安裝每份標準的人類版與 AI 版（XSPEC-483）。
    `uds init -y --skills-location project --format both` → exit 0; output has "Standards initialized successfully"
-335. `std-md-carries-no-handwritten-date` (**new 新**) — The human (.md) copy of an installed standard has its version line and no hand-typed Last Updated line (dev-platform decision 972).
+335. `std-md-carries-no-handwritten-date` — The human (.md) copy of an installed standard has its version line and no hand-typed Last Updated line (dev-platform decision 972).
    安裝後的標準人類版（.md）有版本行、沒有手寫的 Last Updated 行（dev-platform 決策 972）。
    `(read the files; no command | 讀檔，不執行指令)` → reads `.standards/checkin-standards.md`
 336. `xspec483-both-plan-no-changes` — A project uds init --format both just made previews as "No changes needed", with no deletion of the AI copies (XSPEC-483 R1, R2).
@@ -1320,19 +1320,19 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 472 steps (464
 427. `hook-wiring-310-init` — uds init without --with-hooks wires no hook (the project the next steps look at).
    uds init 不加 --with-hooks 不接任何 hook（後面幾步檢視的專案）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-428. `hook-wiring-310-check-unwired` (**new 新**) — uds check names every installed standard whose hook is not wired, as information and not as a failure.
+428. `hook-wiring-310-check-unwired` — uds check names every installed standard whose hook is not wired, as information and not as a failure.
    uds check 點名每個「已安裝、但 hook 沒接上」的標準，只是資訊，不是失敗。
    `uds check --offline` → exit 0; output has "ℹ [hooks]", "(standard: commit-message, severity: error)" (+3)
-429. `hook-wiring-310-plan` (**new 新**) — uds update --plan --with-hooks lists each hook with event, script, source standard and severity, and writes nothing.
+429. `hook-wiring-310-plan` — uds update --plan --with-hooks lists each hook with event, script, source standard and severity, and writes nothing.
    uds update --plan --with-hooks 逐條列出每個 hook 的事件、腳本、來源標準與 severity，並且不寫入任何東西。
    `uds update --plan --with-hooks --ai-tool claude-code --offline` → exit 0; output has "would install", "Hooks that would be wired (4):" (+5)
-430. `hook-wiring-310-add-standard-hint` (**new 新**) — uds update --plan --add-standard turn-completion-integrity says the standard brings a hook that is not installed, and how to install it.
+430. `hook-wiring-310-add-standard-hint` — uds update --plan --add-standard turn-completion-integrity says the standard brings a hook that is not installed, and how to install it.
    uds update --plan --add-standard turn-completion-integrity 說明這個標準帶有一個沒裝的 hook，以及怎麼裝。
    `uds update --plan --offline --add-standard turn-completion-integrity` → exit 0; output has "turn-completion-integrity declares an enforcement hook:", "claude-code: Stop -> scripts/hooks/check-turn-completion.mjs, severity: warning" (+2)
-431. `hook-wiring-310-wire` (**new 新**) — uds update --with-hooks wires the hooks of the installed standards, lists them as wired, and names the standard that is not installed.
+431. `hook-wiring-310-wire` — uds update --with-hooks wires the hooks of the installed standards, lists them as wired, and names the standard that is not installed.
    uds update --with-hooks 只接已安裝標準的 hook、列為已接上，並點名沒安裝的標準。
    `uds update --with-hooks --ai-tool claude-code --offline` → exit 0; output has "claude-code: installed", "Hooks wired (4):" (+1)
-432. `hook-wiring-310-check-wired` (**new 新**) — uds check then says the hooks of the installed standards are all wired and prints no hooks block.
+432. `hook-wiring-310-check-wired` — uds check then says the hooks of the installed standards are all wired and prints no hooks block.
    uds check 之後說已安裝標準的 hook 全部已接上，不再印 hooks 區塊。
    `uds check --offline` → exit 0; output has "Enforcement hooks declared by installed standards: all", "Project is compliant with standards"
 433. `std-ai-instruction-pruning-compliance` — The shipped ai-instruction-standards keeps what 1.2.0 added: it says what to delete from an instruction file and requires a before-and-after compliance check judged by the final state.
@@ -1386,73 +1386,73 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 472 steps (464
 449. `capability-layer-local-overlay-kept` — your own overlay in .uds/skill-overlays/ is added last to the installed skill by uds update --apply, and the overlay file is left as written.
    .uds/skill-overlays/ 裡你自己的覆蓋層，會由 uds update --apply 加到已安裝 skill 的最後，且覆蓋層檔案維持原樣。
    `uds update --apply --yes --offline` → exit 0
-450. `skill-rewrite-adopt` (**new 新**) — uds skill-rewrite adopts a candidate whose every section has a measured gain, and writes the overlay with the evidence per section.
+450. `skill-rewrite-adopt` — uds skill-rewrite adopts a candidate whose every section has a measured gain, and writes the overlay with the evidence per section.
    uds skill-rewrite 採用每一段都有量到進步的候選檔，並寫出附逐段證據的覆蓋層。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json` → exit 0; output has "adopted", "two-sentence-answers" (+1)
-451. `skill-rewrite-worse-rejected` (**new 新**) — uds skill-rewrite rejects a rewrite that scores 85% against the original's 90%, keeps the original and lists both scores.
+451. `skill-rewrite-worse-rejected` — uds skill-rewrite rejects a rewrite that scores 85% against the original's 90%, keeps the original and lists both scores.
    uds skill-rewrite 拒絕分數 85% 低於原版 90% 的改寫，保留原版並列出兩個分數。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements-worse.json --min-gain 0` → exit 1; output has "rejected", "85%" (+3)
-452. `skill-rewrite-existing-kept` (**new 新**) — uds skill-rewrite never replaces an overlay that is already there unless --replace is given.
+452. `skill-rewrite-existing-kept` — uds skill-rewrite never replaces an overlay that is already there unless --replace is given.
    uds skill-rewrite 除非加 --replace，否則絕不取代已存在的覆蓋層。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json` → exit 1; output has "already exists", "--replace"
-453. `skill-rewrite-replace-dry-run` (**new 新**) — uds skill-rewrite --replace --dry-run says it would adopt and leaves the overlay as it is.
+453. `skill-rewrite-replace-dry-run` — uds skill-rewrite --replace --dry-run says it would adopt and leaves the overlay as it is.
    uds skill-rewrite --replace --dry-run 說明會採用，並保持覆蓋層原狀。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json --replace --dry-run` → exit 0; output has "would adopt"
-454. `skill-rewrite-user-level` (**new 新**) — uds skill-rewrite --user --dry-run judges for the user-level overlay folder (~/.uds) and writes nothing.
+454. `skill-rewrite-user-level` — uds skill-rewrite --user --dry-run judges for the user-level overlay folder (~/.uds) and writes nothing.
    uds skill-rewrite --user --dry-run 針對使用者層級的覆蓋層資料夾（~/.uds）判定，且不寫任何東西。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json --user --dry-run` → exit 0; output has "would adopt", "skill-overlays"
-455. `calibrate-fast-label` (**new 新**) — uds calibrate labels a model that passed 14 of 18 calibration runs (77.8%) as fast, by the score and not by the name.
+455. `calibrate-fast-label` — uds calibrate labels a model that passed 14 of 18 calibration runs (77.8%) as fast, by the score and not by the name.
    uds calibrate 把 18 次校準執行通過 14 次（77.8%）的模型標為 fast，依分數而不是名稱。
    `uds calibrate --results rows.jsonl --model made-up-basement-7b --date 2026-12-08` → exit 0; output has "77.8%", "14 of 18" (+1)
-456. `calibrate-thresholds-dry-run` (**new 新**) — uds calibrate --fast-below --capable-at move the thresholds, and --dry-run says the layer without writing the label.
+456. `calibrate-thresholds-dry-run` — uds calibrate --fast-below --capable-at move the thresholds, and --dry-run says the layer without writing the label.
    uds calibrate --fast-below、--capable-at 調整門檻，--dry-run 只說明能力層、不寫標籤。
    `uds calibrate --results rows.jsonl --model made-up-basement-7b --date 2026-12-09 --fast-below 0.5 --capable-at 0.7 --dry-run` → exit 0; output has "would label it capable", "below 50% is fast" (+1)
-457. `calibrate-user-level` (**new 新**) — uds calibrate --user --dry-run judges for the user-level label (~/.uds) and writes nothing.
+457. `calibrate-user-level` — uds calibrate --user --dry-run judges for the user-level label (~/.uds) and writes nothing.
    uds calibrate --user --dry-run 針對使用者層級的標籤（~/.uds）判定，且不寫任何東西。
    `uds calibrate --results rows.jsonl --user --date 2026-12-08 --dry-run` → exit 0; output has "would label it fast", "model-calibration.yaml"
-458. `skill-stamps-init` (**new 新**) — uds init installs the skills in a project that will keep skill verification stamps.
+458. `skill-stamps-init` — uds init installs the skills in a project that will keep skill verification stamps.
    uds init 為將保存 skill 驗證戳的專案安裝 skill。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-459. `skill-stamps-stale-line` (**new 新**) — uds check --now 2026-12-08 names a skill verification stamp 91 days old and not one that is 90 days old.
+459. `skill-stamps-stale-line` — uds check --now 2026-12-08 names a skill verification stamp 91 days old and not one that is 90 days old.
    uds check --now 2026-12-08 點名 91 天前的 skill 驗證戳，不點名 90 天前的。
    `uds check --offline --now 2026-12-08` → exit 0; output has "verification stamp of tdd-assistant on the fast layer is 91 days old"
 460. `telemetry-upload-init` — uds init --with-hooks installs the logging hook and the telemetry module it calls.
    uds init --with-hooks 裝好 logging hook 與它呼叫的遙測模組。
    `uds init -y --skills-location none --with-hooks` → exit 0; output has "Enforcement hooks installed"
-461. `telemetry-local-record-report` (**new 新**) — After two runs of the installed logging hook (one fail, one pass) with no upload setting, uds report shows logging with 2 executions and a 50.0% pass rate.
+461. `telemetry-local-record-report` — After two runs of the installed logging hook (one fail, one pass) with no upload setting, uds report shows logging with 2 executions and a 50.0% pass rate.
    裝好的 logging hook 跑兩次（一次不通過、一次通過）、沒有任何上傳設定時，uds report 顯示 logging 共 2 次、通過率 50.0%。
    `{node} local-record-driver.cjs {work} {bin}` → exit 0; output has "RECORD-BEFORE-HOOKS=false", "HOOK-EXITS=2,0" (+3)
-462. `telemetry-upload-hook-sends` (**new 新**) — With telemetryUpload on, the installed logging hook posts its result to /api/v1/ingest/telemetry on a local server with the API key, and keeps its exit code 2.
+462. `telemetry-upload-hook-sends` — With telemetryUpload on, the installed logging hook posts its result to /api/v1/ingest/telemetry on a local server with the API key, and keeps its exit code 2.
    開啟 telemetryUpload 後，裝好的 logging hook 把結果 POST 到本機伺服器的 /api/v1/ingest/telemetry、帶 API key，且結束碼仍是 2。
    `{node} telemetry-driver.cjs {work}` → exit 0; output has "HOOK-EXIT=2", "REQUESTS=1" (+4)
-463. `skill-use-log-hook` (**new 新**) — After uds update --with-hooks, a Skill tool call through the installed PreToolUse hook appends one line with time and skill name only (no user name, no arguments), and an unreadable payload is logged as "unreadable" with exit code 0.
+463. `skill-use-log-hook` — After uds update --with-hooks, a Skill tool call through the installed PreToolUse hook appends one line with time and skill name only (no user name, no arguments), and an unreadable payload is logged as "unreadable" with exit code 0.
    uds update --with-hooks 之後，經由裝好的 PreToolUse hook 的 Skill 工具呼叫只追加一行（時間與技能名稱，不含使用者名稱與參數）；讀不懂的輸入記為 "unreadable"，結束碼仍是 0。
    `{node} skill-use-driver.cjs {work} {bin}` → exit 0; output has "INIT-EXIT=0 UPDATE-EXIT=0", "SETTINGS-COMMAND=node scripts/hooks/log-skill-use.mjs" (+6)
-464. `report-skill-usage` (**new 新**) — uds report lists every installed skill with its model-initiated call count, marks installed skills with zero calls, prints the fixed 'counts are not evidence of effect' sentence in English and Chinese, and says No data (not zero) when the usage hook is not installed.
+464. `report-skill-usage` — uds report lists every installed skill with its model-initiated call count, marks installed skills with zero calls, prints the fixed 'counts are not evidence of effect' sentence in English and Chinese, and says No data (not zero) when the usage hook is not installed.
    uds report 列出每個已安裝技能的模型主動呼叫次數、標出零呼叫的已安裝技能、固定印出「次數不代表有效」這句（中英文）；沒裝 usage hook 時寫「沒有資料」而不是 0。
    `{node} report-skill-usage-driver.cjs {work} {bin}` → exit 0; output has "INIT-EXIT=0 BARE-INIT-EXIT=0", "HOOK-INSTALLED-NOTHING-CALLED=true" (+10)
-465. `report-skill-usage-since` (**new 新**) — uds report --since counts only skill calls on or after that day: with a future day the two calls recorded by the previous step are left out and the skill is marked zero calls.
+465. `report-skill-usage-since` — uds report --since counts only skill calls on or after that day: with a future day the two calls recorded by the previous step are left out and the skill is marked zero calls.
    uds report --since 只算那天之後的技能呼叫：給未來日期時，上一步記下的兩次呼叫不算，該技能標為零呼叫。
    `uds report --since 2999-01-01` → exit 0; output has "Window: calls recorded on or after 2999-01-01", "zero calls / 零呼叫"
-466. `init-skill-builder-gotchas-empty` (**new 新**) — uds init installs skill-builder with a Gotchas section whose entries must cite an observed failure.
+466. `init-skill-builder-gotchas-empty` — uds init installs skill-builder with a Gotchas section whose entries must cite an observed failure.
    uds init 裝好的 skill-builder 帶常見陷阱段，條目必須附觀察到的失敗。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-467. `skill-status-split-en` (**new 新**) — uds init installs English skills that carry maturity: next to the legacy status: (decision 1155A).
+467. `skill-status-split-en` — uds init installs English skills that carry maturity: next to the legacy status: (decision 1155A).
    uds init 安裝的英文技能在舊的 status: 旁邊多帶 maturity:（決策 1155甲）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-468. `skill-status-split-zh` (**new 新**) — uds init --locale zh-tw installs translated skills that carry translation_status: and the source's maturity: next to the legacy status: (decision 1155A).
+468. `skill-status-split-zh` — uds init --locale zh-tw installs translated skills that carry translation_status: and the source's maturity: next to the legacy status: (decision 1155A).
    uds init --locale zh-tw 安裝的翻譯技能在舊的 status: 旁邊多帶 translation_status: 與原文的 maturity:（決策 1155甲）。
    `uds init -y --skills-location project --mode skills --format ai --locale zh-tw` → exit 0; output has "Standards initialized successfully"
 469. `xspec537-dismiss-init` — uds init sets up the project for the --dismiss-hint step.
    uds init 建立專案，供 --dismiss-hint 步驟使用。
    `uds init -y --skills-location none` → exit 0; output has "Standards initialized successfully"
-470. `xspec537-update-dismiss-hint` (**new 新**) — uds update --dismiss-hint commit-msg-hook records "do not ask again" for that opt-in feature in .standards/manifest.json (XSPEC-537 R3).
+470. `xspec537-update-dismiss-hint` — uds update --dismiss-hint commit-msg-hook records "do not ask again" for that opt-in feature in .standards/manifest.json (XSPEC-537 R3).
    uds update --dismiss-hint commit-msg-hook 把「不再提示」記進 .standards/manifest.json（XSPEC-537 R3）。
    `uds update --dismiss-hint commit-msg-hook --yes --offline` → exit 0; output has "Recorded: this project will not be asked about "commit-msg-hook" again"
 471. `terminal-control-characters-setup` — uds init sets up the project whose manifest the next step fills with an escape sequence.
    uds init 建立專案，供下一步在 manifest 放入終端控制碼。
    `uds init -y` → exit 0; output has "Standards initialized successfully"
-472. `terminal-control-characters-check` (**new 新**) — uds check shows an escape sequence held by the manifest as text, so it cannot clear the screen.
+472. `terminal-control-characters-check` — uds check shows an escape sequence held by the manifest as text, so it cannot clear the screen.
    uds check 把 manifest 裡的終端控制碼顯示成文字，不會清掉畫面。
    `uds check --offline` → exit 0; output has "6.0.0\u001b[2JX"
 <!-- BETA-ACCEPTANCE-TEST:END -->
@@ -1462,14 +1462,14 @@ Report anything wrong as a GitHub issue. | 有問題請開 GitHub issue。
 ### Verified on | 已在哪些機器驗過
 
 <!-- BETA-ACCEPTANCE-VERIFIED:START — generated by scripts/beta-acceptance/generate-pre-release.mjs; edit its inputs, not this block -->
-Filled only from the acceptance reports in `scripts/beta-acceptance/reports/7.0.0/` (published package, this version). A platform without a report says "not yet verified".
-只由 `scripts/beta-acceptance/reports/7.0.0/` 裡的驗收報告填入（已發布的套件、這個版本）。沒有報告的平台寫「尚未驗證」。
+Filled only from the acceptance reports in `scripts/beta-acceptance/reports/7.1.0-beta.1/` (published package, this version). A platform without a report says "not yet verified".
+只由 `scripts/beta-acceptance/reports/7.1.0-beta.1/` 裡的驗收報告填入（已發布的套件、這個版本）。沒有報告的平台寫「尚未驗證」。
 
 | Platform 平台 | Status 狀態 | Details 細節 |
 |---|---|---|
-| Windows | Not yet verified 尚未驗證 | no report for 7.0.0 沒有 7.0.0 的報告 |
-| macOS | Not yet verified 尚未驗證 | no report for 7.0.0 沒有 7.0.0 的報告 |
-| Linux | Not yet verified 尚未驗證 | no report for 7.0.0 沒有 7.0.0 的報告 |
+| Windows | Not yet verified 尚未驗證 | no report for 7.1.0-beta.1 沒有 7.1.0-beta.1 的報告 |
+| macOS | Not yet verified 尚未驗證 | no report for 7.1.0-beta.1 沒有 7.1.0-beta.1 的報告 |
+| Linux | Not yet verified 尚未驗證 | no report for 7.1.0-beta.1 沒有 7.1.0-beta.1 的報告 |
 <!-- BETA-ACCEPTANCE-VERIFIED:END -->
 
 ### Known limitations | 已知限制

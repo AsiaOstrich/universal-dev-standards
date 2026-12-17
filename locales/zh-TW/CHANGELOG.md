@@ -1,9 +1,9 @@
 ---
 source: ../../CHANGELOG.md
-source_version: 7.0.0
-translation_version: 7.0.0
+source_version: 7.1.0-beta.1
+translation_version: 7.1.0-beta.1
 last_synced: 2026-12-18
-source_hash: da4c542e1bbb
+source_hash: a09a39bebe30
 status: current
 ---
 
@@ -17,6 +17,10 @@ status: current
 並遵循[語意化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+## [7.1.0-beta.1] - 2026-12-18
+
+*預覽版，以 `npm install -g universal-dev-standards@beta` 安裝。**升級前請先讀：** `uds update --with-hooks` 與 `uds init --with-hooks` 現在只接上專案已安裝標準的 hook（見「變更」）；你已經有的 hook 會保留。最大的新行為：`uds update` 與 `uds check` 會逐行列出專案還沒開啟的功能，每一個都可以回答「不要再問」。另外：`uds report` 第一次有資料可看，包括模型呼叫每個已安裝技能的次數；從專案讀到的名稱不能再操控你的終端機。技能檔的 `status` 欄位已棄用，8.0 會移除。*
 
 ### 新增
 
