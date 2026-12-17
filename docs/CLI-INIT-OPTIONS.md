@@ -3,7 +3,7 @@
 > **Language**: English | [繁體中文](../locales/zh-TW/docs/CLI-INIT-OPTIONS.md) | [简体中文](../locales/zh-CN/docs/CLI-INIT-OPTIONS.md)
 >
 > **Version**: 3.10.0
-> **Last Updated**: 2026-12-17
+> **Last Updated**: 2026-12-18
 
 This document provides detailed explanations for every option in the `uds init` command, including use cases, effects, and recommended choices.
 
@@ -858,7 +858,7 @@ uds update --plan --dismiss-hint commit-msg-hook   # says what it would record, 
 
 `--with-hooks` always installs into `.claude/settings.json`. One of the five
 hook-backed standards — `turn-completion-integrity` (see CHANGELOG,
-Unreleased) — is also installed for **Codex**, **Gemini CLI** (legacy) and
+6.13.0 and 6.14.0) — is also installed for **Codex**, **Gemini CLI** (legacy) and
 **Antigravity CLI** (`agy`), gated on
 whether you selected that tool in
 [AI Tools Selection](#1-ai-tools-selection) (or passed it via the

@@ -2,8 +2,8 @@
 source: ../../../docs/CLI-INIT-OPTIONS.md
 source_version: 3.10.0
 translation_version: 3.10.0
-last_synced: 2026-12-17
-source_hash: b8a19ba684ee
+last_synced: 2026-12-18
+source_hash: 71c7f7e6fb0f
 status: current
 ---
 
@@ -12,7 +12,7 @@ status: current
 > **語言**: [English](../../../docs/CLI-INIT-OPTIONS.md) | 繁體中文 | [简体中文](../../zh-CN/docs/CLI-INIT-OPTIONS.md)
 >
 > **版本**: 3.10.0
-> **最後更新**: 2026-12-17
+> **最後更新**: 2026-12-18
 
 本文件詳細說明 `uds init` 命令的每一個選項，包含使用情境、影響範圍和建議選擇。
 
@@ -859,7 +859,7 @@ uds update --plan --dismiss-hint commit-msg-hook   # 說明它會記錄什麼，
 ### Claude Code 以外的強制執行 Hooks
 
 `--with-hooks` 一定會安裝進 `.claude/settings.json`。五個有 hook 支援的標準
-之一——`turn-completion-integrity`（見 CHANGELOG，Unreleased）——也會裝進
+之一——`turn-completion-integrity`（見 CHANGELOG，6.13.0 與 6.14.0）——也會裝進
 **Codex**、**Gemini CLI**（過時）與 **Antigravity CLI**（`agy`），門檻是你有沒有在 [AI 工具選擇](#1-ai-工具選擇)
 裡選了那個工具（或用非互動模式的工具旗標帶入）：
 
