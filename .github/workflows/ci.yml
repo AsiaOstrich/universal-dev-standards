@@ -181,7 +181,7 @@ jobs:
         run: npm run check:reachability
 
       # The export-level counterpart of the step above. Reachability asks whether anyone can reach a FILE; this asks
-      # whether anyone uses each EXPORT of it. 2026-12-17: 114 of 915 exports in cli/src were used by no code (only
+      # whether anyone uses each EXPORT of it. 2026-12-17: 109 of 921 exports in cli/src were used by no code (only
       # by their own tests), and they were deleted together with this step. The count of such exports may only go
       # down: cli/scripts/unused-exports-baseline.json lists the few kept on purpose, each with the text that reads it.
       #

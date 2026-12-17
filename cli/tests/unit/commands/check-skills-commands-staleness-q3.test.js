@@ -23,7 +23,6 @@ import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 
 vi.mock('../../../src/utils/detect-self-adoption.js', () => ({
-  detectSelfAdoption: vi.fn(() => false),
   detectSelfAdoptionDetailed: vi.fn(() => ({ isSelfAdoption: false, signals: [] })),
   guardAgainstSelfAdoption: vi.fn(() => true),
   formatSelfAdoptionRefuseMessage: vi.fn(() => []),

@@ -25,7 +25,6 @@ vi.mock('ora', () => ({
 // real guard inspects process.cwd() (the UDS source repo) and would
 // refuse the command under test.
 vi.mock('../../src/utils/detect-self-adoption.js', () => ({
-  detectSelfAdoption: vi.fn(() => false),
   detectSelfAdoptionDetailed: vi.fn(() => ({ isSelfAdoption: false, signals: [] })),
   guardAgainstSelfAdoption: vi.fn(() => true),
   formatSelfAdoptionRefuseMessage: vi.fn(() => []),
@@ -95,14 +94,10 @@ vi.mock('../../src/utils/registry.js', () => ({
       options: { output_language: { choices: [{ id: 'english' }, { id: 'traditional-chinese' }, { id: 'bilingual' }] } }
     }
   ]),
-  getStandardsByLevel: vi.fn(() => [
-    { id: 'test-standard', category: 'reference', name: 'Test Standard' }
-  ]),
   getRepositoryInfo: vi.fn(() => ({
     standards: { version: '3.0.0' },
     skills: { version: '1.0.0' }
   })),
-  getSkillFiles: vi.fn(() => ({})),
   getStandardSource: vi.fn((std) => `core/${std.id}.md`),
   getOptionSource: vi.fn((opt) => `options/${opt.id}.md`),
   findOption: vi.fn(() => null)
@@ -158,7 +153,6 @@ vi.mock('../../src/prompts/init.js', () => ({
   promptDisplayLanguage: vi.fn(() => 'en'),
   promptAITools: vi.fn(() => ['claude-code']),
   promptSkillsInstallLocation: vi.fn(() => []),
-  promptSkillsUpdate: vi.fn(() => ({ action: 'none', targets: [] })),
   promptLanguage: vi.fn(() => []),
   promptFramework: vi.fn(() => []),
   promptConfirm: vi.fn(() => true),
@@ -189,20 +183,6 @@ vi.mock('../../src/utils/integration-generator.js', () => ({
   writeIntegrationFile: vi.fn(() => ({ success: true, path: '/test/.cursorrules' })),
   integrationFileExists: vi.fn(() => false),
   writeAgentsMdSummary: vi.fn(() => ({ success: true, path: 'AGENTS.md', blockHashInfo: null })),
-  getToolFilePath: vi.fn((tool) => {
-    const files = {
-      cursor: '.cursorrules',
-      windsurf: '.windsurfrules',
-      cline: '.clinerules',
-      copilot: '.github/copilot-instructions.md',
-      antigravity: '.agents/AGENTS.md',
-      'claude-code': 'CLAUDE.md',
-      codex: 'AGENTS.md',
-      'gemini-cli': 'GEMINI.md',
-      opencode: 'AGENTS.md'
-    };
-    return files[tool] || '';
-  }),
   // XSPEC-418 R2: same default table as getToolFilePath above, plus the
   // manifest.integrationTargets override init.js now reads.
   resolveIntegrationTargetFile: vi.fn((tool, manifestLike) => {
@@ -219,8 +199,6 @@ vi.mock('../../src/utils/integration-generator.js', () => ({
     };
     return manifestLike?.integrationTargets?.[tool] || files[tool] || '';
   }),
-  getSupportedTools: vi.fn(() => ['cursor', 'windsurf', 'cline', 'copilot', 'antigravity', 'claude-code', 'codex', 'gemini-cli', 'opencode']),
-  toolsShareFile: vi.fn((t1, t2) => (t1 === 'codex' && t2 === 'opencode') || (t1 === 'opencode' && t2 === 'codex')),
   generateComplianceInstructions: vi.fn(() => '## Standards Compliance'),
   generateStandardsIndex: vi.fn(() => '## Standards Index'),
   resolveContentModeForTool: vi.fn((tool, userMode) => {
