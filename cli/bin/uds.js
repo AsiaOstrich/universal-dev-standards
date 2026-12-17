@@ -34,9 +34,13 @@ import { setLanguage, setLanguageExplicit, t } from '../src/i18n/messages.js';
 import { resolveLanguage } from '../src/i18n/resolve-language.js';
 import { maybeCheckForUpdates, formatUpdateNotice, shouldCheckUpdateForCommand } from '../src/utils/update-checker.js';
 import { readManifest, isInitialized } from '../src/utils/copier.js';
+import { guardConsole } from '../src/utils/safe-console.js';
 
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json');
+
+// Names read from the project are printed below; none of them may drive the terminal (CWE-150)
+guardConsole();
 
 // Non-UTF-8 Windows consoles (e.g. CP950/Big5 on zh-TW systems) render UTF-8
 // output as mojibake — switch the active code page before any output (#125)

@@ -48,7 +48,7 @@ UDS 原本僅在選擇 codex/opencode 時生成 AGENTS.md。此 Spec 新增「�
 | `cli/src/installers/integration-installer.js` | `generateUniversalAgentsMd()` |
 | `cli/src/installers/manifest-installer.js` | `generateAgentsMd` 欄位 |
 | `cli/src/i18n/messages.js` | 英文/繁中/簡中 i18n |
-| `cli/src/core/constants.js` | `AGENTS_MD_UNIVERSAL` 常數 |
+| `cli/src/core/constants.js` | `AGENTS_MD_UNIVERSAL` 常數（7.1 已移除：沒有任何程式讀它） |
 
 ### 測試覆蓋
 

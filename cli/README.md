@@ -48,15 +48,11 @@ List all available standards. | 列出所有可用的規範。
 # List all standards
 uds list
 
-# Filter by level
-uds list --level 2
-
 # Filter by category
 uds list --category skill
 ```
 
 **Options | 選項:**
-- `-l, --level <1|2|3>` - Filter by adoption level | 按採用等級篩選
 - `-c, --category <name>` - Filter by category | 按類別篩選 (skill, reference, extension, integration, template)
 
 ### `uds init`
@@ -71,11 +67,10 @@ uds init
 uds init --yes
 
 # Specify options
-uds init --level 2 --lang php --locale zh-tw
+uds init --lang php --locale zh-tw
 ```
 
 **Options | 選項:**
-- `-l, --level <1|2|3>` - Adoption level | 採用等級 (1=基本, 2=推薦, 3=企業)
 - `-f, --format <format>` - Standards format | 標準格式 (ai, human, both)
 - `--skills-location <loc>` - Skills installation location | Skills 安裝位置 (marketplace, user, project, none)
 - `--content-mode <mode>` - Integration file content mode | 整合檔案內容模式 (minimal, index, full)
@@ -92,8 +87,8 @@ uds init --level 2 --lang php --locale zh-tw
 
 **What it does | 功能說明:**
 1. Detects your project's language and framework
-2. Asks which standards to adopt
-3. Copies reference documents to `.standards/`
+2. Asks for your display language, AI tools, skills location, format and workflow options (`--yes` skips every question)
+3. Copies every standard to `.standards/` (the same set whichever skills location you pick)
 4. Copies AI tool integrations (Cursor, Copilot, etc.)
 5. Creates `.standards/manifest.json` for tracking
 
@@ -106,7 +101,7 @@ uds check
 ```
 
 **Output includes | 輸出內容:**
-- Installed version and level | 已安裝版本和等級
+- Installed version and install date | 已安裝版本和安裝日期
 - File integrity check | 檔案完整性檢查
 - Skills installation status | Skills 安裝狀態
 - Coverage summary | 涵蓋範圍摘要
@@ -208,14 +203,6 @@ echo '{"hookStats": true}' > .uds/config.json
 node scripts/analyze-hook-stats.mjs
 ```
 
-## Adoption Levels | 採用等級
-
-| Level | Name | Description | 說明 |
-|-------|------|-------------|------|
-| 1 | Essential | Minimum viable standards | 最低可行標準 |
-| 2 | Recommended | Professional quality for teams | 團隊專業品質 |
-| 3 | Enterprise | Comprehensive standards | 全面企業標準 |
-
 ## Categories | 類別
 
 | Category | Description | 說明 |
@@ -237,7 +224,6 @@ cd my-project
 
 # 3. Initialize standards (interactive)
 uds init
-# ? Select adoption level: Level 2: Recommended
 # ? Detected PHP project. Select style guides: PHP Style Guide
 # ? Select AI tool integrations: Cursor, GitHub Copilot
 # ? Install Claude Code Skills? Yes
@@ -284,7 +270,6 @@ The `.standards/manifest.json` tracks your adoption: | `.standards/manifest.json
     "version": "2.0.0",
     "installed": "2025-12-23"
   },
-  "level": 2,
   "standards": ["core/checkin-standards.md", ...],
   "extensions": ["extensions/languages/php-style.md"],
   "integrations": [".cursorrules"],

@@ -64,7 +64,7 @@ npx universal-dev-standards init
 | 我想要... | 文件 |
 |---|---|
 | **UDS 新手？** 5 分鐘快速入門 | [docs/user/GETTING-STARTED.md](../../docs/user/GETTING-STARTED.md) |
-| 依 Tier 和分類瀏覽所有 55 個 Skills | [docs/user/SKILLS-INDEX.md](../../docs/user/SKILLS-INDEX.md) |
+| 依 Tier 和分類瀏覽所有 57 個 Skills | [docs/user/SKILLS-INDEX.md](../../docs/user/SKILLS-INDEX.md) |
 | 查看所有斜線命令 | [docs/user/COMMANDS-INDEX.md](../../docs/user/COMMANDS-INDEX.md) |
 | 快速參考卡 | [docs/user/CHEATSHEET.md](../../docs/user/CHEATSHEET.md) |
 | 常見問題 | [docs/user/FAQ.md](../../docs/user/FAQ.md) |
@@ -84,7 +84,7 @@ npx universal-dev-standards init
 | **CLI 指令** | 27 | 專案設定與維護 |
 <!-- UDS_STATS_TABLE_END -->
 
-> **5.0 新功能？** 請參閱[預發布說明](../../docs/PRE-RELEASE.md)了解新功能詳情。
+> **有什麼新功能？** 請參閱[變更日誌](CHANGELOG.md)了解每個版本的變更。
 
 ---
 

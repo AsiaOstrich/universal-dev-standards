@@ -33,7 +33,7 @@ The configuration flow must:
 | `level` | 1 \| 2 \| 3 | `promptLevel()` | `--level` |
 | `aiTools` | string[] | `promptAITools()` | `--ai-tools` |
 | `skillsLocation` | string | `promptSkillsInstallLocation()` | Default: project |
-| `standardsScope` | string | `promptStandardsScope()` | Default: minimal |
+| `standardsScope` | string | (not asked; `promptStandardsScope()` was removed in 7.1) | Set by `init` from the skills location (`full` with `--skills-location none`, otherwise `minimal`); nothing reads it |
 | `contentMode` | string | `promptContentMode()` | Default: index |
 | `format` | string | `promptFormat()` | Default: ai |
 | `language` | string[] | `promptLanguage()` | Auto from detection |
@@ -177,7 +177,7 @@ The configuration flow must:
 │   ┌─────────────────────────────────────────────────────────────────────┐   │
 │   │ Step 6: Standards Scope                                             │   │
 │   │                                                                      │   │
-│   │ promptStandardsScope()                                              │   │
+│   │ promptStandardsScope()  [removed in 7.1; this step is not asked]    │   │
 │   │                                                                      │   │
 │   │ ? Select standards scope:                                           │   │
 │   │   ◉ Minimal - Core standards only                                   │   │
@@ -393,15 +393,13 @@ async function promptLevel(): Promise<1 | 2 | 3>;
 | 2 | Standard | Level 1 + workflow, testing, code review |
 | 3 | Comprehensive | All standards including advanced topics |
 
-### promptStandardsScope
+### ~~promptStandardsScope~~ (REMOVED - 7.1)
+
+> **REMOVED in 7.1**: `uds init` has not called this function since 5.0 (the change that made `uds init` install every standard), and the unused-export cleanup (dev-platform decision 1159A) deleted it. The scope is not asked. `cli/src/commands/init.js` still stores a `standardsScope` value in the skills configuration (`minimal` when skills are installed, `full` when `--skills-location none` is given or no detected tool can take skills), but no code reads it: `uds init -y` copies the same 73 standards with `--skills-location project` and with `--skills-location none` (measured on 2026-12-17).
 
 ```typescript
-/**
- * Prompt for standards scope
- *
- * @returns Promise<'minimal' | 'full'>
- */
-async function promptStandardsScope(): Promise<'minimal' | 'full'>;
+// REMOVED in 7.1 - the scope is derived, not asked
+// async function promptStandardsScope(): Promise<'minimal' | 'full'>;
 ```
 
 **Options:**

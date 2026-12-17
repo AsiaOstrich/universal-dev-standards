@@ -8,7 +8,7 @@ Spec: [SPEC-TELEMETRY-002](specs/SPEC-TELEMETRY-002-hook-upload.md).
 
 ## Which hooks send
 
-Only one shipped hook sends today: `scripts/hooks/check-logging-standard.mjs` (the `logging` standard, Claude Code `PostToolUse` event). The other hooks (`commit-message`, `security-standards`, `turn-completion-integrity`) do not send anything yet, even when upload is on. The hook only sends when it was installed with `uds init --with-hooks` or `uds update --with-hooks` and the project has the `logging` standard.
+Only one shipped hook sends today: `scripts/hooks/check-logging-standard.mjs` (the `logging` standard, Claude Code `PostToolUse` event). The other hooks (`commit-message`, `security-standards`, `turn-completion-integrity`) do not send anything yet, even when upload is on. The skill-use hook of `ai-instruction-standards` (`log-skill-use`) writes only a local file, `.standards/skill-use.jsonl`, and has no upload at all. The hook only sends when it was installed with `uds init --with-hooks` or `uds update --with-hooks` and the project has the `logging` standard.
 
 ## Turn it on
 
@@ -61,4 +61,4 @@ Set `"telemetryUpload": false`, or delete the key, or remove `telemetryApiKey`, 
 
 ## Related, and not the same thing
 
-`uds report` reads a local file, `.standards/telemetry.jsonl`. The `logging` hook writes one line to it every time it runs (`timestamp`, `standard_id`, `hook_type`, `result`, `duration_ms`). This local record is on by default, has no switch, and never leaves the machine; only the upload described above is opt-in, and the two are independent: turning upload on or off does not change the file. The file is cut to its newer half above 2 MB. If it cannot be written, the hook prints one line to stderr and keeps its exit code. Only the `logging` hook records so far, so the report lists that standard only. Add `.standards/telemetry.jsonl` to `.gitignore` if you do not want it in `git status`.
+`uds report` reads a local file, `.standards/telemetry.jsonl`. The `logging` hook writes one line to it every time it runs (`timestamp`, `standard_id`, `hook_type`, `result`, `duration_ms`). This local record is on by default, has no switch, and never leaves the machine; only the upload described above is opt-in, and the two are independent: turning upload on or off does not change the file. The file is cut to its newer half above 2 MB. If it cannot be written, the hook prints one line to stderr and keeps its exit code. Only the `logging` hook records so far, so the hook table of the report lists that standard only. The report's second part, the count of skill calls, reads a different file, `.standards/skill-use.jsonl`, which the `log-skill-use` hook writes; see [Enforcement Hooks](CLI-INIT-OPTIONS.md#the-skill-use-record-log-skill-use). Add `.standards/telemetry.jsonl` to `.gitignore` if you do not want it in `git status`.

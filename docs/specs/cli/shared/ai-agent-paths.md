@@ -76,8 +76,10 @@ function getAgentDisplayName(agent: string): string;
 function getSkillsDirForAgent(agent: string, level: string, projectPath: string): string;
 function getCommandsDirForAgent(agent: string, level: string, projectPath: string): string;
 function getAgentsDirForAgent(agent: string, level: string, projectPath: string): string;
-function getWorkflowsDirForAgent(agent: string, level: string, projectPath: string): string;
+function getWorkflowsDirForAgent(agent: string, level: string, projectPath: string): string; // removed in 7.1
 ```
+
+> **7.1**: `getWorkflowsDirForAgent()` was removed with the other unused exports of `cli/src` (dev-platform decision 1159A). No code called it; the CLI has no workflow installer. The other functions above still exist in `cli/src/config/ai-agent-paths.js`, and `supportsMarketplace` is still a field of each agent's entry (the function of the same name was removed).
 
 ### Path Resolution
 

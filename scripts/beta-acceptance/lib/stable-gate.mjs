@@ -106,8 +106,7 @@ export function knownBrokenExemptions(doc) {
  * (besides `VERSION_FILES`). Each one is here for a reason; a file that is not in either list refuses the release.
  *   - the three CHANGELOG.md files: the release is recorded in them (an entry for the stable version, the preview sections stay).
  *     The whole file is allowed, because telling "a section promoted" from "an entry added" is a judgement of text, not of tree.
- *   - docs/PRE-RELEASE.md: its generated "What to test" and "Verified on" blocks are regenerated for the new version by the bump,
- *     and the "Current beta" narrative around them is written by hand at release time.
+ *   - docs/PRE-RELEASE.md: its generated "What to test" and "Verified on" blocks are regenerated for the new version by the bump.
  *   - scripts/beta-acceptance/reports/**: the post-publish acceptance runs AFTER the preview is tagged and published, and its reports
  *     are committed afterwards (that is what rules 2 and 3 read); they cannot be in the preview's own tree.
  */

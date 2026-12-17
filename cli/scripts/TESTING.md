@@ -219,8 +219,7 @@ Ensure `paths.js` imports from `constants.js`:
 // paths.js
 import {
   DIRECTORIES,
-  FILE_PATTERNS,
-  FILE_EXTENSIONS as EXTENSIONS
+  FILE_PATTERNS
 } from './constants.js';
 ```
 

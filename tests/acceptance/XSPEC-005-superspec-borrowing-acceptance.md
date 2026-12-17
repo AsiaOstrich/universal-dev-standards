@@ -320,7 +320,8 @@ the boost renderer, which nothing invokes. See AT-007.
 **Date**: 2026-08-20
 **Result**: Partial — steps 1–3 Pass, step 4 Won't Do
 **Notes**: Steps 1–3 run against `microSpec.fromMarkdown()` from
-`cli/src/vibe/micro-spec.js` with a spec containing none of the three markers
+`cli/src/vibe/micro-spec.js` (the ready-made `microSpec` instance was removed in 7.1 because nothing used it;
+to repeat the step, call `new MicroSpec().fromMarkdown(content, id)`) with a spec containing none of the three markers
 (asserted before parsing, so "the defaults held" cannot be an artifact of the
 fixture carrying them). It parsed without throwing, and the defaults were
 exactly as specified: `dependsOn` `[]`, `specMode` `"standard"`, `approach`
