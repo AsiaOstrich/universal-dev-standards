@@ -6,6 +6,7 @@ source_hash: 59b45c740d9c
 translation_version: 1.1.0
 last_synced: 2026-08-17
 status: current
+translation_status: current
 description: |
   [UDS] 引導 Sprint 與 Release 週期的結構化團隊回顧。
   Use when: Sprint 結束、發布後檢討、迭代審視、流程改善。

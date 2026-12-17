@@ -6,6 +6,7 @@ translation_version: 2.1.0
 last_synced: 2026-10-12
 source_hash: 22be2c4ae81e
 status: current
+translation_status: current
 scope: universal
 description: |
   [UDS] 引導重構決策與策略選擇，包含「重構還是重寫」這個判斷。

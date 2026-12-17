@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 4621b7314f5a
 status: current
+translation_status: current
 ---
 
 # README 范本与最佳实践

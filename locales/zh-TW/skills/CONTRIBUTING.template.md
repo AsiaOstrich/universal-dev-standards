@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 65d1ee93bf8f
 status: current
+translation_status: current
 ---
 
 > **語言**: [English](../../../skills/CONTRIBUTING.template.md) | 繁體中文

@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: 648c6e584d23
 status: current
+translation_status: current
 ---
 
 # 技能整合指南

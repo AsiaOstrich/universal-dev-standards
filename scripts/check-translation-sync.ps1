@@ -185,7 +185,9 @@ function Check-Locale {
         $sourcePath = Get-YamlValue -FilePath $transFile.FullName -Key "source"
         $sourceVersion = Get-YamlValue -FilePath $transFile.FullName -Key "source_version"
         $transVersion = Get-YamlValue -FilePath $transFile.FullName -Key "translation_version"
-        $status = Get-YamlValue -FilePath $transFile.FullName -Key "status"
+        # translation_status first; status is the legacy field (it also carries skill maturity) until 8.0.
+        $status = Get-YamlValue -FilePath $transFile.FullName -Key "translation_status"
+        if (-not $status) { $status = Get-YamlValue -FilePath $transFile.FullName -Key "status" }
         $declaredHash = Get-YamlValue -FilePath $transFile.FullName -Key "source_hash"
 
         # Skip files without YAML front matter

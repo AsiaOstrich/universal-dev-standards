@@ -3,8 +3,9 @@ source: ../../../../skills/commands/methodology.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 0850287f7a70
+source_hash: a825c1f68877
 status: experimental
+translation_status: current
 ---
 
 ---
@@ -12,6 +13,7 @@ description: [UDS] Manage development methodology workflow
 allowed-tools: Read, Write, Glob, Grep, Bash(git:*)
 argument-hint: "[action] [argument]"
 status: experimental
+maturity: experimental
 ---
 
 # /methodology 命令

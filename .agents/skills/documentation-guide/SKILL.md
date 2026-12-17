@@ -7,6 +7,7 @@ translation_version: 2.2.0
 last_synced: 2026-10-12
 source_hash: a23a49fa4b9c
 status: current
+translation_status: current
 description: |
   引導文件結構、內容需求與專案文件的最佳實踐。
   Use when: 建立 README、撰寫文件、規劃 docs 目錄、專案初始設定、技術文件。

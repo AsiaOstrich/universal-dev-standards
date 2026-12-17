@@ -3,8 +3,10 @@ source: ../../../../skills/tdd-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 63e273612cc3
+source_hash: c6addbcb97ca
 status: current
+translation_status: current
+maturity: reference
 description: |
   [UDS] 测试驱动开发（TDD）的参考资料：红-绿-重构循环、FIRST 原则与 Arrange-Act-Assert 结构。
   Use when: 在实现前先写一个会失败的测试、用 Arrange-Act-Assert 组织测试、以 FIRST 检视既有测试。

@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-08-17
 source_hash: 3059eb465844
 status: current
+translation_status: current
 description: |
   [UDS] 通过知识图谱追踪规格、决策与代码之间的影响链；没有引擎时以 Markdown 后备方案运作。
   Use when: 想知道某份规格或决策会影响到什么、找出哪些代码实现了某个产物、追踪规格、ADR 与模块之间的依赖关系。

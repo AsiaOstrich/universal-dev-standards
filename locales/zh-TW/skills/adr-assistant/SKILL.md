@@ -6,6 +6,7 @@ source_hash: a5c79c6a04fe
 translation_version: 1.1.0
 last_synced: 2026-08-17
 status: current
+translation_status: current
 description: |
   [UDS] 建立、管理並追蹤架構決策記錄（ADR）。
   Use when: 架構決策、技術選型、設計取捨、模式選擇。

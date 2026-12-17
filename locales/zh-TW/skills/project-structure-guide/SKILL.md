@@ -6,6 +6,7 @@ translation_version: 1.2.0
 last_synced: 2026-10-12
 source_hash: 0c1ad1961de0
 status: current
+translation_status: current
 description: |
   依各語言的最佳實踐組織專案目錄結構的指南。
   Use when: 建立專案、重整結構、新增模組、設定建置流程、決定檔案該放哪裡。

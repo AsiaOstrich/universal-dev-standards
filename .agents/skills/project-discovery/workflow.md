@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-12
 source_hash: 7f3182995aba
 status: current
+translation_status: current
 ---
 
 # 專案現況評估工作流程指南

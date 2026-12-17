@@ -5,6 +5,7 @@ translation_version: 2.2.0
 last_synced: 2026-10-11
 source_hash: 77ab71c9f97f
 status: current
+translation_status: current
 ---
 
 # 发布流程指南

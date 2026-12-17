@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-12
 source_hash: 6862126266ed
 status: current
+translation_status: current
 ---
 
 # UDS Workflows

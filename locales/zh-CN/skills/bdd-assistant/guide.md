@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-16
 source_hash: b428d2d778bd
 status: current
+translation_status: current
 scope: partial
 description: |
   引导开发者完成行为驱动开发工作流程。

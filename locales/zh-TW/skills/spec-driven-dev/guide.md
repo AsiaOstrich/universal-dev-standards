@@ -10,6 +10,7 @@ translation_version: 1.2.0
 last_synced: 2026-10-12
 source_hash: 391e36faec3a
 status: current
+translation_status: current
 ---
 
 # 規格驅動開發指南

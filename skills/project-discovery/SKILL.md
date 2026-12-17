@@ -9,6 +9,7 @@ description: |
 allowed-tools: Read, Grep, Glob, Bash(npm test:*), Bash(npm audit:*), Bash(npm outdated:*)
 argument-hint: "[feature area | 功能範圍]"
 status: stable
+maturity: stable
 # 2026-08-18: `disable-model-invocation: true` removed, and a status recorded.
 #
 # The flag was applied by d415937e alongside the description rewrite and, like

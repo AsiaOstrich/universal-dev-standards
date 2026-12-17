@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-12
 source_hash: d214563d2b6b
 status: current
+translation_status: current
 ---
 
 # 變更日誌格式指南

@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: cb519a89ab58
 status: current
+translation_status: current
 ---
 
 # TDD 分析工作流程指南

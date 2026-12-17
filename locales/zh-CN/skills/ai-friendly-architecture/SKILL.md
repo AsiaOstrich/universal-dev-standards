@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: 10c3c27a5183
 status: current
+translation_status: current
 scope: universal
 description: |
   设计 AI 友善架构，包含明确的模式、分层文档与语义边界。

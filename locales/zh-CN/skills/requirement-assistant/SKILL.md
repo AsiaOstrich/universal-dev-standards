@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: 8d19b66b3220
 status: current
+translation_status: current
 description: |
   [UDS] 撰写符合 INVEST 准则的用户故事与需求。
   Use when: 把一个功能构想转成用户故事、定义可测试的验收条件、检视待办项目的质量。

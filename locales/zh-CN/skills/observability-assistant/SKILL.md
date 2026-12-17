@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: 00f5ea242d6d
 status: current
+translation_status: current
 description: |
   引导可观测性建设、指标设计与告警配置。
   Use when: 新服务的埋点、SLO 定义、告警设计、成熟度评估。

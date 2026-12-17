@@ -3,8 +3,10 @@ source: ../../../../skills/bdd-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: f6726d10b54e
+source_hash: 603ecaefc188
 status: current
+translation_status: current
+maturity: reference
 description: |
   [UDS] 行为驱动开发（BDD）的参考资料：Gherkin 的 Given-When-Then 格式与 Three Amigos 结构。
   Use when: 编写或审查 .feature 场景、选定通用语言、针对行为进行探索式对话。

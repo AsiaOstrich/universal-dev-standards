@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: e57778a005ca
 status: current
+translation_status: current
 ---
 
 # Windsurf 规则

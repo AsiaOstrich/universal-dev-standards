@@ -8,6 +8,7 @@ description: |
   Keywords: check-in, pre-commit, quality gate, commit readiness, never commit, 簽入, 提交前檢查, 品質關卡.
 allowed-tools: Read, Grep, Glob, Bash(git diff:*), Bash(git status:*), Bash(npm test:*), Bash(npm run lint:*)
 status: reference
+maturity: reference
 # 2026-08-17: `disable-model-invocation: true` removed. It was applied by d415937e
 # alongside the description rewrite, and followed no stateable rule — of the six
 # skills carrying `status: reference`, four (tdd, bdd, atdd, pr-automation) were

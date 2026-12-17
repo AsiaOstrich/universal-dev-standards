@@ -3,8 +3,10 @@ source: ../../../../skills/release-standards/SKILL.md
 source_version: 1.1.0
 translation_version: 1.2.0
 last_synced: 2026-10-11
-source_hash: e9e935fd95a0
+source_hash: b6b1a324ff6a
 status: current
+translation_status: current
+maturity: stable
 description: |
   [UDS] 引导发布流程——语义化版本、发布模式，以及 start/finish/promote/deploy 的顺序。
   Use when: 切一个发布版本、决定语义化版本要升哪一位、把 release candidate 晋级为稳定版、记录一次部署。

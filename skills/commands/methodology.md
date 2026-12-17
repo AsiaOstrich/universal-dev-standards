@@ -3,6 +3,7 @@ description: [UDS] Manage development methodology workflow
 allowed-tools: Read, Write, Glob, Grep, Bash(git:*)
 argument-hint: "[action] [argument]"
 status: experimental
+maturity: experimental
 ---
 
 # Methodology Command | 方法論命令

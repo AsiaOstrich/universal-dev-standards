@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: db7970b6ed79
 status: current
+translation_status: current
 scope: universal
 description: |
   引導 CI/CD 管線的設計、設定與最佳化。

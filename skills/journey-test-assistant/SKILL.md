@@ -9,6 +9,7 @@ description: |
 allowed-tools: Read, Write, Grep, Glob
 argument-hint: "[project description | --analyze | --archetype A1|A2|A3]"
 status: stable
+maturity: stable
 ---
 
 # Journey Test Assistant | 旅程測試助手

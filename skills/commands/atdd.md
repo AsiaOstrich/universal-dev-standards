@@ -3,6 +3,7 @@ description: [UDS] Guide through Acceptance Test-Driven Development workflow
 allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*), Bash(npx:*)
 argument-hint: "[user story or feature to define | 要定義的使用者故事或功能]"
 status: experimental
+maturity: experimental
 ---
 
 # ATDD Assistant | ATDD 助手

@@ -6,6 +6,7 @@ translation_version: 1.2.0
 last_synced: 2026-10-12
 source_hash: a54fe2543e47
 status: current
+translation_status: current
 scope: partial
 description: |
   [UDS] 以八維度框架分析程式碼層級的測試覆蓋率，並建議該優先補上哪些缺口。

@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-12
 source_hash: c43f5ebbdc09
 status: current
+translation_status: current
 ---
 
 # BDD 提取工作流程指南

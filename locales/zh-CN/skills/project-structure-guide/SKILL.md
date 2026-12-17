@@ -5,6 +5,7 @@ translation_version: 1.2.0
 last_synced: 2026-10-11
 source_hash: 0c1ad1961de0
 status: current
+translation_status: current
 description: |
   依各语言的最佳实践组织项目目录结构的指南。
   Use when: 创建项目、重整结构、新增模块、配置构建流程、决定文件该放哪里。

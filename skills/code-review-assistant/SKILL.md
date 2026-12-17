@@ -9,6 +9,7 @@ description: |
 allowed-tools: Read, Grep, Glob, Bash(git diff:*), Bash(git log:*), Bash(git show:*)
 argument-hint: "[file path or branch | 檔案路徑或分支名稱]"
 status: reference
+maturity: reference
 # 2026-08-17: `disable-model-invocation: true` removed. It was applied by d415937e
 # alongside the description rewrite, and followed no stateable rule — of the six
 # skills carrying `status: reference`, four (tdd, bdd, atdd, pr-automation) were

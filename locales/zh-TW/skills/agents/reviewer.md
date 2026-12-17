@@ -7,6 +7,7 @@ translation_version: 1.0.0
 source_hash: d6df624691df
 last_synced: 2026-10-11
 status: current
+translation_status: current
 description: |
   程式碼審查專家，負責品質評估、security analysis 與最佳實踐落實。
   使用時機：審查 pull request、檢查程式碼品質、security audit、合併前審查。

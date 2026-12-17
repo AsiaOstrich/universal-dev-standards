@@ -6,6 +6,8 @@ source_hash: 8535f438ced8
 translation_version: 1.1.0
 last_synced: 2026-08-17
 status: current
+translation_status: current
+maturity: stable
 description: |
   [UDS] 產生符合 Conventional Commits 規範的 commit message，包含雙語格式。
   Use when: 為已暫存的變更撰寫 commit message、選擇 type 與 scope、產出英文與中文並列的主旨與內文。

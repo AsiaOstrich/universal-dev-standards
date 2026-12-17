@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-11-27
 source_hash: 7800a4c23154
 status: current
+translation_status: current
 scope: universal
 description: |
   [UDS] 选用的小助手，帮助追踪跨会话仍未完成的工作：便宜的收件点、每个等待都有解除条件、下一步点名真实的东西。

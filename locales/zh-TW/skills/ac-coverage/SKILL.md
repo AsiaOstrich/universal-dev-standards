@@ -5,6 +5,7 @@ source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
 status: current
+translation_status: current
 source_hash: 168298f3a994
 scope: universal
 anchor_standard: acceptance-criteria-traceability

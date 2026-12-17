@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-08-17
 source_hash: d84c8caee08d
 status: current
+translation_status: current
 scope: universal
 description: |
   引导在没有 CI/CD 平台（GitHub Actions／GitLab CI）的情况下完成可靠部署。

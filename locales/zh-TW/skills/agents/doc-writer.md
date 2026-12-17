@@ -7,6 +7,7 @@ translation_version: 1.0.0
 source_hash: 314a68dd12bc
 last_synced: 2026-10-11
 status: current
+translation_status: current
 description: |
   技術寫作、API 文件與使用者指南的文件撰寫專家。
   使用時機：撰寫文件、建立 README、API 文件、使用者指南、changelog 時。

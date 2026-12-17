@@ -7,6 +7,7 @@ translation_version: 1.2.0
 last_synced: 2026-10-11
 source_hash: 88f0d922412f
 status: current
+translation_status: current
 description: |
   防止 AI 幻覺，確保分析程式碼或提出建議時給出以證據為基礎的回應。
   Use when: 分析程式碼、提出建議、提供選項，或使用者詢問把握度／確定性時。

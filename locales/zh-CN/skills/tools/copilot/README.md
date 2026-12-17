@@ -5,6 +5,7 @@ translation_version: 2.0.0
 last_synced: 2026-10-11
 source_hash: 228a608b0aa0
 status: current
+translation_status: current
 ---
 
 # GitHub Copilot 指示

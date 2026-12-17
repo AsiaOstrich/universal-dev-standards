@@ -3,8 +3,10 @@ source: ../../../../skills/code-review-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: e573a23283c0
+source_hash: 04b34f3093d2
 status: current
+translation_status: current
+maturity: reference
 description: |
   [UDS] 系统性代码审查的参考资料：八大审查类别，以及 BLOCKING/IMPORTANT/SUGGESTION 评论前缀。
   Use when: 审查 pull request 或 diff、决定审查意见的措辞与优先级、与团队议定审查范围。

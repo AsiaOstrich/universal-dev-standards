@@ -3,8 +3,10 @@ source: ../../../../skills/docs-generator/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: ebe4f6398ca1
+source_hash: 99d3fae6da6f
 status: current
+translation_status: current
+maturity: stable
 description: |
   [UDS] 从项目源文件生成使用文档（速查表、参考手册、使用指南）。
   Use when: 从 CLI 与 Skill 定义产出速查表或功能参考手册、命令变更后重新生成文档、确认生成的文档是否为最新。

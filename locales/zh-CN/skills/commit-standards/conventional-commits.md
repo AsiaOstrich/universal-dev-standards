@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 37d8f10f78c0
 status: current
+translation_status: current
 ---
 
 # Conventional Commits 指南

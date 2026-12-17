@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-16
 source_hash: 37634d6e935e
 status: current
+translation_status: current
 description: |
   引導需求撰写、使用者故事建立与功能規格制定。
   使用时机：撰写需求、使用者故事、問題单、功能規划。

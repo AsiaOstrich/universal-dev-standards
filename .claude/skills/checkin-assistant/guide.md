@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: c408d7d9b5ab
 status: current
+translation_status: current
 scope: partial
 description: |
   引導提交前品質關卡和簽入工作流程。

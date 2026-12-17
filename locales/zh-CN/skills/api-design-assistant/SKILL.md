@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: 11f1ca291530
 status: current
+translation_status: current
 description: |
   引导 API 设计，遵循 REST、GraphQL 与 gRPC 最佳实践。
   Use when: 设计 API、审查端点、API 版本策略决策。

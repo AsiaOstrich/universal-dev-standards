@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 5b2af544e6f8
 status: current
+translation_status: current
 description: "[UDS] 引導可觀測性設定、指標設計、告警和成熟度評估"
 ---
 

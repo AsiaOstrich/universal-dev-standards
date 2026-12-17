@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-06-02
 source_hash: 79012dab91fb
 status: current
+translation_status: current
 scope: universal
 description: |
   引導 runbook 的建立、組織與驗證。

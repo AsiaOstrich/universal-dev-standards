@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 7911a20c3dc1
 status: current
+translation_status: current
 scope: universal
 description: |
   引导结构化团队回顾的指南。

@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-12
 source_hash: 731552ef9632
 status: current
+translation_status: current
 scope: universal
 description: |
   引導自動化安全掃描、相依套件稽核與機密偵測。

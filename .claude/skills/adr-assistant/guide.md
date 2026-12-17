@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 77b62e5cf96f
 status: current
+translation_status: current
 ---
 
 # 架構決策記錄助手指南

@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 60b303a2f628
 status: current
+translation_status: current
 ---
 
 # ATDD 工作流程指南

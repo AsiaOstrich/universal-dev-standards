@@ -1,10 +1,12 @@
 ---
 source: ../../../../skills/commit-standards/SKILL.md
 source_version: 1.0.0
-source_hash: 2774d3300b71
+source_hash: 42041a3f24b1
 translation_version: 1.1.0
 last_synced: 2026-10-16
 status: current
+translation_status: current
+maturity: stable
 description: |
   [UDS] 生成符合 Conventional Commits 规范的 commit message，包含双语格式。
   Use when: 为已暂存的变更撰写 commit message、选择 type 与 scope、产出英文与中文并列的主旨与正文。

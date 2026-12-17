@@ -7,6 +7,7 @@ translation_version: 1.0.0
 source_hash: 2dc20658b262
 last_synced: 2026-10-11
 status: current
+translation_status: current
 description: |
   用於需求擷取與 spec 生成的規格分析專家。
   使用時機：分析需求、從程式碼擷取 spec、建立規格、需求釐清。

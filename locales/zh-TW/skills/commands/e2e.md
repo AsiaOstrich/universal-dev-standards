@@ -3,8 +3,9 @@ source: ../../../../skills/commands/e2e.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: 3f1c7685057c
+source_hash: 2f7c3e89b9db
 status: current
+translation_status: current
 ---
 
 ---
@@ -12,6 +13,7 @@ description: "[UDS] 從 BDD 場景生成 E2E 測試骨架，支援框架偵測"
 allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*)
 argument-hint: "[feature-file | --analyze] [options]"
 status: experimental
+maturity: experimental
 ---
 
 # E2E 助手

@@ -6,6 +6,7 @@ source_hash: 317e388b2b82
 translation_version: 1.1.0
 last_synced: 2026-08-17
 status: current
+translation_status: current
 description: |
   [UDS] 引導系統性的程式碼遷移、框架升級與技術現代化。
   Use when: 規劃框架或主版本升級、評估遷移風險、在 API 遷移前先擷取合約測試的固定樣本。

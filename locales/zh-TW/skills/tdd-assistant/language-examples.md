@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-16
 source_hash: 481f97a74878
 status: current
+translation_status: current
 ---
 
 # TDD 語言範例

@@ -228,7 +228,12 @@ check_locale() {
         source_path=$(get_yaml_value "$trans_file" "source")
         source_version=$(get_yaml_value "$trans_file" "source_version")
         trans_version=$(get_yaml_value "$trans_file" "translation_version")
-        status=$(get_yaml_value "$trans_file" "status")
+        # translation_status is the field documentation-writing-standards defines for
+        # translations. The older status field also carries skill maturity in English
+        # sources (reference/stable/experimental), and translators copied it here, so
+        # read translation_status first and fall back to status until 8.0 removes it.
+        status=$(get_yaml_value "$trans_file" "translation_status")
+        [ -z "$status" ] && status=$(get_yaml_value "$trans_file" "status")
         declared_hash=$(get_yaml_value "$trans_file" "source_hash")
 
         # Skip files without YAML front matter

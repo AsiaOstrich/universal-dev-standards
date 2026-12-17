@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-12
 source_hash: 62841f19b98d
 status: current
+translation_status: current
 ---
 
 # Methodology Runtime 指南

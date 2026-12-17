@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-16
 source_hash: 21380a968a9a
 status: current
+translation_status: current
 scope: partial
 description: |
   [UDS] 为项目选择并追踪当前采用的开发方法论（SDD、BDD、TDD）。

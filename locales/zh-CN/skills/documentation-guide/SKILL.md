@@ -5,6 +5,7 @@ translation_version: 2.2.0
 last_synced: 2026-10-11
 source_hash: a23a49fa4b9c
 status: current
+translation_status: current
 description: |
   引导文档结构、内容需求与项目文档的最佳实践。
   Use when: 创建 README、撰写文档、规划 docs 目录、项目初始设置、技术文档。

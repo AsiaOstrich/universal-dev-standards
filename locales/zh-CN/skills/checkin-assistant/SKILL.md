@@ -3,8 +3,10 @@ source: ../../../../skills/checkin-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: f2ee56f211d6
+source_hash: 69071817eeb4
 status: current
+translation_status: current
+maturity: reference
 description: |
   [UDS] 提交前质量关卡的参考资料：关卡定义、检查清单项目，以及绝不可提交的规则。
   Use when: 决定 commit 前必须通过哪些检查、审计项目实际强制了哪些质量关卡、确认是否已可签入。

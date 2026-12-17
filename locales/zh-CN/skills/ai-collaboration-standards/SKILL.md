@@ -5,6 +5,7 @@ translation_version: 1.2.0
 last_synced: 2026-10-11
 source_hash: 88f0d922412f
 status: current
+translation_status: current
 description: |
   防止 AI 幻觉，确保分析代码或提出建议时给出以证据为基础的回应。
   Use when: 分析代码、提出建议、提供选项，或用户询问把握度／确定性时。

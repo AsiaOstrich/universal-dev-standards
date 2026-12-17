@@ -10,6 +10,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: ea035f92cdcf
 status: current
+translation_status: current
 ---
 
 # 變更日誌指南

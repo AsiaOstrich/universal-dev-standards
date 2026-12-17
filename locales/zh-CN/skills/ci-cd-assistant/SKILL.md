@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: db7970b6ed79
 status: current
+translation_status: current
 description: |
   引导 CI/CD 流水线的设计、配置与优化。
   Use when: 搭建流水线、缩短构建时间、配置部署阶段。

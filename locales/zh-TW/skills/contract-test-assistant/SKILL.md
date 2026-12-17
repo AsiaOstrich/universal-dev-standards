@@ -6,6 +6,7 @@ source_hash: b70b27fd7177
 translation_version: 1.1.0
 last_synced: 2026-10-16
 status: current
+translation_status: current
 description: |
   [UDS] 引導 API 與微服務的合約測試策略。
   Use when: API 合約、微服務、消費者驅動測試、提供者驗證。

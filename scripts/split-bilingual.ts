@@ -190,6 +190,7 @@ source_version: ${version}
 translation_version: ${version}
 last_synced: ${today}
 status: current
+translation_status: current
 ---`;
   result.push(metadata);
   result.push('');

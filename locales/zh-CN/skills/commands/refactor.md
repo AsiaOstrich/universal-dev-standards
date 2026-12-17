@@ -3,8 +3,10 @@ source: ../../../../skills/commands/refactor.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-11
-source_hash: a77c9f4d9475
+source_hash: 09cbdf136b7a
 status: current
+translation_status: current
+maturity: stable
 description: [UDS] Guide refactoring decisions and strategy selection
 allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*), Bash(npx:*)
 argument-hint: "[scope: tactical | strategic | legacy | decide | debt]"

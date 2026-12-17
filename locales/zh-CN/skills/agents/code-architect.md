@@ -7,6 +7,7 @@ translation_version: 1.1.0
 source_hash: 7c8d78dc5b73
 last_synced: 2026-10-11
 status: current
+translation_status: current
 description: |
   系统设计与技术规划的 software architecture 专家。
   使用时机：设计系统、规划架构、评估 pattern、撰写技术提案时。

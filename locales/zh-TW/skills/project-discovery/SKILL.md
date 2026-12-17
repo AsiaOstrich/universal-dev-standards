@@ -5,8 +5,10 @@ source: ../../../../skills/project-discovery/SKILL.md
 source_version: 1.1.0
 translation_version: 1.2.0
 last_synced: 2026-10-12
-source_hash: c52920f316a7
+source_hash: ed9564104cd3
 status: current
+translation_status: current
+maturity: stable
 description: |
   [UDS] 在既有程式碼庫新增功能之前，評估專案健康度、架構與風險。
   Use when: 接手不熟悉或老舊的專案、動工前先估算風險、建立風險登記簿。

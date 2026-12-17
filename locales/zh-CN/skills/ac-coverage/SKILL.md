@@ -7,6 +7,7 @@ last_synced: 2026-08-17
 source_hash: 168298f3a994
 scope: universal
 status: current
+translation_status: current
 description: |
   [UDS] 分析验收条件（AC）与测试之间的追踪关系，并生成需求层级的覆盖率报告。
   Use when: 审计哪些验收条件已有测试、从 SPEC 文件建立追踪矩阵、发布前找出尚未被覆盖的 AC。

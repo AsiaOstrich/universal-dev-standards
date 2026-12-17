@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 8255f4464f62
 status: current
+translation_status: current
 scope: universal
 description: |
   系統化的程式碼審查檢查清單和提交前品質關卡。

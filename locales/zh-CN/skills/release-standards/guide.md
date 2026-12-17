@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-16
 source_hash: d03e1fe37053
 status: current
+translation_status: current
 description: |
   語意化版本控制和变更日誌格式化的软体發布标准。
   使用时机：准备發布、更新版本号、撰写变更日誌。

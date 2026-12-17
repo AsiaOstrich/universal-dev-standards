@@ -9,6 +9,7 @@ description: |
 allowed-tools: Read, Grep, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*)
 argument-hint: "[description of changes | 變更描述]"
 status: stable
+maturity: stable
 # 2026-08-18: `disable-model-invocation: true` removed, and a status recorded.
 #
 # The flag was applied by d415937e alongside the description rewrite and, like

@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: 3783bc43d9d6
 status: current
+translation_status: current
 ---
 
 # UDS 代理

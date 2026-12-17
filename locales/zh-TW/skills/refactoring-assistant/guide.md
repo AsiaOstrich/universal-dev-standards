@@ -5,6 +5,7 @@ translation_version: 2.0.0
 last_synced: 2026-10-12
 source_hash: 40b6adf241b1
 status: current
+translation_status: current
 scope: universal
 description: |
   引導重構決策和大規模程式碼改進。

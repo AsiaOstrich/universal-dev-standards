@@ -6,6 +6,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-16
 source_hash: 00f5ea242d6d
 status: current
+translation_status: current
 description: |
   引導可觀測性建置、指標設計與告警設定。
   Use when: 新服務的埋點、SLO 定義、告警設計、成熟度評估。

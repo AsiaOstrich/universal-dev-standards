@@ -9,6 +9,7 @@ description: |
 allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*), Bash(npx vitest:*)
 argument-hint: "[feature or file | 功能或檔案]"
 status: reference
+maturity: reference
 ---
 <!-- DEPRECATION NOTICE (XSPEC-086 Phase 4, 2026-04-28):
   TDD flow orchestration (RED→GREEN→REFACTOR cycle, test execution gates) relocated to adoption

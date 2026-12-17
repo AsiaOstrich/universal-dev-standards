@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: 1cf7bf71b996
 status: current
+translation_status: current
 description: |
   引导数据库设计、迁移与查询优化。
   Use when: schema 设计、迁移规划、查询优化、索引策略。

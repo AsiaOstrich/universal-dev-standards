@@ -5,6 +5,7 @@ translation_version: 2.0.0
 last_synced: 2026-06-10
 source_hash: 3470ae083c12
 status: current
+translation_status: current
 scope: partial
 description: |
   從已核准的 SDD 規格推演 BDD 場景與 TDD 測試骨架。

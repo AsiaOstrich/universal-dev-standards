@@ -4,8 +4,10 @@ source: ../../../../skills/code-review-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: e573a23283c0
+source_hash: 04b34f3093d2
 status: current
+translation_status: current
+maturity: reference
 scope: universal
 description: |
   [UDS] 系統性程式碼審查的參考資料：八大審查類別，以及 BLOCKING/IMPORTANT/SUGGESTION 評論前綴。

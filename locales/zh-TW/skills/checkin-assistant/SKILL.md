@@ -4,8 +4,10 @@ source: ../../../../skills/checkin-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: f2ee56f211d6
+source_hash: 69071817eeb4
 status: current
+translation_status: current
+maturity: reference
 scope: partial
 description: |
   [UDS] 提交前品質關卡的參考資料：關卡定義、檢查清單項目，以及絕不可提交的規則。

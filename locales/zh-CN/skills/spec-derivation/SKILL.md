@@ -4,8 +4,10 @@ source: ../../../../skills/spec-derivation/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-15
-source_hash: bb58d7a7d687
+source_hash: b5377fc41e05
 status: current
+translation_status: current
+maturity: stable
 scope: partial
 description: |
   [UDS] 从已批准的规格推导出 BDD 场景、TDD 骨架、集成与 E2E 测试，以及 ATDD 表格。

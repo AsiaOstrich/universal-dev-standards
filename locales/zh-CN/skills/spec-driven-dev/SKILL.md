@@ -5,6 +5,7 @@ translation_version: 1.4.0
 last_synced: 2026-11-29
 source_hash: e31fc5a21a5b
 status: current
+translation_status: current
 description: |
   [UDS] 在写代码之前建立并审查规格文档——规格格式、状态与差异操作。
   Use when: 某项变更需要先有书面规格、审查规格的完整性、用 delta 区段修订既有规格。

@@ -3,8 +3,10 @@ source: ../../../../skills/atdd-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 97eed4a329dc
+source_hash: cc8f2129b591
 status: current
+translation_status: current
+maturity: reference
 description: |
   [UDS] 验收测试驱动开发（ATDD）的参考资料：INVEST 准则、Gherkin 验收条件格式与 Three Amigos 结构。
   Use when: 与 Product Owner 一起定义验收条件、进行规格工作坊、用 INVEST 检视用户故事。

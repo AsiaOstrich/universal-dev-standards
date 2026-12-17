@@ -5,6 +5,7 @@ source_hash: 59b45c740d9c
 translation_version: 1.1.0
 last_synced: 2026-08-17
 status: current
+translation_status: current
 description: |
   [UDS] 引导 Sprint 与 Release 周期的结构化团队回顾。
   Use when: Sprint 结束、发布后复盘、迭代审视、流程改善。

@@ -4,7 +4,7 @@ source: ../../../../skills/spec-derivation/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-12
-source_hash: bb58d7a7d687
+source_hash: b5377fc41e05
 scope: partial
 description: |
   [UDS] 從已核准的規格推導出 BDD 場景、TDD 骨架、整合與 E2E 測試，以及 ATDD 表格。
@@ -19,6 +19,7 @@ prerequisites: ["spec-approved"]
 # 英文來源移除它並不會讓這裡消失——frontmatter 合併只併入「英文有的欄位」,
 # 所以一個英文已經沒有的欄位,在 locale 檔裡會原封不動地留下來並照樣出貨。
 # (XSPEC-378 R5)
+maturity: stable
 ---
 
 # 正向推演

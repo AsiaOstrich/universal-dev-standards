@@ -10,6 +10,7 @@ source_hash: f789b3bbc31a
 translation_version: 4.2.0
 last_synced: 2026-08-21
 status: current
+translation_status: current
 ---
 
 # 腦力激盪助手指南

@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-07-09
 source_hash: 16143a7c8bbb
 status: current
+translation_status: current
 scope: universal
 description: |
   指导跨三大支柱（Logs、Metrics、Traces）实施可观测性。

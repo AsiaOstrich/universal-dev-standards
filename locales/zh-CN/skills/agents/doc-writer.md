@@ -7,6 +7,7 @@ translation_version: 1.1.0
 source_hash: 314a68dd12bc
 last_synced: 2026-10-11
 status: current
+translation_status: current
 description: |
   技术写作、API 文档与用户指南的文档撰写专家。
   使用时机：撰写文档、创建 README、API 文档、用户指南、changelog 时。

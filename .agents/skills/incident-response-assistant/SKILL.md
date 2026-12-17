@@ -6,6 +6,7 @@ translation_version: 1.2.0
 last_synced: 2026-10-12
 source_hash: f72f7ffb6422
 status: current
+translation_status: current
 scope: universal
 description: |
   引導事故回應、根因分析與事後檢討文件撰寫。

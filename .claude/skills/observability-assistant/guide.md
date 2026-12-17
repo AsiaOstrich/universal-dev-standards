@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-06-02
 source_hash: 760e3ec43846
 status: current
+translation_status: current
 scope: universal
 description: |
   引導跨三大支柱的 observability 實作：Logs、Metrics 與 Traces。

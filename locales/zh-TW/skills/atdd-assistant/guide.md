@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 10e5e8da5ac4
 status: current
+translation_status: current
 scope: partial
 description: |
   引導團隊完成驗收測試驅動開發工作流程。

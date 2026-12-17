@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: e34fd2e822f8
 status: current
+translation_status: current
 ---
 
 # 防止幻覺指南

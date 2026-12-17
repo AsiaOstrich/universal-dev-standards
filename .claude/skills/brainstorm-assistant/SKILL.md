@@ -6,6 +6,7 @@ source_hash: 02e63146c84e
 translation_version: 4.3.0
 last_synced: 2026-08-24
 status: current
+translation_status: current
 description: |
   [UDS] 在規格出現之前執行的結構化多角色腦力激盪，並附帶評分品質關卡。
   Use when: 想法還很模糊、在敲定方向前探索替代方案、需要多樣性而不是第一個看似合理的答案。

@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-11
 source_hash: f11a4927fe55
 status: current
+translation_status: current
 description: |
   引导 Runbook 的撰写、维护与演练。
   Use when: 撰写 Runbook、规划演练、审计 Runbook 覆盖范围、事故后更新 Runbook。

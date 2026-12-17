@@ -5,6 +5,7 @@ translation_version: 1.0.0
 last_synced: 2026-10-11
 source_hash: 80f530e0fbf1
 status: current
+translation_status: current
 description: "[UDS] 引导 SLI 选取、SLO 设置和 Error Budget 管理"
 ---
 

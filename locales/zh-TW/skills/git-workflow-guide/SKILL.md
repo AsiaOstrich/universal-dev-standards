@@ -5,6 +5,7 @@ translation_version: 1.1.0
 last_synced: 2026-10-12
 source_hash: a1438a0fe0f2
 status: current
+translation_status: current
 name: git-workflow-guide
 scope: universal
 description: |

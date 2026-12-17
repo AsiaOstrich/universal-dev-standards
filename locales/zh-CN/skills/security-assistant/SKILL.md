@@ -5,6 +5,7 @@ translation_version: 1.3.0
 last_synced: 2026-12-04
 source_hash: 080ce6dfbfb7
 status: current
+translation_status: current
 description: |
   引导安全审查与漏洞评估，遵循 OWASP 标准。
   Use when: 安全审计、漏洞检查、安全编码审查、威胁建模。
