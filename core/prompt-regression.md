@@ -24,7 +24,6 @@ done
 ### 2. Golden Checksum Test (Vitest)
 
 ```typescript
-// SPDX-License-Identifier: AGPL-3.0-only
 import { createHash } from "crypto"
 import { readFileSync } from "fs"
 import { join } from "path"
@@ -33,12 +32,12 @@ import { describe, it, expect } from "vitest"
 // Update these values ONLY when prompt changes are intentional.
 // Add a comment on the same line explaining WHY the prompt changed.
 const GOLDEN_CHECKSUMS: Record<string, string> = {
-  architect: "98017d39b0e48cda88b796687d21e0f884c810805e534453a23b7ad935e4a5ef",
-  builder:   "5c2acda3e48dae771c61f55d3a5b0d5ac7383870054ef71e757714e367c50031",
+  agent_a: "<sha256-hex-of-agent_a-prompt>",
+  agent_b: "<sha256-hex-of-agent_b-prompt>",
   // ... all agents
 }
 
-describe("Agent prompt regression (XSPEC-162)", () => {
+describe("Agent prompt regression", () => {
   for (const [agent, expected] of Object.entries(GOLDEN_CHECKSUMS)) {
     it(`agents/${agent}/prompt.md checksum matches golden`, () => {
       const filePath = join(__dirname, "..", "..", "agents", agent, "prompt.md")
@@ -52,7 +51,7 @@ describe("Agent prompt regression (XSPEC-162)", () => {
 
 ### 3. CI Integration
 
-The checksum test runs as part of the standard `npm run test:coverage` gate (already enforced via XSPEC-156). No additional CI step needed.
+The checksum test runs as part of the standard `npm run test:coverage` gate. No additional CI step needed.
 
 ### 4. Updating Checksums
 
@@ -60,7 +59,7 @@ When a prompt change is intentional:
 
 ```typescript
 // BEFORE:
-architect: "98017d39...",  // updated 2026-05-05: added Guardian policy XSPEC-160 reference
+agent_a: "<new-sha256-hex>",  // updated YYYY-MM-DD: added safety policy reference
 ```
 
 The comment is mandatory. PRs that update checksums without explanatory comments should be rejected in code review.

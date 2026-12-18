@@ -47,7 +47,7 @@ requirements:
     level: SHOULD
     description: >
       The fixture set SHOULD include at least one representative for each
-      decision outcome (e.g. ALLOW / REQUIRE_HITL / DENY for Guardian).
+      decision outcome (e.g. ALLOW / REQUIRE_HITL / DENY for a policy engine).
       Edge cases reported by customers or from red-team exercises SHOULD be
       added as separate fixtures.
 
@@ -58,11 +58,11 @@ requirements:
     description: >
       Fixture files MUST follow the pattern:
       `<component>-<outcome>-<short-description>.json`
-      e.g. `guardian-deny-prod-drop-table.json`,
-           `guardian-allow-dev-npm-install.json`
+      e.g. `policy-deny-prod-drop-table.json`,
+           `policy-allow-dev-npm-install.json`
 
 examples:
-  - name: "Guardian replay fixture file"
+  - name: "Policy replay fixture file"
     code: |
       {
         "meta": {
@@ -85,13 +85,13 @@ examples:
 
   - name: "Replay test loading fixtures"
     code: |
-      const fixtures = readdirSync('src/guardian/__fixtures__')
+      const fixtures = readdirSync('src/policy/__fixtures__')
         .filter(f => f.endsWith('.json'))
-        .map(f => JSON.parse(readFileSync(join('src/guardian/__fixtures__', f), 'utf-8')))
+        .map(f => JSON.parse(readFileSync(join('src/policy/__fixtures__', f), 'utf-8')))
 
       for (const { meta, input, expected } of fixtures) {
         it(meta.description, () => {
-          const result = scoreReviewable(input)
+          const result = scoreRequest(input)
           const decision = deriveDecision(result.score)
           expect(decision).toBe(expected.decision)
         })

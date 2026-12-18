@@ -2,8 +2,8 @@
 source: ../../../core/prompt-regression.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-06-10
-source_hash: 25070d0b8a98
+last_synced: 2026-12-18
+source_hash: 0409e95fd05d
 status: current
 ---
 
@@ -37,7 +37,6 @@ done
 ### 2. 黄金校验和测试（Vitest）
 
 ```typescript
-// SPDX-License-Identifier: AGPL-3.0-only
 import { createHash } from "crypto"
 import { readFileSync } from "fs"
 import { join } from "path"
@@ -46,12 +45,12 @@ import { describe, it, expect } from "vitest"
 // 仅在 prompt 变更为刻意行为时才更新这些值。
 // 在同一行加上说明 WHY prompt 发生变更的注释。
 const GOLDEN_CHECKSUMS: Record<string, string> = {
-  architect: "98017d39b0e48cda88b796687d21e0f884c810805e534453a23b7ad935e4a5ef",
-  builder:   "5c2acda3e48dae771c61f55d3a5b0d5ac7383870054ef71e757714e367c50031",
+  agent_a: "<sha256-hex-of-agent_a-prompt>",
+  agent_b: "<sha256-hex-of-agent_b-prompt>",
   // ... 所有代理
 }
 
-describe("Agent prompt regression (XSPEC-162)", () => {
+describe("Agent prompt regression", () => {
   for (const [agent, expected] of Object.entries(GOLDEN_CHECKSUMS)) {
     it(`agents/${agent}/prompt.md checksum matches golden`, () => {
       const filePath = join(__dirname, "..", "..", "agents", agent, "prompt.md")
@@ -65,7 +64,7 @@ describe("Agent prompt regression (XSPEC-162)", () => {
 
 ### 3. CI 集成
 
-校验和测试作为标准 `npm run test:coverage` 闸门的一部分执行（已通过 XSPEC-156 强制执行）。不需要额外的 CI 步骤。
+校验和测试作为标准 `npm run test:coverage` 闸门的一部分执行。不需要额外的 CI 步骤。
 
 ### 4. 更新校验和
 
@@ -73,7 +72,7 @@ describe("Agent prompt regression (XSPEC-162)", () => {
 
 ```typescript
 // 之前：
-architect: "98017d39...",  // updated 2026-05-05: added Guardian policy XSPEC-160 reference
+agent_a: "<new-sha256-hex>",  // updated YYYY-MM-DD: added safety policy reference
 ```
 
 说明注释是必填的。在代码审查时，应拒绝未附说明注释即更新校验和的 PR。

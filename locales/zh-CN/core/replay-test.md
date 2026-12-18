@@ -2,8 +2,8 @@
 source: ../../../core/replay-test.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-06-10
-source_hash: 3ae2d3277b2d
+last_synced: 2026-12-18
+source_hash: 666c29c582d0
 status: current
 ---
 
@@ -37,24 +37,23 @@ AI 代理系统通过复杂的多步骤管道与用户交互。当客户反馈�
 
 | 好的命名 | 不好的命名 |
 |---------|----------|
-| `guardian-deny-prod-drop-table.json` | `test1.json` |
-| `guardian-allow-dev-npm-test.json` | `fixture.json` |
-| `guardian-hitl-prod-irreversible.json` | `scenario_3.json` |
+| `policy-deny-prod-drop-table.json` | `test1.json` |
+| `policy-allow-dev-npm-test.json` | `fixture.json` |
+| `policy-hitl-prod-irreversible.json` | `scenario_3.json` |
 
 ## Replay 测试实现（Vitest）
 
 ```typescript
-// SPDX-License-Identifier: AGPL-3.0-only
 import { readdirSync, readFileSync } from "fs"
 import { join } from "path"
 import { describe, it, expect } from "vitest"
-import { scoreReviewable } from "../scoring/risk-engine.js"
+import { scoreRequest } from "../scoring/risk-scorer.js"
 
 const FIXTURES_DIR = join(__dirname, "..", "__fixtures__")
 
 interface ReplayFixture {
   meta: { recorded: string; source: string; description: string }
-  input: Parameters<typeof scoreReviewable>[0]
+  input: Parameters<typeof scoreRequest>[0]
   expected: { decision: string }
 }
 
@@ -64,7 +63,7 @@ function deriveDecision(score: number): string {
   return "ALLOW"
 }
 
-describe("Guardian replay fixtures", () => {
+describe("Policy decision replay fixtures", () => {
   const fixtures = readdirSync(FIXTURES_DIR)
     .filter(f => f.endsWith(".json"))
     .map(f => ({
@@ -74,7 +73,7 @@ describe("Guardian replay fixtures", () => {
 
   for (const { name, fixture } of fixtures) {
     it(`[${fixture.meta.source}] ${fixture.meta.description}`, () => {
-      const result = scoreReviewable(fixture.input)
+      const result = scoreRequest(fixture.input)
       const decision = deriveDecision(result.score)
       expect(decision).toBe(fixture.expected.decision)
     })
@@ -84,9 +83,9 @@ describe("Guardian replay fixtures", () => {
 
 ## 缺陷回归工作流程
 
-1. 客户反馈非预期的 Guardian 判定
-2. 捕获确切的 `Reviewable` 输入（来自审计日志）
-3. 创建 fixture 文件：`guardian-<outcome>-<description>.json`
+1. 客户反馈非预期的策略判定
+2. 捕获确切的请求输入（来自审计日志）
+3. 创建 fixture 文件：`policy-<outcome>-<description>.json`
 4. 在本地重现失败（测试应当失败）
 5. 修复缺陷
 6. 确认测试通过

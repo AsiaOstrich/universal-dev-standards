@@ -48,7 +48,7 @@ requirements:
     description: >
       Prompt changes MUST be reviewed as code changes. Checksum updates require
       a comment in the test file explaining why the prompt changed (e.g.
-      "Updated system role to include new Guardian policy reference XSPEC-160").
+      "Updated system role to include new safety policy reference").
 
   - id: REQ-05
     title: Coverage
@@ -67,8 +67,8 @@ examples:
       import { describe, it, expect } from "vitest"
 
       const GOLDEN_CHECKSUMS: Record<string, string> = {
-        planner: "dd0d086d...",
-        guardian: "f56555...",
+        agent_a: "<sha256-hex-of-agent_a-prompt>",
+        agent_b: "<sha256-hex-of-agent_b-prompt>",
       }
 
       describe("Agent prompt regression", () => {
