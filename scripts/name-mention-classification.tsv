@@ -80,8 +80,6 @@ core/resource-cost-boundary.md	27	incidental	> VibeOps proactive cost governance
 core/resource-cost-boundary.md	32	substantive	VibeOps already has cost mechanisms, but **scattered and unstandardized** — each is a point	動機段落斷言 VibeOps 已有分散未標準化的成本機制（對實際產品的事實宣稱）
 core/resource-cost-boundary.md	170	substantive	- XSPEC-285 — VibeOps proactive cost governance (the enforcement/executor face of this standard)	References 條目宣告 XSPEC-285（VibeOps）為本標準的強制/執行器面（兩半結構）
 core/runbook.md	22	substantive	unique UDS contribution is an AI-executable runbook schema that a VibeOps	本標準的獨特貢獻定義為可被 VibeOps Governance Agent 執行的 schema
-core/smoke-test.md	25	incidental	BASE_URL="${VIBEOPS_URL:-http://localhost:3000}"	範例腳本中的 VIBEOPS_URL 環境變數示例，任何名稱皆成立
-core/smoke-test.md	58	incidental	VIBEOPS_URL: http://localhost:3000	範例 CI 片段中的 VIBEOPS_URL 環境變數示例
 core/verification-oracle.md	27	incidental	> output). Enforcement engine wiring (e.g. VibeOps pipeline gates) is a downstream	「e.g. VibeOps pipeline gates」下游示例
 core/verification-oracle.md	154	incidental	- DEC-075 — VibeOps domain-neutral positioning (neutral mechanism)	References 清單 DEC-075 標題
 docs/MIGRATION-v6.md	62	incidental	| `uds start`, `uds mission:*` (status/pause/resume/cancel/list) | Use your adoption layer's mission runtime (e.g. VibeOps orchestrator) |	遷移對照表「如 VibeOps orchestrator」為採用層示例
@@ -116,8 +114,6 @@ locales/zh-CN/CHANGELOG.md	661	incidental	- **下游项目解耦**（6 批次，
 locales/zh-CN/core/feature-manifest-standard.md	21	incidental	Feature Manifest 标准定义一种机器可读格式（`feature-manifest.yaml`），用于在迁移或重构开始前，盘点既有系统的所有功能。它在旧系统的能力与新系统的验收标准之间提供结构化的桥梁，让工具（VibeOps `/vo-pipeline --variant migration`）能自动强制执行完整性闸门。	feature-manifest zh-CN 鏡像：工具實例括號，同 en
 locales/zh-CN/core/license-compliance.md	47	substantive	对生成代码的 AI Agent（VibeOps Generator Agent 及同等者）具有约束力。	license-compliance zh-CN 鏡像：規範性約束對象點名，同 en :36
 locales/zh-CN/core/license-compliance.md	121	incidental	- DEC-063 — VibeOps 法务与合规策略	References 清單 DEC-063 標題（zh-CN 鏡像）
-locales/zh-CN/core/smoke-test.md	36	incidental	BASE_URL="${VIBEOPS_URL:-http://localhost:3000}"	範例腳本 VIBEOPS_URL 示例（zh-CN 鏡像）
-locales/zh-CN/core/smoke-test.md	69	incidental	VIBEOPS_URL: http://localhost:3000	範例 CI 片段 VIBEOPS_URL 示例（zh-CN 鏡像）
 locales/zh-CN/docs/MIGRATION-v6.md	62	incidental	| `uds start`、`uds mission:*`（status/pause/resume/cancel/list）| 用采用层的 mission runtime（如 VibeOps orchestrator）|	遷移對照表採用層示例（zh-CN 鏡像）
 locales/zh-CN/docs/user/GLOSSARY.md	118	incidental	位于 `dev-platform/cross-project/specs/XSPEC-NNN-*.md` 的规格文件。用于影响多个子项目（UDS、VibeOps、telemetry）的功能，或新的 UDS 功能。	術語表詞條列舉子專案（zh-CN 鏡像）
 locales/zh-TW/CHANGELOG.md	578	incidental	- **`docs/user/` 使用者文件體系**（XSPEC-211）：新增雙軌文件結構，仿照 VibeOps 慣例，包含 8 份文件：	變更紀錄鏡像，歷史敘述
@@ -133,8 +129,6 @@ locales/zh-TW/core/resource-cost-boundary.md	31	incidental	> 被宣告與強制�
 locales/zh-TW/core/resource-cost-boundary.md	36	substantive	VibeOps 已有成本機制，但 **分散且未標準化**——各自是點狀機制，沒有一份標準說「每個 LLM	resource-cost-boundary zh-TW 鏡像：動機段落對實際產品的事實宣稱，同 en :32
 locales/zh-TW/core/resource-cost-boundary.md	165	substantive	- XSPEC-285 — VibeOps 主動成本治理（本標準的強制/執行器面）	References 條目宣告兩半結構（zh-TW 鏡像，同 en :170）
 locales/zh-TW/core/runbook.md	28	substantive	VibeOps Governance Agent（DEC-042）直接執行的 AI 可執行 runbook schema。	runbook zh-TW 鏡像：獨特貢獻定義為可被 VibeOps Governance Agent 執行，同 en :22
-locales/zh-TW/core/smoke-test.md	36	incidental	BASE_URL="${VIBEOPS_URL:-http://localhost:3000}"	範例腳本 VIBEOPS_URL 示例（zh-TW 鏡像）
-locales/zh-TW/core/smoke-test.md	69	incidental	VIBEOPS_URL: http://localhost:3000	範例 CI 片段 VIBEOPS_URL 示例（zh-TW 鏡像）
 locales/zh-TW/core/verification-oracle.md	31	incidental	> （DEC-075 中立機制 / DEC-063 產出物責任歸客戶）。執行引擎接線（如 VibeOps pipeline 閘門）	「如 VibeOps pipeline 閘門」下游示例（zh-TW 鏡像）
 locales/zh-TW/core/verification-oracle.md	146	incidental	- DEC-075 — VibeOps 領域中立定位（中立機制）	References 清單 DEC-075 標題（zh-TW 鏡像）
 locales/zh-TW/docs/MIGRATION-v6.md	62	incidental	| `uds start`、`uds mission:*`（status/pause/resume/cancel/list）| 用採用層的 mission runtime（如 VibeOps orchestrator）|	遷移對照表採用層示例（zh-TW 鏡像）

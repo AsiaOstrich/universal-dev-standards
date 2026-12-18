@@ -2,8 +2,8 @@
 source: ../../../core/smoke-test.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-06-10
-source_hash: 71b84f25a084
+last_synced: 2026-12-18
+source_hash: abc147ad9eaf
 status: current
 ---
 
@@ -30,10 +30,9 @@ Smoke test 是部署后的第一道防线。它在 30 秒内回答一个问题�
 
 ```bash
 #!/usr/bin/env bash
-# SPDX-License-Identifier: AGPL-3.0-only
 set -euo pipefail
 
-BASE_URL="${VIBEOPS_URL:-http://localhost:3000}"
+BASE_URL="${SMOKE_BASE_URL:-http://localhost:3000}"
 TIMEOUT=5
 
 check() {
@@ -66,7 +65,7 @@ echo "=== PASS ==="
 - name: Smoke test
   run: npm run smoke
   env:
-    VIBEOPS_URL: http://localhost:3000
+    SMOKE_BASE_URL: http://localhost:3000
 ```
 
 ## 相关标准

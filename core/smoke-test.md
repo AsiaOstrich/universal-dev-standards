@@ -19,10 +19,9 @@ Smoke tests are the first line of defence after deployment. They answer one ques
 
 ```bash
 #!/usr/bin/env bash
-# SPDX-License-Identifier: AGPL-3.0-only
 set -euo pipefail
 
-BASE_URL="${VIBEOPS_URL:-http://localhost:3000}"
+BASE_URL="${SMOKE_BASE_URL:-http://localhost:3000}"
 TIMEOUT=5
 
 check() {
@@ -55,7 +54,7 @@ echo "=== PASS ==="
 - name: Smoke test
   run: npm run smoke
   env:
-    VIBEOPS_URL: http://localhost:3000
+    SMOKE_BASE_URL: http://localhost:3000
 ```
 
 ## Related Standards

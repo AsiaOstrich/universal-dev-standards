@@ -24,24 +24,23 @@ AI agent systems interact with users through complex multi-step pipelines. When 
 
 | Good | Bad |
 |------|-----|
-| `guardian-deny-prod-drop-table.json` | `test1.json` |
-| `guardian-allow-dev-npm-test.json` | `fixture.json` |
-| `guardian-hitl-prod-irreversible.json` | `scenario_3.json` |
+| `policy-deny-prod-drop-table.json` | `test1.json` |
+| `policy-allow-dev-npm-test.json` | `fixture.json` |
+| `policy-hitl-prod-irreversible.json` | `scenario_3.json` |
 
 ## Replay Test Implementation (Vitest)
 
 ```typescript
-// SPDX-License-Identifier: AGPL-3.0-only
 import { readdirSync, readFileSync } from "fs"
 import { join } from "path"
 import { describe, it, expect } from "vitest"
-import { scoreReviewable } from "../scoring/risk-engine.js"
+import { scoreRequest } from "../scoring/risk-scorer.js"
 
 const FIXTURES_DIR = join(__dirname, "..", "__fixtures__")
 
 interface ReplayFixture {
   meta: { recorded: string; source: string; description: string }
-  input: Parameters<typeof scoreReviewable>[0]
+  input: Parameters<typeof scoreRequest>[0]
   expected: { decision: string }
 }
 
@@ -51,7 +50,7 @@ function deriveDecision(score: number): string {
   return "ALLOW"
 }
 
-describe("Guardian replay fixtures", () => {
+describe("Policy decision replay fixtures", () => {
   const fixtures = readdirSync(FIXTURES_DIR)
     .filter(f => f.endsWith(".json"))
     .map(f => ({
@@ -61,7 +60,7 @@ describe("Guardian replay fixtures", () => {
 
   for (const { name, fixture } of fixtures) {
     it(`[${fixture.meta.source}] ${fixture.meta.description}`, () => {
-      const result = scoreReviewable(fixture.input)
+      const result = scoreRequest(fixture.input)
       const decision = deriveDecision(result.score)
       expect(decision).toBe(fixture.expected.decision)
     })
@@ -71,9 +70,9 @@ describe("Guardian replay fixtures", () => {
 
 ## Bug Regression Workflow
 
-1. Customer reports unexpected Guardian verdict
-2. Capture the exact `Reviewable` input (from audit logs)
-3. Create fixture file: `guardian-<outcome>-<description>.json`
+1. Customer reports unexpected policy verdict
+2. Capture the exact request input (from audit logs)
+3. Create fixture file: `policy-<outcome>-<description>.json`
 4. Reproduce failure locally (test should fail)
 5. Fix the bug
 6. Confirm test passes
