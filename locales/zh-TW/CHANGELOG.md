@@ -1,9 +1,9 @@
 ---
 source: ../../CHANGELOG.md
-source_version: 7.1.0-beta.1
-translation_version: 7.1.0-beta.1
+source_version: 7.1.0-beta.2
+translation_version: 7.1.0-beta.2
 last_synced: 2026-12-18
-source_hash: a09a39bebe30
+source_hash: 0041fc8a7c08
 status: current
 ---
 
@@ -17,6 +17,14 @@ status: current
 並遵循[語意化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+## [7.1.0-beta.2] - 2026-12-18
+
+*預覽版，以 `npm install -g universal-dev-standards@beta` 安裝。與 7.1.0-beta.1 相同，另加一項修正：三份標準的程式碼範例不再以 AGPL 授權標頭開頭。7.1.0 會是這個預覽版、只改版號。*
+
+### 修正
+
+- smoke-test、replay-test、prompt-regression 三份標準的程式碼範例開頭帶 AGPL-3.0 的 SPDX 授權標頭，照抄範例會把標頭一起抄走。標頭已移除，範例改用通用名稱。新增的測試會在任何標準、翻譯或技能再出現 copyleft 授權標頭時失敗。
 
 ## [7.1.0-beta.1] - 2026-12-18
 
