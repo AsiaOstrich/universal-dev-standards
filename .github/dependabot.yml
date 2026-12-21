@@ -24,6 +24,11 @@ updates:
       # (cli/package.json engines). Remove this rule when the minimum Node is raised.
       - dependency-name: "@inquirer/prompts"
         update-types: ["version-update:semver-major"]
+      # TypeScript 7 removes the compiler API that cli/scripts/check-unused-exports.mjs
+      # uses (ts.ScriptTarget is undefined in 7.0). Remove this rule after that script
+      # is ported to the TypeScript 7 API.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   # GitHub Actions
   - package-ecosystem: "github-actions"
