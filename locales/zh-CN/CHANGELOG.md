@@ -1,9 +1,9 @@
 ---
 source: ../../CHANGELOG.md
-source_version: 7.1.0-beta.2
-translation_version: 7.1.0-beta.2
-last_synced: 2026-12-18
-source_hash: 87a6738c3957
+source_version: 7.1.0-beta.3
+translation_version: 7.1.0-beta.3
+last_synced: 2026-12-22
+source_hash: b57f1ef0e4c9
 status: current
 ---
 
@@ -17,6 +17,10 @@ status: current
 并且本项目遵循[语义化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+## [7.1.0-beta.3] - 2026-12-22
+
+*预览版，以 `npm install -g universal-dev-standards@beta` 安装。与 7.1.0-beta.2 相同，另加一项修复：内附的五个代理不再指定已停用的模型。7.1.0 会是这个预览版、只改版本号。*
 
 ### 修复
 
