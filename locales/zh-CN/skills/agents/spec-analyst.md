@@ -4,7 +4,7 @@ version: 1.1.0
 source: skills/agents/spec-analyst.md
 source_version: 1.1.0
 translation_version: 1.1.0
-source_hash: 2dc20658b262
+source_hash: 0ac7f0bd5888
 last_synced: 2026-10-11
 status: current
 translation_status: current
@@ -35,7 +35,6 @@ skills:
   - requirement-assistant
   - reverse-engineer
 
-model: claude-sonnet-4-20250514
 temperature: 0.3
 
 # === CONTEXT STRATEGY (RLM-inspired) ===

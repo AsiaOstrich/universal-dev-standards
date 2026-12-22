@@ -92,7 +92,7 @@ Set UDS rules as the system message for consistent behavior:
     {
       "title": "Claude",
       "provider": "anthropic",
-      "model": "claude-sonnet-4-20250514",
+      "model": "<your-model-id>",
       "systemMessage": "You follow Universal Development Standards. Read AGENTS.md for project rules. Always use evidence-based analysis and cite sources."
     }
   ]

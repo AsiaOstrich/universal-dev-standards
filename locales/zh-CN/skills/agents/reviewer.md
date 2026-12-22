@@ -4,7 +4,7 @@ version: 1.1.0
 source: skills/agents/reviewer.md
 source_version: 1.1.0
 translation_version: 1.1.0
-source_hash: d6df624691df
+source_hash: 5df10da59902
 last_synced: 2026-10-11
 status: current
 translation_status: current
@@ -36,7 +36,6 @@ skills:
   - checkin-assistant
   - testing-guide
 
-model: claude-sonnet-4-20250514
 temperature: 0.2
 
 # === CONTEXT STRATEGY (RLM-inspired) ===

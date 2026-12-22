@@ -4,7 +4,7 @@ version: 1.1.0
 source: skills/agents/test-specialist.md
 source_version: 1.1.0
 translation_version: 1.1.0
-source_hash: 43095deb0e7c
+source_hash: 2138488ee042
 last_synced: 2026-10-11
 status: current
 translation_status: current
@@ -37,7 +37,6 @@ skills:
   - testing-guide
   - test-coverage-assistant
 
-model: claude-sonnet-4-20250514
 temperature: 0.2
 
 # === CONTEXT STRATEGY (RLM-inspired) ===

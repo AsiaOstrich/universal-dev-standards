@@ -52,7 +52,7 @@ skills:
   - testing-guide
 
 # === MODEL PREFERENCES (Claude Code only) ===
-model: claude-sonnet-4-20250514  # Preferred model
+# model: omitted — the agent runs on the model you are using; a pinned model ID stops working once it is retired
 temperature: 0.3              # Response creativity (0.0-1.0)
 
 # === CONTEXT STRATEGY (RLM-inspired) ===

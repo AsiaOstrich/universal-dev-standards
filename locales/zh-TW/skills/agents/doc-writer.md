@@ -4,7 +4,7 @@ version: 1.1.0
 source: skills/agents/doc-writer.md
 source_version: 1.1.0
 translation_version: 1.0.0
-source_hash: 314a68dd12bc
+source_hash: 56b3b4b4116b
 last_synced: 2026-10-11
 status: current
 translation_status: current
@@ -35,7 +35,6 @@ skills:
   - changelog-guide
   - release-standards
 
-model: claude-sonnet-4-20250514
 temperature: 0.4
 
 # === CONTEXT STRATEGY (RLM-inspired) ===

@@ -49,7 +49,7 @@ Add UDS rules as a system message in `.continue/config.json`:
     {
       "title": "Your Model",
       "provider": "anthropic",
-      "model": "claude-sonnet-4-20250514",
+      "model": "<your-model-id>",
       "systemMessage": "You follow Universal Development Standards. Always use evidence-based analysis, cite sources with [Source: Code] tags, and follow Conventional Commits format."
     }
   ]
