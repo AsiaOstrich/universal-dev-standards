@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [7.1.0] - 2026-12-23
+
+> **Stable Release**: everything in 7.1.0-beta.3, 7.1.0-beta.2 and 7.1.0-beta.1 below. The package is the same as 7.1.0-beta.3 apart from the version number. 7.1.0-beta.3 was accepted on Windows (cmd, PowerShell, Git Bash), macOS and Linux (post-publish acceptance, 0 failed). **Read this first:** `uds update --with-hooks` and `uds init --with-hooks` now wire only the hooks of the standards your project has installed; a hook you already have is kept. The largest new behaviour: `uds update` and `uds check` list the features a project has not turned on, one line each, and you can answer "do not ask again" for each one. Also: `uds report` has data to show for the first time, including how often the model called each installed skill, and names read from a project can no longer drive your terminal. The five agents installed by `uds agent install` work again in Claude Code; if you installed them before, run `uds agent install all` again. The code examples in three standards no longer start with an AGPL license header. The `status` field in skill files is deprecated and goes away in 8.0.
+
 ## [7.1.0-beta.3] - 2026-12-22
 
 *Pre-release, install with `npm install -g universal-dev-standards@beta`. The same as 7.1.0-beta.2 plus one fix: the five shipped agents no longer name a retired model. 7.1.0 will be this beta with only the version changed.*

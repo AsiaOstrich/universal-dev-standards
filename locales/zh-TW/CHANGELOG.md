@@ -1,9 +1,9 @@
 ---
 source: ../../CHANGELOG.md
-source_version: 7.1.0-beta.3
-translation_version: 7.1.0-beta.3
-last_synced: 2026-12-22
-source_hash: b57f1ef0e4c9
+source_version: 7.1.0
+translation_version: 7.1.0
+last_synced: 2026-12-23
+source_hash: 3a9e36798d5a
 status: current
 ---
 
@@ -17,6 +17,10 @@ status: current
 並遵循[語意化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+## [7.1.0] - 2026-12-23
+
+> **正式版發布**：包含下方 7.1.0-beta.3、7.1.0-beta.2 與 7.1.0-beta.1 的所有內容。套件內容除版本號外與 7.1.0-beta.3 相同。7.1.0-beta.3 已在 Windows（cmd、PowerShell、Git Bash）、macOS、Linux 完成發布後驗收（0 項失敗）。**升級前請先讀：**`uds update --with-hooks` 與 `uds init --with-hooks` 現在只接上專案已安裝標準的 hook；你已經有的 hook 會保留。最大的新行為：`uds update` 與 `uds check` 會逐行列出專案還沒開啟的功能，每一個都可以回答「不要再問」。另外：`uds report` 第一次有資料可看，包括模型呼叫每個已安裝技能的次數；從專案讀到的名稱不能再操控你的終端機。`uds agent install` 安裝的五個代理在 Claude Code 可以正常使用了；之前裝過的請再跑一次 `uds agent install all`。三份標準的程式碼範例不再以 AGPL 授權標頭開頭。技能檔的 `status` 欄位已棄用，8.0 會移除。
 
 ## [7.1.0-beta.3] - 2026-12-22
 
