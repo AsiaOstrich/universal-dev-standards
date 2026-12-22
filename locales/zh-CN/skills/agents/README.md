@@ -3,7 +3,7 @@ source: ../../../../skills/agents/README.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 3783bc43d9d6
+source_hash: 998785beb4fd
 status: current
 translation_status: current
 ---
@@ -62,7 +62,7 @@ skills:
   - testing-guide
 
 # === MODEL PREFERENCES (Claude Code only) ===
-model: claude-sonnet-4-20250514  # Preferred model
+# model: 不写——代理沿用你当前使用的模型；写死的型号停用后，代理会无法调用
 temperature: 0.3              # Response creativity (0.0-1.0)
 
 # === CONTEXT STRATEGY (RLM-inspired) ===

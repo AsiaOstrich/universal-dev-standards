@@ -4,7 +4,7 @@ version: 1.1.0
 source: skills/agents/code-architect.md
 source_version: 1.1.0
 translation_version: 1.1.0
-source_hash: 7c8d78dc5b73
+source_hash: 0398ae537777
 last_synced: 2026-10-11
 status: current
 translation_status: current
@@ -37,7 +37,6 @@ skills:
   - spec-driven-dev
   - project-structure-guide
 
-model: claude-sonnet-4-20250514
 temperature: 0.3
 
 # === CONTEXT STRATEGY (RLM-inspired) ===

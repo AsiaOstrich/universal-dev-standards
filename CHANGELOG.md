@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The five agents installed by `uds agent install` work again in Claude Code.** They pinned `claude-sonnet-4-20250514`, a model that was retired on 2026-06-15, so every call to them failed with "model not found". The agents no longer name a model and run on the one you are using. If you installed them before, run `uds agent install all` again, or delete the `model:` line in `.claude/agents/*.md`. The Continue example config used the same model and now shows a placeholder.
+
 ## [7.1.0-beta.2] - 2026-12-18
 
 *Pre-release, install with `npm install -g universal-dev-standards@beta`. The same as 7.1.0-beta.1 plus one fix: the code examples in three standards no longer start with an AGPL license header. 7.1.0 will be this beta with only the version changed.*

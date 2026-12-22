@@ -36,8 +36,8 @@ node scripts/beta-acceptance/run.mjs --version 7.1.0-beta.2
 It installs the published 7.1.0-beta.2 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
 它把已發布的 7.1.0-beta.2 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
-This list is generated from `scripts/beta-acceptance/steps.json`: 472 steps (464 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
-本清單由 `scripts/beta-acceptance/steps.json` 產生：共 472 步（464 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
+This list is generated from `scripts/beta-acceptance/steps.json`: 473 steps (465 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
+本清單由 `scripts/beta-acceptance/steps.json` 產生：共 473 步（465 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
 
 1. `smoke-version` — The installed uds command starts and prints its version.
    已安裝的 uds 指令能啟動並印出版本。
@@ -396,1063 +396,1066 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 472 steps (464
 119. `agent-list-installed` — uds agent list --installed counts the agents installed at project and user level for each tool.
    uds agent list --installed 依工具統計專案層級與使用者層級已安裝的代理數。
    `uds agent list --installed` → exit 0; output has "Installation Status:", "Claude Code [task]" (+3)
-120. `ai-context-init` — uds ai-context init --yes writes .ai-context.yaml with the modules found under src/.
+120. `agent-install-no-pinned-model` (**new 新**) — uds agent install all writes the five agents without a pinned model, so they run on the model in use.
+   uds agent install all 裝好的五個代理都不寫死模型，會沿用使用中的模型。
+   `uds agent install all --tool claude-code --yes` → exit 0; output has "Installed 5 agent(s)"
+121. `ai-context-init` — uds ai-context init --yes writes .ai-context.yaml with the modules found under src/.
    uds ai-context init --yes 寫出 .ai-context.yaml，含 src/ 底下找到的模組。
    `uds ai-context init --yes` → exit 0; output has "Created .ai-context.yaml", "Modules: 2 detected"
-121. `ai-context-init-keeps-existing` — uds ai-context init --yes leaves an existing .ai-context.yaml alone.
+122. `ai-context-init-keeps-existing` — uds ai-context init --yes leaves an existing .ai-context.yaml alone.
    uds ai-context init --yes 不動已存在的 .ai-context.yaml。
    `uds ai-context init --yes` → exit 0; output has ".ai-context.yaml already exists.", "Use --force to overwrite."
-122. `ai-context-init-force` — uds ai-context init --force --yes overwrites an existing .ai-context.yaml.
+123. `ai-context-init-force` — uds ai-context init --force --yes overwrites an existing .ai-context.yaml.
    uds ai-context init --force --yes 覆寫已存在的 .ai-context.yaml。
    `uds ai-context init --force --yes` → exit 0; output has "Created .ai-context.yaml"
-123. `ai-context-validate-valid` — uds ai-context validate accepts a configuration whose modules and documents exist.
+124. `ai-context-validate-valid` — uds ai-context validate accepts a configuration whose modules and documents exist.
    uds ai-context validate 接受「模組與文件都存在」的設定。
    `uds ai-context validate` → exit 0; output has "Validating .ai-context.yaml", "Configuration is valid!"
-124. `ai-context-validate-verbose` — uds ai-context validate --verbose also prints the whole configuration.
+125. `ai-context-validate-verbose` — uds ai-context validate --verbose also prints the whole configuration.
    uds ai-context validate --verbose 另外印出完整設定。
    `uds ai-context validate --verbose` → exit 0; output has "Configuration is valid!", "Configuration:" (+2)
-125. `ai-context-validate-invalid` — uds ai-context validate names what is wrong with a configuration.
+126. `ai-context-validate-invalid` — uds ai-context validate names what is wrong with a configuration.
    uds ai-context validate 指出設定哪裡有問題。
    `uds ai-context validate` → exit 0; output has "3 error(s):", "Missing project.name" (+2)
-126. `ai-context-graph` — uds ai-context graph lists the modules with their dependencies.
+127. `ai-context-graph` — uds ai-context graph lists the modules with their dependencies.
    uds ai-context graph 列出模組與它們的相依。
    `uds ai-context graph` → exit 0; output has "Module Dependency Graph", "api" (+3)
-127. `ai-context-graph-mermaid` — uds ai-context graph --mermaid also prints a Mermaid diagram of the dependencies.
+128. `ai-context-graph-mermaid` — uds ai-context graph --mermaid also prints a Mermaid diagram of the dependencies.
    uds ai-context graph --mermaid 另外印出相依關係的 Mermaid 圖。
    `uds ai-context graph --mermaid` → exit 0; output has "```mermaid", "graph TD" (+2)
-128. `release-help-manual` — uds release lists its subcommands in a project set to manual release mode (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
+129. `release-help-manual` — uds release lists its subcommands in a project set to manual release mode (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
    uds release 在手動發布模式的專案列出它的子指令（以 --ui-lang zh-tw 執行：uds release 現在依顯示語言輸出，XSPEC-482 R14b）。
    `uds --ui-lang zh-tw release` → exit 0; output has "uds release — 版本發布管理", "目前模式: manual" (+4)
-129. `release-promote` — uds release promote <version> says it creates no promotion record and no tag, and lists the next steps for the person to run (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
+130. `release-promote` — uds release promote <version> says it creates no promotion record and no tag, and lists the next steps for the person to run (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
    uds release promote <版本> 明說不建立晉升紀錄也不建 tag，並列出要使用者自己執行的下一步（以 --ui-lang zh-tw 執行：uds release 現在依顯示語言輸出，XSPEC-482 R14b）。
    `uds --ui-lang zh-tw release promote 1.2.0` → exit 0; output has "目前版本: 1.2.0-rc.1", "晉升目標: 1.2.0" (+3)
-130. `release-promote-creates-no-tag` — After uds release promote, git tag --list in the project is still empty (the command creates no tag).
+131. `release-promote-creates-no-tag` — After uds release promote, git tag --list in the project is still empty (the command creates no tag).
    uds release promote 之後，專案裡的 git tag --list 仍是空的（這個指令不建 tag）。
    `{node} tag-count.mjs` → exit 0; output has "tags: 0"
-131. `release-deploy-staging` — uds release deploy <env> records the deployment in deployments.yaml (config as uds generates it) (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
+132. `release-deploy-staging` — uds release deploy <env> records the deployment in deployments.yaml (config as uds generates it) (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
    uds release deploy <環境> 把部署記入 deployments.yaml（設定檔是 uds 自己產生的形狀）（以 --ui-lang zh-tw 執行：uds release 現在依顯示語言輸出，XSPEC-482 R14b）。
    `uds --ui-lang zh-tw release deploy staging` → exit 0; output has "已記錄部署: 1.2.0-rc.1 → staging"
-132. `release-deploy-result` — uds release deploy <env> --result passed updates that deployment's recorded result (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
+133. `release-deploy-result` — uds release deploy <env> --result passed updates that deployment's recorded result (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
    uds release deploy <環境> --result passed 更新該筆部署紀錄的結果（以 --ui-lang zh-tw 執行：uds release 現在依顯示語言輸出，XSPEC-482 R14b）。
    `uds --ui-lang zh-tw release deploy staging --result passed` → exit 0; output has "已更新 1.2.0-rc.1 在 staging 的結果: passed"
-133. `release-manifest-checksum` — uds release manifest --checksum <hash> writes build-manifest.json with the version, commit and checksum (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
+134. `release-manifest-checksum` — uds release manifest --checksum <hash> writes build-manifest.json with the version, commit and checksum (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
    uds release manifest --checksum <雜湊> 寫出含版本、commit、checksum 的 build-manifest.json（以 --ui-lang zh-tw 執行：uds release 現在依顯示語言輸出，XSPEC-482 R14b）。
    `uds --ui-lang zh-tw release manifest --checksum e45f458d1f60c197d80e68c904a2bfe5ba90f7f439d01423977f72a458c8c5cb` → exit 0; output has "build-manifest.json 已產生", "版本: 1.2.0-rc.1"
-134. `release-verify-artifact` — uds release verify --artifact <file> checks the file against the recorded checksum and the commit, and shows the staging result (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
+135. `release-verify-artifact` — uds release verify --artifact <file> checks the file against the recorded checksum and the commit, and shows the staging result (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
    uds release verify --artifact <檔> 比對檔案與紀錄的 checksum 及 commit，並顯示 staging 結果（以 --ui-lang zh-tw 執行：uds release 現在依顯示語言輸出，XSPEC-482 R14b）。
    `uds --ui-lang zh-tw release verify --artifact app.bin` → exit 0; output has "Manifest 驗證通過", "版本: 1.2.0-rc.1" (+2)
-135. `release-verify-wrong-artifact` — uds release verify --artifact <another file> reports the checksum mismatch and ends with exit code 1 (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
+136. `release-verify-wrong-artifact` — uds release verify --artifact <another file> reports the checksum mismatch and ends with exit code 1 (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
    uds release verify --artifact <別的檔> 回報 checksum 不符，並以結束碼 1 結束（以 --ui-lang zh-tw 執行：uds release 現在依顯示語言輸出，XSPEC-482 R14b）。
    `uds --ui-lang zh-tw release verify --artifact other.bin` → exit 1; output has "Manifest 驗證失敗", "checksum mismatch" (+1)
-136. `release-verify-missing-artifact` — uds release verify --artifact <a file that is not there> ends with exit code 2 (could not verify), not 0 (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
+137. `release-verify-missing-artifact` — uds release verify --artifact <a file that is not there> ends with exit code 2 (could not verify), not 0 (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
    uds release verify --artifact <不存在的檔> 以結束碼 2 結束（無法驗證），不是 0（以 --ui-lang zh-tw 執行：uds release 現在依顯示語言輸出，XSPEC-482 R14b）。
    `uds --ui-lang zh-tw release verify --artifact not-there.bin` → exit 2; output has "找不到 artifact：not-there.bin"
-137. `mcp-serve-answers-requests` — uds mcp serve starts, answers initialize, tools/list and the three design tools, and ends when its input ends.
+138. `mcp-serve-answers-requests` — uds mcp serve starts, answers initialize, tools/list and the three design tools, and ends when its input ends.
    uds mcp serve 啟動、回應 initialize、tools/list 與三個設計工具，輸入結束時自行結束。
    `uds mcp serve` → exit 0; output has "UDS MCP Design Standards Server started (stdio)", ""serverInfo":{"name":"uds-design-standards"" (+5)
-138. `mcp-serve-root-option-is-refused` — uds mcp serve --root <path> is refused as an unknown option with exit code 1 (the option was removed).
+139. `mcp-serve-root-option-is-refused` — uds mcp serve --root <path> is refused as an unknown option with exit code 1 (the option was removed).
    uds mcp serve --root <路徑> 被當成未知選項拒絕並以結束碼 1 結束（選項已移除）。
    `uds mcp serve --root elsewhere` → exit 1; output has "error: unknown option '--root'"
-139. `list-every-counted-standard-is-shown` — The standards uds list shows add up to the Total it prints (it used to count 163 and show 81).
+140. `list-every-counted-standard-is-shown` — The standards uds list shows add up to the Total it prints (it used to count 163 and show 81).
    uds list 顯示的標準數加起來等於它印出的 Total（以前算 163 卻只列 81）。
    `{node} list-total.mjs {bin}` → exit 0; output has "/^listed [1-9]\d* of \d+ standards$/", "/^listed (\d+) of \1 standards$/"
-140. `list-shows-every-category` — uds list has a heading for each of the ten categories, the five that used to be left out included.
+141. `list-shows-every-category` — uds list has a heading for each of the ten categories, the five that used to be left out included.
    uds list 為十個分類各列一個標題，包含以前被漏掉的五個。
    `uds list` → exit 0; output has "Governance Layer Standard", "Disaster Recovery Drill Standards" (+10)
-141. `list-category-core` — uds list --category core lists the core standards (it used to refuse "core" as an unknown category) and nothing from the other categories.
+142. `list-category-core` — uds list --category core lists the core standards (it used to refuse "core" as an unknown category) and nothing from the other categories.
    uds list --category core 列出核心標準（以前把 core 當成未知分類而拒絕），且不列其他分類。
    `uds list --category core` → exit 0; output has "Category: Core Standard", "Governance Layer Standard"
-142. `list-category-skill-filters` — uds list --category skill lists only the skill standards.
+143. `list-category-skill-filters` — uds list --category skill lists only the skill standards.
    uds list --category skill 只列出技能標準。
    `uds list --category skill` → exit 0; output has "Category: Skill", "Anti-Hallucination Guidelines" (+1)
-143. `list-category-unknown` — uds list --category with a name that is not a category exits 1 and names the valid ones, core included.
+144. `list-category-unknown` — uds list --category with a name that is not a category exits 1 and names the valid ones, core included.
    uds list --category 給了不存在的分類時以 1 結束並列出有效分類（含 core）。
    `uds list --category no-such-category` → exit 1; output has "Unknown category 'no-such-category'", "Valid categories: skill, reference, core, testing, security, deployment, operations, extension, integration, template"
-144. `lint-text-report` — uds lint names the spec with a broken depends_on and the spec that is too long, and exits 1.
+145. `lint-text-report` — uds lint names the spec with a broken depends_on and the spec that is too long, and exits 1.
    uds lint 點名 depends_on 指向不存在規格的規格與過長的規格，並以 1 結束。
    `uds lint` → exit 1; output has "SPEC-001-alpha:", "SPEC-002-beta: 1 broken dependency: SPEC-999-missing" (+2)
-145. `lint-json-report` — uds lint --json prints the summary and one result per spec in the shape VibeOps reads.
+146. `lint-json-report` — uds lint --json prints the summary and one result per spec in the shape VibeOps reads.
    uds lint --json 印出摘要與每份規格一筆結果（VibeOps 讀取的格式）。
    `uds lint --json` → exit 1; output has ""fail": 1", ""warn": 1" (+3)
-146. `lint-no-specs-folder` — uds lint without a specs folder says nothing was scanned, in words.
+147. `lint-no-specs-folder` — uds lint without a specs folder says nothing was scanned, in words.
    uds lint 在沒有 specs 資料夾時明說沒有東西被掃描。
    `uds lint` → exit 0; output has "Spec Lint", "沒有東西被掃描"
-147. `fix-standard-applies-fixer` — uds fix -s repairs a project that breaks a standard: the fixer's file appears and the standard then passes.
+148. `fix-standard-applies-fixer` — uds fix -s repairs a project that breaks a standard: the fixer's file appears and the standard then passes.
    uds fix -s 修復違反標準的專案：修復器產生的檔案出現，標準隨後通過。
    `uds fix -s demo-structure` → exit 0; output has "Attempting to fix violations for: demo-structure", "Fix applied successfully!"
-148. `fix-json-reports-fixed` — uds fix --json says "fixed" and the fixer's file is there.
+149. `fix-json-reports-fixed` — uds fix --json says "fixed" and the fixer's file is there.
    uds fix --json 回報 fixed，且修復器產生的檔案存在。
    `uds fix -s demo-structure --json` → exit 0; output has ""success": true", ""status": "fixed""
-149. `fix-needs-standard` — uds fix without --standard exits 1 and writes nothing.
+150. `fix-needs-standard` — uds fix without --standard exits 1 and writes nothing.
    uds fix 沒給 --standard 時以 1 結束且不寫任何檔案。
    `uds fix` → exit 1; output has "Error: --standard is required"
-150. `r4a-init` — uds init sets up a project (the project the simulate step uses).
+151. `r4a-init` — uds init sets up a project (the project the simulate step uses).
    uds init 建立專案（simulate 步驟使用）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-151. `simulate-json-pass` — uds simulate --json on a compliant commit message says success and exits 0.
+152. `simulate-json-pass` — uds simulate --json on a compliant commit message says success and exits 0.
    uds simulate --json 對合規的提交訊息回報 success 並以 0 結束。
    `uds simulate -s commit-message -i "feat(api): add dept endpoint" --json` → exit 0; output has ""status": "pass"", ""success": true" (+1)
-152. `simulate-json-fail` — uds simulate --json on a non-compliant commit message says what is wrong and exits 1.
+153. `simulate-json-fail` — uds simulate --json on a non-compliant commit message says what is wrong and exits 1.
    uds simulate --json 對不合規的提交訊息說明哪裡不對並以 1 結束。
    `uds simulate -s commit-message -i "add new dept api" --json` → exit 1; output has ""status": "fail"", ""success": false" (+1)
-153. `report-adoption-table` — uds report turns hook telemetry into a per-standard table (executions, pass rate, average duration) and skips a damaged line.
+154. `report-adoption-table` — uds report turns hook telemetry into a per-standard table (executions, pass rate, average duration) and skips a damaged line.
    uds report 把 hook 遙測整理成每個標準一列的表（次數、通過率、平均耗時），並略過損壞的行。
    `uds report` → exit 0; output has "UDS Hook Telemetry Report", "Total executions: 3" (+2)
-154. `report-no-telemetry` — uds report with no telemetry file says there is no data instead of printing an empty table.
+155. `report-no-telemetry` — uds report with no telemetry file says there is no data instead of printing an empty table.
    uds report 沒有遙測檔時說沒有資料，而不是印出空表。
    `uds report` → exit 0; output has "No telemetry data available. Run hooks to generate data."
-155. `deps-path-reports-drift` — uds deps --path reads another folder's package.json and names the dependency whose tested version is behind what its range resolves to.
+156. `deps-path-reports-drift` — uds deps --path reads another folder's package.json and names the dependency whose tested version is behind what its range resolves to.
    uds deps --path 讀另一個資料夾的 package.json，點名「測試的版本落後於範圍解析結果」的相依。
    `{node} stub-registry.mjs {bin} deps --path proj` → exit 1; output has "demo — 4 runtime dependencies checked", "1 tested ≠ resolves:" (+1)
-156. `deps-json-output` — uds deps --json prints the measurement as JSON: examined, drifted (with locked and resolved) and clean.
+157. `deps-json-output` — uds deps --json prints the measurement as JSON: examined, drifted (with locked and resolved) and clean.
    uds deps --json 以 JSON 印出量測結果：examined、drifted（含 locked 與 resolved）與 clean。
    `{node} stub-registry.mjs {bin} deps --path proj --json` → exit 1; output has ""examined": 4", ""consistent": 3" (+3)
-157. `deps-concurrency-limits-lookups` — uds deps --concurrency 1 looks the dependencies up one at a time, not all at once.
+158. `deps-concurrency-limits-lookups` — uds deps --concurrency 1 looks the dependencies up one at a time, not all at once.
    uds deps --concurrency 1 一個一個查相依，而不是一次全部查。
    `{node} stub-registry.mjs {bin} deps --path proj --concurrency 1` → exit 1; output has "alpha ^1.0.0 tested=1.0.0 resolves=1.2.0", "/most requests at once = [12]$/"
-158. `deps-default-looks-up-in-parallel` — uds deps without --concurrency looks the four dependencies up in parallel (the control for the step above).
+159. `deps-default-looks-up-in-parallel` — uds deps without --concurrency looks the four dependencies up in parallel (the control for the step above).
    uds deps 沒給 --concurrency 時四個相依平行查詢（上一步的對照）。
    `{node} stub-registry.mjs {bin} deps --path proj` → exit 1; output has "/most requests at once = [3-9]$/"
-159. `spec-create-yes-confirms` — uds spec new (alias of create) --scope --output --yes writes a confirmed micro-spec with that scope into that folder.
+160. `spec-create-yes-confirms` — uds spec new (alias of create) --scope --output --yes writes a confirmed micro-spec with that scope into that folder.
    uds spec new（create 的別名）加 --scope --output --yes，在指定資料夾寫出已確認、範圍為指定值的微規格。
    `uds spec new "Add login page" --scope backend --output docs/specs --yes` → exit 0; output has "Spec auto-confirmed.", "Spec ID: SPEC-001-add-login-page"
-160. `spec-list-status-filter` — uds spec ls --status draft --output lists only the draft micro-specs of that folder.
+161. `spec-list-status-filter` — uds spec ls --status draft --output lists only the draft micro-specs of that folder.
    uds spec ls --status draft --output 只列出該資料夾中的草稿微規格。
    `uds spec ls --status draft --output docs/specs` → exit 0; output has "/^SPEC-001-login-page\s+draft\s+feature\s+Login page$/", "/^Total: 1$/"
-161. `spec-show-prints-spec` — uds spec show --output prints the micro-spec, and exits 1 for an id that is not there.
+162. `spec-show-prints-spec` — uds spec show --output prints the micro-spec, and exits 1 for an id that is not there.
    uds spec show --output 印出微規格內容，找不到的編號則以 1 結束。
    `uds spec show SPEC-002-export-report --output docs/specs` → exit 0; output has "## Micro-Spec: Export report", "**Status**: confirmed" (+1)
-162. `spec-show-unknown-id` — uds spec show for an id that is not there exits 1 and names it.
+163. `spec-show-unknown-id` — uds spec show for an id that is not there exits 1 and names it.
    uds spec show 對不存在的編號以 1 結束並點名它。
    `uds spec show SPEC-404-nothing --output docs/specs` → exit 1; output has "Spec not found: SPEC-404-nothing"
-163. `spec-confirm-marks-confirmed` — uds spec confirm --output turns a draft micro-spec into a confirmed one in its file.
+164. `spec-confirm-marks-confirmed` — uds spec confirm --output turns a draft micro-spec into a confirmed one in its file.
    uds spec confirm --output 把草稿微規格在檔案裡改成已確認。
    `uds spec confirm SPEC-001-login-page --output docs/specs` → exit 0; output has "Spec confirmed and ready for implementation!"
-164. `spec-archive-moves-to-archive` — uds spec archive --output moves the micro-spec into archive/ marked archived and records it in archive/index.json.
+165. `spec-archive-moves-to-archive` — uds spec archive --output moves the micro-spec into archive/ marked archived and records it in archive/index.json.
    uds spec archive --output 把微規格搬進 archive/、標為 archived，並記入 archive/index.json。
    `uds spec archive SPEC-002-export-report --output docs/specs` → exit 0; output has "Spec archived successfully."
-165. `spec-delete-yes-removes-file` — uds spec rm (alias of delete) --yes --output removes that micro-spec and leaves the other one.
+166. `spec-delete-yes-removes-file` — uds spec rm (alias of delete) --yes --output removes that micro-spec and leaves the other one.
    uds spec rm（delete 的別名）加 --yes --output 刪除該微規格並保留另一份。
    `uds spec rm SPEC-001-login-page --yes --output docs/specs` → exit 0; output has "Spec deleted."
-166. `spec-delete-unknown-id` — uds spec delete --yes for an id that is not there exits 1 and deletes nothing.
+167. `spec-delete-unknown-id` — uds spec delete --yes for an id that is not there exits 1 and deletes nothing.
    uds spec delete --yes 對不存在的編號以 1 結束且不刪任何檔案。
    `uds spec delete SPEC-404-nothing --yes --output docs/specs` → exit 1; output has "Spec not found: SPEC-404-nothing"
-167. `spec-delete-unknown-id-does-not-ask` — uds spec delete without --yes for an id that is not there says so and exits 1 without asking first.
+168. `spec-delete-unknown-id-does-not-ask` — uds spec delete without --yes for an id that is not there says so and exits 1 without asking first.
    uds spec delete 沒給 --yes、編號不存在時直接說找不到並以 1 結束，不先詢問。
    `uds spec delete SPEC-404-nothing --output docs/specs` → exit 1; output has "Spec not found: SPEC-404-nothing"
-168. `spec-search-finds-active-and-archived` — uds spec search --output finds the active micro-spec and the archived one by title and leaves the others out.
+169. `spec-search-finds-active-and-archived` — uds spec search --output finds the active micro-spec and the archived one by title and leaves the others out.
    uds spec search --output 依標題找到進行中與已封存的微規格，其他的不列。
    `uds spec search login --output docs/specs` → exit 0; output has "Found 2 spec(s) matching "login":", "SPEC-001-login-page [draft] Login page" (+1)
-169. `spec-search-archived-only` — uds spec search --archived looks only in the archive.
+170. `spec-search-archived-only` — uds spec search --archived looks only in the archive.
    uds spec search --archived 只找已封存的。
    `uds spec search login --archived --output docs/specs` → exit 0; output has "Found 1 spec(s) matching "login":", "SPEC-000-old-login [archived] Old login flow"
-170. `spec-split-too-few-criteria` — uds spec split --output refuses a micro-spec with fewer than two acceptance criteria and leaves it as it was.
+171. `spec-split-too-few-criteria` — uds spec split --output refuses a micro-spec with fewer than two acceptance criteria and leaves it as it was.
    uds spec split --output 對驗收條件少於兩條的微規格不拆，且檔案維持原樣。
    `uds spec split SPEC-001-small --output docs/specs` → exit 0; output has "Spec SPEC-001-small has 1 AC(s)", "too few to split"
-171. `spec-split-unknown-id` — uds spec split --output for an id that is not there exits 1.
+172. `spec-split-unknown-id` — uds spec split --output for an id that is not there exits 1.
    uds spec split --output 對不存在的編號以 1 結束。
    `uds spec split SPEC-404-nothing --output docs/specs` → exit 1; output has "Spec SPEC-404-nothing not found"
-172. `human-spec-split-in-a-terminal` (needs a person 需人眼) — Split a micro-spec in your own terminal: choose which criteria move, and both specs end up pointing at each other.
+173. `human-spec-split-in-a-terminal` (needs a person 需人眼) — Split a micro-spec in your own terminal: choose which criteria move, and both specs end up pointing at each other.
    在你自己的終端機拆一份微規格：選哪些驗收條件搬走，兩份規格最後互相指向對方。
    `uds spec split --help` → exit 0; output has "Split a large spec into two with mutual depends_on references"
-173. `quickstart-without-terminal-shows-every-workflow` — uds quickstart with no terminal prints all four workflows with their commands (it used to end on a stack trace and exit 0).
+174. `quickstart-without-terminal-shows-every-workflow` — uds quickstart with no terminal prints all four workflows with their commands (it used to end on a stack trace and exit 0).
    uds quickstart 沒有終端機時印出四個流程與各自的指令（以前以堆疊追蹤結束且結束碼為 0）。
    `uds quickstart` → exit 0; output has "Quick Spec → Implement (Micro-Spec)", "uds spec archive SPEC-XXX" (+6)
-174. `spec-create-without-terminal-keeps-a-draft` — uds spec create without --yes and with no terminal leaves the spec as a draft and says how to confirm it.
+175. `spec-create-without-terminal-keeps-a-draft` — uds spec create without --yes and with no terminal leaves the spec as a draft and says how to confirm it.
    uds spec create 沒給 --yes 且沒有終端機時，規格維持草稿並說明如何確認。
    `uds spec create "Add login page" --output docs/specs` → exit 0; output has "the spec stays a draft", "Run `uds spec confirm <id>`"
-175. `spec-delete-without-terminal-deletes-nothing` — uds spec delete without --yes and with no terminal deletes nothing, says why and exits 2.
+176. `spec-delete-without-terminal-deletes-nothing` — uds spec delete without --yes and with no terminal deletes nothing, says why and exits 2.
    uds spec delete 沒給 --yes 且沒有終端機時什麼都不刪、說明原因並以 2 結束。
    `uds spec delete SPEC-001-login-page --output docs/specs` → exit 2; output has "Re-run with --yes to delete. Nothing has been deleted."
-176. `spec-split-without-terminal-changes-nothing` — uds spec split with three criteria and no terminal changes nothing, says why and exits 2.
+177. `spec-split-without-terminal-changes-nothing` — uds spec split with three criteria and no terminal changes nothing, says why and exits 2.
    uds spec split 有三條驗收條件且沒有終端機時什麼都不改、說明原因並以 2 結束。
    `uds spec split SPEC-001-big --output docs/specs` → exit 2; output has "Cannot ask which ACs to move", "Nothing has been changed."
-177. `human-quickstart-pick-a-workflow` (needs a person 需人眼) — Run uds quickstart in your own terminal and pick one workflow with the arrow keys: only that workflow is printed.
+178. `human-quickstart-pick-a-workflow` (needs a person 需人眼) — Run uds quickstart in your own terminal and pick one workflow with the arrow keys: only that workflow is printed.
    在你自己的終端機執行 uds quickstart，用方向鍵選一個流程：只會印出那一個流程。
    `uds quickstart --help` → exit 0; output has "Interactive workflow guide"
-178. `human-spec-create-and-delete-prompts` (needs a person 需人眼) — In your own terminal uds spec create asks what to do with the new spec, and uds spec delete asks before it deletes.
+179. `human-spec-create-and-delete-prompts` (needs a person 需人眼) — In your own terminal uds spec create asks what to do with the new spec, and uds spec delete asks before it deletes.
    在你自己的終端機，uds spec create 會問新規格要怎麼處理，uds spec delete 會在刪除前先問。
    `uds spec create --help` → exit 0; output has "Create a micro-spec from natural language intent"
-179. `open-work-next-action-root` — uds open-work next-action --root looks a named path up under that folder.
+180. `open-work-next-action-root` — uds open-work next-action --root looks a named path up under that folder.
    uds open-work next-action --root 在指定資料夾底下查所點名的路徑。
    `uds open-work next-action n.md --root proj` → exit 0; output has "named-resolved=1 named-unresolved=0 unnamed=0", "from --root"
-180. `open-work-next-action-without-root` — uds open-work next-action without --root looks that same path up under the current folder and does not find it (the control for the step above).
+181. `open-work-next-action-without-root` — uds open-work next-action without --root looks that same path up under the current folder and does not find it (the control for the step above).
    uds open-work next-action 沒給 --root 時在目前資料夾查同一個路徑而找不到（上一步的對照）。
    `uds open-work next-action n.md` → exit 0; output has "named-resolved=0 named-unresolved=1 unnamed=0", "path-missing=1" (+1)
-181. `open-work-next-action-id-pattern` — uds open-work next-action --id-pattern lets a team's own ticket format count as a named next action.
+182. `open-work-next-action-id-pattern` — uds open-work next-action --id-pattern lets a team's own ticket format count as a named next action.
    uds open-work next-action --id-pattern 讓團隊自己的工單格式算作有點名的下一步。
    `uds open-work next-action n.md --id-pattern INC\d{7}` → exit 0; output has "unnamed=0", "<- id:INC0012345"
-182. `open-work-next-action-id-unrecognised` — uds open-work next-action without --id-pattern does not know that ticket format and exits 1 (the control for the step above).
+183. `open-work-next-action-id-unrecognised` — uds open-work next-action without --id-pattern does not know that ticket format and exits 1 (the control for the step above).
    uds open-work next-action 沒給 --id-pattern 時不認得那種工單格式而以 1 結束（上一步的對照）。
    `uds open-work next-action n.md` → exit 1; output has "unnamed=1", "VIOLATION OWT-019"
-183. `open-work-next-action-command-word` — uds open-work next-action --command-word kubectl reads "kubectl rollout restart" as a command.
+184. `open-work-next-action-command-word` — uds open-work next-action --command-word kubectl reads "kubectl rollout restart" as a command.
    uds open-work next-action --command-word kubectl 把「kubectl rollout restart」當成指令。
    `uds open-work next-action n.md --command-word kubectl` → exit 0; output has "unnamed=0", "<- command:kubectl rollout"
-184. `open-work-next-action-command-unrecognised` — uds open-work next-action without --command-word does not know kubectl and exits 1 (the control for the step above).
+185. `open-work-next-action-command-unrecognised` — uds open-work next-action without --command-word does not know kubectl and exits 1 (the control for the step above).
    uds open-work next-action 沒給 --command-word 時不認得 kubectl 而以 1 結束（上一步的對照）。
    `uds open-work next-action n.md` → exit 1; output has "unnamed=1", "VIOLATION OWT-019"
-185. `open-work-next-action-stale-after` — uds open-work next-action --stale-after 2 marks a reply asked four days ago as STALE, where the default of seven days does not.
+186. `open-work-next-action-stale-after` — uds open-work next-action --stale-after 2 marks a reply asked four days ago as STALE, where the default of seven days does not.
    uds open-work next-action --stale-after 2 把四天前問的回覆標為 STALE，預設七天則不會。
    `uds open-work next-action w.md --now 2026-01-14 --stale-after 2` → exit 0; output has "1 older than 2 day(s)", "asked 4d ago (2026-01-10) STALE (older than 2d)"
-186. `open-work-next-action-default-not-stale` — uds open-work next-action with the default threshold does not call a four-day-old reply STALE (the control for the step above).
+187. `open-work-next-action-default-not-stale` — uds open-work next-action with the default threshold does not call a four-day-old reply STALE (the control for the step above).
    uds open-work next-action 用預設門檻時不把四天前的回覆標為 STALE（上一步的對照）。
    `uds open-work next-action w.md --now 2026-01-14` → exit 0; output has "0 older than 7 day(s)", "asked 4d ago (2026-01-10)"
-187. `open-work-revision-before-after-violation` — uds open-work revision --before --after exits 1 when the acceptance section changed and no new revision record was added.
+188. `open-work-revision-before-after-violation` — uds open-work revision --before --after exits 1 when the acceptance section changed and no new revision record was added.
    uds open-work revision --before --after 在驗收段落改了卻沒新增修訂紀錄時以 1 結束。
    `uds open-work revision --before before.md --after after.md` → exit 1; output has "OWT-018 after.md: changed-no-record (changed: Acceptance)", "VIOLATION OWT-018: intent changed and no new revision record exists"
-188. `open-work-revision-before-after-recorded` — uds open-work revision --before --after exits 0 when the same change comes with a new, complete revision record.
+189. `open-work-revision-before-after-recorded` — uds open-work revision --before --after exits 0 when the same change comes with a new, complete revision record.
    uds open-work revision --before --after 在同樣的修改附上新的完整修訂紀錄時以 0 結束。
    `uds open-work revision --before before.md --after after.md` → exit 0; output has "OWT-018 after.md: changed-recorded (changed: Acceptance)"
-189. `open-work-revision-file-base` — uds open-work revision --file --base compares the file with its committed version.
+190. `open-work-revision-file-base` — uds open-work revision --file --base compares the file with its committed version.
    uds open-work revision --file --base 把檔案與已提交的版本比對。
    `uds open-work revision --file spec.md --base HEAD` → exit 1; output has "OWT-018 spec.md: changed-no-record (changed: Acceptance)", "VIOLATION OWT-018"
-190. `open-work-separation-default-words` — uds open-work separation exits 1 for a carrier that holds both a Goal section and a Next action section.
+191. `open-work-separation-default-words` — uds open-work separation exits 1 for a carrier that holds both a Goal section and a Next action section.
    uds open-work separation 對同時有 Goal 與 Next action 段落的檔案以 1 結束。
    `uds open-work separation plan.md` → exit 1; output has "VIOLATION OWT-017: plan.md holds intent (Goal) and progress (Next action) in one carrier"
-191. `open-work-separation-declared-word` — uds open-work separation --next-action-word Todo counts a "Todo" section as the progress section.
+192. `open-work-separation-declared-word` — uds open-work separation --next-action-word Todo counts a "Todo" section as the progress section.
    uds open-work separation --next-action-word Todo 把「Todo」段落算作進度段落。
    `uds open-work separation plan.md --next-action-word Todo` → exit 1; output has "VIOLATION OWT-017: plan.md holds intent (Goal) and progress (Todo) in one carrier"
-192. `open-work-separation-word-not-declared` — uds open-work separation without the word does not know "Todo" and exits 0 (the control for the step above).
+193. `open-work-separation-word-not-declared` — uds open-work separation without the word does not know "Todo" and exits 0 (the control for the step above).
    uds open-work separation 沒宣告該詞時不認得「Todo」而以 0 結束（上一步的對照）。
    `uds open-work separation plan.md` → exit 0; output has "OWT-017 walked 1 carrier(s)"
-193. `open-work-waiting-id-pattern` — uds open-work waiting --id-pattern lets a not-yet-asked item name its draft by the team's own ticket format.
+194. `open-work-waiting-id-pattern` — uds open-work waiting --id-pattern lets a not-yet-asked item name its draft by the team's own ticket format.
    uds open-work waiting --id-pattern 讓「尚未詢問」項目用團隊自己的工單格式點名草稿。
    `uds open-work waiting w.md --now 2026-10-07 --id-pattern INC\d{7}` → exit 0; output has "not-yet-asked=1"
-194. `open-work-waiting-id-unrecognised` — uds open-work waiting without --id-pattern finds no draft in that ticket format and exits 1 (the control for the step above).
+195. `open-work-waiting-id-unrecognised` — uds open-work waiting without --id-pattern finds no draft in that ticket format and exits 1 (the control for the step above).
    uds open-work waiting 沒給 --id-pattern 時在那種工單格式裡找不到草稿而以 1 結束（上一步的對照）。
    `uds open-work waiting w.md --now 2026-10-07` → exit 1; output has "VIOLATION OWT-021: w.md table row (line 3, row "mail") is not-yet-asked but names no draft or action"
-195. `open-work-waiting-command-word` — uds open-work waiting --command-word kubectl lets a not-yet-asked item name its action as a kubectl command.
+196. `open-work-waiting-command-word` — uds open-work waiting --command-word kubectl lets a not-yet-asked item name its action as a kubectl command.
    uds open-work waiting --command-word kubectl 讓「尚未詢問」項目用 kubectl 指令點名動作。
    `uds open-work waiting w.md --now 2026-10-07 --command-word kubectl` → exit 0; output has "not-yet-asked=1"
-196. `open-work-waiting-command-unrecognised` — uds open-work waiting without --command-word does not know kubectl and exits 1 (the control for the step above).
+197. `open-work-waiting-command-unrecognised` — uds open-work waiting without --command-word does not know kubectl and exits 1 (the control for the step above).
    uds open-work waiting 沒給 --command-word 時不認得 kubectl 而以 1 結束（上一步的對照）。
    `uds open-work waiting w.md --now 2026-10-07` → exit 1; output has "VIOLATION OWT-021"
-197. `open-work-observations-stale-after` — uds open-work observations --stale-after 3 marks an observation made six days ago as stale and not confirmed.
+198. `open-work-observations-stale-after` — uds open-work observations --stale-after 3 marks an observation made six days ago as stale and not confirmed.
    uds open-work observations --stale-after 3 把六天前的觀察標為過舊、不算已確認。
    `uds open-work observations o.md --now 2026-10-07 --stale-after 3` → exit 0; output has "stale=1 | confirmed=0", "STALE (observed 6d ago, older than 3d;"
-198. `open-work-observations-default-threshold` — uds open-work observations with the default threshold keeps a six-day-old observation confirmed (the control for the step above).
+199. `open-work-observations-default-threshold` — uds open-work observations with the default threshold keeps a six-day-old observation confirmed (the control for the step above).
    uds open-work observations 用預設門檻時六天前的觀察仍算已確認（上一步的對照）。
    `uds open-work observations o.md --now 2026-10-07` → exit 0; output has "stale=0 | confirmed=1"
-199. `r4b-init-standard-choices` — uds init --workflow --merge-strategy --output-lang --test-levels records the choices in the manifest and installs the matching option files, not the defaults.
+200. `r4b-init-standard-choices` — uds init --workflow --merge-strategy --output-lang --test-levels records the choices in the manifest and installs the matching option files, not the defaults.
    uds init --workflow --merge-strategy --output-lang --test-levels 把選擇記入 manifest，並安裝對應的選項檔而非預設值。
    `uds init -y --skills-location none --workflow gitflow --merge-strategy rebase-ff --output-lang bilingual --test-levels unit-testing,e2e-testing` → exit 0; output has "Standards initialized successfully", "Git Workflow: Gitflow" (+3)
-200. `r4b-init-extensions` — uds init --lang --framework installs the language and framework extension files, and --no-agents-md writes no AGENTS.md.
+201. `r4b-init-extensions` — uds init --lang --framework installs the language and framework extension files, and --no-agents-md writes no AGENTS.md.
    uds init --lang --framework 安裝語言與框架擴充檔，--no-agents-md 不產生 AGENTS.md。
    `uds init -y --skills-location none --lang php --framework fat-free --content-mode minimal --no-agents-md` → exit 0; output has "Standards initialized successfully", "Languages: php" (+2)
-201. `r4b-init-claude-local-index-agents` — uds init --claude-target local writes the Claude Code block to CLAUDE.local.md and not CLAUDE.md; --content-mode index and --agents-md are honoured.
+202. `r4b-init-claude-local-index-agents` — uds init --claude-target local writes the Claude Code block to CLAUDE.local.md and not CLAUDE.md; --content-mode index and --agents-md are honoured.
    uds init --claude-target local 把 Claude Code 區塊寫進 CLAUDE.local.md 而非 CLAUDE.md；--content-mode index 與 --agents-md 生效。
    `uds init -y --skills-location none --claude-target local --content-mode index --agents-md` → exit 0; output has "Standards initialized successfully", "Content Mode: Standard" (+1)
-202. `r4b-init-layered-with-hooks` — uds init --content-layout layered writes a CLAUDE.md in the matching sub-folder, and --with-hooks installs the enforcement hook scripts and wires them into .claude/settings.json.
+203. `r4b-init-layered-with-hooks` — uds init --content-layout layered writes a CLAUDE.md in the matching sub-folder, and --with-hooks installs the enforcement hook scripts and wires them into .claude/settings.json.
    uds init --content-layout layered 在對應子目錄寫 CLAUDE.md；--with-hooks 安裝關卡 hook 腳本並接進 .claude/settings.json。
    `uds init -y --skills-location none --content-layout layered --with-hooks` → exit 0; output has "Standards initialized successfully", "Layered CLAUDE.md generated" (+1)
-203. `r4b-self-adoption-init-refused` — uds init in a folder that is the UDS source repository is refused: exit 1, says to use --force, and writes nothing.
+204. `r4b-self-adoption-init-refused` — uds init in a folder that is the UDS source repository is refused: exit 1, says to use --force, and writes nothing.
    uds init 在 UDS 原始碼 repository 的資料夾會被拒絕：以 1 結束、說明可用 --force，且不寫任何檔。
    `uds init -y --skills-location none` → exit 1; output has "Detected UDS source repo", "Override with --force" (+1)
-204. `r4b-self-adoption-init-force` — uds init --force bypasses the self-adoption guard, warns, and installs.
+205. `r4b-self-adoption-init-force` — uds init --force bypasses the self-adoption guard, warns, and installs.
    uds init --force 繞過自我採用防護、印出警告並照常安裝。
    `uds init -y --skills-location none --force` → exit 0; output has "--force was passed, continuing uds init", "Standards initialized successfully"
-205. `r4b-self-adoption-check-refused` — uds check in a folder that is the UDS source repository is refused: exit 1 and says to use --force.
+206. `r4b-self-adoption-check-refused` — uds check in a folder that is the UDS source repository is refused: exit 1 and says to use --force.
    uds check 在 UDS 原始碼 repository 的資料夾會被拒絕：以 1 結束並說明可用 --force。
    `uds check --offline` → exit 1; output has "Detected UDS source repo", "Override with --force"
-206. `r4b-self-adoption-check-force` — uds check --force bypasses the self-adoption guard, warns, and runs the integrity check.
+207. `r4b-self-adoption-check-force` — uds check --force bypasses the self-adoption guard, warns, and runs the integrity check.
    uds check --force 繞過自我採用防護、印出警告並照常執行完整性檢查。
    `uds check --offline --force` → exit 0; output has "--force was passed, continuing uds check", "File Integrity" (+1)
-207. `r4b-compile-init` — uds init --with-hooks sets up a project with the hook scripts (uds compile compiles only a standard whose hook script is in the project, XSPEC-482 R4c).
+208. `r4b-compile-init` — uds init --with-hooks sets up a project with the hook scripts (uds compile compiles only a standard whose hook script is in the project, XSPEC-482 R4c).
    uds init --with-hooks 建立含掛鉤腳本的專案（uds compile 只編譯掛鉤腳本在專案裡的標準，XSPEC-482 R4c）。
    `uds init -y --skills-location none --with-hooks` → exit 0; output has "Standards initialized successfully"
-208. `r4b-compile-dry-run` — uds compile --dry-run prints the hook configuration it would write and writes nothing (init --with-hooks wrote a settings.json; it is removed first so "writes nothing" can be read back).
+209. `r4b-compile-dry-run` — uds compile --dry-run prints the hook configuration it would write and writes nothing (init --with-hooks wrote a settings.json; it is removed first so "writes nothing" can be read back).
    uds compile --dry-run 印出將要寫入的 hook 設定，且不寫任何檔（init --with-hooks 已寫過 settings.json，先移除它，才能讀回「不寫任何檔」）。
    `uds compile --dry-run` → exit 0; output has ""PreToolUse"", ""command": "node scripts/hooks/validate-commit-msg.mjs"" (+1)
-209. `r4b-compile-target` — uds compile --target claude-code writes the hooks into .claude/settings.json and keeps the settings that were already there.
+210. `r4b-compile-target` — uds compile --target claude-code writes the hooks into .claude/settings.json and keeps the settings that were already there.
    uds compile --target claude-code 把 hook 寫進 .claude/settings.json，並保留原有設定。
    `uds compile --target claude-code` → exit 0; output has "/Compiled \d+ enforcement standard\(s\) for claude-code/"
-210. `r4b-compile-unknown-target` — uds compile --target with a platform it does not know exits 1 and names the supported one.
+211. `r4b-compile-unknown-target` — uds compile --target with a platform it does not know exits 1 and names the supported one.
    uds compile --target 給不認得的平台會以 1 結束並指出支援的平台。
    `uds compile --target no-such-platform` → exit 1; output has "Unknown target: no-such-platform. Supported: claude-code"
-211. `r4b-check-standard-fails` — uds check --standard <id> validates the project against that standard's physical spec and fails, naming what is missing.
+212. `r4b-check-standard-fails` — uds check --standard <id> validates the project against that standard's physical spec and fails, naming what is missing.
    uds check --standard <id> 依該標準的實體規格驗證專案，不符時失敗並指出缺少的項目。
    `uds check --standard proj-layout` → exit 1; output has "Checking compliance with standard: proj-layout", "Validation Failed" (+1)
-212. `r4b-check-standard-json-passes` — uds check --standard <id> --json prints the verdict as JSON and exits 0 when the project matches.
+213. `r4b-check-standard-json-passes` — uds check --standard <id> --json prints the verdict as JSON and exits 0 when the project matches.
    uds check --standard <id> --json 以 JSON 印出判定，專案符合時以 0 結束。
    `uds check --standard proj-layout --json` → exit 0; output has ""success": true", "Project structure matches required schema."
-213. `r4b-check-i18n-reports-violation` — uds check --i18n reports a canonical skill whose description is not English and exits 1.
+214. `r4b-check-i18n-reports-violation` — uds check --i18n reports a canonical skill whose description is not English and exits 1.
    uds check --i18n 回報描述不是英文的標準技能，並以 1 結束。
    `uds check --i18n` → exit 1; output has "UDS i18n Lint", "canonical:description-must-be-ascii" (+1)
-214. `r4b-check-i18n-json` — uds check --i18n --json prints the findings and their counts as JSON, and exits 1 on an error.
+215. `r4b-check-i18n-json` — uds check --i18n --json prints the findings and their counts as JSON, and exits 1 on an error.
    uds check --i18n --json 以 JSON 印出發現與數量，有錯誤時以 1 結束。
    `uds check --i18n --json` → exit 1; output has ""errors": 1", ""rule": "canonical:description-must-be-ascii"" (+1)
-215. `r4b-check-i18n-clean` — uds check --i18n finds no violation once the description is English, and exits 0.
+216. `r4b-check-i18n-clean` — uds check --i18n finds no violation once the description is English, and exits 0.
    uds check --i18n 在描述改成英文後找不到違規，並以 0 結束。
    `uds check --i18n` → exit 0; output has "No i18n violations found."
-216. `r4b-check-drift-init` — uds init sets up a project whose standards the next steps change.
+217. `r4b-check-drift-init` — uds init sets up a project whose standards the next steps change.
    uds init 建立專案（後續步驟會改動其中的標準檔）。
    `uds init -y --skills-location none` → exit 0; output has "Standards initialized successfully"
-217. `r4b-check-migrate` — uds check --migrate rebuilds the file hashes of a manifest that has none (an old manifest).
+218. `r4b-check-migrate` — uds check --migrate rebuilds the file hashes of a manifest that has none (an old manifest).
    uds check --migrate 為沒有檔案雜湊的舊版 manifest 重建雜湊。
    `uds check --offline --migrate` → exit 0; output has "Migrating to hash-based integrity checking", "to hash-based tracking" (+1)
-218. `r4b-check-summary` — uds check --summary prints the compact status and counts the standard file that was edited.
+219. `r4b-check-summary` — uds check --summary prints the compact status and counts the standard file that was edited.
    uds check --summary 印出精簡狀態，並計入被改過的標準檔。
    `uds check --offline --summary` → exit 0; output has "UDS Status Summary", "1 modified"
-219. `r4b-check-diff` — uds check --diff shows the difference between the edited standard file and the original.
+220. `r4b-check-diff` — uds check --diff shows the difference between the edited standard file and the original.
    uds check --diff 顯示被改過的標準檔與原版的差異。
    `uds check --offline --diff` → exit 0; output has "Diff for: .standards/anti-hallucination.ai.yaml", "+1: # tampered by the acceptance step" (+1)
-220. `r4b-check-no-interactive` — uds check --no-interactive lists the edited file and the ways to restore it, without asking.
+221. `r4b-check-no-interactive` — uds check --no-interactive lists the edited file and the ways to restore it, without asking.
    uds check --no-interactive 列出被改過的檔與還原方式，且不詢問。
    `uds check --offline --no-interactive` → exit 0; output has "anti-hallucination.ai.yaml (modified)", "Actions available:" (+1)
-221. `r4b-check-restore-missing` — uds check --restore-missing puts back a deleted standard file and leaves the edited one as it is.
+222. `r4b-check-restore-missing` — uds check --restore-missing puts back a deleted standard file and leaves the edited one as it is.
    uds check --restore-missing 補回被刪掉的標準檔，被改過的檔維持原樣。
    `uds check --offline --restore-missing` → exit 0; output has "changelog.ai.yaml: Restored", "Restored 1 file(s)"
-222. `r4b-check-restore` — uds check --restore puts the edited standard file back to the original.
+223. `r4b-check-restore` — uds check --restore puts the edited standard file back to the original.
    uds check --restore 把被改過的標準檔還原成原版。
    `uds check --offline --restore` → exit 0; output has "anti-hallucination.ai.yaml: Restored", "Restored 1 file(s)"
-223. `r4b-check-shipped-standard-macos` (macos only) — uds check --standard commit-message --json runs the physical spec of a shipped standard found through the manifest, and passes once the config file it asks for exists.
+224. `r4b-check-shipped-standard-macos` (macos only) — uds check --standard commit-message --json runs the physical spec of a shipped standard found through the manifest, and passes once the config file it asks for exists.
    uds check --standard commit-message --json 執行隨套件出貨之標準的實體規格（經 manifest 找到），所需設定檔存在時通過。
    `uds check --standard commit-message --json` → exit 0; output has ""success": true", "Passed rule: commitlint_config_exists"
-224. `r4b-check-shipped-standard-linux` (linux only) — uds check --standard commit-message --json runs the physical spec of a shipped standard found through the manifest, and passes once the config file it asks for exists.
+225. `r4b-check-shipped-standard-linux` (linux only) — uds check --standard commit-message --json runs the physical spec of a shipped standard found through the manifest, and passes once the config file it asks for exists.
    uds check --standard commit-message --json 執行隨套件出貨之標準的實體規格（經 manifest 找到），所需設定檔存在時通過。
    `uds check --standard commit-message --json` → exit 0; output has ""success": true", "Passed rule: commitlint_config_exists"
-225. `r4b-check-standard-without-spec` — uds check --standard names a shipped standard that has no physical spec and says validation was skipped.
+226. `r4b-check-standard-without-spec` — uds check --standard names a shipped standard that has no physical spec and says validation was skipped.
    uds check --standard 指定一個沒有實體規格的出貨標準時，說明已略過驗證。
    `uds check --standard anti-hallucination --json` → exit 0; output has ""skipped": true", "does not have a Physical Spec defined"
-226. `r4b-uninstall-partial-init` — uds init sets up a project that also holds the adopter's own files (README.md, text in CLAUDE.md, a skill of their own).
+227. `r4b-uninstall-partial-init` — uds init sets up a project that also holds the adopter's own files (README.md, text in CLAUDE.md, a skill of their own).
    uds init 建立專案；專案裡另有採用者自己的檔案（README.md、CLAUDE.md 中的文字、自己寫的技能）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-227. `r4b-uninstall-dry-run` — uds uninstall --dry-run lists what it would remove and changes nothing.
+228. `r4b-uninstall-dry-run` — uds uninstall --dry-run lists what it would remove and changes nothing.
    uds uninstall --dry-run 列出將要移除的項目，且不改任何檔。
    `uds uninstall --dry-run` → exit 0; output has "dry-run mode", "Remove: .standards/" (+2)
-228. `r4b-uninstall-skills-only` — uds uninstall --skills-only --yes removes the UDS skills, keeps the skill the adopter wrote and the UDS skill file they edited, and leaves the standards and the integration files.
+229. `r4b-uninstall-skills-only` — uds uninstall --skills-only --yes removes the UDS skills, keeps the skill the adopter wrote and the UDS skill file they edited, and leaves the standards and the integration files.
    uds uninstall --skills-only --yes 移除 UDS 技能，保留採用者自己寫的技能與被他改過的 UDS 技能檔，並留下標準與整合檔。
    `uds uninstall --skills-only --yes` → exit 0; output has "Uninstall complete", "Errors: 0" (+1)
-229. `r4b-uninstall-integrations-only` — uds uninstall --integrations-only --yes removes the UDS block from CLAUDE.md and keeps the text around it, deletes the AGENTS.md UDS generated, and leaves the standards.
+230. `r4b-uninstall-integrations-only` — uds uninstall --integrations-only --yes removes the UDS block from CLAUDE.md and keeps the text around it, deletes the AGENTS.md UDS generated, and leaves the standards.
    uds uninstall --integrations-only --yes 移除 CLAUDE.md 的 UDS 區塊並保留區塊外的文字，刪除 UDS 產生的 AGENTS.md，並留下標準。
    `uds uninstall --integrations-only --yes` → exit 0; output has "Uninstall complete", "Errors: 0"
-230. `r4b-uninstall-standards-only` — uds uninstall --standards-only --yes removes what UDS wrote into .standards/ and leaves the adopter's own files, the file they added there, and their skill.
+231. `r4b-uninstall-standards-only` — uds uninstall --standards-only --yes removes what UDS wrote into .standards/ and leaves the adopter's own files, the file they added there, and their skill.
    uds uninstall --standards-only --yes 移除 UDS 寫進 .standards/ 的檔，並留下採用者自己的檔案、他放進去的檔與他的技能。
    `uds uninstall --standards-only --yes` → exit 0; output has "Uninstall complete", "Removed: 1" (+1)
-231. `r4b-uninstall-all-init` — uds init --with-hooks sets up a project whose .claude/settings.json already holds a hook of the adopter's own.
+232. `r4b-uninstall-all-init` — uds init --with-hooks sets up a project whose .claude/settings.json already holds a hook of the adopter's own.
    uds init --with-hooks 建立專案；.claude/settings.json 原本就有採用者自己的 hook。
    `uds init -y --skills-location project --mode skills --format ai --with-hooks` → exit 0; output has "Enforcement hooks installed"
-232. `r4b-uninstall-yes-everything` — uds uninstall --yes removes everything UDS installed (standards, skills, hooks and their scripts, integration files) and keeps the adopter's own files, skill, hook and the notes file they put in .standards/.
+233. `r4b-uninstall-yes-everything` — uds uninstall --yes removes everything UDS installed (standards, skills, hooks and their scripts, integration files) and keeps the adopter's own files, skill, hook and the notes file they put in .standards/.
    uds uninstall --yes 移除 UDS 裝的全部內容（標準、技能、hook 與腳本、整合檔），並保留採用者自己的檔案、技能與 hook。
    `uds uninstall --yes` → exit 0; output has "Uninstall complete", "Errors: 0"
-233. `r4b-uninstall-user-level-init` — uds init --skills-location user puts the skills in the user's home folder, not in the project.
+234. `r4b-uninstall-user-level-init` — uds init --skills-location user puts the skills in the user's home folder, not in the project.
    uds init --skills-location user 把技能裝進使用者的家目錄，而不是專案裡。
    `uds init -y --skills-location user --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-234. `r4b-uninstall-user-level-present` — Control: the user-level skills are in the home folder before the uninstall.
+235. `r4b-uninstall-user-level-present` — Control: the user-level skills are in the home folder before the uninstall.
    對照：解除安裝前，使用者層的技能確實在家目錄裡。
    `{node} -e "const fs=require('fs'),p=require('path');const d=p.join(process.env.HOME||process.env.USERPROFILE,'.claude','skills');console.log('USER-SKILLS-LEFT='+(fs.existsSync(d)?fs.readdirSync(d).length:0))"` → exit 0; output has "/USER-SKILLS-LEFT=[1-9]/"
-235. `r4b-uninstall-user-level-skipped` — uds uninstall --skills-only --dry-run says the user-level skills are skipped without --all, and removes nothing.
+236. `r4b-uninstall-user-level-skipped` — uds uninstall --skills-only --dry-run says the user-level skills are skipped without --all, and removes nothing.
    uds uninstall --skills-only --dry-run 說明不加 --all 會略過使用者層技能，且不移除任何東西。
    `uds uninstall --skills-only --dry-run` → exit 0; output has "Skip: skills/claude-code [user] (user-level, use --all to include)", "Dry-run complete"
-236. `r4b-uninstall-all-flag` — uds uninstall --all --yes also removes the skills installed in the user's home folder.
+237. `r4b-uninstall-all-flag` — uds uninstall --all --yes also removes the skills installed in the user's home folder.
    uds uninstall --all --yes 連裝在使用者家目錄的技能一併移除。
    `uds uninstall --all --yes` → exit 0; output has "Uninstall complete", "skills/claude-code [user]"
-237. `r4b-uninstall-user-level-gone` — The user-level skills are gone from the home folder after uds uninstall --all.
+238. `r4b-uninstall-user-level-gone` — The user-level skills are gone from the home folder after uds uninstall --all.
    uds uninstall --all 之後，家目錄裡的使用者層技能已不在。
    `{node} -e "const fs=require('fs'),p=require('path');const d=p.join(process.env.HOME||process.env.USERPROFILE,'.claude','skills');console.log('USER-SKILLS-LEFT='+(fs.existsSync(d)?fs.readdirSync(d).length:0))"` → exit 0; output has "USER-SKILLS-LEFT=0"
-238. `r4b-update-init` — uds init sets up a Claude Code project (CLAUDE.md, AGENTS.md, skills) for the uds update steps.
+239. `r4b-update-init` — uds init sets up a Claude Code project (CLAUDE.md, AGENTS.md, skills) for the uds update steps.
    uds init 建立 Claude Code 專案（CLAUDE.md、AGENTS.md、技能），供 uds update 步驟使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-239. `r4b-update-standards-only` — uds update --standards-only brings the standards up to the installed version and leaves the integration files alone.
+240. `r4b-update-standards-only` — uds update --standards-only brings the standards up to the installed version and leaves the integration files alone.
    uds update --standards-only 把標準更新到已安裝的版本，並且不動整合檔。
    `uds update --standards-only --yes --offline` → exit 0; output has "Updated", "standard files" (+1)
-240. `r4b-update-regenerates-integration` — Without --standards-only the same update also regenerates the UDS block in CLAUDE.md and keeps the text around it.
+241. `r4b-update-regenerates-integration` — Without --standards-only the same update also regenerates the UDS block in CLAUDE.md and keeps the text around it.
    不加 --standards-only 時，同樣的更新也會重寫 CLAUDE.md 的 UDS 區塊，並保留區塊外的文字。
    `uds update --yes --offline` → exit 0; output has "Syncing integration files", "Integration files synced" (+1)
-241. `r4b-update-integrations-only` — uds update --integrations-only regenerates the UDS block in CLAUDE.md and does not touch the standards.
+242. `r4b-update-integrations-only` — uds update --integrations-only regenerates the UDS block in CLAUDE.md and does not touch the standards.
    uds update --integrations-only 重寫 CLAUDE.md 的 UDS 區塊，且不動標準檔。
    `uds update --integrations-only --yes --offline` → exit 0; output has "Integration files updated successfully", "Files updated: CLAUDE.md"
-242. `r4b-update-keeps-edited-standard` — A plain uds update on a project that is already up to date leaves an edited standard file as it is.
+243. `r4b-update-keeps-edited-standard` — A plain uds update on a project that is already up to date leaves an edited standard file as it is.
    已是最新版的專案執行一般的 uds update，會讓被改過的標準檔維持原樣。
    `uds update --yes --offline` → exit 0; output has "Standards are up to date."
-243. `r4b-update-force` — uds update --force overwrites the edited standard file with the shipped one, ignoring the hash comparison.
+244. `r4b-update-force` — uds update --force overwrites the edited standard file with the shipped one, ignoring the hash comparison.
    uds update --force 忽略雜湊比對，用隨套件出貨的版本覆蓋被改過的標準檔。
    `uds update --force --yes --offline` → exit 0; output has "forced update (--force)", "Reconciliation complete"
-244. `r4b-update-sync-refs` — uds update --sync-refs rewrites the standards list in CLAUDE.md after a standard left the manifest.
+245. `r4b-update-sync-refs` — uds update --sync-refs rewrites the standards list in CLAUDE.md after a standard left the manifest.
    uds update --sync-refs 在標準自 manifest 移除後，重寫 CLAUDE.md 裡的標準清單。
    `uds update --sync-refs --yes --offline` → exit 0; output has "Syncing integration references", "Updated CLAUDE.md" (+1)
-245. `r4b-update-debug` — uds update --debug prints how it decided which skills and commands are missing or outdated.
+246. `r4b-update-debug` — uds update --debug prints how it decided which skills and commands are missing or outdated.
    uds update --debug 印出它如何判斷技能與指令缺少或過期。
    `uds update --yes --offline --debug` → exit 0; output has "Skills/Commands Detection Debug", "aiTools in manifest: ["claude-code"]" (+1)
-246. `r4b-update-keeps-retired-standard` — uds update lists a standard file UDS wrote and no longer ships, and keeps it unless --prune is given.
+247. `r4b-update-keeps-retired-standard` — uds update lists a standard file UDS wrote and no longer ships, and keeps it unless --prune is given.
    uds update 會列出 UDS 寫過但已不再出貨的標準檔，沒給 --prune 就保留它。
    `{node} prune-case.cjs {bin} update --yes --offline` → exit 0; output has "1 file(s) are no longer shipped by UDS", "retired-by-uds.ai.yaml" (+2)
-247. `r4b-update-prune` — uds update --prune deletes the standard file UDS wrote and no longer ships.
+248. `r4b-update-prune` — uds update --prune deletes the standard file UDS wrote and no longer ships.
    uds update --prune 刪除 UDS 寫過但已不再出貨的標準檔。
    `{node} prune-case.cjs {bin} update --yes --offline --prune` → exit 0; output has "will be removed", "Removing now (--prune)" (+1)
-248. `r4b-update-locale` — uds update --skills --locale zh-tw reinstalls the skills in Traditional Chinese and records the locale.
+249. `r4b-update-locale` — uds update --skills --locale zh-tw reinstalls the skills in Traditional Chinese and records the locale.
    uds update --skills --locale zh-tw 以繁體中文重裝技能並記錄語系。
    `uds update --skills --locale zh-tw --yes --offline` → exit 0; output has "Updated Skills for 1 AI tools"
-249. `r4b-update-add-turn-completion` — uds update --apply --add-standard turn-completion-integrity installs the standard that declares the Codex hook (a hook is wired only for an installed standard).
+250. `r4b-update-add-turn-completion` — uds update --apply --add-standard turn-completion-integrity installs the standard that declares the Codex hook (a hook is wired only for an installed standard).
    uds update --apply --add-standard turn-completion-integrity 安裝宣告 Codex hook 的標準（只有裝了該標準，hook 才會接上）。
    `uds update --apply --yes --offline --add-standard turn-completion-integrity` → exit 0; output has "Reconciliation complete"
-250. `r4b-update-with-hooks-ai-tool` — uds update --with-hooks --ai-tool codex installs the hook for Codex only, not for the tool the project already uses.
+251. `r4b-update-with-hooks-ai-tool` — uds update --with-hooks --ai-tool codex installs the hook for Codex only, not for the tool the project already uses.
    uds update --with-hooks --ai-tool codex 只為 Codex 安裝 hook，不動專案原本使用的工具。
    `uds update --with-hooks --ai-tool codex --yes --offline` → exit 0; output has "codex: installed"
-251. `r4b-update-with-hooks` — uds update --with-hooks installs the hooks that are missing for the detected tool and leaves the one that is already there.
+252. `r4b-update-with-hooks` — uds update --with-hooks installs the hooks that are missing for the detected tool and leaves the one that is already there.
    uds update --with-hooks 為偵測到的工具補裝缺少的 hook，並保留已經裝好的。
    `uds update --with-hooks --yes --offline` → exit 0; output has "claude-code: installed", "codex: already installed, not touched"
-252. `r4b-update-claude-target-local` — uds update --claude-target local moves the UDS block from CLAUDE.md to CLAUDE.local.md and keeps the text around it.
+253. `r4b-update-claude-target-local` — uds update --claude-target local moves the UDS block from CLAUDE.md to CLAUDE.local.md and keeps the text around it.
    uds update --claude-target local 把 UDS 區塊從 CLAUDE.md 搬到 CLAUDE.local.md，並保留區塊外的文字。
    `uds update --claude-target local --yes --offline` → exit 0; output has "claude-code now targets CLAUDE.local.md"
-253. `r4b-update-commands-init` — uds init in a Cursor project installs the slash commands next to the skills.
+254. `r4b-update-commands-init` — uds init in a Cursor project installs the slash commands next to the skills.
    uds init 在 Cursor 專案裡於技能旁安裝斜線指令。
    `uds init -y --skills-location project --format ai` → exit 0; output has "Standards initialized successfully", "commands to: Cursor"
-254. `r4b-update-commands` — uds update --commands puts back a deleted slash command and an edited one.
+255. `r4b-update-commands` — uds update --commands puts back a deleted slash command and an edited one.
    uds update --commands 補回被刪掉與被改過的斜線指令。
    `uds update --commands --yes --offline` → exit 0; output has "Updating slash commands", "commands for 1 AI tool(s): Cursor"
-255. `r4b-update-beta-init` — uds init sets up a project for the uds update --beta steps.
+256. `r4b-update-beta-init` — uds init sets up a project for the uds update --beta steps.
    uds init 建立專案，供 uds update --beta 步驟使用。
    `uds init -y --skills-location none` → exit 0; output has "Standards initialized successfully"
-256. `r4b-update-beta-ignored` — Control: without --beta, uds update ignores a newer beta on npm (the registry here says latest 6.0.0, beta 99.0.0-beta.1).
+257. `r4b-update-beta-ignored` — Control: without --beta, uds update ignores a newer beta on npm (the registry here says latest 6.0.0, beta 99.0.0-beta.1).
    對照：不加 --beta 時，uds update 不理會 npm 上較新的 beta（此處的 registry 替身回報 latest 6.0.0、beta 99.0.0-beta.1）。
    `{node} --require {work}/fake-npm.cjs {bin} update --yes` → exit 0; output has "Standards are up to date."
-257. `r4b-update-beta` — uds update --beta reports the newer beta that npm has.
+258. `r4b-update-beta` — uds update --beta reports the newer beta that npm has.
    uds update --beta 會回報 npm 上較新的 beta 版。
    `{node} --require {work}/fake-npm.cjs {bin} update --beta --yes` → exit 0; output has "New CLI version available", "Latest on npm: 99.0.0-beta.1"
-258. `xspec475-tc-init` — uds init --output-lang traditional-chinese sets up a project for the commit-message steps of XSPEC-475.
+259. `xspec475-tc-init` — uds init --output-lang traditional-chinese sets up a project for the commit-message steps of XSPEC-475.
    uds init --output-lang traditional-chinese 建立專案，供 XSPEC-475 的 commit 訊息步驟使用。
    `uds init -y --skills-location none --output-lang traditional-chinese` → exit 0; output has "Standards initialized successfully"
-259. `xspec475-tc-option-english-types` — The installed traditional-chinese commit option lists English types with Chinese examples, not Chinese types.
+260. `xspec475-tc-option-english-types` — The installed traditional-chinese commit option lists English types with Chinese examples, not Chinese types.
    安裝後的繁中 commit 選項列出英文類型與中文範例，不再列中文類型。
    `uds simulate -s commit-message -i "feat(auth): 加入 OAuth2 登入"` → exit 0
-260. `xspec475-tc-simulate-pass` — uds simulate -s commit-message passes an English type with a Chinese subject and a Chinese scope under the traditional-chinese option.
+261. `xspec475-tc-simulate-pass` — uds simulate -s commit-message passes an English type with a Chinese subject and a Chinese scope under the traditional-chinese option.
    uds simulate -s commit-message 在繁中選項下接受英文類型加中文主旨與中文 scope。
    `uds simulate -s commit-message -i "feat(認證): 新增部門端點"` → exit 0; output has "Simulation Passed"
-261. `xspec475-tc-simulate-chinese-type` — uds simulate -s commit-message fails a Chinese type under the traditional-chinese option and says the type must be English.
+262. `xspec475-tc-simulate-chinese-type` — uds simulate -s commit-message fails a Chinese type under the traditional-chinese option and says the type must be English.
    uds simulate -s commit-message 在繁中選項下判中文類型不合規並說明類型須為英文。
    `uds simulate -s commit-message -i "新增(認證): 加入 OAuth2 登入"` → exit 1; output has "does not comply", "Type "新增" is not one of: feat" (+1)
-262. `xspec475-tc-simulate-scope-uppercase` — uds simulate -s commit-message still fails an uppercase scope under the traditional-chinese option.
+263. `xspec475-tc-simulate-scope-uppercase` — uds simulate -s commit-message still fails an uppercase scope under the traditional-chinese option.
    uds simulate -s commit-message 在繁中選項下仍判大寫 scope 不合規。
    `uds simulate -s commit-message -i "feat(Auth): 加入登入"` → exit 1; output has "Scope "Auth" breaks rule scope-lowercase"
-263. `xspec475-simulate-option-file-chinese-type` — uds simulate -s commit-message accepts a Chinese type that an installed option file allows, with the option file's own example.
+264. `xspec475-simulate-option-file-chinese-type` — uds simulate -s commit-message accepts a Chinese type that an installed option file allows, with the option file's own example.
    uds simulate -s commit-message 接受已安裝選項檔允許的中文類型，連同選項檔自己的範例。
    `uds simulate -s commit-message -i "新增(認證): 加入 OAuth2 登入"` → exit 0; output has "Simulation Passed"
-264. `xspec475-backups-init` — uds init sets up a Claude Code project for the backup steps of XSPEC-475.
+265. `xspec475-backups-init` — uds init sets up a Claude Code project for the backup steps of XSPEC-475.
    uds init 建立專案，供 XSPEC-475 的備份步驟使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-265. `xspec475-backups-legacy-kept` — uds update --apply leaves the four .uds-backup-* folders of an older UDS in place and lists them.
+266. `xspec475-backups-legacy-kept` — uds update --apply leaves the four .uds-backup-* folders of an older UDS in place and lists them.
    uds update --apply 不動舊版留在根目錄的四個 .uds-backup-* 並列出它們。
    `uds update --apply --yes --offline` → exit 0; output has "4 backup(s) from an older UDS are still in the project root and were NOT removed by the limit", ".uds-backup-2020-01-01T00-00-00-000Z-0001" (+2)
-266. `xspec475-backups-removed-are-named` — uds update --apply names each backup the limit of five removes from .uds-backups/ (five already there, one made by the step before, one new: the two oldest go).
+267. `xspec475-backups-removed-are-named` — uds update --apply names each backup the limit of five removes from .uds-backups/ (five already there, one made by the step before, one new: the two oldest go).
    uds update --apply 逐一點名上限從 .uds-backups/ 刪除的備份。
    `uds update --apply --yes --offline` → exit 0; output has "Removed 2 old backup(s) beyond the limit of 5 in .uds-backups/", "✕ .uds-backups/2020-02-01T00-00-00-000Z-0001" (+2)
-267. `xspec475-waiting-field-not-found` — uds open-work waiting says no column was found, lists the headers it saw and how to declare a word.
+268. `xspec475-waiting-field-not-found` — uds open-work waiting says no column was found, lists the headers it saw and how to declare a word.
    uds open-work waiting 說明找不到欄位、列出看到的表頭與如何宣告詞彙。
    `uds open-work waiting w.md --now 2026-10-05` → exit 1; output has "No column or label of this record is read as asked-at", "headers seen: "事項", "狀態", "何時問"" (+2)
-268. `xspec475-waiting-declared-words` — uds open-work waiting --asked-at-word --waiting-for-word reads the project's own column names.
+269. `xspec475-waiting-declared-words` — uds open-work waiting --asked-at-word --waiting-for-word reads the project's own column names.
    uds open-work waiting --asked-at-word --waiting-for-word 讀得出專案自己的欄位名稱。
    `uds open-work waiting w.md --now 2026-10-05 --asked-at-word 何時問 --waiting-for-word 問什麼` → exit 0; output has "(asked 4d ago)"
-269. `xspec475-next-action-declared-words` — uds open-work next-action --asked-at-word --waiting-for-word counts the row as waiting-on-reply.
+270. `xspec475-next-action-declared-words` — uds open-work next-action --asked-at-word --waiting-for-word counts the row as waiting-on-reply.
    uds open-work next-action --asked-at-word --waiting-for-word 把該列算成 waiting-on-reply。
    `uds open-work next-action w.md --now 2026-10-05 --asked-at-word 何時問 --waiting-for-word 問什麼` → exit 0; output has "waiting-on-reply=1", "waiting for: 報價單; released by: 對方回信"
-270. `xspec475-waiting-declared-in-project-yaml` — uds open-work waiting reads open_work.asked_at_words and waiting_for_words from uds.project.yaml.
+271. `xspec475-waiting-declared-in-project-yaml` — uds open-work waiting reads open_work.asked_at_words and waiting_for_words from uds.project.yaml.
    uds open-work waiting 讀取 uds.project.yaml 的 open_work.asked_at_words 與 waiting_for_words。
    `uds open-work waiting w.md --now 2026-10-05` → exit 0; output has "(asked 4d ago)"
-271. `xspec475-release-manifest-mode` — uds release manifest runs in a project whose UDS manifest records release_mode manual and that has no release-config.yaml (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
+272. `xspec475-release-manifest-mode` — uds release manifest runs in a project whose UDS manifest records release_mode manual and that has no release-config.yaml (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
    uds release manifest 在 UDS manifest 記錄 release_mode 為 manual 且沒有 release-config.yaml 的專案可執行（以 --ui-lang zh-tw 執行：uds release 現在依顯示語言輸出，XSPEC-482 R14b）。
    `uds --ui-lang zh-tw release manifest --checksum 09aaab3e2dc189c016d6abe715bff440fff3a637e693d2d1c50b3200bf496a9d` → exit 0; output has "模式 manual 取自 .standards/manifest.json 的 options.release_mode", "找不到 .standards/release-config.yaml" (+1)
-272. `xspec475-release-verify-manifest-mode` — uds release verify runs in manual mode taken from the manifest and verifies the artifact (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
+273. `xspec475-release-verify-manifest-mode` — uds release verify runs in manual mode taken from the manifest and verifies the artifact (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
    uds release verify 以取自 manifest 的 manual 模式執行並驗證 artifact（以 --ui-lang zh-tw 執行：uds release 現在依顯示語言輸出，XSPEC-482 R14b）。
    `uds --ui-lang zh-tw release verify --artifact app.bin` → exit 0; output has "Manifest 驗證通過", "模式 manual 取自 .standards/manifest.json 的 options.release_mode" (+1)
-273. `xspec475-release-verify-says-why` — uds release verify refuses with exit 2 and says release-config.yaml is missing and the manifest records ci-cd (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
+274. `xspec475-release-verify-says-why` — uds release verify refuses with exit 2 and says release-config.yaml is missing and the manifest records ci-cd (run with --ui-lang zh-tw: uds release now follows the display language, XSPEC-482 R14b).
    uds release verify 以 2 拒絕，並說明缺 release-config.yaml 且 manifest 記錄 ci-cd（以 --ui-lang zh-tw 執行：uds release 現在依顯示語言輸出，XSPEC-482 R14b）。
    `uds --ui-lang zh-tw release verify` → exit 2; output has "verify 子命令僅在 manual 或 hybrid 模式下可用", "找不到 .standards/release-config.yaml" (+1)
-274. `xspec475-spec-list-chinese-status` — uds spec list reads a status written as | 狀態 | Approved | or 狀態: Draft.
+275. `xspec475-spec-list-chinese-status` — uds spec list reads a status written as | 狀態 | Approved | or 狀態: Draft.
    uds spec list 讀得出以「| 狀態 | Approved |」或「狀態: Draft」寫的狀態。
    `uds spec list` → exit 0; output has "/^SPEC-010-table\s+approved\s+-\s+部門介面規格/", "/^SPEC-011-bold\s+draft\s+-\s+\[SPEC-011\] 登入規格/"
-275. `xspec475-next-action-slash-command` — uds open-work next-action counts /work as a command, not as a missing path.
+276. `xspec475-next-action-slash-command` — uds open-work next-action counts /work as a command, not as a missing path.
    uds open-work next-action 把 /work 算成指令，而不是找不到的路徑。
    `uds open-work next-action w.md` → exit 0; output has "named-unresolved=2 unnamed=0", "path-missing=0 not-resolvable=2"
-276. `xspec475-run-warns-dropped-comment` — uds run --dry-run warns that YAML cut an unquoted command short inside a quote at a space and #, and does not print the dropped text.
+277. `xspec475-run-warns-dropped-comment` — uds run --dry-run warns that YAML cut an unquoted command short inside a quote at a space and #, and does not print the dropped text.
    uds run --dry-run 警告 YAML 在引號中間於「空白加 #」處把未加引號的指令截斷，且不印出被丟掉的文字。
    `uds run build --dry-run` → exit 0; output has "uds.project.yaml 第 3 行：build 的值在「空白加 #」處被 YAML 截斷", "請用引號包住整個值"
-277. `xspec475-run-comment-not-warned` — uds run --dry-run does not warn about a genuine trailing comment after a complete command, and the comment does not appear in the output.
+278. `xspec475-run-comment-not-warned` — uds run --dry-run does not warn about a genuine trailing comment after a complete command, and the comment does not appear in the output.
    uds run --dry-run 對完整指令後面的真正行尾註解不警告，註解文字也不出現在輸出中。
    `uds run test --dry-run` → exit 0; output has "dotnet test Tests.csproj", "dry-run mode"
-278. `xspec475-uninstall-init` — uds init sets up a project whose .claude/ holds only what UDS wrote, for the uninstall step of XSPEC-475.
+279. `xspec475-uninstall-init` — uds init sets up a project whose .claude/ holds only what UDS wrote, for the uninstall step of XSPEC-475.
    uds init 建立專案，.claude/ 只有 UDS 寫的東西，供 XSPEC-475 的 uninstall 步驟使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-279. `xspec475-uninstall-removes-empty-claude-dir` — uds uninstall leaves no empty .claude/ folder.
+280. `xspec475-uninstall-removes-empty-claude-dir` — uds uninstall leaves no empty .claude/ folder.
    uds uninstall 不留下空的 .claude/ 資料夾。
    `{node} uninstall-case.cjs {bin} uninstall --yes` → exit 0; output has "Uninstall complete", "CLAUDE-DIR-EXISTS=false"
-280. `xspec475-apply-records-init` — uds init in a Claude Code and Cursor project installs skills and slash commands, for the apply-records step of XSPEC-475.
+281. `xspec475-apply-records-init` — uds init in a Claude Code and Cursor project installs skills and slash commands, for the apply-records step of XSPEC-475.
    uds init 在 Claude Code 加 Cursor 專案安裝技能與斜線指令，供 XSPEC-475 的 apply 紀錄步驟使用。
    `uds init -y --skills-location project --format ai` → exit 0; output has "Standards initialized successfully"
-281. `xspec475-apply-records-skills-and-commands` — One uds update --apply leaves the manifest at the shipped skills and commands version with every name, and uds check no longer reports them as out of date.
+282. `xspec475-apply-records-skills-and-commands` — One uds update --apply leaves the manifest at the shipped skills and commands version with every name, and uds check no longer reports them as out of date.
    一次 uds update --apply 就讓 manifest 的技能與指令版本及名稱對齊，uds check 不再報過期。
    `{node} apply-case.cjs {bin}` → exit 0; output has "CHECK-BEFORE-REPORTS-OLD-VERSION=true", "APPLY-RAN=true" (+5)
-282. `xspec475-stale-option-init` — uds init --output-lang traditional-chinese sets up a project for the stale-option steps of XSPEC-475.
+283. `xspec475-stale-option-init` — uds init --output-lang traditional-chinese sets up a project for the stale-option steps of XSPEC-475.
    uds init --output-lang traditional-chinese 建立專案，供 XSPEC-475 的舊選項檔步驟使用。
    `uds init -y --skills-location none --output-lang traditional-chinese` → exit 0; output has "Standards initialized successfully"
-283. `xspec475-stale-option-judged-by-current-rules` — uds simulate with an installed option file older than the CLI's judges by the current rules and says to run uds update --apply.
+284. `xspec475-stale-option-judged-by-current-rules` — uds simulate with an installed option file older than the CLI's judges by the current rules and says to run uds update --apply.
    uds simulate 遇到比 CLI 內建舊的選項檔時依現行規則判定，並提示執行 uds update --apply。
    `uds simulate -s commit-message -i "feat(user): 新增部門端點"` → exit 0; output has "Simulation Passed", "The installed option file "traditional-chinese" is version 1.0.0, older than the 2.0.0 this CLI ships" (+1)
-284. `xspec475-spec-list-same-line-fields` — uds spec list reads a status written on the same line as another field, with a full-width or half-width bar.
+285. `xspec475-spec-list-same-line-fields` — uds spec list reads a status written on the same line as another field, with a full-width or half-width bar.
    uds spec list 讀得出與另一個欄位寫在同一行的狀態（全形或半形分隔）。
    `uds spec list` → exit 0; output has "/^SPEC-002-acceptance-tests\s+draft\s+-\s+\[SPEC-002\] 驗收測試/", "/^SPEC-003-halfwidth\s+approved\s+-\s+半形分隔/"
-285. `xspec475-recommended-init` — uds init sets up a project that lacks the recommended core standards, for the steps of XSPEC-475 R9.
+286. `xspec475-recommended-init` — uds init sets up a project that lacks the recommended core standards, for the steps of XSPEC-475 R9.
    uds init 建立缺少建議 core 標準的專案，供 XSPEC-475 R9 的步驟使用。
    `uds init -y --skills-location none` → exit 0; output has "Standards initialized successfully"
-286. `xspec475-recommended-in-plan` — uds update --plan lists the recommended core standards one by one with their install commands.
+287. `xspec475-recommended-in-plan` — uds update --plan lists the recommended core standards one by one with their install commands.
    uds update --plan 逐項列出建議安裝的 core 標準並附安裝指令。
    `uds update --plan --offline` → exit 0; output has "Recommended core standards, not installed (2)", "uds update --apply --add-standard turn-completion-integrity" (+2)
-287. `xspec475-recommended-in-check` — uds check names the recommended core standards that are not installed.
+288. `xspec475-recommended-in-check` — uds check names the recommended core standards that are not installed.
    uds check 點名尚未安裝的建議 core 標準。
    `uds check` → exit 0; output has "2 recommended core standard(s) not installed (turn-completion-integrity, pipeline-security-gates)"
-288. `xspec475-recommended-in-friction` — uds audit --friction has one LOW finding naming the recommended core standards with their install commands.
+289. `xspec475-recommended-in-friction` — uds audit --friction has one LOW finding naming the recommended core standards with their install commands.
    uds audit --friction 有一筆 LOW 發現，點名建議安裝的 core 標準並附安裝指令。
    `uds audit --friction` → exit 0; output has "2 recommended core standard(s) not installed", "uds update --apply --add-standard pipeline-security-gates"
-289. `xspec475-secret-management-points-at-psg` — The installed secret-management-standards is 1.1.0 and REQ-003 points at PSG-1 to PSG-3 of pipeline-security-gates.
+290. `xspec475-secret-management-points-at-psg` — The installed secret-management-standards is 1.1.0 and REQ-003 points at PSG-1 to PSG-3 of pipeline-security-gates.
    安裝後的 secret-management-standards 為 1.1.0，REQ-003 指向 pipeline-security-gates 的 PSG-1～PSG-3。
    `uds update --apply --yes --offline --add-standard secret-management-standards` → exit 0
-290. `xspec482-relmode-init` — uds init sets up a project for the release-mode steps of XSPEC-482.
+291. `xspec482-relmode-init` — uds init sets up a project for the release-mode steps of XSPEC-482.
    uds init 建立專案，供 XSPEC-482 的發布模式步驟使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-291. `xspec482-config-release-manual` — uds config --type release_mode: choosing Manual succeeds and writes release-config.yaml.
+292. `xspec482-config-release-manual` — uds config --type release_mode: choosing Manual succeeds and writes release-config.yaml.
    uds config --type release_mode：選手動模式會成功並寫出 release-config.yaml。
    `{node} drive.cjs {bin} "[[\"Select release mode\", \"\\u001b[B\\r\"]]" config --type release_mode` → exit 0; output has "DRIVE-EXIT=0", "Configuration updated successfully"
-292. `xspec482-init-interactive-manual` — Interactive uds init choosing Manual installs and writes release-config.yaml (a typed-answer driver stands in for the person).
+293. `xspec482-init-interactive-manual` — Interactive uds init choosing Manual installs and writes release-config.yaml (a typed-answer driver stands in for the person).
    互動式 uds init 選手動模式：安裝成功並寫出 release-config.yaml（由輸入答案的小程式代替人）。
    `{node} drive.cjs {bin} "[[\"Select release mode\", \"\\u001b[B\\r\"]]" init` → exit 0; output has "DRIVE-EXIT=0", "Standards initialized successfully"
-293. `xspec482-apply-init` — uds init sets up a project for the update --apply failure steps.
+294. `xspec482-apply-init` — uds init sets up a project for the update --apply failure steps.
    uds init 建立專案，供 update --apply 失敗步驟使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-294. `xspec482-apply-standard-fails` — uds update --apply exits 1 and lists the file when a standard cannot be written.
+295. `xspec482-apply-standard-fails` — uds update --apply exits 1 and lists the file when a standard cannot be written.
    uds update --apply 在標準檔寫不進去時結束碼為 1 並列出該檔。
    `uds update --apply --yes --offline` → exit 1; output has "Reconciliation completed with errors: 1 failed", "EACCES" (+3)
-295. `xspec482-apply-again-completes` — Running uds update --apply again, with nothing failing, puts the file back.
+296. `xspec482-apply-again-completes` — Running uds update --apply again, with nothing failing, puts the file back.
    不再有失敗時再執行一次 uds update --apply，檔案就補回來。
    `uds update --apply --yes --offline` → exit 0; output has "Reconciliation complete"
-296. `xspec482-apply-skill-fails` — A skills batch that fails names the skill folder and the cause, not "Unknown error".
+297. `xspec482-apply-skill-fails` — A skills batch that fails names the skill folder and the cause, not "Unknown error".
    技能批次失敗時指出技能資料夾與原因，而不是「Unknown error」。
    `uds update --apply --yes --offline` → exit 1; output has "commit-standards: EACCES"
-297. `xspec482-hook-init` — uds init sets up a git project with the pre-commit hook for the hook steps of XSPEC-482.
+298. `xspec482-hook-init` — uds init sets up a git project with the pre-commit hook for the hook steps of XSPEC-482.
    uds init 建立含 pre-commit 掛鉤的 git 專案，供 XSPEC-482 的掛鉤步驟使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-298. `xspec482-hook-blocks-edited-standard` — The pre-commit hook refuses a commit that edits an installed standard, says why, and git records nothing.
+299. `xspec482-hook-blocks-edited-standard` — The pre-commit hook refuses a commit that edits an installed standard, says why, and git records nothing.
    pre-commit 掛鉤擋下修改已安裝標準的 commit、說明原因，git 沒有記錄任何 commit。
    `{node} edit-and-commit.cjs` → exit 0; output has "COMMIT-EXIT=1", "This commit is blocked: the UDS check found the issues listed above" (+2)
-299. `xspec482-oldhook-init` — uds init sets up a git project, then the hook of UDS 6.11.0 is put in place.
+300. `xspec482-oldhook-init` — uds init sets up a git project, then the hook of UDS 6.11.0 is put in place.
    uds init 建立 git 專案，然後放入 UDS 6.11.0 的掛鉤。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-300. `xspec482-oldhook-plan` — uds update --plan lists the swap of the always-pass hook and writes nothing.
+301. `xspec482-oldhook-plan` — uds update --plan lists the swap of the always-pass hook and writes nothing.
    uds update --plan 列出換掉永遠放行掛鉤的動作，且不寫任何檔案。
    `uds update --plan --offline` → exit 0; output has ".git/hooks/pre-commit: would replace the hook an older UDS wrote", "uds check 2>/dev/null || true"
-301. `xspec482-oldhook-apply` — uds update --apply swaps the always-pass hook for the current one.
+302. `xspec482-oldhook-apply` — uds update --apply swaps the always-pass hook for the current one.
    uds update --apply 把永遠放行的掛鉤換成現行版本。
    `uds update --apply --yes --offline` → exit 0; output has ".git/hooks/pre-commit: replaced the hook an older UDS wrote"
-302. `xspec482-oldhook-edited-kept` — An edited old hook is left alone and the always-pass line is named.
+303. `xspec482-oldhook-edited-kept` — An edited old hook is left alone and the always-pass line is named.
    被改過的舊掛鉤不動，並指出永遠放行的那一行。
    `uds update --apply --yes --offline` → exit 0; output has ".git/hooks/pre-commit line", "runs the UDS check and lets the commit through whatever it finds" (+1)
-303. `xspec482-uninstall-init` — uds init sets up a project that uses Gemini CLI and OpenCode commands, with the 6.11.0 hook.
+304. `xspec482-uninstall-init` — uds init sets up a project that uses Gemini CLI and OpenCode commands, with the 6.11.0 hook.
    uds init 建立使用 Gemini CLI 與 OpenCode 指令的專案，並放入 6.11.0 的掛鉤。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-304. `xspec482-uninstall-leaves-nothing` — uds uninstall removes the command folders and the empty tool folders above them, and the always-pass hook of an older UDS.
+305. `xspec482-uninstall-leaves-nothing` — uds uninstall removes the command folders and the empty tool folders above them, and the always-pass hook of an older UDS.
    uds uninstall 移除指令資料夾與其上層空的工具資料夾，以及舊版 UDS 的永遠放行掛鉤。
    `{node} -e "const fs=require('fs');const cp=require('child_process');const r=cp.spawnSync(process.execPath,[process.argv[1],'uninstall','--yes'],{encoding:'utf8',env:process.env});process.stdout.write((r.stdout||'')+(r.stderr||'')+'\\nUNINSTALL-EXIT='+r.status+'\\nGEMINI-DIR='+fs.existsSync('.gemini')+'\\nOPENCODE-DIR='+fs.existsSync('.opencode')+'\\nHOOK='+fs.existsSync('.git/hooks/pre-commit')+'\\n');" {bin}` → exit 0; output has "UNINSTALL-EXIT=0", "GEMINI-DIR=false" (+2)
-305. `xspec482-compile-init` — uds init --with-hooks sets up a project with hook scripts for the compile steps.
+306. `xspec482-compile-init` — uds init --with-hooks sets up a project with hook scripts for the compile steps.
    uds init --with-hooks 建立含掛鉤腳本的專案，供 compile 步驟使用。
    `uds init -y --skills-location project --mode skills --format ai --with-hooks` → exit 0; output has "Standards initialized successfully"
-306. `xspec482-compile-keeps-user-hook` — uds compile keeps the user's own Edit hook and writes string matchers.
+307. `xspec482-compile-keeps-user-hook` — uds compile keeps the user's own Edit hook and writes string matchers.
    uds compile 保留使用者自己的 Edit 掛鉤並寫出字串 matcher。
    `uds compile` → exit 0; output has "Compiled"
-307. `xspec482-compile-no-scripts-init` — uds init without --with-hooks sets up a project that has no hook scripts.
+308. `xspec482-compile-no-scripts-init` — uds init without --with-hooks sets up a project that has no hook scripts.
    不帶 --with-hooks 的 uds init 建立沒有掛鉤腳本的專案。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-308. `xspec482-compile-skips-missing-scripts` — uds compile writes no entry for a hook script that is not in the project, and says which were skipped.
+309. `xspec482-compile-skips-missing-scripts` — uds compile writes no entry for a hook script that is not in the project, and says which were skipped.
    uds compile 不為專案裡不存在的掛鉤腳本寫入項目，並說明略過了哪些。
    `uds compile` → exit 0; output has "Compiled 0 enforcement standard(s)", "hook script not found: scripts/hooks/" (+1)
-309. `xspec482-fresh-init` — uds init sets up a project with Claude Code, Cursor, Gemini CLI and OpenCode for the preview steps.
+310. `xspec482-fresh-init` — uds init sets up a project with Claude Code, Cursor, Gemini CLI and OpenCode for the preview steps.
    uds init 建立含 Claude Code、Cursor、Gemini CLI、OpenCode 的專案，供預覽步驟使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-310. `xspec482-fresh-plan-no-changes` — A project uds init just made previews as "No changes needed" (no block to migrate).
+311. `xspec482-fresh-plan-no-changes` — A project uds init just made previews as "No changes needed" (no block to migrate).
    uds init 剛建好的專案預覽為「No changes needed」（沒有要遷移的區塊）。
    `uds update --plan --offline` → exit 0; output has "No changes needed"
-311. `xspec482-fresh-plan-skills` — update --plan --skills calls the installation unchanged.
+312. `xspec482-fresh-plan-skills` — update --plan --skills calls the installation unchanged.
    update --plan --skills 把安裝判為沒有變更。
    `uds update --plan --skills --offline` → exit 0; output has "Summary: 0 installation(s) would be updated"
-312. `xspec482-fresh-plan-commands` — update --plan --commands calls the installations unchanged, as the other two previews do.
+313. `xspec482-fresh-plan-commands` — update --plan --commands calls the installations unchanged, as the other two previews do.
    update --plan --commands 與另外兩種預覽一致，把安裝判為沒有變更。
    `uds update --plan --commands --offline` → exit 0; output has "/Summary: 0 installation\(s\) would be reinstalled, \d+ unchanged/"
-313. `xspec482-rollback-init` — uds init sets up a project for the rollback steps.
+314. `xspec482-rollback-init` — uds init sets up a project for the rollback steps.
    uds init 建立專案，供 rollback 步驟使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-314. `xspec482-rollback-newer-backup` — uds update --apply makes a backup next to the one an older UDS left.
+315. `xspec482-rollback-newer-backup` — uds update --apply makes a backup next to the one an older UDS left.
    uds update --apply 在舊版 UDS 留下的備份旁做一份新備份。
    `uds update --apply --yes --offline` → exit 0; output has "Reconciliation complete", "Backup:"
-315. `xspec482-rollback-names-older-backup` — uds update --rollback says the older backup cannot be joined to the series, lists it and names --from.
+316. `xspec482-rollback-names-older-backup` — uds update --rollback says the older backup cannot be joined to the series, lists it and names --from.
    uds update --rollback 說明舊備份無法串進系列、列出它並指出 --from。
    `uds update --rollback` → exit 0; output has "older backup(s) are not part of that series (it was made by an older UDS, which did not record what links one backup to the next", "uds update --rollback --from <backup>" (+1)
-316. `xspec482-rollback-from-older-backup` — uds update --rollback --from restores the backup an older UDS made.
+317. `xspec482-rollback-from-older-backup` — uds update --rollback --from restores the backup an older UDS made.
    uds update --rollback --from 還原舊版 UDS 做的備份。
    `uds update --rollback --from .uds-backup-2026-10-13T05-53-52-485Z-0001` → exit 0; output has "Rolling back from: .uds-backup-2026-10-13T05-53-52-485Z-0001", "Restored 1 file(s)"
-317. `xspec482-json-init` — uds init sets up a project for the check --json steps.
+318. `xspec482-json-init` — uds init sets up a project for the check --json steps.
    uds init 建立專案，供 check --json 步驟使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-318. `xspec482-json-compliant` — uds check --json prints a JSON document that says the project is compliant.
+319. `xspec482-json-compliant` — uds check --json prints a JSON document that says the project is compliant.
    uds check --json 印出一份 JSON，說明專案合規。
    `uds check --json --offline` → exit 0; output has ""compliant": true", ""initialized": true" (+1)
-319. `xspec482-json-edited` — uds check --json names the edited standard and says the project is not compliant.
+320. `xspec482-json-edited` — uds check --json names the edited standard and says the project is not compliant.
    uds check --json 指出被修改的標準並說明專案不合規。
    `uds check --json --offline` → exit 0; output has ""compliant": false", ".standards/testing.ai.yaml" (+1)
-320. `xspec482-types-init` — uds init --with-hooks sets up the commit hook for the commit-type steps.
+321. `xspec482-types-init` — uds init --with-hooks sets up the commit hook for the commit-type steps.
    uds init --with-hooks 建立提交掛鉤，供提交型別步驟使用。
    `uds init -y --skills-location project --mode skills --format ai --with-hooks` → exit 0; output has "Standards initialized successfully"
-321. `xspec482-types-hook-accepts-security` — The commit hook accepts security(auth): ... as uds simulate does.
+322. `xspec482-types-hook-accepts-security` — The commit hook accepts security(auth): ... as uds simulate does.
    提交掛鉤與 uds simulate 一樣接受 security(auth): ...。
    `{node} -e "const r=require('child_process').spawnSync(process.execPath,['scripts/hooks/validate-commit-msg.mjs','security(auth): rotate keys'],{encoding:'utf8'});process.stdout.write('HOOK-EXIT='+r.status+'\\n'+r.stderr);"` → exit 0; output has "HOOK-EXIT=0"
-322. `xspec482-types-simulate-accepts-security` — uds simulate -s commit-message accepts security(auth): ... (the other half of the pair).
+323. `xspec482-types-simulate-accepts-security` — uds simulate -s commit-message accepts security(auth): ... (the other half of the pair).
    uds simulate -s commit-message 接受 security(auth): ...（成對的另一半）。
    `uds simulate -s commit-message -i "security(auth): rotate keys"` → exit 0; output has "Simulation Passed"
-323. `xspec482-outputlang-rejects` — uds init --output-lang with a value no option file exists for exits 1, lists the values and installs nothing.
+324. `xspec482-outputlang-rejects` — uds init --output-lang with a value no option file exists for exits 1, lists the values and installs nothing.
    uds init --output-lang 給了沒有選項檔的值會以 1 結束、列出可用值、什麼都不安裝。
    `uds init -y --output-lang klingon` → exit 1; output has "Unsupported --output-lang "klingon". Supported: english, traditional-chinese, bilingual."
-324. `xspec482-zhcn-bilingual` — A Simplified Chinese project with bilingual commits gets "English + 简体中文" and Simplified sentences.
+325. `xspec482-zhcn-bilingual` — A Simplified Chinese project with bilingual commits gets "English + 简体中文" and Simplified sentences.
    簡體中文專案選雙語提交時得到「英文 + 简体中文」與簡體句子。
    `uds init -y --locale zh-cn --output-lang bilingual --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-325. `xspec482-release-head-wording` — uds release verify says it compared the current HEAD.
+326. `xspec482-release-head-wording` — uds release verify says it compared the current HEAD.
    uds release verify 說明比對的是目前的 HEAD。
    `uds release verify` → exit 1; output has "commit mismatch: manifest has "deadbee", the current HEAD is ""
-326. `xspec482-release-english` — uds release promote prints English under --ui-lang en.
+327. `xspec482-release-english` — uds release promote prints English under --ui-lang en.
    uds release promote 在 --ui-lang en 下印出英文。
    `uds --ui-lang en release promote 1.2.0` → exit 0; output has "This command records no promotion and creates no Git tag", "Next steps (you run them):"
-327. `xspec482-release-zh-cn` — uds release promote prints Simplified Chinese under --ui-lang zh-cn.
+328. `xspec482-release-zh-cn` — uds release promote prints Simplified Chinese under --ui-lang zh-cn.
    uds release promote 在 --ui-lang zh-cn 下印出簡體中文。
    `uds --ui-lang zh-cn release promote 1.2.0` → exit 0; output has "这个命令不会创建晋升记录，也不会创建 Git tag"
-328. `xspec482-mcp-ping-and-tool-error` — The MCP server answers ping and reports a failed tool as an isError result.
+329. `xspec482-mcp-ping-and-tool-error` — The MCP server answers ping and reports a failed tool as an isError result.
    MCP 伺服器回應 ping，並把失敗的工具以 isError 結果回報。
    `uds mcp serve` → exit 0; output has "{"jsonrpc":"2.0","id":2,"result":{}}", ""isError":true" (+1)
-329. `xspec482-noupdatecheck-init` — uds init sets up a project for the update-check steps.
+330. `xspec482-noupdatecheck-init` — uds init sets up a project for the update-check steps.
    uds init 建立專案，供查版本步驟使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-330. `xspec482-noupdatecheck-asks-nothing` — uds check with UDS_NO_UPDATE_CHECK=1 makes no request to the npm registry.
+331. `xspec482-noupdatecheck-asks-nothing` — uds check with UDS_NO_UPDATE_CHECK=1 makes no request to the npm registry.
    UDS_NO_UPDATE_CHECK=1 時 uds check 不向 npm registry 發出請求。
    `uds check` → exit 0; output has "Standards initialized"
-331. `xspec482-noupdatecheck-control` — Without UDS_NO_UPDATE_CHECK the same check does ask the registry (control: the request log works).
+332. `xspec482-noupdatecheck-control` — Without UDS_NO_UPDATE_CHECK the same check does ask the registry (control: the request log works).
    不設 UDS_NO_UPDATE_CHECK 時同一個檢查會查 registry（對照：請求紀錄有效）。
    `uds check` → exit 0; output has "Standards initialized"
-332. `xspec482-auditask-init` — uds init sets up a project for the audit --report step.
+333. `xspec482-auditask-init` — uds init sets up a project for the audit --report step.
    uds init 建立專案，供 audit --report 步驟使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-333. `xspec482-human-audit-report-asks` (needs a person 需人眼) — uds audit --report shows the whole report and asks before sending (answer n: nothing is sent).
+334. `xspec482-human-audit-report-asks` (needs a person 需人眼) — uds audit --report shows the whole report and asks before sending (answer n: nothing is sent).
    uds audit --report 先顯示完整報告並詢問才送出（回答 n：不會送出）。
    `uds audit --report` → exit 0
-334. `xspec483-both-init` — uds init --format both installs the human and the AI copy of every standard (XSPEC-483).
+335. `xspec483-both-init` — uds init --format both installs the human and the AI copy of every standard (XSPEC-483).
    uds init --format both 同時安裝每份標準的人類版與 AI 版（XSPEC-483）。
    `uds init -y --skills-location project --format both` → exit 0; output has "Standards initialized successfully"
-335. `std-md-carries-no-handwritten-date` — The human (.md) copy of an installed standard has its version line and no hand-typed Last Updated line (dev-platform decision 972).
+336. `std-md-carries-no-handwritten-date` — The human (.md) copy of an installed standard has its version line and no hand-typed Last Updated line (dev-platform decision 972).
    安裝後的標準人類版（.md）有版本行、沒有手寫的 Last Updated 行（dev-platform 決策 972）。
    `(read the files; no command | 讀檔，不執行指令)` → reads `.standards/checkin-standards.md`
-336. `xspec483-both-plan-no-changes` — A project uds init --format both just made previews as "No changes needed", with no deletion of the AI copies (XSPEC-483 R1, R2).
+337. `xspec483-both-plan-no-changes` — A project uds init --format both just made previews as "No changes needed", with no deletion of the AI copies (XSPEC-483 R1, R2).
    uds init --format both 剛建好的專案預覽為「No changes needed」，不刪除 AI 版（XSPEC-483 R1、R2）。
    `uds update --plan --offline` → exit 0; output has "No changes needed"
-337. `xspec483-both-plan-restores-missing-copies` — update --plan on a --format both project plans to create a missing AI copy and a missing human copy, and deletes nothing (XSPEC-483 R1).
+338. `xspec483-both-plan-restores-missing-copies` — update --plan on a --format both project plans to create a missing AI copy and a missing human copy, and deletes nothing (XSPEC-483 R1).
    update --plan 對 --format both 專案：缺少的 AI 版與人類版列為建立，不刪除任何檔案（XSPEC-483 R1）。
    `uds update --plan --offline` → exit 0; output has "Create (2):", ".standards/checkin-standards.ai.yaml" (+2)
-338. `xspec483-both-apply-keeps-both-copies` — update --apply on a --format both project writes the missing copies back and keeps every .md and .ai.yaml (XSPEC-483 R3).
+339. `xspec483-both-apply-keeps-both-copies` — update --apply on a --format both project writes the missing copies back and keeps every .md and .ai.yaml (XSPEC-483 R3).
    update --apply 對 --format both 專案：把缺少的檔案補回，並保留每個 .md 與 .ai.yaml（XSPEC-483 R3）。
    `uds update --apply --yes --offline` → exit 0; output has "Reconciliation complete: 2 succeeded"
-339. `xspec483-both-plan-clean-after-apply` — After that apply the --format both project previews as "No changes needed" again (XSPEC-483 R2).
+340. `xspec483-both-plan-clean-after-apply` — After that apply the --format both project previews as "No changes needed" again (XSPEC-483 R2).
    套用之後 --format both 專案再次預覽為「No changes needed」（XSPEC-483 R2）。
    `uds update --plan --offline` → exit 0; output has "No changes needed"
-340. `xspec483-both-plan-follows-format-change` — Only a real change of format removes files: with the manifest saying ai, the plan lists the .md copies for deletion and keeps the .ai.yaml copies (XSPEC-483 R1).
+341. `xspec483-both-plan-follows-format-change` — Only a real change of format removes files: with the manifest saying ai, the plan lists the .md copies for deletion and keeps the .ai.yaml copies (XSPEC-483 R1).
    只有格式真的改變才會移除檔案：manifest 改成 ai 時，預覽把 .md 版列為刪除、保留 .ai.yaml 版（XSPEC-483 R1）。
    `uds update --plan --offline` → exit 0; output has "Delete (", ".standards/commit-message-guide.md"
-341. `xspec486-yes-user-level-leaves-antigravity-out` — uds init --yes --skills-location user in an Antigravity project says Antigravity has no user-level skills folder, installs nothing for it and exits 0 (XSPEC-486 R2).
+342. `xspec486-yes-user-level-leaves-antigravity-out` — uds init --yes --skills-location user in an Antigravity project says Antigravity has no user-level skills folder, installs nothing for it and exits 0 (XSPEC-486 R2).
    在 Antigravity 專案執行 uds init --yes --skills-location user：說明 Antigravity 沒有使用者層級的 skills 資料夾、不為它安裝任何東西、結束碼 0（XSPEC-486 R2）。
    `uds init --yes --skills-location user` → exit 0; output has "no user-level skills folder"
-342. `xspec486-config-antigravity-user-level-says-so` — uds config --type skills --ai-tool antigravity --skills-location user names the missing user-level folder and installs nothing (XSPEC-486 R2).
+343. `xspec486-config-antigravity-user-level-says-so` — uds config --type skills --ai-tool antigravity --skills-location user names the missing user-level folder and installs nothing (XSPEC-486 R2).
    uds config --type skills --ai-tool antigravity --skills-location user 說明沒有使用者層級資料夾、不安裝任何東西（XSPEC-486 R2）。
    `uds config --type skills --ai-tool antigravity --skills-location user` → exit 0; output has "no user-level skills folder"
-343. `xspec486-config-antigravity-project-level-installs` — uds config --type skills --ai-tool antigravity --skills-location project installs the skills into .agents/skills (XSPEC-486 R1).
+344. `xspec486-config-antigravity-project-level-installs` — uds config --type skills --ai-tool antigravity --skills-location project installs the skills into .agents/skills (XSPEC-486 R1).
    uds config --type skills --ai-tool antigravity --skills-location project 把 skills 裝進 .agents/skills（XSPEC-486 R1）。
    `uds config --type skills --ai-tool antigravity --skills-location project` → exit 0; output has "Skills installed for Google Antigravity"
-344. `xspec486-rel-init` — uds init --yes in a Claude Code + Gemini CLI project (the project the next step uses).
+345. `xspec486-rel-init` — uds init --yes in a Claude Code + Gemini CLI project (the project the next step uses).
    在 Claude Code + Gemini CLI 專案執行 uds init --yes（下一步使用的專案）。
    `uds init --yes --skills-location project` → exit 0
-345. `xspec486-plan-names-files-with-slash` — update --plan names a deleted skill folder and a deleted command file with / between the parts, as it does the standards (XSPEC-486 R4; this is the step that fails on Windows without the fix).
+346. `xspec486-plan-names-files-with-slash` — update --plan names a deleted skill folder and a deleted command file with / between the parts, as it does the standards (XSPEC-486 R4; this is the step that fails on Windows without the fix).
    update --plan 以 / 分隔路徑列出被刪掉的技能資料夾與指令檔，和標準檔一致（XSPEC-486 R4；沒有修正時在 Windows 上會失敗的就是這一步）。
    `uds update --plan --offline` → exit 0; output has ".claude/skills/commit-standards (skill not found on disk)", ".gemini/commands/ac-coverage.toml (command not found on disk)"
-346. `hook-exit-codes-init` — uds init --with-hooks installs the dangerous-command and structured-logging hook scripts for the hook exit-code steps.
+347. `hook-exit-codes-init` — uds init --with-hooks installs the dangerous-command and structured-logging hook scripts for the hook exit-code steps.
    uds init --with-hooks 安裝危險命令與結構化日誌 hook 腳本，供 hook 結束碼步驟使用。
    `uds init -y --skills-location project --mode skills --format ai --with-hooks` → exit 0; output has "Standards initialized successfully"
-347. `hook-dangerous-cmd-blocks-with-exit-2` — The installed dangerous-command hook exits 2 on rm -rf /, exits 0 on rm -rf /tmp/x, and ignores a dangerous string in the description field.
+348. `hook-dangerous-cmd-blocks-with-exit-2` — The installed dangerous-command hook exits 2 on rm -rf /, exits 0 on rm -rf /tmp/x, and ignores a dangerous string in the description field.
    裝好的危險命令 hook 對 rm -rf / 以 2 結束，對 rm -rf /tmp/x 以 0 結束，且不理會 description 欄位裡的危險字串。
    `{node} -e "const r=(c,e)=>require('child_process').spawnSync(process.execPath,['scripts/hooks/check-dangerous-cmd.mjs'],{input:JSON.stringify({hook_event_name:'PreToolUse',tool_name:'Bash',tool_input:Object.assign({command:c},e)}),encoding:'utf8'});const a=r('rm -rf /'),b=r('rm -rf /tmp/x'),c=r('ls -la',{description:'rm -rf /'});process.stdout.write('BLOCK-EXIT='+a.status+'\\nCLEANUP-EXIT='+b.status+'\\nDESCRIPTION-EXIT='+c.status+'\\n'+a.stderr);"` → exit 0; output has "BLOCK-EXIT=2", "CLEANUP-EXIT=0" (+2)
-348. `hook-logging-standard-exit-2` — The installed structured-logging hook exits 2 with its suggestion on stderr when the written content has console.log, and 0 when it has none.
+349. `hook-logging-standard-exit-2` — The installed structured-logging hook exits 2 with its suggestion on stderr when the written content has console.log, and 0 when it has none.
    裝好的結構化日誌 hook 在寫入內容含 console.log 時以 2 結束並在 stderr 給出建議，沒有時以 0 結束。
    `{node} -e "const r=t=>require('child_process').spawnSync(process.execPath,['scripts/hooks/check-logging-standard.mjs'],{input:JSON.stringify({hook_event_name:'PostToolUse',tool_name:'Write',tool_input:{file_path:'src/a.ts',content:t}}),encoding:'utf8'});const a=r('console.log(1);'),b=r('const x = 1;');process.stdout.write('LOGGING-EXIT='+a.status+'\\nCLEAN-EXIT='+b.status+'\\n'+a.stderr);"` → exit 0; output has "LOGGING-EXIT=2", "CLEAN-EXIT=0" (+1)
-349. `commit-msg-hook-forms-init` — uds init --with-hooks installs the commit-message hook script for the message-form steps.
+350. `commit-msg-hook-forms-init` — uds init --with-hooks installs the commit-message hook script for the message-form steps.
    uds init --with-hooks 安裝提交訊息 hook 腳本，供訊息寫法步驟使用。
    `uds init -y --skills-location project --mode skills --format ai --with-hooks` → exit 0; output has "Standards initialized successfully"
-350. `commit-msg-hook-checks-combined-flags` — The installed commit-message hook exits 2 on git commit -am wip and on --message=wip, and exits 0 on a message with a semicolon inside quotes and on -F.
+351. `commit-msg-hook-checks-combined-flags` — The installed commit-message hook exits 2 on git commit -am wip and on --message=wip, and exits 0 on a message with a semicolon inside quotes and on -F.
    裝好的提交訊息 hook 對 git commit -am wip 與 --message=wip 以 2 結束，對引號內含分號的訊息與 -F 以 0 結束。
    `{node} -e "const q=String.fromCharCode(34),r=c=>require('child_process').spawnSync(process.execPath,['scripts/hooks/validate-commit-msg.mjs'],{input:JSON.stringify({hook_event_name:'PreToolUse',tool_name:'Bash',tool_input:{command:c}}),encoding:'utf8'});const a=r('git commit -am wip'),b=r('git commit --message=wip'),c=r('git commit -m '+q+'feat: a; b'+q),d=r('git commit -F msg.txt');process.stdout.write('COMBINED-EXIT='+a.status+'\\nLONG-EXIT='+b.status+'\\nSEMICOLON-EXIT='+c.status+'\\nFILE-EXIT='+d.status+'\\n'+a.stderr);"` → exit 0; output has "COMBINED-EXIT=2", "LONG-EXIT=2" (+3)
-351. `update-both-scopes-init` — uds init in a Cursor project installs the skills and the slash commands for the --skills --commands steps.
+352. `update-both-scopes-init` — uds init in a Cursor project installs the skills and the slash commands for the --skills --commands steps.
    uds init 在 Cursor 專案裡安裝技能與斜線指令，供 --skills --commands 步驟使用。
    `uds init -y --skills-location project --format ai` → exit 0; output has "Standards initialized successfully"
-352. `update-both-scopes-apply` — uds update --apply --yes --skills --commands --offline updates the Skills and the commands (both recorded versions move off 6.11.0, a deleted skill file and a deleted command come back).
+353. `update-both-scopes-apply` — uds update --apply --yes --skills --commands --offline updates the Skills and the commands (both recorded versions move off 6.11.0, a deleted skill file and a deleted command come back).
    uds update --apply --yes --skills --commands --offline 同時更新技能與指令（兩個記錄的版本都離開 6.11.0，被刪的技能檔與指令都補回）。
    `uds update --apply --yes --skills --commands --offline` → exit 0; output has "Updating Skills for all AI Agents", "Updating slash commands for all AI Agents"
-353. `update-both-scopes-apply-swapped` — The same with the flags in the other order, --commands --skills.
+354. `update-both-scopes-apply-swapped` — The same with the flags in the other order, --commands --skills.
    旗標順序對調（--commands --skills）結果相同。
    `uds update --apply --yes --commands --skills --offline` → exit 0; output has "Updating Skills for all AI Agents", "Updating slash commands for all AI Agents"
-354. `update-both-scopes-no-apply` — uds update --skills --commands --offline (no --apply) updates the Skills and the commands too.
+355. `update-both-scopes-no-apply` — uds update --skills --commands --offline (no --apply) updates the Skills and the commands too.
    uds update --skills --commands --offline（不加 --apply）同樣更新技能與指令。
    `uds update --skills --commands --offline` → exit 0; output has "Updating Skills for all AI Agents", "Updating slash commands for all AI Agents"
-355. `std-hook-entry-test-rule` — The installed mock-boundary standard requires a blocking hook to be tested through the host's own entry and carries the per-host block signals.
+356. `std-hook-entry-test-rule` — The installed mock-boundary standard requires a blocking hook to be tested through the host's own entry and carries the per-host block signals.
    安裝後的 mock-boundary 標準要求攔截型 hook 照宿主的入口測，並附各宿主的擋下訊號表。
    `(read the files; no command | 讀檔，不執行指令)` → reads `.standards/mock-boundary.ai.yaml`
-356. `skills-prune-init` — uds init in a Cursor project installs the skills the prune and link steps read back.
+357. `skills-prune-init` — uds init in a Cursor project installs the skills the prune and link steps read back.
    uds init 在 Cursor 專案裡安裝技能，供修剪與連結步驟讀回。
    `uds init -y --skills-location project --format ai` → exit 0; output has "Standards initialized successfully"
-357. `skills-prune-update-drops-record` — uds update --apply --yes --skills deletes a skill file the package no longer ships and drops its skillHashes record.
+358. `skills-prune-update-drops-record` — uds update --apply --yes --skills deletes a skill file the package no longer ships and drops its skillHashes record.
    uds update --apply --yes --skills 刪掉套件不再出貨的 skill 檔，並移除它在 skillHashes 的紀錄。
    `uds update --apply --yes --skills --offline` → exit 0; output has "Updating Skills for all AI Agents"
-358. `skills-prune-check-reports-no-missing` — uds check after that update reports no missing skill file and does not name the deleted one.
+359. `skills-prune-check-reports-no-missing` — uds check after that update reports no missing skill file and does not name the deleted one.
    該次更新之後 uds check 不報任何遺失的 skill 檔，也不提被刪掉的那一個。
    `uds check --offline` → exit 0; output has "Skills File Integrity", "0 modified, 0 missing"
-359. `dev-workflow-guide-links-resolve` — The installed dev-workflow-guide skill links its sibling file relatively and the repository documents by their GitHub address.
+360. `dev-workflow-guide-links-resolve` — The installed dev-workflow-guide skill links its sibling file relatively and the repository documents by their GitHub address.
    安裝後的 dev-workflow-guide 以相對連結指向同資料夾檔案，其餘 repo 文件用 GitHub 位址。
    `(read the files; no command | 讀檔，不執行指令)` → reads `.cursor/skills/dev-workflow-guide/SKILL.md`, `.cursor/skills/dev-workflow-guide/workflow-phases.md`
-360. `skills-installed-links-rewritten` — An installed skill points at repository documents by their GitHub address and at its sibling skills relatively.
+361. `skills-installed-links-rewritten` — An installed skill points at repository documents by their GitHub address and at its sibling skills relatively.
    安裝後的 skill 以 GitHub 位址指向 repo 文件，以相對連結指向同批安裝的兄弟 skill。
    `(read the files; no command | 讀檔，不執行指令)` → reads `.cursor/skills/ac-coverage/SKILL.md`, `.cursor/skills/project-structure-guide/SKILL.md`, `.cursor/skills/checkin-assistant/guide.md`, `.cursor/skills/documentation-guide/readme-template.md`
-361. `commands-installed-links-rewritten` — An installed slash command points at repository documents by their GitHub address and at the other commands relatively.
+362. `commands-installed-links-rewritten` — An installed slash command points at repository documents by their GitHub address and at the other commands relatively.
    安裝後的斜線指令以 GitHub 位址指向 repo 文件，以相對連結指向同資料夾的其他指令。
    `(read the files; no command | 讀檔，不執行指令)` → reads `.cursor/commands/ac-coverage.md`, `.cursor/commands/guide.md`, `.cursor/commands/sdd-retro.md`
-362. `commands-gemini-links-init` — uds init in a project with GEMINI.md installs the Gemini CLI commands the next step reads back.
+363. `commands-gemini-links-init` — uds init in a project with GEMINI.md installs the Gemini CLI commands the next step reads back.
    uds init 在有 GEMINI.md 的專案裡安裝 Gemini CLI 指令，供下一步讀回。
    `uds init -y --skills-location none --format ai` → exit 0; output has "Standards initialized successfully"
-363. `commands-gemini-links-rewritten` — An installed Gemini CLI command (TOML) has GitHub addresses for repository documents and for the other commands, and keeps its TOML shape.
+364. `commands-gemini-links-rewritten` — An installed Gemini CLI command (TOML) has GitHub addresses for repository documents and for the other commands, and keeps its TOML shape.
    安裝後的 Gemini CLI 指令（TOML）以 GitHub 位址指向 repo 文件與其他指令，且保有 TOML 結構。
    `(read the files; no command | 讀檔，不執行指令)` → reads `.gemini/commands/check.toml`
-364. `ghost-standard-init` — uds init --agents-md in a Cursor project writes AGENTS.md and a manifest whose standards all resolve.
+365. `ghost-standard-init` — uds init --agents-md in a Cursor project writes AGENTS.md and a manifest whose standards all resolve.
    uds init --agents-md 在 Cursor 專案寫出 AGENTS.md，且 manifest 的標準都對得上。
    `uds init -y --skills-location project --format ai --agents-md` → exit 0; output has "Standards initialized successfully"
-365. `ghost-standard-control-ticks-synced` — Control: with every manifest entry resolvable, uds check ticks the AGENTS.md sync line.
+366. `ghost-standard-control-ticks-synced` — Control: with every manifest entry resolvable, uds check ticks the AGENTS.md sync line.
    對照：manifest 條目都對得上時，uds check 為 AGENTS.md 同步行打勾。
    `uds check --offline` → exit 0; output has "AGENTS.md Standards Sync", "✓ AGENTS.md standards synced"
-366. `ghost-standard-named-not-ticked` — With a manifest entry no installed standard matches, uds check names it under a warning mark instead of ticking AGENTS.md synced.
+367. `ghost-standard-named-not-ticked` — With a manifest entry no installed standard matches, uds check names it under a warning mark instead of ticking AGENTS.md synced.
    manifest 有一個對不上任何已安裝標準的條目時，uds check 以警告記號點名它，不再為 AGENTS.md 打勾。
    `uds check --offline` → exit 0; output has "⚠ AGENTS.md standards synced", "Manifest entries that match no installed standard (1)" (+1)
-367. `hook-scripts-update-init` — uds init --with-hooks installs the hook scripts the update steps then replace, roll back and keep.
+368. `hook-scripts-update-init` — uds init --with-hooks installs the hook scripts the update steps then replace, roll back and keep.
    uds init --with-hooks 安裝 hook 腳本，供後面的更新步驟替換、還原與保留。
    `uds init -y --skills-location project --mode skills --format ai --with-hooks` → exit 0; output has "Standards initialized successfully"
-368. `hook-scripts-update-apply-replaces` — uds update --apply --yes replaces the unmodified 6.14.0 dangerous-command script, says where the backup is, and the project's script now blocks.
+369. `hook-scripts-update-apply-replaces` — uds update --apply --yes replaces the unmodified 6.14.0 dangerous-command script, says where the backup is, and the project's script now blocks.
    uds update --apply --yes 替換沒人改過的 6.14.0 危險命令腳本、說出備份位置，專案裡的腳本從此會擋。
    `uds update --apply --yes --offline` → exit 0; output has "replaced 1 out-of-date hook script(s) in scripts/hooks/: check-dangerous-cmd.mjs", "Backup: .uds-backups/"
-369. `hook-scripts-update-backup-holds-original` — The backup that step took holds the original script byte for byte, and the replaced script exits 2 on rm -rf /.
+370. `hook-scripts-update-backup-holds-original` — The backup that step took holds the original script byte for byte, and the replaced script exits 2 on rm -rf /.
    該步驟建立的備份逐位元組保存原本的腳本，而換上的腳本對 rm -rf / 以 2 結束。
    `{node} -e "const fs=require('fs'),path=require('path'),cp=require('child_process');const root='.uds-backups';const ids=fs.existsSync(root)?fs.readdirSync(root).filter(n=>fs.existsSync(path.join(root,n,'backup-manifest.json'))):[];const hooks=ids.filter(n=>JSON.parse(fs.readFileSync(path.join(root,n,'backup-manifest.json'),'utf8')).label==='hooks');const f=hooks.length?path.join(root,hooks[0],'scripts','hooks','check-dangerous-cmd.mjs'):null;const old=f&&fs.existsSync(f)?fs.readFileSync(f,'utf8'):'';const r=cp.spawnSync(process.execPath,['scripts/hooks/check-dangerous-cmd.mjs'],{input:JSON.stringify({hook_event_name:'PreToolUse',tool_name:'Bash',tool_input:{command:'rm -rf /'}}),encoding:'utf8'});process.stdout.write('HOOK-BACKUPS='+hooks.length+'\\nBACKUP-HAS-ORIGINAL='+old.includes('Exit code: 0 = safe, 1 = dangerous')+'\\nBLOCK-EXIT='+r.status+'\\n');"` → exit 0; output has "HOOK-BACKUPS=1", "BACKUP-HAS-ORIGINAL=true" (+1)
-370. `hook-scripts-update-rollback-restores` — uds update --rollback puts the original script back.
+371. `hook-scripts-update-rollback-restores` — uds update --rollback puts the original script back.
    uds update --rollback 把原本的腳本放回去。
    `uds update --rollback` → exit 0; output has "Rollback successful"
-371. `hook-scripts-update-keeps-edited` — uds update --apply --yes keeps a script the adopter edited, names it, and does not touch it.
+372. `hook-scripts-update-keeps-edited` — uds update --apply --yes keeps a script the adopter edited, names it, and does not touch it.
    uds update --apply --yes 保留採用者改過的腳本、點名它，並且不動它。
    `uds update --apply --yes --offline` → exit 0; output has "were kept: check-dangerous-cmd.mjs"
-372. `hook-scripts-update-plain-replaces` — Plain uds update (no flags) replaces the unmodified old script too.
+373. `hook-scripts-update-plain-replaces` — Plain uds update (no flags) replaces the unmodified old script too.
    不加任何旗標的 uds update 也會替換沒人改過的舊腳本。
    `uds update --yes --offline` → exit 0; output has "replaced 1 out-of-date hook script(s) in scripts/hooks/: check-dangerous-cmd.mjs"
-373. `hook-scripts-update-force-backs-up-edit` — uds update --with-hooks --force copies the edited script to .uds-backups/ before it overwrites it, and prints where.
+374. `hook-scripts-update-force-backs-up-edit` — uds update --with-hooks --force copies the edited script to .uds-backups/ before it overwrites it, and prints where.
    uds update --with-hooks --force 在覆蓋改過的腳本之前先把它複製進 .uds-backups/，並印出位置。
    `uds update --with-hooks --force --ai-tool claude-code --yes --offline` → exit 0; output has "overwrote 1 edited hook script", "Backup: .uds-backups/"
-374. `retired-standard-init` — A project that still holds the open-work-tracking standard (an older UDS installed it): set it up.
+375. `retired-standard-init` — A project that still holds the open-work-tracking standard (an older UDS installed it): set it up.
    仍持有 open-work-tracking 標準的專案（舊版 UDS 裝的）：先建立。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-375. `retired-standard-apply-removes-it` — uds update --apply removes the open-work-tracking file, does not install the optional open-work skill, and leaves no name of the standard in the manifest or CLAUDE.md.
+376. `retired-standard-apply-removes-it` — uds update --apply removes the open-work-tracking file, does not install the optional open-work skill, and leaves no name of the standard in the manifest or CLAUDE.md.
    uds update --apply 移除 open-work-tracking 檔案、不裝選用的 open-work 技能，manifest 與 CLAUDE.md 都不留標準的名字。
    `uds update --apply --yes --offline` → exit 0; output has "UDS no longer ships this file", "Reconciliation complete"
-376. `retired-standard-check-clean` — uds check then has nothing to warn about: no entry that matches no installed standard.
+377. `retired-standard-check-clean` — uds check then has nothing to warn about: no entry that matches no installed standard.
    之後 uds check 沒有任何警告：沒有對不到已裝標準的條目。
    `uds check --ci --offline` → exit 0; output has "Project is compliant with standards"
-377. `retired-standard-rollback-restores-it` — uds update --rollback brings the open-work-tracking file and its manifest entry back.
+378. `retired-standard-rollback-restores-it` — uds update --rollback brings the open-work-tracking file and its manifest entry back.
    uds update --rollback 把 open-work-tracking 檔案與 manifest 條目放回去。
    `uds update --rollback --yes` → exit 0; output has "Rollback successful"
-378. `init-shared-cause-printed-once-macos` (macos only) — uds init in a folder it cannot write into prints the folder error once with the number of files it hit and the first three names, not once per file.
+379. `init-shared-cause-printed-once-macos` (macos only) — uds init in a folder it cannot write into prints the folder error once with the number of files it hit and the first three names, not once per file.
    uds init 在寫不進去的資料夾裡，同一個資料夾錯誤只印一次，並附上受影響的檔案數與前三個檔名，不再每個檔案各印一行。
    `{node} --require {work}/read-only-project.cjs {bin} init --yes --skills-location project` → exit 1; output has "Could not create the folder", "permission denied (EACCES)" (+2)
-379. `init-shared-cause-printed-once-linux` (linux only) — uds init in a folder it cannot write into prints the folder error once with the number of files it hit and the first three names, not once per file.
+380. `init-shared-cause-printed-once-linux` (linux only) — uds init in a folder it cannot write into prints the folder error once with the number of files it hit and the first three names, not once per file.
    uds init 在寫不進去的資料夾裡，同一個資料夾錯誤只印一次，並附上受影響的檔案數與前三個檔名，不再每個檔案各印一行。
    `{node} --require {work}/read-only-project.cjs {bin} init --yes --skills-location project` → exit 1; output has "Could not create the folder", "permission denied (EACCES)" (+2)
-380. `check-ci-refs-init` — uds init sets up a project whose CLAUDE.md points at the standards it installed (the project the next two steps use).
+381. `check-ci-refs-init` — uds init sets up a project whose CLAUDE.md points at the standards it installed (the project the next two steps use).
    uds init 建立專案，CLAUDE.md 指向它裝的標準（後兩個步驟使用的專案）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-381. `check-ci-refs-clean` — uds check --ci exits 0 while every file CLAUDE.md points at is on disk.
+382. `check-ci-refs-clean` — uds check --ci exits 0 while every file CLAUDE.md points at is on disk.
    CLAUDE.md 指到的檔案都在時，uds check --ci 結束碼為 0。
    `uds check --ci --offline` → exit 0; output has "Project is compliant with standards"
-382. `check-ci-refs-broken` — uds check --ci exits 1 when CLAUDE.md points at a standard file that is not on disk, and names the path.
+383. `check-ci-refs-broken` — uds check --ci exits 1 when CLAUDE.md points at a standard file that is not on disk, and names the path.
    CLAUDE.md 指向磁碟上不存在的標準檔時，uds check --ci 結束碼為 1，並指出該路徑。
    `uds check --ci --offline` → exit 1; output has ".standards/self-review-protocol.ai.yaml", "do not exist"
-383. `check-ci-commands-init` — uds init installs the slash commands for the OpenCode agent (an AGENTS.md makes it appear) and records a hash for each (the project the next two steps use).
+384. `check-ci-commands-init` — uds init installs the slash commands for the OpenCode agent (an AGENTS.md makes it appear) and records a hash for each (the project the next two steps use).
    uds init 為 OpenCode 安裝斜線指令並為每個記下雜湊（後兩個步驟使用的專案）。
    `uds init -y --skills-location project` → exit 0; output has "Standards initialized successfully"
-384. `check-ci-commands-clean` — uds check --ci exits 0 while every installed command file is covered by a hash.
+385. `check-ci-commands-clean` — uds check --ci exits 0 while every installed command file is covered by a hash.
    每個已安裝的指令檔都有雜湊時，uds check --ci 結束碼為 0。
    `uds check --ci --offline` → exit 0; output has "Project is compliant with standards"
-385. `check-ci-commands-untracked` — uds check --ci exits 1 when an installed command file is covered by no hash, and names the file.
+386. `check-ci-commands-untracked` — uds check --ci exits 1 when an installed command file is covered by no hash, and names the file.
    有已安裝的指令檔沒有任何雜湊時，uds check --ci 結束碼為 1，並指出該檔。
    `uds check --ci --offline` → exit 1; output has "covered by no hash", "opencode/uds-acceptance-extra.md"
-386. `init-format-both-lists-options-under-options` — uds init --format both lists every option copy under .standards/options/ in CLAUDE.md, and uds check --ci then exits 0.
+387. `init-format-both-lists-options-under-options` — uds init --format both lists every option copy under .standards/options/ in CLAUDE.md, and uds check --ci then exits 0.
    uds init --format both 在 CLAUDE.md 把每個選項副本列在 .standards/options/ 之下，之後 uds check --ci 結束碼為 0。
    `uds init -y --skills-location project --format both` → exit 0; output has "Standards initialized successfully"
-387. `format-both-check-ci-exits-0` — uds check --ci exits 0 on a --format both project: every path CLAUDE.md lists is on disk.
+388. `format-both-check-ci-exits-0` — uds check --ci exits 0 on a --format both project: every path CLAUDE.md lists is on disk.
    --format both 專案的 uds check --ci 結束碼為 0：CLAUDE.md 列的每個路徑都在磁碟上。
    `uds check --ci --offline` → exit 0; output has "Project is compliant with standards"
-388. `issue297-init` — uds init sets up a Claude Code project for the unclosed-marker steps.
+389. `issue297-init` — uds init sets up a Claude Code project for the unclosed-marker steps.
    uds init 建立 Claude Code 專案，供未收尾標記的步驟使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-389. `issue297-unclosed-refused` — uds update --apply refuses a CLAUDE.md whose UDS block has START but no END: exit 1, no second block, the unclosed line is named.
+390. `issue297-unclosed-refused` — uds update --apply refuses a CLAUDE.md whose UDS block has START but no END: exit 1, no second block, the unclosed line is named.
    CLAUDE.md 的 UDS 區塊只有 START 沒有 END 時，uds update --apply 拒絕寫入：結束碼 1、沒有多出第二個區塊、指出沒收尾的那一行。
    `uds update --apply --yes --offline` → exit 1; output has "UDS markers damaged, will not be written", "on line 4 has no matching" (+1)
-390. `optional-skills-init` — uds init installs the ordinary skills and leaves the optional open-work skill out (the project the next steps use).
+391. `optional-skills-init` — uds init installs the ordinary skills and leaves the optional open-work skill out (the project the next steps use).
    uds init 安裝一般技能，不裝選用的 open-work 技能（後續步驟使用的專案）。
    `uds init -y --skills-location project --format ai` → exit 0; output has "Standards initialized successfully"
-391. `optional-skills-plan-names-it` — uds update --plan does not plan the optional skill, and says it is optional and how to add it.
+392. `optional-skills-plan-names-it` — uds update --plan does not plan the optional skill, and says it is optional and how to add it.
    uds update --plan 不規劃選用技能，並說明它是選用及如何加裝。
    `uds update --plan --offline` → exit 0; output has "Optional skills", "uds update --add-skill open-work"
-392. `optional-skills-add-skill` — uds update --add-skill open-work installs the skill into the project's tool folder now and records the choice in the manifest.
+393. `optional-skills-add-skill` — uds update --add-skill open-work installs the skill into the project's tool folder now and records the choice in the manifest.
    uds update --add-skill open-work 立即把技能裝進專案的工具資料夾，並把選擇記進 manifest。
    `uds update --add-skill open-work --offline` → exit 0; output has "added open-work (open-work-assistant)", "skills.extra"
-393. `optional-skills-add-survives-apply` — uds update --apply --yes --skills keeps the skill that was added.
+394. `optional-skills-add-survives-apply` — uds update --apply --yes --skills keeps the skill that was added.
    uds update --apply --yes --skills 保留已加裝的技能。
    `uds update --apply --yes --skills --offline` → exit 0; output has "Remove it: uds update --remove-skill open-work"
-394. `optional-skills-remove-skill` — uds update --remove-skill commit deletes that skill from the project's tool folder and records it as excluded; the other skills stay.
+395. `optional-skills-remove-skill` — uds update --remove-skill commit deletes that skill from the project's tool folder and records it as excluded; the other skills stay.
    uds update --remove-skill commit 把該技能從專案工具資料夾刪除並記為排除；其他技能不動。
    `uds update --remove-skill commit --offline` → exit 0; output has "removed commit (commit-standards)", "skills.excluded"
-395. `optional-skills-remove-stays-removed` — uds update --apply --yes --skills does not bring the removed skill back, and --plan does not plan it.
+396. `optional-skills-remove-stays-removed` — uds update --apply --yes --skills does not bring the removed skill back, and --plan does not plan it.
    uds update --apply --yes --skills 不會把已移除的技能裝回，--plan 也不規劃它。
    `uds update --apply --yes --skills --offline` → exit 0; output has "removed by this project"
-396. `optional-skills-unknown-name` — uds update --add-skill with a name UDS does not ship exits 1 and lists the names that work.
+397. `optional-skills-unknown-name` — uds update --add-skill with a name UDS does not ship exits 1 and lists the names that work.
    uds update --add-skill 帶 UDS 沒有的名稱時結束碼為 1，並列出可用名稱。
    `uds update --add-skill no-such-skill --offline` → exit 1; output has "Unknown skill 'no-such-skill'", "open-work (open-work-assistant)" (+1)
-397. `issue302-init` — uds init sets up a project (the project the next two steps use).
+398. `issue302-init` — uds init sets up a project (the project the next two steps use).
    uds init 建立專案（後續兩步使用）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-398. `issue302-audit-retired` — uds audit on a project whose manifest still lists the retired open-work-tracking says it is no longer shipped, not that it is missing.
+399. `issue302-audit-retired` — uds audit on a project whose manifest still lists the retired open-work-tracking says it is no longer shipped, not that it is missing.
    manifest 仍列著已退役的 open-work-tracking 時，uds audit 說它已不再出貨，而不是說檔案遺失。
    `uds audit --health --offline` → exit 0; output has "no longer shipped by UDS"
-399. `issue302-check-zh-headings` — uds check in Traditional Chinese prints its headings in Chinese and calls the product Development standards.
+400. `issue302-check-zh-headings` — uds check in Traditional Chinese prints its headings in Chinese and calls the product Development standards.
    繁體中文的 uds check 標題是中文，產品名是「開發」標準。
    `uds --ui-lang zh-tw check --offline` → exit 0; output has "通用開發標準 - 檢查", "Skills 檔案完整性"
-400. `beta2-6161-init` — uds init sets up a project (the project the next steps use).
+401. `beta2-6161-init` — uds init sets up a project (the project the next steps use).
    uds init 建立專案（後續各步使用）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-401. `beta2-6161-retired-check` — uds check on a project whose manifest still lists the retired open-work-tracking calls it retired, names uds update --apply, and does not count it as a missing standard.
+402. `beta2-6161-retired-check` — uds check on a project whose manifest still lists the retired open-work-tracking calls it retired, names uds update --apply, and does not count it as a missing standard.
    manifest 仍列著已退役的 open-work-tracking 時，uds check 說它已退役、指名 uds update --apply，且不把它算成缺項。
    `uds check --offline` → exit 0; output has "Retired standards still listed in the manifest (1), not counted above: open-work-tracking", "`uds update --apply` removes them from the manifest"
-402. `beta2-6161-retired-removed` — the command uds check named, uds update --apply, removes the retired standard from the manifest and deletes its leftover file.
+403. `beta2-6161-retired-removed` — the command uds check named, uds update --apply, removes the retired standard from the manifest and deletes its leftover file.
    uds check 指名的 uds update --apply 會把已退役的標準從 manifest 移除，並刪除遺留的檔案。
    `uds update --apply --yes --offline` → exit 0; output has "UDS no longer ships this file"
-403. `beta2-6161-zh-check-body` — uds check in Traditional Chinese prints the body in Chinese: no English sentence under the headings, and the AGENTS.md line is ticked with the word synced.
+404. `beta2-6161-zh-check-body` — uds check in Traditional Chinese prints the body in Chinese: no English sentence under the headings, and the AGENTS.md line is ticked with the word synced.
    繁體中文的 uds check 內文是中文：標題底下沒有英文句子，AGENTS.md 那行是勾號配「已同步」。
    `uds --ui-lang zh-tw check --offline` → exit 0; output has "所有 Skills 檔案完整", "所有 UDS 區塊完整" (+4)
-404. `beta2-6161-hook-plan` — uds update --plan --skills lists the swap of the old pre-commit hook that lets every commit through, writes nothing, and ends with the command that does it.
+405. `beta2-6161-hook-plan` — uds update --plan --skills lists the swap of the old pre-commit hook that lets every commit through, writes nothing, and ends with the command that does it.
    uds update --plan --skills 列出舊的、讓每個 commit 通過的 pre-commit 掛鉤的更換，不寫任何東西，並以會執行它的指令結尾。
    `uds update --plan --skills --offline` → exit 0; output has ".git/hooks/pre-commit: would replace the hook an older UDS wrote", "Run `uds update --apply --yes --skills` to apply."
-405. `beta2-6161-hook-apply` — uds update --apply --yes --skills replaces the old hook with the one that runs check --ci.
+406. `beta2-6161-hook-apply` — uds update --apply --yes --skills replaces the old hook with the one that runs check --ci.
    uds update --apply --yes --skills 把舊掛鉤換成執行 check --ci 的新掛鉤。
    `uds update --apply --yes --skills --offline` → exit 0; output has ".git/hooks/pre-commit: replaced the hook an older UDS wrote"
-406. `beta2-6161-older-cli-refuses` — uds update --apply in a project recorded as installed by UDS 99.0.0 (newer than this uds) exits 1, says which UDS installed it and how to upgrade, and writes nothing: a deleted standard is not restored and the recorded version stays.
+407. `beta2-6161-older-cli-refuses` — uds update --apply in a project recorded as installed by UDS 99.0.0 (newer than this uds) exits 1, says which UDS installed it and how to upgrade, and writes nothing: a deleted standard is not restored and the recorded version stays.
    專案記錄為由 UDS 99.0.0（比這個 uds 新）安裝時，uds update --apply 結束碼為 1、說明是哪個 UDS 安裝與如何升級，且不寫任何東西：刪掉的標準不會被補回，記錄的版本不變。
    `uds update --apply --yes --offline` → exit 1; output has "installed by UDS 99.0.0", "(older)" (+2)
-407. `beta2-6161-older-cli-plan` — uds update --plan in that project still runs: it warns first, prints the plan and exits 0, and still writes nothing.
+408. `beta2-6161-older-cli-plan` — uds update --plan in that project still runs: it warns first, prints the plan and exits 0, and still writes nothing.
    在該專案 uds update --plan 仍會執行：先警告、印出計畫、結束碼 0，且仍不寫任何東西。
    `uds update --plan --offline` → exit 0; output has "installed by UDS 99.0.0", "Reconciliation Plan"
-408. `beta2-6161-older-cli-check` — uds check in that project says this uds is the older one, and does not suggest --apply.
+409. `beta2-6161-older-cli-check` — uds check in that project says this uds is the older one, and does not suggest --apply.
    在該專案 uds check 說這個 uds 才是舊的，且不建議 --apply。
    `uds check --offline` → exit 0; output has "is older than the version this project uses (99.0.0)"
-409. `beta2-6161-allow-downgrade` — uds update --apply --yes --allow-downgrade goes ahead in that project, restores the deleted standard and records this uds's version.
+410. `beta2-6161-allow-downgrade` — uds update --apply --yes --allow-downgrade goes ahead in that project, restores the deleted standard and records this uds's version.
    uds update --apply --yes --allow-downgrade 在該專案照做：補回刪掉的標準，並記錄這個 uds 的版本。
    `uds update --apply --yes --allow-downgrade --offline` → exit 0; output has "--allow-downgrade is on"
-410. `beta2-6161-allow-downgrade-config` — uds config --type format --yes --allow-downgrade goes ahead in a project recorded as installed by UDS 99.0.0, and says --allow-downgrade is on.
+411. `beta2-6161-allow-downgrade-config` — uds config --type format --yes --allow-downgrade goes ahead in a project recorded as installed by UDS 99.0.0, and says --allow-downgrade is on.
    專案記錄為由 UDS 99.0.0 安裝時，uds config --type format --yes --allow-downgrade 照做，並說 --allow-downgrade 已開啟。
    `uds config --type format --yes --allow-downgrade` → exit 0; output has "--allow-downgrade is on"
-411. `beta2-6161-allow-downgrade-configure` — uds configure --type format --yes --allow-downgrade goes ahead in a project recorded as installed by UDS 99.0.0, and says --allow-downgrade is on.
+412. `beta2-6161-allow-downgrade-configure` — uds configure --type format --yes --allow-downgrade goes ahead in a project recorded as installed by UDS 99.0.0, and says --allow-downgrade is on.
    專案記錄為由 UDS 99.0.0 安裝時，uds configure --type format --yes --allow-downgrade 照做，並說 --allow-downgrade 已開啟。
    `uds configure --type format --yes --allow-downgrade` → exit 0; output has "--allow-downgrade is on"
-412. `beta2-6161-allow-downgrade-check-restore` — uds check --restore-missing --allow-downgrade restores a deleted standard in a project recorded as installed by UDS 99.0.0, and says --allow-downgrade is on.
+413. `beta2-6161-allow-downgrade-check-restore` — uds check --restore-missing --allow-downgrade restores a deleted standard in a project recorded as installed by UDS 99.0.0, and says --allow-downgrade is on.
    專案記錄為由 UDS 99.0.0 安裝時，uds check --restore-missing --allow-downgrade 補回刪掉的標準，並說 --allow-downgrade 已開啟。
    `uds check --restore-missing --allow-downgrade` → exit 0; output has "--allow-downgrade is on", "Restored 1 file(s)"
-413. `git-commit-msg-hook-init` — uds init in a git project installs git's commit-msg hook (the project the next steps use).
+414. `git-commit-msg-hook-init` — uds init in a git project installs git's commit-msg hook (the project the next steps use).
    uds init 在 git 專案裡安裝 git 的 commit-msg hook（後續步驟使用的專案）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully", "Installed the git commit-msg hook"
-414. `git-commit-msg-hook-check-refuses-bad` — uds check --commit-msg exits 1 on a malformed message and names it.
+415. `git-commit-msg-hook-check-refuses-bad` — uds check --commit-msg exits 1 on a malformed message and names it.
    uds check --commit-msg 對格式不合的訊息以 1 結束並指名該訊息。
    `uds check --commit-msg MSG-BAD` → exit 1; output has "Invalid commit message format: "fixed stuff"", "Expected: <type>(<scope>): <subject>"
-415. `git-commit-msg-hook-judges` — uds check --commit-msg exits 0 on a well-formed message and on a merge subject git writes itself, and 1 on a malformed one.
+416. `git-commit-msg-hook-judges` — uds check --commit-msg exits 0 on a well-formed message and on a merge subject git writes itself, and 1 on a malformed one.
    uds check --commit-msg 對格式正確的訊息與 git 自己產生的 merge 主旨以 0 結束，對格式不合的以 1 結束。
    `{node} -e "const cp=require('child_process'),fs=require('fs'),bin=process.argv[1];const j=(t)=>{fs.writeFileSync('MSG',t);return cp.spawnSync(process.execPath,[bin,'check','--commit-msg','MSG'],{encoding:'utf8'});};const g=j('feat(auth): add token refresh\\n'),m=j('Merge branch side\\n'),b=j('fixed stuff\\n');process.stdout.write('GOOD-EXIT='+g.status+'\\nMERGE-EXIT='+m.status+'\\nBAD-EXIT='+b.status+'\\n'+b.stderr);" {bin}` → exit 0; output has "GOOD-EXIT=0", "MERGE-EXIT=0" (+2)
-416. `git-commit-msg-hook-update-off` — uds update --no-git-hooks removes the hook UDS installed and records that the project does not want it.
+417. `git-commit-msg-hook-update-off` — uds update --no-git-hooks removes the hook UDS installed and records that the project does not want it.
    uds update --no-git-hooks 移除 UDS 安裝的 hook，並記錄這個專案不要它。
    `uds update --no-git-hooks --yes --offline` → exit 0; output has "Removed the git commit-msg hook"
-417. `git-commit-msg-hook-update-on` — uds update --git-hooks turns the hook back on and clears the record.
+418. `git-commit-msg-hook-update-on` — uds update --git-hooks turns the hook back on and clears the record.
    uds update --git-hooks 重新開啟 hook 並清除記錄。
    `uds update --git-hooks --yes --offline` → exit 0; output has "Installed the git commit-msg hook"
-418. `git-commit-msg-hook-update-hint` — uds update does not install the commit-msg hook into a project that has none; it prints how to turn it on and how to stop being asked.
+419. `git-commit-msg-hook-update-hint` — uds update does not install the commit-msg hook into a project that has none; it prints how to turn it on and how to stop being asked.
    uds update 不會把 commit-msg hook 裝進沒有它的專案，只印出如何開啟與如何不再提示。
    `uds update --yes --offline` → exit 0; output has "This project has no git commit-msg hook", "Turn it on: uds update --git-hooks" (+1)
-419. `git-commit-msg-hook-init-off` — uds init --no-git-hooks installs no commit-msg hook and records the choice in the manifest.
+420. `git-commit-msg-hook-init-off` — uds init --no-git-hooks installs no commit-msg hook and records the choice in the manifest.
    uds init --no-git-hooks 不安裝 commit-msg hook，並把選擇記在 manifest。
    `uds init -y --skills-location project --mode skills --format ai --no-git-hooks` → exit 0; output has "Standards initialized successfully", "git commit-msg hook: off"
-420. `sec-findings-ranks-confirmed-only` — uds security check-findings accepts a report whose only severity is on a confirmed finding, ranks that finding and keeps the refuted one apart.
+421. `sec-findings-ranks-confirmed-only` — uds security check-findings accepts a report whose only severity is on a confirmed finding, ranks that finding and keeps the refuted one apart.
    uds security check-findings 接受只有已確認發現帶嚴重度的報告，只排序該發現，並把被推翻的另列。
    `uds security check-findings report.json` → exit 0; output has "1 confirmed, 1 unverified, 1 refuted", "1. [high] F-1" (+2)
-421. `sec-findings-refuses-severity-on-unverified` — uds security check-findings refuses a severity on an unverified finding and names the finding.
+422. `sec-findings-refuses-severity-on-unverified` — uds security check-findings refuses a severity on an unverified finding and names the finding.
    uds security check-findings 拒絕待驗證發現上的嚴重度，並點名該發現。
    `uds security check-findings report.json` → exit 1; output has "SF-002 F-2:", "1 violation(s)"
-422. `std-verification-evidence-non-author` — The shipped verification-evidence standard is 1.4.0 and carries the non-author rules VE-013 to VE-020.
+423. `std-verification-evidence-non-author` — The shipped verification-evidence standard is 1.4.0 and carries the non-author rules VE-013 to VE-020.
    套件附的 verification-evidence 標準為 1.4.0，含非作者裁決規則 VE-013 至 VE-020。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/verification-evidence.ai.yaml`, `{shipped}/core/verification-evidence.md`
-423. `std-test-governance-held-out` — The shipped test-governance standard is 1.3.0 and requires held-out tests split by behavior family when a generator sees tests.
+424. `std-test-governance-held-out` — The shipped test-governance standard is 1.3.0 and requires held-out tests split by behavior family when a generator sees tests.
    套件附的 test-governance 標準為 1.3.0，要求生成者看得到測試時另留依行為類別切分的保留測試。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/test-governance.ai.yaml`, `{shipped}/core/test-governance.md`
-424. `hooks-trust-boundary-init` — uds init --with-hooks tells you a project hook can be overridden by a mod you install and points to managed settings (DEC-129).
+425. `hooks-trust-boundary-init` — uds init --with-hooks tells you a project hook can be overridden by a mod you install and points to managed settings (DEC-129).
    uds init --with-hooks 告知專案層 hook 可被你自己裝的 mod 推翻，並指向受管設定（DEC-129）。
    `uds init -y --skills-location project --mode skills --format ai --with-hooks` → exit 0; output has "Enforcement hooks installed", "not an enforcement boundary" (+3)
-425. `hooks-trust-boundary-update-init` — uds init without --with-hooks installs no hook and prints no trust-boundary notice (the project the next step adds hooks to).
+426. `hooks-trust-boundary-update-init` — uds init without --with-hooks installs no hook and prints no trust-boundary notice (the project the next step adds hooks to).
    uds init 不加 --with-hooks 不裝 hook，也不印信任邊界告知（下一步補裝 hook 用的專案）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-426. `hooks-trust-boundary-update` — uds update --with-hooks installs the Claude Code hook and tells you a project hook can be overridden by a mod you install (DEC-129).
+427. `hooks-trust-boundary-update` — uds update --with-hooks installs the Claude Code hook and tells you a project hook can be overridden by a mod you install (DEC-129).
    uds update --with-hooks 裝上 Claude Code hook，並告知專案層 hook 可被你自己裝的 mod 推翻（DEC-129）。
    `uds update --with-hooks` → exit 0; output has "claude-code: installed", "not an enforcement boundary" (+3)
-427. `hook-wiring-310-init` — uds init without --with-hooks wires no hook (the project the next steps look at).
+428. `hook-wiring-310-init` — uds init without --with-hooks wires no hook (the project the next steps look at).
    uds init 不加 --with-hooks 不接任何 hook（後面幾步檢視的專案）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-428. `hook-wiring-310-check-unwired` — uds check names every installed standard whose hook is not wired, as information and not as a failure.
+429. `hook-wiring-310-check-unwired` — uds check names every installed standard whose hook is not wired, as information and not as a failure.
    uds check 點名每個「已安裝、但 hook 沒接上」的標準，只是資訊，不是失敗。
    `uds check --offline` → exit 0; output has "ℹ [hooks]", "(standard: commit-message, severity: error)" (+3)
-429. `hook-wiring-310-plan` — uds update --plan --with-hooks lists each hook with event, script, source standard and severity, and writes nothing.
+430. `hook-wiring-310-plan` — uds update --plan --with-hooks lists each hook with event, script, source standard and severity, and writes nothing.
    uds update --plan --with-hooks 逐條列出每個 hook 的事件、腳本、來源標準與 severity，並且不寫入任何東西。
    `uds update --plan --with-hooks --ai-tool claude-code --offline` → exit 0; output has "would install", "Hooks that would be wired (4):" (+5)
-430. `hook-wiring-310-add-standard-hint` — uds update --plan --add-standard turn-completion-integrity says the standard brings a hook that is not installed, and how to install it.
+431. `hook-wiring-310-add-standard-hint` — uds update --plan --add-standard turn-completion-integrity says the standard brings a hook that is not installed, and how to install it.
    uds update --plan --add-standard turn-completion-integrity 說明這個標準帶有一個沒裝的 hook，以及怎麼裝。
    `uds update --plan --offline --add-standard turn-completion-integrity` → exit 0; output has "turn-completion-integrity declares an enforcement hook:", "claude-code: Stop -> scripts/hooks/check-turn-completion.mjs, severity: warning" (+2)
-431. `hook-wiring-310-wire` — uds update --with-hooks wires the hooks of the installed standards, lists them as wired, and names the standard that is not installed.
+432. `hook-wiring-310-wire` — uds update --with-hooks wires the hooks of the installed standards, lists them as wired, and names the standard that is not installed.
    uds update --with-hooks 只接已安裝標準的 hook、列為已接上，並點名沒安裝的標準。
    `uds update --with-hooks --ai-tool claude-code --offline` → exit 0; output has "claude-code: installed", "Hooks wired (4):" (+1)
-432. `hook-wiring-310-check-wired` — uds check then says the hooks of the installed standards are all wired and prints no hooks block.
+433. `hook-wiring-310-check-wired` — uds check then says the hooks of the installed standards are all wired and prints no hooks block.
    uds check 之後說已安裝標準的 hook 全部已接上，不再印 hooks 區塊。
    `uds check --offline` → exit 0; output has "Enforcement hooks declared by installed standards: all", "Project is compliant with standards"
-433. `std-ai-instruction-pruning-compliance` — The shipped ai-instruction-standards keeps what 1.2.0 added: it says what to delete from an instruction file and requires a before-and-after compliance check judged by the final state.
+434. `std-ai-instruction-pruning-compliance` — The shipped ai-instruction-standards keeps what 1.2.0 added: it says what to delete from an instruction file and requires a before-and-after compliance check judged by the final state.
    套件附的 ai-instruction-standards 保有 1.2.0 加入的內容：說明指令檔案該刪什麼，並要求刪減前後各跑一次以最後狀態判定的遵守度檢查。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/ai-instruction-standards.ai.yaml`, `{shipped}/core/ai-instruction-standards.md`
-434. `std-core-catches-up-with-ai-yaml` — The shipped test-completeness-dimensions is 1.3.0 with dimensions 9, 10 and 11, and testing-standards has migration testing and the test runner configuration check.
+435. `std-core-catches-up-with-ai-yaml` — The shipped test-completeness-dimensions is 1.3.0 with dimensions 9, 10 and 11, and testing-standards has migration testing and the test runner configuration check.
    套件附的 test-completeness-dimensions 為 1.3.0 並含維度 9、10、11，testing-standards 含遷移測試與測試執行器設定檢查。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/core/test-completeness-dimensions.md`, `{shipped}/core/testing-standards.md`
-435. `std-testing-candidate-tools-by-platform` — The shipped testing-standards is 3.4.0 and lists candidate test tools by platform, including Appium and Maestro for mobile, as candidates and not as defaults.
+436. `std-testing-candidate-tools-by-platform` — The shipped testing-standards is 3.4.0 and lists candidate test tools by platform, including Appium and Maestro for mobile, as candidates and not as defaults.
    套件附的 testing-standards 為 3.4.0，列出各平台候選測試工具，手機含 Appium 與 Maestro，並寫明是候選而非預設。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/core/testing-standards.md`
-436. `opt-e2e-testing-no-recommended-tool` — The shipped E2E testing option no longer marks Playwright as recommended, in the AI yaml and the zh-TW document.
+437. `opt-e2e-testing-no-recommended-tool` — The shipped E2E testing option no longer marks Playwright as recommended, in the AI yaml and the zh-TW document.
    套件附的 E2E 測試選項不再把 Playwright 標成推薦（AI yaml 與 zh-TW 文件）。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/options/testing/e2e-testing.ai.yaml`, `{shipped}/locales/zh-TW/options/testing/e2e-testing.md`
-437. `sdd-skill-spec-review-loop` — uds init installs the sdd skill with its Spec Review Loop section (isolated reviewer, degraded is never a pass).
+438. `sdd-skill-spec-review-loop` — uds init installs the sdd skill with its Spec Review Loop section (isolated reviewer, degraded is never a pass).
    uds init 安裝的 sdd 技能含 Spec Review Loop 段落（隔離審查者，降級絕不算通過）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-438. `std-refactoring-tests-unchanged` — The shipped refactoring-standards is 2.3.0 and says a refactor change leaves test files and test data unmodified and a diff touching them is flagged for human review.
+439. `std-refactoring-tests-unchanged` — The shipped refactoring-standards is 2.3.0 and says a refactor change leaves test files and test data unmodified and a diff touching them is flagged for human review.
    套件附的 refactoring-standards 為 2.3.0，說明 refactor 變更讓測試檔與測試資料維持不變，diff 碰到它們就標為待人工審查。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/refactoring-standards.ai.yaml`, `{shipped}/core/refactoring-standards.md`
-439. `std-security-reachable-code` — The shipped security-standards is 1.2.0 and lists the three reachability passes and requires that a gate added for a finding leaves the project's tests and a black-box baseline unchanged.
+440. `std-security-reachable-code` — The shipped security-standards is 1.2.0 and lists the three reachability passes and requires that a gate added for a finding leaves the project's tests and a black-box baseline unchanged.
    套件附的 security-standards 為 1.2.0，列出三輪可達性檢查，並要求為發現加的閘讓專案的測試與黑箱基線結果不變。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/security-standards.ai.yaml`, `{shipped}/core/security-standards.md`
-440. `std-skill-effect-not-invocation` — The shipped ai-instruction-standards is 1.3.0 and says a skill is judged by findings acted on, not by how often it was invoked.
+441. `std-skill-effect-not-invocation` — The shipped ai-instruction-standards is 1.3.0 and says a skill is judged by findings acted on, not by how often it was invoked.
    套件附的 ai-instruction-standards 為 1.3.0，說明技能以被處理的發現評量，不以被呼叫的次數評量。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/ai-instruction-standards.ai.yaml`, `{shipped}/core/ai-instruction-standards.md`
-441. `std-behavior-snapshot-source-fingerprint` — The shipped behavior-snapshot standard has the optional recorded_from field and says a comparison fails when the source has changed.
+442. `std-behavior-snapshot-source-fingerprint` — The shipped behavior-snapshot standard has the optional recorded_from field and says a comparison fails when the source has changed.
    套件附的 behavior-snapshot 標準有選填的 recorded_from 欄位，並說明來源變了，比對就失敗。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{shipped}/ai/standards/behavior-snapshot.ai.yaml`, `{shipped}/core/behavior-snapshot.md`
-442. `pkg-min-node-22` — The installed package declares Node 22.13 as the minimum, and ora in the dependency list is 10.
+443. `pkg-min-node-22` — The installed package declares Node 22.13 as the minimum, and ora in the dependency list is 10.
    安裝後的套件宣告最低 Node 22.13，相依清單裡的 ora 為 10。
    `(read the files; no command | 讀檔，不執行指令)` → reads `{pkg}/package.json`
-443. `check-one-target-init` — uds init sets up a project for the one-update-target check.
+444. `check-one-target-init` — uds init sets up a project for the one-update-target check.
    uds init 建立專案，供單一更新目標的檢查使用。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-444. `check-one-target-names-it` — uds check on a project at an older release names the update target, the version uds update installs, and compares the standards with it.
+445. `check-one-target-names-it` — uds check on a project at an older release names the update target, the version uds update installs, and compares the standards with it.
    專案停在較舊版本時，uds check 印出更新目標（uds update 會裝的版本），並拿標準跟它比。
    `uds check --offline` → exit 0; output has "Update target (what `uds update` installs; this CLI ships it):", "Your installed standards are behind the update target: 6.0.0 →"
-445. `capability-layer-init-fast` — uds init --capability-tier fast installs the skills for the fast layer and records the choice in the manifest.
+446. `capability-layer-init-fast` — uds init --capability-tier fast installs the skills for the fast layer and records the choice in the manifest.
    uds init --capability-tier fast 依 fast 層安裝 skill，並把選擇記進 manifest。
    `uds init -y --skills-location project --mode skills --format ai --capability-tier fast` → exit 0; output has "Standards initialized successfully", "Capability layer: fast (--capability-tier)"
-446. `capability-layer-plan-change` — uds update --plan --capability-tier capable lists the change of layer, says no skill text changes, and writes nothing.
+447. `capability-layer-plan-change` — uds update --plan --capability-tier capable lists the change of layer, says no skill text changes, and writes nothing.
    uds update --plan --capability-tier capable 列出能力層變更、說明 skill 內容沒有變動，且不寫任何東西。
    `uds update --plan --offline --capability-tier capable` → exit 0; output has "Capability layer: fast → capable (from --capability-tier)", "No skill text changes" (+1)
-447. `capability-layer-unknown-tier` — uds update --capability-tier with a layer that does not exist exits 1 and names it.
+448. `capability-layer-unknown-tier` — uds update --capability-tier with a layer that does not exist exits 1 and names it.
    uds update --capability-tier 給不存在的能力層時以 1 結束並點名它。
    `uds update --plan --offline --capability-tier turbo` → exit 1; output has "Unknown capability layer "turbo""
-448. `capability-layer-apply-change` — uds update --apply --capability-tier capable records the new layer in the manifest.
+449. `capability-layer-apply-change` — uds update --apply --capability-tier capable records the new layer in the manifest.
    uds update --apply --capability-tier capable 把新的能力層記進 manifest。
    `uds update --apply --yes --offline --capability-tier capable` → exit 0; output has "Capability layer: fast → capable"
-449. `capability-layer-local-overlay-kept` — your own overlay in .uds/skill-overlays/ is added last to the installed skill by uds update --apply, and the overlay file is left as written.
+450. `capability-layer-local-overlay-kept` — your own overlay in .uds/skill-overlays/ is added last to the installed skill by uds update --apply, and the overlay file is left as written.
    .uds/skill-overlays/ 裡你自己的覆蓋層，會由 uds update --apply 加到已安裝 skill 的最後，且覆蓋層檔案維持原樣。
    `uds update --apply --yes --offline` → exit 0
-450. `skill-rewrite-adopt` — uds skill-rewrite adopts a candidate whose every section has a measured gain, and writes the overlay with the evidence per section.
+451. `skill-rewrite-adopt` — uds skill-rewrite adopts a candidate whose every section has a measured gain, and writes the overlay with the evidence per section.
    uds skill-rewrite 採用每一段都有量到進步的候選檔，並寫出附逐段證據的覆蓋層。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json` → exit 0; output has "adopted", "two-sentence-answers" (+1)
-451. `skill-rewrite-worse-rejected` — uds skill-rewrite rejects a rewrite that scores 85% against the original's 90%, keeps the original and lists both scores.
+452. `skill-rewrite-worse-rejected` — uds skill-rewrite rejects a rewrite that scores 85% against the original's 90%, keeps the original and lists both scores.
    uds skill-rewrite 拒絕分數 85% 低於原版 90% 的改寫，保留原版並列出兩個分數。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements-worse.json --min-gain 0` → exit 1; output has "rejected", "85%" (+3)
-452. `skill-rewrite-existing-kept` — uds skill-rewrite never replaces an overlay that is already there unless --replace is given.
+453. `skill-rewrite-existing-kept` — uds skill-rewrite never replaces an overlay that is already there unless --replace is given.
    uds skill-rewrite 除非加 --replace，否則絕不取代已存在的覆蓋層。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json` → exit 1; output has "already exists", "--replace"
-453. `skill-rewrite-replace-dry-run` — uds skill-rewrite --replace --dry-run says it would adopt and leaves the overlay as it is.
+454. `skill-rewrite-replace-dry-run` — uds skill-rewrite --replace --dry-run says it would adopt and leaves the overlay as it is.
    uds skill-rewrite --replace --dry-run 說明會採用，並保持覆蓋層原狀。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json --replace --dry-run` → exit 0; output has "would adopt"
-454. `skill-rewrite-user-level` — uds skill-rewrite --user --dry-run judges for the user-level overlay folder (~/.uds) and writes nothing.
+455. `skill-rewrite-user-level` — uds skill-rewrite --user --dry-run judges for the user-level overlay folder (~/.uds) and writes nothing.
    uds skill-rewrite --user --dry-run 針對使用者層級的覆蓋層資料夾（~/.uds）判定，且不寫任何東西。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json --user --dry-run` → exit 0; output has "would adopt", "skill-overlays"
-455. `calibrate-fast-label` — uds calibrate labels a model that passed 14 of 18 calibration runs (77.8%) as fast, by the score and not by the name.
+456. `calibrate-fast-label` — uds calibrate labels a model that passed 14 of 18 calibration runs (77.8%) as fast, by the score and not by the name.
    uds calibrate 把 18 次校準執行通過 14 次（77.8%）的模型標為 fast，依分數而不是名稱。
    `uds calibrate --results rows.jsonl --model made-up-basement-7b --date 2026-12-08` → exit 0; output has "77.8%", "14 of 18" (+1)
-456. `calibrate-thresholds-dry-run` — uds calibrate --fast-below --capable-at move the thresholds, and --dry-run says the layer without writing the label.
+457. `calibrate-thresholds-dry-run` — uds calibrate --fast-below --capable-at move the thresholds, and --dry-run says the layer without writing the label.
    uds calibrate --fast-below、--capable-at 調整門檻，--dry-run 只說明能力層、不寫標籤。
    `uds calibrate --results rows.jsonl --model made-up-basement-7b --date 2026-12-09 --fast-below 0.5 --capable-at 0.7 --dry-run` → exit 0; output has "would label it capable", "below 50% is fast" (+1)
-457. `calibrate-user-level` — uds calibrate --user --dry-run judges for the user-level label (~/.uds) and writes nothing.
+458. `calibrate-user-level` — uds calibrate --user --dry-run judges for the user-level label (~/.uds) and writes nothing.
    uds calibrate --user --dry-run 針對使用者層級的標籤（~/.uds）判定，且不寫任何東西。
    `uds calibrate --results rows.jsonl --user --date 2026-12-08 --dry-run` → exit 0; output has "would label it fast", "model-calibration.yaml"
-458. `skill-stamps-init` — uds init installs the skills in a project that will keep skill verification stamps.
+459. `skill-stamps-init` — uds init installs the skills in a project that will keep skill verification stamps.
    uds init 為將保存 skill 驗證戳的專案安裝 skill。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-459. `skill-stamps-stale-line` — uds check --now 2026-12-08 names a skill verification stamp 91 days old and not one that is 90 days old.
+460. `skill-stamps-stale-line` — uds check --now 2026-12-08 names a skill verification stamp 91 days old and not one that is 90 days old.
    uds check --now 2026-12-08 點名 91 天前的 skill 驗證戳，不點名 90 天前的。
    `uds check --offline --now 2026-12-08` → exit 0; output has "verification stamp of tdd-assistant on the fast layer is 91 days old"
-460. `telemetry-upload-init` — uds init --with-hooks installs the logging hook and the telemetry module it calls.
+461. `telemetry-upload-init` — uds init --with-hooks installs the logging hook and the telemetry module it calls.
    uds init --with-hooks 裝好 logging hook 與它呼叫的遙測模組。
    `uds init -y --skills-location none --with-hooks` → exit 0; output has "Enforcement hooks installed"
-461. `telemetry-local-record-report` — After two runs of the installed logging hook (one fail, one pass) with no upload setting, uds report shows logging with 2 executions and a 50.0% pass rate.
+462. `telemetry-local-record-report` — After two runs of the installed logging hook (one fail, one pass) with no upload setting, uds report shows logging with 2 executions and a 50.0% pass rate.
    裝好的 logging hook 跑兩次（一次不通過、一次通過）、沒有任何上傳設定時，uds report 顯示 logging 共 2 次、通過率 50.0%。
    `{node} local-record-driver.cjs {work} {bin}` → exit 0; output has "RECORD-BEFORE-HOOKS=false", "HOOK-EXITS=2,0" (+3)
-462. `telemetry-upload-hook-sends` — With telemetryUpload on, the installed logging hook posts its result to /api/v1/ingest/telemetry on a local server with the API key, and keeps its exit code 2.
+463. `telemetry-upload-hook-sends` — With telemetryUpload on, the installed logging hook posts its result to /api/v1/ingest/telemetry on a local server with the API key, and keeps its exit code 2.
    開啟 telemetryUpload 後，裝好的 logging hook 把結果 POST 到本機伺服器的 /api/v1/ingest/telemetry、帶 API key，且結束碼仍是 2。
    `{node} telemetry-driver.cjs {work}` → exit 0; output has "HOOK-EXIT=2", "REQUESTS=1" (+4)
-463. `skill-use-log-hook` — After uds update --with-hooks, a Skill tool call through the installed PreToolUse hook appends one line with time and skill name only (no user name, no arguments), and an unreadable payload is logged as "unreadable" with exit code 0.
+464. `skill-use-log-hook` — After uds update --with-hooks, a Skill tool call through the installed PreToolUse hook appends one line with time and skill name only (no user name, no arguments), and an unreadable payload is logged as "unreadable" with exit code 0.
    uds update --with-hooks 之後，經由裝好的 PreToolUse hook 的 Skill 工具呼叫只追加一行（時間與技能名稱，不含使用者名稱與參數）；讀不懂的輸入記為 "unreadable"，結束碼仍是 0。
    `{node} skill-use-driver.cjs {work} {bin}` → exit 0; output has "INIT-EXIT=0 UPDATE-EXIT=0", "SETTINGS-COMMAND=node scripts/hooks/log-skill-use.mjs" (+6)
-464. `report-skill-usage` — uds report lists every installed skill with its model-initiated call count, marks installed skills with zero calls, prints the fixed 'counts are not evidence of effect' sentence in English and Chinese, and says No data (not zero) when the usage hook is not installed.
+465. `report-skill-usage` — uds report lists every installed skill with its model-initiated call count, marks installed skills with zero calls, prints the fixed 'counts are not evidence of effect' sentence in English and Chinese, and says No data (not zero) when the usage hook is not installed.
    uds report 列出每個已安裝技能的模型主動呼叫次數、標出零呼叫的已安裝技能、固定印出「次數不代表有效」這句（中英文）；沒裝 usage hook 時寫「沒有資料」而不是 0。
    `{node} report-skill-usage-driver.cjs {work} {bin}` → exit 0; output has "INIT-EXIT=0 BARE-INIT-EXIT=0", "HOOK-INSTALLED-NOTHING-CALLED=true" (+10)
-465. `report-skill-usage-since` — uds report --since counts only skill calls on or after that day: with a future day the two calls recorded by the previous step are left out and the skill is marked zero calls.
+466. `report-skill-usage-since` — uds report --since counts only skill calls on or after that day: with a future day the two calls recorded by the previous step are left out and the skill is marked zero calls.
    uds report --since 只算那天之後的技能呼叫：給未來日期時，上一步記下的兩次呼叫不算，該技能標為零呼叫。
    `uds report --since 2999-01-01` → exit 0; output has "Window: calls recorded on or after 2999-01-01", "zero calls / 零呼叫"
-466. `init-skill-builder-gotchas-empty` — uds init installs skill-builder with a Gotchas section whose entries must cite an observed failure.
+467. `init-skill-builder-gotchas-empty` — uds init installs skill-builder with a Gotchas section whose entries must cite an observed failure.
    uds init 裝好的 skill-builder 帶常見陷阱段，條目必須附觀察到的失敗。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-467. `skill-status-split-en` — uds init installs English skills that carry maturity: next to the legacy status: (decision 1155A).
+468. `skill-status-split-en` — uds init installs English skills that carry maturity: next to the legacy status: (decision 1155A).
    uds init 安裝的英文技能在舊的 status: 旁邊多帶 maturity:（決策 1155甲）。
    `uds init -y --skills-location project --mode skills --format ai` → exit 0; output has "Standards initialized successfully"
-468. `skill-status-split-zh` — uds init --locale zh-tw installs translated skills that carry translation_status: and the source's maturity: next to the legacy status: (decision 1155A).
+469. `skill-status-split-zh` — uds init --locale zh-tw installs translated skills that carry translation_status: and the source's maturity: next to the legacy status: (decision 1155A).
    uds init --locale zh-tw 安裝的翻譯技能在舊的 status: 旁邊多帶 translation_status: 與原文的 maturity:（決策 1155甲）。
    `uds init -y --skills-location project --mode skills --format ai --locale zh-tw` → exit 0; output has "Standards initialized successfully"
-469. `xspec537-dismiss-init` — uds init sets up the project for the --dismiss-hint step.
+470. `xspec537-dismiss-init` — uds init sets up the project for the --dismiss-hint step.
    uds init 建立專案，供 --dismiss-hint 步驟使用。
    `uds init -y --skills-location none` → exit 0; output has "Standards initialized successfully"
-470. `xspec537-update-dismiss-hint` — uds update --dismiss-hint commit-msg-hook records "do not ask again" for that opt-in feature in .standards/manifest.json (XSPEC-537 R3).
+471. `xspec537-update-dismiss-hint` — uds update --dismiss-hint commit-msg-hook records "do not ask again" for that opt-in feature in .standards/manifest.json (XSPEC-537 R3).
    uds update --dismiss-hint commit-msg-hook 把「不再提示」記進 .standards/manifest.json（XSPEC-537 R3）。
    `uds update --dismiss-hint commit-msg-hook --yes --offline` → exit 0; output has "Recorded: this project will not be asked about "commit-msg-hook" again"
-471. `terminal-control-characters-setup` — uds init sets up the project whose manifest the next step fills with an escape sequence.
+472. `terminal-control-characters-setup` — uds init sets up the project whose manifest the next step fills with an escape sequence.
    uds init 建立專案，供下一步在 manifest 放入終端控制碼。
    `uds init -y` → exit 0; output has "Standards initialized successfully"
-472. `terminal-control-characters-check` — uds check shows an escape sequence held by the manifest as text, so it cannot clear the screen.
+473. `terminal-control-characters-check` — uds check shows an escape sequence held by the manifest as text, so it cannot clear the screen.
    uds check 把 manifest 裡的終端控制碼顯示成文字，不會清掉畫面。
    `uds check --offline` → exit 0; output has "6.0.0\u001b[2JX"
 <!-- BETA-ACCEPTANCE-TEST:END -->

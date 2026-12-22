@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.1.0-beta.2
 translation_version: 7.1.0-beta.2
 last_synced: 2026-12-18
-source_hash: 0041fc8a7c08
+source_hash: 87a6738c3957
 status: current
 ---
 
@@ -17,6 +17,10 @@ status: current
 並遵循[語意化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+### 修正
+
+- **`uds agent install` 安裝的五個代理在 Claude Code 可以正常使用了。** 原本寫死 `claude-sonnet-4-20250514`，這個模型已在 2026-06-15 停用，所以每次呼叫都會失敗，顯示找不到模型。代理現在不指定模型，沿用你目前使用的模型。以前裝過的人請重新執行 `uds agent install all`，或刪掉 `.claude/agents/*.md` 裡的 `model:` 那一行。Continue 的設定範例原本也用同一個模型，已改成佔位字。
 
 ## [7.1.0-beta.2] - 2026-12-18
 

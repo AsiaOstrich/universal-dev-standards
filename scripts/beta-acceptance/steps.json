@@ -3806,6 +3806,81 @@
     },
     {
       "platform": "all",
+      "id": "agent-install-no-pinned-model",
+      "workspace": "agent-no-pinned-model",
+      "title": "uds agent install all writes the five agents without a pinned model, so they run on the model in use",
+      "titleZh": "uds agent install all 裝好的五個代理都不寫死模型，會沿用使用中的模型",
+      "changelog": [
+        "The five agents installed by `uds agent install` work again in Claude Code."
+      ],
+      "uds": [
+        "agent",
+        "install",
+        "all",
+        "--tool",
+        "claude-code",
+        "--yes"
+      ],
+      "expect": {
+        "contains": [
+          "Installed 5 agent(s)"
+        ],
+        "files": [
+          {
+            "path": ".claude/agents/code-architect.md",
+            "contains": [
+              "name: code-architect"
+            ],
+            "notContains": [
+              "model: claude-",
+              "claude-sonnet-4-20250514"
+            ]
+          },
+          {
+            "path": ".claude/agents/doc-writer.md",
+            "contains": [
+              "name: doc-writer"
+            ],
+            "notContains": [
+              "model: claude-",
+              "claude-sonnet-4-20250514"
+            ]
+          },
+          {
+            "path": ".claude/agents/reviewer.md",
+            "contains": [
+              "name: reviewer"
+            ],
+            "notContains": [
+              "model: claude-",
+              "claude-sonnet-4-20250514"
+            ]
+          },
+          {
+            "path": ".claude/agents/spec-analyst.md",
+            "contains": [
+              "name: spec-analyst"
+            ],
+            "notContains": [
+              "model: claude-",
+              "claude-sonnet-4-20250514"
+            ]
+          },
+          {
+            "path": ".claude/agents/test-specialist.md",
+            "contains": [
+              "name: test-specialist"
+            ],
+            "notContains": [
+              "model: claude-",
+              "claude-sonnet-4-20250514"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
       "id": "ai-context-init",
       "workspace": "r4c-ai-context-init",
       "title": "uds ai-context init --yes writes .ai-context.yaml with the modules found under src/",
