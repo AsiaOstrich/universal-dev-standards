@@ -55,8 +55,8 @@ export default {
     // run far longer (measured over the last 300 commits: header p50=134,
     // p95=192, max=243 chars; body-line p50=75, p95=110 chars) because each
     // line repeats the same content in English then Chinese. 100 was never
-    // actually enforced (no git hook wired it in) — raising it here to a
-    // realistic ceiling, not disabling the check.
+    // actually enforced (no git hook ran commitlint at the time) — raising it
+    // here to a realistic ceiling, not disabling the check.
     'header-max-length': [2, 'always', 250],
     'body-max-line-length': [2, 'always', 200]
   }

@@ -106,7 +106,7 @@ describe('check-unused-exports', () => {
 
   it('a baseline entry whose export is now used by code -> exit 1 (STALE), so the list can only shrink', () => {
     const baseline = baselineWith((b) => b.entries.push({
-      file: 'cli/src/core/manifest.js', name: 'readManifest', reason: 'x', textUsers: ['cli/scripts/test-refactoring.sh'],
+      file: 'cli/src/core/manifest.js', name: 'readManifest', reason: 'x', textUsers: ['cli/src/core/manifest.js'],
     }));
     const r = run(['--baseline', baseline]);
     expect(r.code, r.out).toBe(1);
@@ -115,7 +115,7 @@ describe('check-unused-exports', () => {
 
   it('a baseline entry whose text evidence is gone -> exit 1: the shell script no longer mentions the name', () => {
     const baseline = baselineWith((b) => {
-      b.entries.find((e) => e.name === 'AVAILABLE_COMMANDS').textUsers = ['cli/scripts/test-refactoring.sh'];
+      b.entries.find((e) => e.name === 'AVAILABLE_COMMANDS').textUsers = ['cli/package.json'];
     });
     const r = run(['--baseline', baseline]);
     expect(r.code, r.out).toBe(1);

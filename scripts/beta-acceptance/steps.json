@@ -140,6 +140,14 @@
     {
       "changelog": "The model-pin freshness check reads agent definitions too",
       "reason": "Maintainer script in the repository (scripts/check-model-pin-freshness.ts, run by pre-release-check); it is not part of the npm package. Tested from the script's entry by cli/tests/unit/scripts/model-pin-agent-definitions.test.js."
+    },
+    {
+      "changelog": "Contributors: `git commit` in this repository now refuses a message CI would refuse",
+      "reason": "A git hook of this repository (cli/.husky/commit-msg), not part of the npm package and not installed by uds. Tested from a real git commit by cli/tests/e2e/commit-msg-hook-refuses.test.js."
+    },
+    {
+      "changelog": "Removed the stale `cli/scripts/test-refactoring.sh`",
+      "reason": "A maintainer script that is not in the npm package and that nothing ran; the three removed exports had no user in the CLI, so no command behaves differently."
     }
   ],
   "steps": [

@@ -147,9 +147,8 @@ describe('every script that runs the UDS CLI runs it under an isolated HOME', ()
       'scripts/pre-release-check.sh',
       'cli/scripts/check-command-existence.mjs',
       'cli/scripts/test-upgrade-path.mjs',
-      'cli/scripts/test-refactoring.sh',
     ]) expect(rels, `the walk did not reach ${known}`).toContain(known);
-    expect(CANDIDATES.length).toBeGreaterThanOrEqual(9);
+    expect(CANDIDATES.length).toBeGreaterThanOrEqual(8);
   });
 
   it('compares repo-relative paths with "/" even where the separator is a backslash (Windows)', () => {
@@ -157,7 +156,7 @@ describe('every script that runs the UDS CLI runs it under an isolated HOME', ()
     // the premise: this is what `relative()` hands back on Windows, and why the walk missed
     expect(win.relative('C:\\r', 'C:\\r\\scripts\\check-upgrade-fidelity.sh')).toBe('scripts\\check-upgrade-fidelity.sh');
     expect(posixRel('C:\\r', 'C:\\r\\scripts\\check-upgrade-fidelity.sh', win)).toBe('scripts/check-upgrade-fidelity.sh');
-    expect(posixRel('/r', '/r/cli/scripts/test-refactoring.sh', path.posix)).toBe('cli/scripts/test-refactoring.sh');
+    expect(posixRel('/r', '/r/cli/scripts/test-upgrade-path.mjs', path.posix)).toBe('cli/scripts/test-upgrade-path.mjs');
   });
 
   it.each(CANDIDATES.map((p) => [posixRel(REPO_ROOT, p), p]))('%s', (_rel, p) => {
@@ -174,7 +173,6 @@ describe('every script that runs the UDS CLI runs it under an isolated HOME', ()
       'cli/scripts/test-upgrade-path.mjs': (t) => t.replaceAll('env: homeEnv()', 'env: process.env').replaceAll('...homeEnv()', '...process.env'),
       'scripts/check-upgrade-fidelity.sh': (t) => t.replaceAll('run_isolated ', ''),
       'scripts/pre-release-check.sh': (t) => t.replaceAll('run_isolated ', ''),
-      'cli/scripts/test-refactoring.sh': (t) => t.replaceAll('run_isolated ', ''),
     };
     it.each(Object.entries(strip))('%s', (rel, mutate) => {
       const p = join(REPO_ROOT, rel);

@@ -4,8 +4,6 @@ import {
   SUPPORTED_AI_TOOLS,
   LEGACY_TOOL_MAPPINGS,
   DIRECTORIES,
-  FILE_PATTERNS,
-  PERMISSIONS,
   getNormalizedToolName,
   getToolConfig,
   getToolFormat
@@ -99,36 +97,7 @@ describe('Core Constants', () => {
       expect(DIRECTORIES.WORKFLOWS).toBe('workflows');
     });
   });
-
-  describe('FILE_PATTERNS', () => {
-    it('should have file patterns using DIRECTORIES', () => {
-      expect(FILE_PATTERNS.STANDARDS).toBe('core/*.md');
-      expect(FILE_PATTERNS.AI_STANDARDS).toBe('ai/standards/*.ai.yaml');
-      expect(FILE_PATTERNS.LOCALES).toBe('locales/*/**.md');
-      expect(FILE_PATTERNS.SKILLS).toBe('skills/**');
-    });
-  });
-
-          describe('PERMISSIONS', () => {
-    it('should have correct bitwise values', () => {
-      expect(PERMISSIONS.READABLE).toBe(1);  // 1 << 0 = 1
-      expect(PERMISSIONS.WRITABLE).toBe(2);  // 1 << 1 = 2
-      expect(PERMISSIONS.EXECUTABLE).toBe(4); // 1 << 2 = 4
-      expect(PERMISSIONS.ALL).toBe(7);        // 1 | 2 | 4 = 7
-    });
-
-    it('should allow bitwise operations', () => {
-      const readWrite = PERMISSIONS.READABLE | PERMISSIONS.WRITABLE;
-      expect(readWrite).toBe(3);
-
-      const hasRead = (readWrite & PERMISSIONS.READABLE) !== 0;
-      const hasExec = (readWrite & PERMISSIONS.EXECUTABLE) !== 0;
-      expect(hasRead).toBe(true);
-      expect(hasExec).toBe(false);
-    });
-  });
-
-    });
+});
 
 describe('Helper Functions', () => {
     describe('getNormalizedToolName', () => {

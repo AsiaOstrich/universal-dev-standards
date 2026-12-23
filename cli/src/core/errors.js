@@ -4,67 +4,6 @@
  */
 
 /**
- * Base UDS Error class
- */
-export class UDSError extends Error {
-  /**
-   * @param {string} code - Error code (e.g., 'MANIFEST_NOT_FOUND')
-   * @param {string} message - Human-readable error message
-   * @param {Object} details - Additional error details
-   * @param {string} category - Error category (system, user, network, etc.)
-   */
-  constructor(code, message, details = {}, category = 'system') {
-    super(message);
-    this.name = 'UDSError';
-    this.code = code;
-    this.details = details;
-    this.category = category;
-    this.timestamp = new Date().toISOString();
-  }
-
-  /**
-   * Convert error to result object
-   * @returns {Object} Result object with success=false
-   */
-  toResult() {
-    return {
-      success: false,
-      error: this.message,
-      code: this.code,
-      details: this.details,
-      category: this.category
-    };
-  }
-
-  /**
-   * Convert error to JSON
-   * @returns {Object} JSON representation
-   */
-  toJSON() {
-    return {
-      name: this.name,
-      code: this.code,
-      message: this.message,
-      details: this.details,
-      category: this.category,
-      timestamp: this.timestamp,
-      stack: this.stack
-    };
-  }
-
-  /**
-   * Get user-friendly message
-   * @returns {string} User-friendly error message
-   */
-  getUserMessage() {
-    if (this.category === 'user') {
-      return this.message;
-    }
-    return `An error occurred: ${this.message} (Code: ${this.code})`;
-  }
-}
-
-/**
  * Error codes registry
  */
 export const ERROR_CODES = {

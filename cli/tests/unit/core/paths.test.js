@@ -6,8 +6,7 @@ import { dirname } from 'path';
 import {
   PathResolver,
   PATH_PRIORITY,
-  DIRECTORIES,
-  FILE_PATTERNS
+  DIRECTORIES
 } from '../../../src/core/paths.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -323,13 +322,6 @@ describe('Re-exports from constants.js', () => {
       expect(DIRECTORIES.STANDARDS).toBe('.standards');
       expect(DIRECTORIES.UDS).toBe('.uds');
       expect(DIRECTORIES.CORE).toBe('core');
-    });
-  });
-
-  describe('FILE_PATTERNS', () => {
-    it('should be re-exported from constants.js', () => {
-      expect(FILE_PATTERNS).toBeDefined();
-      expect(FILE_PATTERNS.STANDARDS).toBe('core/*.md');
     });
   });
 

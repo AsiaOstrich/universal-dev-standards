@@ -1,10 +1,25 @@
 #!/bin/sh
 
 # Universal Development Standards - Commit-msg Hook
-# Provides advisory suggestions, never blocks commits
+# Refuses a message CI's commitlint would refuse, then suggests a spec reference.
 
 # Get repository root
 REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+# Commit message format (blocks). Same rules as .github/workflows/commit-lint.yml: commitlint.config.js.
+# The installed copy is run directly: a hook must not download anything.
+COMMITLINT="$REPO_ROOT/node_modules/@commitlint/cli/cli.js"
+
+check_message() {
+    if [ ! -f "$COMMITLINT" ]; then
+        echo "[commit-msg] WARNING: this message was NOT checked - commitlint is not installed. Run \`npm ci\` in $REPO_ROOT." >&2
+        echo "[commit-msg] 警告：這則訊息沒有檢查。請在儲存庫根目錄執行 npm ci。" >&2
+        return 0
+    fi
+    node "$COMMITLINT" --edit "$1"
+}
+
+if ! check_message "$1"; then printf '\n%s\n%s\n' "Commit refused: CI would refuse this message too." "提交已擋下：CI 也會拒絕這則訊息。"; exit 1; fi # wire:commit-msg-hook-checks-format
 
 # Spec reference suggestion (WARNING only, never blocks)
 if [ -f "$REPO_ROOT/scripts/check-commit-spec-reference.sh" ]; then

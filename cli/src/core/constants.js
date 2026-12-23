@@ -144,29 +144,6 @@ export const DIRECTORIES = {
 };
 
 /**
- * Standard file patterns
- */
-export const FILE_PATTERNS = {
-  STANDARDS: `${DIRECTORIES.CORE}/*.md`,
-  AI_STANDARDS: `${DIRECTORIES.AI}/standards/*.ai.yaml`,
-  LOCALES: `${DIRECTORIES.LOCALES}/*/**.md`,
-  SKILLS: `${DIRECTORIES.SKILLS}/**`,
-  WORKFLOWS: `${DIRECTORIES.WORKFLOWS}/**`,
-  TEMPLATES: `${DIRECTORIES.TEMPLATES}/**`,
-  CONFIG: `${DIRECTORIES.CONFIG}/**`
-};
-
-/**
- * Permission flags
- */
-export const PERMISSIONS = {
-  READABLE: 1 << 0,    // 0b001 = 1
-  WRITABLE: 1 << 1,    // 0b010 = 2
-  EXECUTABLE: 1 << 2,  // 0b100 = 4
-  ALL: (1 << 0) | (1 << 1) | (1 << 2)  // 0b111 = 7
-};
-
-/**
  * Helper functions for constants
  */
 

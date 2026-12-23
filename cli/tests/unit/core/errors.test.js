@@ -1,65 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
-  UDSError,
   ERROR_CODES,
   createResult,
   success,
   failure
 } from '../../../src/core/errors.js';
-
-describe('Error Classes', () => {
-  describe('UDSError', () => {
-    it('should create error with all properties', () => {
-      const error = new UDSError('TEST_CODE', 'Test message', { key: 'value' }, 'test');
-
-      expect(error.name).toBe('UDSError');
-      expect(error.code).toBe('TEST_CODE');
-      expect(error.message).toBe('Test message');
-      expect(error.details).toEqual({ key: 'value' });
-      expect(error.category).toBe('test');
-      expect(error.timestamp).toBeDefined();
-    });
-
-    it('should have default category of system', () => {
-      const error = new UDSError('CODE', 'message');
-      expect(error.category).toBe('system');
-    });
-
-    it('should convert to result object', () => {
-      const error = new UDSError('CODE', 'message', { detail: 'info' }, 'category');
-      const result = error.toResult();
-
-      expect(result.success).toBe(false);
-      expect(result.error).toBe('message');
-      expect(result.code).toBe('CODE');
-      expect(result.details).toEqual({ detail: 'info' });
-      expect(result.category).toBe('category');
-    });
-
-    it('should convert to JSON', () => {
-      const error = new UDSError('CODE', 'message', {}, 'cat');
-      const json = error.toJSON();
-
-      expect(json.name).toBe('UDSError');
-      expect(json.code).toBe('CODE');
-      expect(json.message).toBe('message');
-      expect(json.category).toBe('cat');
-      expect(json.timestamp).toBeDefined();
-      expect(json.stack).toBeDefined();
-    });
-
-    it('should return user-friendly message for user errors', () => {
-      const userError = new UDSError('CODE', 'User did something wrong', {}, 'user');
-      expect(userError.getUserMessage()).toBe('User did something wrong');
-    });
-
-    it('should return formatted message for system errors', () => {
-      const systemError = new UDSError('SYS_CODE', 'Internal issue');
-      expect(systemError.getUserMessage()).toBe('An error occurred: Internal issue (Code: SYS_CODE)');
-    });
-  });
-
-  });
 
 describe('ERROR_CODES', () => {
   it('should have manifest error codes', () => {

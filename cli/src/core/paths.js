@@ -2,16 +2,15 @@ import { existsSync } from 'fs';
 import { join, basename, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import {
-  DIRECTORIES,
-  FILE_PATTERNS
+  DIRECTORIES
 } from './constants.js';
 
 /**
  * UDS Path Resolution System
  * Centralized path management for all UDS operations
  *
- * Note: DIRECTORIES and FILE_PATTERNS are imported from constants.js
- * to maintain a single source of truth for these values.
+ * Note: DIRECTORIES is imported from constants.js
+ * to maintain a single source of truth for it.
  */
 
 const __filename = fileURLToPath(import.meta.url);
@@ -35,8 +34,8 @@ export const PATH_PRIORITY = {
   GITHUB: 3      // fallback download from GitHub
 };
 
-// Re-export DIRECTORIES and FILE_PATTERNS for backward compatibility
-export { DIRECTORIES, FILE_PATTERNS };
+// Re-export DIRECTORIES for backward compatibility
+export { DIRECTORIES };
 
 /**
  * PathResolver class for centralized path management
