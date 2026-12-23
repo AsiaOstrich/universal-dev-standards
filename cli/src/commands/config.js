@@ -51,6 +51,7 @@ import {
 import { getMarketplaceSkillsInfo } from '../utils/github.js';
 import { regenerateIntegrations } from './update.js';
 import { refuseOlderCli } from '../utils/downgrade-guard.js';
+import { uninstallIntegrations } from '../uninstallers/integration-uninstaller.js';
 import { mergeInstalledNames, bumpManifestVersion } from '../core/manifest.js';
 import { replaceSkillHashesForInstalled } from '../utils/skill-hash-ownership.js';
 
@@ -679,13 +680,14 @@ export async function runProjectConfiguration(options) {
         const removedToolFile = resolveIntegrationTargetFile(tool, manifest);
         const filePath = join(projectPath, removedToolFile);
         const keptByChoice = removedToolFile === 'AGENTS.md' && manifest.agentsMd === 'off'; // wire:no-agents-md-survives-tool-removal
-        if (!keptByChoice && existsSync(filePath)) {
-          try {
-            unlinkSync(filePath);
-            console.log(chalk.gray(`  ${msgObj.removed}: ${removedToolFile}`));
-          } catch {
-            console.log(chalk.yellow(`  ${msgObj.couldNotRemove}: ${removedToolFile}`));
-          }
+        // Codex and OpenCode share AGENTS.md: while one of them stays, the file and its records stay as they are.
+        const stillUsed = newAITools.some(other => resolveIntegrationTargetFile(other, manifest) === removedToolFile); // wire:tool-removal-keeps-shared-file
+        if (!keptByChoice && !stillUsed && existsSync(filePath)) {
+          // Same rule as `uds uninstall`: the UDS block goes, text the adopter wrote stays.
+          const outcome = await uninstallIntegrations(projectPath, { ...manifest, integrations: [removedToolFile] }); // wire:tool-removal-keeps-own-text
+          for (const line of outcome.removed) console.log(chalk.gray(`  ${msgObj.removed}: ${line}`));
+          for (const line of outcome.skipped) console.log(chalk.gray(`  ○ ${line}`));
+          for (const line of outcome.errors) console.log(chalk.yellow(`  ${msgObj.couldNotRemove}: ${line}`));
         }
 
         // Clean up manifest metadata for the removed tool
@@ -723,7 +725,7 @@ export async function runProjectConfiguration(options) {
 
         // Remove from integrationBlockHashes (keyed by tool file path)
         const toolFileName = removedToolFile;
-        if (manifest.integrationBlockHashes?.[toolFileName]) {
+        if (!stillUsed && manifest.integrationBlockHashes?.[toolFileName]) {
           delete manifest.integrationBlockHashes[toolFileName];
         }
 
@@ -731,7 +733,7 @@ export async function runProjectConfiguration(options) {
         if (manifest.integrationConfigs?.[tool]) {
           delete manifest.integrationConfigs[tool];
         }
-        if (manifest.integrationConfigs?.[toolFileName]) {
+        if (!stillUsed && manifest.integrationConfigs?.[toolFileName]) {
           delete manifest.integrationConfigs[toolFileName];
         }
       }

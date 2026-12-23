@@ -128,6 +128,10 @@
     {
       "changelog": "**The Traditional and Simplified Chinese security policies no longer show as out of step",
       "reason": "Front matter of two translated documents in this repository (their recorded source hash); no command a user runs reads it. Checked with scripts/check-translation-sync.sh, which stops listing the two files."
+    },
+    {
+     "changelog": "**Removing an AI tool with `uds config` no longer deletes text you wrote.**",
+     "reason": "The removal is a choice in the interactive menu of `uds config --type ai_tools`; this runner starts commands without a terminal and cannot press keys, and there is no option that removes a tool. Tested from the command by cli/tests/commands/config-remove-tool-keeps-own-text.test.js, which drives that menu in a real process, reads AGENTS.md and the manifest back, and goes red when the whole file is deleted and when a file another tool still reads is touched."
     }
   ],
   "steps": [
@@ -13737,7 +13741,7 @@
           "所有 UDS 區塊完整",
           "UDS 區塊以外的使用者自訂內容會被保留",
           "✓ AGENTS.md 標準已同步",
-          "沒有發現問題",
+          "未量測",
           "找不到測試檔——沒有量到任何東西"
         ],
         "notContains": [
@@ -13746,6 +13750,7 @@
           "User customizations outside",
           "standards synced",
           "nothing found",
+     "not measured",
           "nothing was measured"
         ]
       }
