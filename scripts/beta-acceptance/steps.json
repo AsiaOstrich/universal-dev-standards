@@ -16599,6 +16599,48 @@
           "Rewrite of tdd-assistant would adopt:"
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "b72-optional-init",
+      "workspace": "b72-optional",
+      "smoke": true,
+      "title": "set up a project with the default standards",
+      "titleZh": "用預設標準建立專案",
+      "changelog": [],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "none"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b72-optional-check",
+      "workspace": "b72-optional",
+      "title": "uds check calls the recommended standards optional and says what the none line counts",
+      "titleZh": "uds check 說明建議標準是選用的，以及「沒有」算的是哪些",
+      "changelog": [
+        "**`uds check` no longer seems to contradict itself about what is not installed.**"
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "check",
+        "--offline"
+      ],
+      "expect": {
+        "contains": [
+          "(counting the standards `uds init` installs by default)",
+          "Optional: 2 recommended core standard(s) not installed"
+        ]
+      }
     }
   ]
 }

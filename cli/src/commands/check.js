@@ -643,7 +643,7 @@ export async function checkCommand(options = {}) {
 
   // XSPEC-458 R5: one line about standards UDS ships that this project does not have. Information only:
   // it is not part of `allGood` below, so it can change neither the verdict nor the exit code.
-  printAvailableStandardsCheckLine(manifest);
+  printAvailableStandardsCheckLine(manifest); // wire:check-prints-available-standards
 
   // dev-platform #310: a standard that declares an enforcement hook is text until the hook is wired. Information only,
   // for the same reason as the line above: it is not part of `allGood`, so verdict and exit code do not change.
