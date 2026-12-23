@@ -10262,6 +10262,10 @@
         {
           "writeFile": "AGENTS.md",
           "content": "# mine\n"
+        },
+        {
+          "writeFile": "opencode.json",
+          "content": "{}\n"
         }
       ],
       "uds": [
@@ -13026,7 +13030,7 @@
       "platform": "all",
       "id": "check-ci-commands-init",
       "workspace": "check-ci-commands",
-      "title": "uds init installs the slash commands for the OpenCode agent (an AGENTS.md makes it appear) and records a hash for each (the project the next two steps use)",
+      "title": "uds init installs the slash commands for the OpenCode agent (an opencode.json makes it appear) and records a hash for each (the project the next two steps use)",
       "titleZh": "uds init 為 OpenCode 安裝斜線指令並為每個記下雜湊（後兩個步驟使用的專案）",
       "smoke": true,
       "changelog": [
@@ -13042,6 +13046,10 @@
         {
           "writeFile": "AGENTS.md",
           "content": "# project notes\n"
+        },
+        {
+          "writeFile": "opencode.json",
+          "content": "{}\n"
         }
       ],
       "uds": [

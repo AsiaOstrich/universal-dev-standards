@@ -1188,7 +1188,7 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 484 steps (476
 383. `check-ci-refs-broken` — uds check --ci exits 1 when CLAUDE.md points at a standard file that is not on disk, and names the path.
    CLAUDE.md 指向磁碟上不存在的標準檔時，uds check --ci 結束碼為 1，並指出該路徑。
    `uds check --ci --offline` → exit 1; output has ".standards/self-review-protocol.ai.yaml", "do not exist"
-384. `check-ci-commands-init` — uds init installs the slash commands for the OpenCode agent (an AGENTS.md makes it appear) and records a hash for each (the project the next two steps use).
+384. `check-ci-commands-init` — uds init installs the slash commands for the OpenCode agent (an opencode.json makes it appear) and records a hash for each (the project the next two steps use).
    uds init 為 OpenCode 安裝斜線指令並為每個記下雜湊（後兩個步驟使用的專案）。
    `uds init -y --skills-location project` → exit 0; output has "Standards initialized successfully"
 385. `check-ci-commands-clean` — uds check --ci exits 0 while every installed command file is covered by a hash.
