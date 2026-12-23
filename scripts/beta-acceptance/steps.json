@@ -124,6 +124,10 @@
     {
       "changelog": "Removed 138 exports of `cli/src` that no code used",
       "reason": "Internal exports that no `uds` command, script or hook calls, deleted, and a repository check (npm run check:unused-exports, not in the npm package) that keeps the count from growing; no installed command behaves differently. Tested from the check's entry by cli/tests/unit/scripts/check-unused-exports.test.js (adds an unused export, empties the scan root, takes the CI step out: each goes red); the commands themselves are covered by the existing command tests and by acceptance steps that run uds list, init, check and update."
+    },
+    {
+      "changelog": "**The Traditional and Simplified Chinese security policies no longer show as out of step",
+      "reason": "Front matter of two translated documents in this repository (their recorded source hash); no command a user runs reads it. Checked with scripts/check-translation-sync.sh, which stops listing the two files."
     }
   ],
   "steps": [

@@ -3,7 +3,7 @@ source: ../../SECURITY.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-10-15
-source_hash: 3b8e12f1e693
+source_hash: 4a517acef6c9
 status: current
 ---
 
