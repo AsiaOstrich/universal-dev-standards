@@ -12,6 +12,7 @@
  *                                           classify it. Never read as "fine".
  *   pure rename (git's R100)              → exempt; recorded in the output with its reason
  *   deletion                              → not a code change that needs a test
+ *   a script UDS installed, not changed   → not the committer's code; counted and said, not listed
  *   `exempt` entry in the policy          → exempt; recorded with the adopter's reason
  *
  * Severity: "warn" by default. `"mode": "block"` in `.standards/test-policy.json` makes a
@@ -28,7 +29,12 @@
  */
 
 import { execFileSync } from 'child_process';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import chalk from 'chalk';
+import { RECORDS_KEY, RECORD_KINDS } from '../core/install-records.js';
+import { computeContentHash, computeFileHash } from './hasher.js';
+import { getRepoRoot } from './copier.js';
 import { loadPolicy, classifyPath, POLICY_FILE } from './test-policy.js';
 import { t, fill } from '../i18n/messages.js';
 
@@ -72,6 +78,41 @@ export function readStagedChanges(projectPath) {
   }
 }
 
+/** The single-exit gate `uds update` offers to write. No install record is made of it, so the template is compared. */
+const UNRECORDED_GATE = { path: 'scripts/check-error-exit.mjs', template: ['templates', 'gates', 'check-error-exit.mjs'] };
+
+/**
+ * The staged paths whose staged content is exactly what UDS wrote there. Decided by the install record (or the shipped
+ * template), never by the folder: `scripts/` and `scripts/hooks/` also hold the adopter's own files, and a UDS script
+ * the adopter has edited is their code from then on.
+ * @returns {Set<string>}
+ */
+export function udsUnchangedScripts(projectPath, changes) {
+  const expected = new Map();
+  try {
+    const manifest = JSON.parse(readFileSync(join(projectPath, '.standards', 'manifest.json'), 'utf-8'));
+    for (const [path, record] of Object.entries(manifest[RECORDS_KEY]?.files || {})) {
+      if (record?.kind === RECORD_KINDS.GATE_SCRIPT || record?.kind === RECORD_KINDS.HOOK_SCRIPT) expected.set(path, record.hash);
+    }
+  } catch {
+    // no manifest: nothing is on record
+  }
+  const template = computeFileHash(join(getRepoRoot(), ...UNRECORDED_GATE.template));
+  if (template) expected.set(UNRECORDED_GATE.path, template.hash);
+
+  const own = new Set();
+  for (const ch of changes) {
+    if (ch.status === 'D' || !expected.has(ch.path)) continue;
+    try {
+      const staged = execFileSync('git', ['show', `:${ch.path}`], { cwd: projectPath, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+      if (computeContentHash(staged).hash === expected.get(ch.path)) own.add(ch.path);
+    } catch {
+      // cannot read the staged content: judge the file like any other
+    }
+  }
+  return own;
+}
+
 /**
  * Judge a list of staged changes against a policy. Pure: no I/O.
  * @returns {{
@@ -80,14 +121,15 @@ export function readStagedChanges(projectPath) {
  * }}
  * `reason` is the English sentence; `kind` and the parts let the printer say it in the display language.
  */
-export function judgeChanges(changes, policy) {
-  const result = { staged: changes.length, source: [], tests: [], unclassified: [], exempt: [], verdict: 'none' };
+export function judgeChanges(changes, policy, udsOwn = new Set()) {
+  const result = { staged: changes.length, source: [], tests: [], unclassified: [], exempt: [], udsOwn: [], verdict: 'none' };
   for (const ch of changes) {
     if (ch.status === 'D') continue;
     const cls = classifyPath(ch.path, policy);
     if (cls.kind === 'test') { result.tests.push(ch.path); continue; }
     if (cls.kind === 'unclassified') { result.unclassified.push(ch.path); continue; }
     if (cls.kind !== 'source') continue; // ignored / noncode
+    if (udsOwn.has(ch.path)) { result.udsOwn.push(ch.path); continue; }
     if (ch.status === 'R' && ch.similarity === 100) {
       result.exempt.push({ path: ch.path, reason: `pure rename of ${ch.oldPath} (content unchanged)`, kind: 'rename', oldPath: ch.oldPath });
       continue;
@@ -133,7 +175,7 @@ export function runTestChangeCheck(projectPath, { log = console.log } = {}) {
     log(chalk.yellow(`  ${fill(text.couldNotRead, { error: staged.error })}`));
     return base;
   }
-  const judged = judgeChanges(staged.changes, policy);
+  const judged = judgeChanges(staged.changes, policy, udsUnchangedScripts(projectPath, staged.changes)); // wire:test-change-skips-uds-scripts
   const result = { ...base, ran: true, stagedCount: judged.staged, verdict: judged.verdict };
   if (judged.staged === 0) return result;
 
@@ -157,10 +199,11 @@ export function runTestChangeCheck(projectPath, { log = console.log } = {}) {
     log(chalk.gray(`  ${text.exemptHead}`));
     for (const e of judged.exempt.slice(0, 12)) log(chalk.gray(`      - ${e.path} — ${exemptReason(e, text)}`));
   }
+  if (judged.udsOwn.length > 0) log(chalk.gray(`  ${fill(text.udsOwn, { count: judged.udsOwn.length })}`));
   if (blocking) {
     process.exitCode = 1;
     result.blocked = true;
   }
-  if (judged.verdict === 'warn' || judged.unclassified.length > 0 || judged.exempt.length > 0) log();
+  if (judged.verdict === 'warn' || judged.unclassified.length > 0 || judged.exempt.length > 0 || judged.udsOwn.length > 0) log();
   return result;
 }

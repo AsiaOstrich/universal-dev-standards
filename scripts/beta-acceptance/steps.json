@@ -16381,6 +16381,68 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "b72-uds-scripts-init",
+      "workspace": "b72-uds-scripts",
+      "smoke": true,
+      "title": "set up a project with the scripts UDS writes",
+      "titleZh": "建立含 UDS 寫入指令稿的專案",
+      "changelog": [],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "none",
+        "--with-hooks"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b72-uds-scripts-first-commit",
+      "workspace": "b72-uds-scripts",
+      "title": "with everything staged for the first commit, the scripts UDS installed are not reported as code without a test",
+      "titleZh": "首次提交全部暫存時，UDS 安裝的指令稿不會被列為缺測試的程式碼",
+      "changelog": [
+        "**The first commit after `uds init` is no longer warned about the scripts UDS itself installed.**"
+      ],
+      "prepare": [
+        {
+          "git": [
+            "add",
+            "-A"
+          ]
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "check",
+        "--ci",
+        "--offline"
+      ],
+      "expect": {
+        "contains": [
+          "that UDS installed and nobody has changed"
+        ],
+        "notContains": [
+          "touches no test file"
+        ]
+      }
     }
   ]
 }

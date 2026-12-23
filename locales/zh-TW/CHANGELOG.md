@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.1.0
 translation_version: 7.1.0
 last_synced: 2026-12-23
-source_hash: b7adbc013230
+source_hash: 09436204e644
 status: current
 ---
 
@@ -23,6 +23,7 @@ status: current
 - **`uds update --allow-downgrade` 現在會真的降回去。** 在較新版 UDS 安裝過的專案裡，不加 `--force` 或 `--apply` 時，它回報「標準已是最新版本」、結束碼 0，較新的檔案原封不動。現在會改寫成這個 `uds` 內附的版本，並記錄自己的版本號。
 - **沒看到任何東西的檢查不再打勾。** 沒有測試檔的專案跑 `uds check`，會先打勾印「沒有發現問題」，下一行才說「沒有量到任何東西」。測試掃描、空殼掃描與沒有東西可比對的 AGENTS.md 同步檢查，現在改說「未量測」；掃描腳本自己的 `RESULT` 行寫 `NOT MEASURED`。結束碼不變（0），新專案或純文件專案不會因此變紅。專案裡既有的腳本副本同樣判讀，只有新寫入的副本才有新的 `RESULT` 行。
 - **授權標準的人類版現在與 AI 版列出相同的核准授權。**`core/license-compliance.md` 與兩份譯本的 APPROVED 列只寫六種；代理實際遵循的 `LC-003` 允許清單有十五種（缺 MIT-0、0BSD、BSD-3-Clause-Clear、Unlicense、Zlib、WTFPL、限文件的 CC-BY-4.0 與 CC-BY-SA-4.0、Python-2.0）。YAML 裡的 `REQ-001` 也只列六種。現在全部以 SPDX 識別碼列出十五種，不一致時測試會紅。標準版本 2.1.1。
+- **`uds init` 後的第一次提交，不再因 UDS 自己安裝的指令稿而警告。**「改了程式沒改測試」的檢查原本會列出 `scripts/check-*.mjs`，裝了 hooks 時還包括 `scripts/hooks/` 下的全部。UDS 安裝、之後沒人改過的指令稿現在不列入，並以一行說明有幾個。判斷依據是安裝紀錄與內容，不是資料夾：你放在那裡的檔案、以及你改過的 UDS 指令稿，照舊列出。
 
 ### 變更
 

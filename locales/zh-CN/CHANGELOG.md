@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.1.0
 translation_version: 7.1.0
 last_synced: 2026-12-23
-source_hash: b7adbc013230
+source_hash: 09436204e644
 status: current
 ---
 
@@ -23,6 +23,7 @@ status: current
 - **`uds update --allow-downgrade` 现在会真的降回去。** 在较新版 UDS 安装过的项目里，不加 `--force` 或 `--apply` 时，它回报「标准已是最新版本」、退出码 0，较新的文件原封不动。现在会改写成这个 `uds` 内附的版本，并记录自己的版本号。
 - **没看到任何东西的检查不再打勾。** 没有测试文件的项目运行 `uds check`，会先打勾打印「没有发现问题」，下一行才说「没有量到任何东西」。测试扫描、空壳扫描与没有东西可比对的 AGENTS.md 同步检查，现在改说「未测量」；扫描脚本自己的 `RESULT` 行写 `NOT MEASURED`。退出码不变（0），新项目或纯文档项目不会因此变红。项目里既有的脚本副本同样判读，只有新写入的副本才有新的 `RESULT` 行。
 - **授权标准的人类版现在与 AI 版列出相同的核准授权。**`core/license-compliance.md` 与两份译本的 APPROVED 行只写六种；代理实际遵循的 `LC-003` 允许列表有十五种（缺 MIT-0、0BSD、BSD-3-Clause-Clear、Unlicense、Zlib、WTFPL、限文档的 CC-BY-4.0 与 CC-BY-SA-4.0、Python-2.0）。YAML 里的 `REQ-001` 也只列六种。现在全部以 SPDX 标识符列出十五种，不一致时测试会红。标准版本 2.1.1。
+- **`uds init` 后的第一次提交，不再因 UDS 自己安装的脚本而警告。**「改了程序没改测试」的检查原本会列出 `scripts/check-*.mjs`，装了 hooks 时还包括 `scripts/hooks/` 下的全部。UDS 安装、之后没人改过的脚本现在不列入，并以一行说明有几个。判断依据是安装记录与内容，不是文件夹：你放在那里的文件、以及你改过的 UDS 脚本，照旧列出。
 
 ### 变更
 

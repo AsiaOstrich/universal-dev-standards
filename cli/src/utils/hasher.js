@@ -63,18 +63,26 @@ export function normalizeLineEndings(text) {
  */
 export function computeFileHash(filePath) {
   try {
-    const raw = readFileSync(filePath);
-    const content = isBinaryContent(raw)
-      ? raw
-      : Buffer.from(normalizeLineEndings(raw.toString('utf-8')), 'utf-8');
-    const hash = createHash('sha256').update(content).digest('hex');
-    return {
-      hash: `sha256:${hash}`,
-      size: content.length
-    };
+    return computeContentHash(readFileSync(filePath));
   } catch {
     return null;
   }
+}
+
+/**
+ * The same hash as computeFileHash, for content that is not (only) a file on disk, such as a staged blob.
+ * @param {Buffer} raw
+ * @returns {{hash: string, size: number}}
+ */
+export function computeContentHash(raw) {
+  const content = isBinaryContent(raw)
+    ? raw
+    : Buffer.from(normalizeLineEndings(raw.toString('utf-8')), 'utf-8');
+  const hash = createHash('sha256').update(content).digest('hex');
+  return {
+    hash: `sha256:${hash}`,
+    size: content.length
+  };
 }
 
 /**

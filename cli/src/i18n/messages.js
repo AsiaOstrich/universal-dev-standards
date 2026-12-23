@@ -953,7 +953,8 @@ export const messages = {
         unclassifiedHow: 'Say what they are in {file}: "sourceExtensions": ["<ext>"] (code) or "nonCodeExtensions": ["<ext>"] (not code); test files: "testPatterns".',
         exemptHead: 'ℹ [test-change] exempt from the test requirement, with the reason on record:',
         pureRename: 'pure rename of {oldPath} (content unchanged)',
-        policyExemption: 'policy exemption "{pattern}": {reason}'
+        policyExemption: 'policy exemption "{pattern}": {reason}',
+        udsOwn: 'ℹ [test-change] not counted: {count} script(s) that UDS installed and nobody has changed since.'
       },
 
       skills: {
@@ -2657,7 +2658,8 @@ export const messages = {
         unclassifiedHow: '請在 {file} 說明它們是什麼："sourceExtensions": ["<副檔名>"]（程式碼）或 "nonCodeExtensions": ["<副檔名>"]（非程式碼）；測試檔用 "testPatterns"。',
         exemptHead: 'ℹ [test-change] 這些檔案免除測試要求，理由已記錄：',
         pureRename: '純改名，來自 {oldPath}（內容未變）',
-        policyExemption: '政策豁免 "{pattern}"：{reason}'
+        policyExemption: '政策豁免 "{pattern}"：{reason}',
+        udsOwn: 'ℹ [test-change] 不列入：{count} 個由 UDS 安裝、之後沒有人改過的指令稿。'
       },
 
       skills: {
@@ -4385,7 +4387,8 @@ export const messages = {
         unclassifiedHow: '请在 {file} 说明它们是什么："sourceExtensions": ["<扩展名>"]（代码）或 "nonCodeExtensions": ["<扩展名>"]（非代码）；测试文件用 "testPatterns"。',
         exemptHead: 'ℹ [test-change] 这些文件免除测试要求，理由已记录：',
         pureRename: '纯改名，来自 {oldPath}（内容未变）',
-        policyExemption: '策略豁免 "{pattern}"：{reason}'
+        policyExemption: '策略豁免 "{pattern}"：{reason}',
+        udsOwn: 'ℹ [test-change] 不列入：{count} 个由 UDS 安装、之后没有人改过的脚本。'
       },
 
       skills: {

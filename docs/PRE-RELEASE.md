@@ -36,8 +36,8 @@ node scripts/beta-acceptance/run.mjs --version 7.1.0
 It installs the published 7.1.0 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
 它把已發布的 7.1.0 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
-This list is generated from `scripts/beta-acceptance/steps.json`: 482 steps (474 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
-本清單由 `scripts/beta-acceptance/steps.json` 產生：共 482 步（474 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
+This list is generated from `scripts/beta-acceptance/steps.json`: 484 steps (476 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
+本清單由 `scripts/beta-acceptance/steps.json` 產生：共 484 步（476 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
 
 1. `smoke-version` — The installed uds command starts and prints its version.
    已安裝的 uds 指令能啟動並印出版本。
@@ -1485,6 +1485,12 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 482 steps (474
 482. `b72-license-allowlist` (**new 新**) — the license standard UDS installs lists MIT-0 and 0BSD among the approved licenses.
    UDS 安裝的授權標準，核准清單含 MIT-0 與 0BSD。
    `uds update --apply -y --offline --add-standard license-compliance` → exit 0
+483. `b72-uds-scripts-init` — set up a project with the scripts UDS writes.
+   建立含 UDS 寫入指令稿的專案。
+   `uds init -y --skills-location none --with-hooks` → exit 0; output has "Standards initialized successfully"
+484. `b72-uds-scripts-first-commit` (**new 新**) — with everything staged for the first commit, the scripts UDS installed are not reported as code without a test.
+   首次提交全部暫存時，UDS 安裝的指令稿不會被列為缺測試的程式碼。
+   `uds --ui-lang en check --ci --offline` → exit 0; output has "that UDS installed and nobody has changed"
 <!-- BETA-ACCEPTANCE-TEST:END -->
 
 Report anything wrong as a GitHub issue. | 有問題請開 GitHub issue。
