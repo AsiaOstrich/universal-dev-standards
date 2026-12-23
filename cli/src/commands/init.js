@@ -188,6 +188,11 @@ export async function initCommand(options) {
   // installer through the config, so both the interactive and the non-interactive path carry it. Said on screen
   // either way: a standard that is not installed has to tell the adopter how to get it.
   config.userFlow = detected.userFlow; // wire:init-passes-detected-user-flow
+  // `--no-agents-md`: the root AGENTS.md is neither created nor rewritten, by init or by any later command.
+  config.agentsMdOff = options.agentsMd === false;
+  if (config.agentsMdOff && (config.aiTools || []).some((tool) => tool === 'codex' || tool === 'opencode')) {
+    console.log(chalk.yellow(`  ${msg.agentsMdLeftAlone}`));
+  }
   if (config.userFlow.hasUserFlow) {
     console.log(chalk.gray(`  ${msg.userFlowInstalled.replace('{signals}', config.userFlow.signals.join(', '))}`));
   } else {

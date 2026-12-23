@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.1.0
 translation_version: 7.1.0
 last_synced: 2026-12-23
-source_hash: 8fcd6988f952
+source_hash: 037a13ff263b
 status: current
 ---
 
@@ -26,6 +26,7 @@ status: current
 ### 变更
 
 - **只有 `AGENTS.md` 的项目不再被当成 OpenCode 项目。** `uds init` 原本把根目录的 `AGENTS.md` 当成有在用 OpenCode 的证据，连 OpenCode 的技能与指令一起安装。现在看 OpenCode 自己的文件：`opencode.json`、`opencode.jsonc` 或 `.opencode/` 目录。**谁会感觉到：**项目里三者都没有的 OpenCode 用户，`uds init` 不会再产生 OpenCode 的文件；先放一个 `opencode.json`，或之后用 `uds config` 加入这个工具。已设置好的项目保留原本记录的工具。只有 `AGENTS.md` 仍和以前一样判为 OpenAI Codex。
+- **`--no-agents-md` 现在代表不动根目录的 `AGENTS.md`。** 它原本只略过通用摘要：在 Codex 或 OpenCode 项目，`uds init` 照样改写既有的 `AGENTS.md`。现在不建立也不改写这个文件，把选择记成 `.standards/manifest.json` 的 `"agentsMd": "off"`，之后 `uds update` 与 `uds config` 都遵守（用 `uds config` 移除 Codex 或 OpenCode 也不会删掉它）。**谁会感觉到：**加了这个选项后，Codex 与 OpenCode 拿不到任何 UDS 指示，因为它们读的就是这个文件；`uds init` 会说明。先前已设置好的项目不受影响，因为没有记录过这个选择。`.agents/AGENTS.md`（Antigravity）是另一个文件，照样写入。
 
 ## [7.1.0] - 2026-12-23
 

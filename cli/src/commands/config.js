@@ -662,7 +662,7 @@ export async function runProjectConfiguration(options) {
 
       // Prompt for AGENTS.md universal output if no codex/opencode in final set
       const hasAgentsMdTool = newAITools.includes('codex') || newAITools.includes('opencode');
-      if (!hasAgentsMdTool && !manifest.generateAgentsMd) {
+      if (!hasAgentsMdTool && !manifest.generateAgentsMd && manifest.agentsMd !== 'off') {
         const wantAgentsMd = await promptAgentsMd(newAITools);
         if (wantAgentsMd) {
           manifest.generateAgentsMd = true;
@@ -678,7 +678,8 @@ export async function runProjectConfiguration(options) {
         // CLAUDE.local.md), not always its hardcoded default.
         const removedToolFile = resolveIntegrationTargetFile(tool, manifest);
         const filePath = join(projectPath, removedToolFile);
-        if (existsSync(filePath)) {
+        const keptByChoice = removedToolFile === 'AGENTS.md' && manifest.agentsMd === 'off'; // wire:no-agents-md-survives-tool-removal
+        if (!keptByChoice && existsSync(filePath)) {
           try {
             unlinkSync(filePath);
             console.log(chalk.gray(`  ${msgObj.removed}: ${removedToolFile}`));
@@ -964,6 +965,7 @@ export async function runProjectConfiguration(options) {
       };
 
       const result = writeIntegrationFile(tool, toolConfig, projectPath);
+      if (result.skipped) continue;
       if (result.success) {
         results.generated.push(result.path);
         generatedFiles.add(targetFile);

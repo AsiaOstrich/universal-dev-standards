@@ -771,7 +771,7 @@ uds init --experimental
 | Non-interactive | `-y, --yes` | Skip interactive prompts, use default values |
 | Experimental | `-E, --experimental` | Enable experimental features (methodology selection) |
 | AGENTS.md | `--agents-md` | Generate AGENTS.md universal summary (default: yes if no codex/opencode) |
-| No AGENTS.md | `--no-agents-md` | Skip AGENTS.md generation |
+| No AGENTS.md | `--no-agents-md` | Do not create or change the root `AGENTS.md`, at init or in later updates; Codex and OpenCode read that file, so they get no UDS instructions |
 | Enforcement Hooks | `--with-hooks` | Install the enforcement hooks declared by the installed standards (commit-message, security, logging, the skill-use record, and turn-completion when that standard is installed) |
 | No git hooks | `--no-git-hooks` | Do not install the git commit-msg hook (installed by default; see [Commit Message Check](#commit-message-check-git-commit-msg-hook)) |
 | Content Layout | `--content-layout` | Content layout (`flat`, `layered`) - default: `flat` |
@@ -1042,7 +1042,7 @@ uds init -y --content-mode minimal
 # Generate AGENTS.md universal summary (default in --yes mode)
 uds init -y --agents-md
 
-# Skip AGENTS.md generation
+# Leave the root AGENTS.md alone
 uds init -y --no-agents-md
 
 # Install with enforcement hooks

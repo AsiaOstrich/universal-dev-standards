@@ -52,7 +52,7 @@
 | `--capability-tier` | Capability layer the installed skills are composed for: fast, standard or capable. Without it: .uds/install.yaml capability_tier, a calibration label in .uds/model-calibration.yaml, then a question (interactive) or standard |
 | `--content-mode` | Content mode for integration files (minimal, index) [default: index]; full is retired and resolves to index |
 | `--agents-md` | Generate AGENTS.md universal summary |
-| `--no-agents-md` | Skip AGENTS.md generation |
+| `--no-agents-md` | Do not create or change the root AGENTS.md |
 | `--with-hooks` | Install enforcement hooks declared by the installed standards |
 | `--no-git-hooks` | Do not install the git commit-msg hook (installed by default: it refuses a malformed commit message for every AI tool; an existing hook or core.hooksPath is left alone) |
 | `--content-layout` | Content layout (flat, layered) [default: flat] |

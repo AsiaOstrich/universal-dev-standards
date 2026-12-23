@@ -3,7 +3,7 @@ source: ../../../docs/CLI-INIT-OPTIONS.md
 source_version: 3.10.0
 translation_version: 3.10.0
 last_synced: 2026-12-18
-source_hash: 71c7f7e6fb0f
+source_hash: f0f79dfd1738
 status: current
 ---
 
@@ -777,7 +777,7 @@ uds init --experimental
 | 非互動模式 | `-y, --yes` | 跳過互動提示，使用預設值 |
 | 實驗性功能 | `-E, --experimental` | 啟用實驗性功能（開發方法論選擇） |
 | AGENTS.md | `--agents-md` | 生成 AGENTS.md 通用摘要（預設：未選 codex/opencode 時自動生成） |
-| 不生成 AGENTS.md | `--no-agents-md` | 跳過 AGENTS.md 生成 |
+| 不生成 AGENTS.md | `--no-agents-md` | 不建立也不改寫根目錄的 `AGENTS.md`（init 與之後的更新都一樣）；Codex 與 OpenCode 讀這個檔案，所以它們拿不到 UDS 指示 |
 | 強制執行 Hooks | `--with-hooks` | 安裝已安裝標準所宣告的強制執行 hooks（commit message、security、logging、技能使用紀錄，以及安裝了 turn-completion 標準時的 turn-completion） |
 | 不裝 git hooks | `--no-git-hooks` | 不安裝 git commit-msg hook（預設會安裝；見[提交訊息檢查](#提交訊息檢查git-commit-msg-hook)） |
 | 內容佈局 | `--content-layout` | 內容佈局（`flat`、`layered`）- 預設：`flat` |

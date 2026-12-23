@@ -1017,6 +1017,7 @@ export async function updateCommand(options) {
       };
 
       const result = writeIntegrationFile(tool, toolConfig, projectPath);
+      if (result.skipped) continue;
       if (result.success) {
         results.integrations.push(result.path);
         generatedFiles.add(targetFile);
@@ -1044,7 +1045,7 @@ export async function updateCommand(options) {
         standardOptions: manifest.options || {}
       };
       const agentsMdResult = writeAgentsMdSummary(summaryConfig, projectPath);
-      if (agentsMdResult.success) {
+      if (agentsMdResult.success && !agentsMdResult.skipped) {
         results.integrations.push(agentsMdResult.path);
         if (agentsMdResult.blockHashInfo) {
           if (!manifest.integrationBlockHashes) manifest.integrationBlockHashes = {};
@@ -2360,6 +2361,7 @@ export function regenerateIntegrations(projectPath, manifest) {
     const toolConfig = buildToolIntegrationConfig(manifest, tool);
 
     const result = writeIntegrationFile(tool, toolConfig, projectPath);
+    if (result.skipped) continue;
     if (result.success) {
       results.updated.push(result.path);
       generatedFiles.add(targetFile);
@@ -2394,7 +2396,7 @@ export function regenerateIntegrations(projectPath, manifest) {
       standardOptions: manifest.options || {}
     };
     const agentsMdResult = writeAgentsMdSummary(summaryConfig, projectPath);
-    if (agentsMdResult.success) {
+    if (agentsMdResult.success && !agentsMdResult.skipped) {
       results.updated.push(agentsMdResult.path);
       if (agentsMdResult.blockHashInfo) {
         if (!manifest.integrationBlockHashes) manifest.integrationBlockHashes = {};
@@ -2861,6 +2863,7 @@ async function syncIntegrationReferences(projectPath, manifest, { plan = false }
     }
 
     const result = writeIntegrationFile(toolName, newConfig, projectPath);
+    if (result.skipped) continue;
 
     if (result.success) {
       console.log(chalk.green(`  ${msg.updated.replace('{path}', integrationPath)}`));

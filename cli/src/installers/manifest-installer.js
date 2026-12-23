@@ -44,6 +44,8 @@ export function writeFinalManifest(config, results, projectPath) {
       release_mode: config.releaseMode || 'ci-cd'
     },
     generateAgentsMd: config.generateAgentsMd || false,
+    // Only ever present when --no-agents-md was given (see utils/agents-md-choice.js).
+    ...(config.agentsMdOff ? { agentsMd: 'off' } : {}), // wire:init-records-no-agents-md
     aiTools: config.aiTools || [],
     skills: {
       installed: config.skillsConfig?.installed || false,

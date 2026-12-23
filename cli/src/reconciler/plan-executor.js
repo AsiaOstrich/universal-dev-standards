@@ -462,7 +462,7 @@ function executeMigrateBlock(projectPath, action, manifest) {
   if (action.details?.metadata?.generator === 'summary') {
     const config = buildAgentsMdSummaryConfig(manifest);
     const result = writeAgentsMdSummary(config, projectPath);
-    if (result.success) {
+    if (result.success && !result.skipped) {
       if (result.blockHashInfo) {
         manifest.integrationBlockHashes[result.path] = result.blockHashInfo;
       }

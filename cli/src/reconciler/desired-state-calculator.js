@@ -428,6 +428,9 @@ function calculateIntegrations(state, manifest) {
     // rather than `toolName === 'opencode'`: correct either way today (only
     // opencode's file is 'AGENTS.md'), but this is the actual thing that
     // matters — which FILE is ambiguous — should another tool ever share it.
+    // `uds init --no-agents-md`: nothing is wanted at the root AGENTS.md, so nothing is planned for it.
+    if (relativePath === 'AGENTS.md' && manifest.agentsMd === 'off') continue; // wire:no-agents-md-not-desired
+
     if (relativePath === 'AGENTS.md' && !isToolGenuinelySelected(toolName, manifest)) {
       if (!manifest.generateAgentsMd) continue; // Not wanted at all; nothing to track.
       state.integrations.set(relativePath, {

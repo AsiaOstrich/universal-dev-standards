@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
+import { agentsMdOff, ROOT_AGENTS_MD } from './agents-md-choice.js';
 import { dirname, join, basename } from 'path';
 import { getLanguageRules } from '../prompts/integrations.js';
 import { computeIntegrationBlockHash } from './hasher.js';
@@ -3228,6 +3229,9 @@ export function writeIntegrationFile(tool, config, projectPath) {
   if (!fileName) {
     return { success: false, error: `Unknown tool: ${tool}` };
   }
+  if (fileName === ROOT_AGENTS_MD && agentsMdOff(projectPath, config)) {
+    return { success: true, skipped: true, path: null }; // wire:no-agents-md-integration
+  }
 
   const filePath = join(projectPath, fileName);
   const dirPath = dirname(filePath);
@@ -4010,6 +4014,7 @@ export function generateAgentsMdSummary(config = {}) {
  * @returns {Object} Result with success status
  */
 export function writeAgentsMdSummary(config, projectPath) {
+  if (agentsMdOff(projectPath, config)) return { success: true, skipped: true, path: null }; // wire:no-agents-md-summary
   const filePath = join(projectPath, 'AGENTS.md');
   try {
     let content = generateAgentsMdSummary({ ...config, projectPath });

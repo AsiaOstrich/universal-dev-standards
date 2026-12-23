@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - **A project that only has `AGENTS.md` is no longer taken for an OpenCode project.** `uds init` used the root `AGENTS.md` as the sign that OpenCode is in use and installed OpenCode's skills and commands as well. It now looks for OpenCode's own files: `opencode.json`, `opencode.jsonc` or a `.opencode/` directory. **Who sees a difference:** an OpenCode user whose project has none of the three gets no OpenCode files from `uds init`; add `opencode.json` first, or add the tool afterwards with `uds config`. A project already set up keeps its recorded tools. `AGENTS.md` alone is still read as OpenAI Codex, as before.
+- **`--no-agents-md` now means the root `AGENTS.md` is left alone.** It only skipped the universal summary: in a Codex or OpenCode project `uds init` still wrote into an existing `AGENTS.md`. It now neither creates nor changes that file, records the choice as `"agentsMd": "off"` in `.standards/manifest.json`, and `uds update` and `uds config` keep to it (removing Codex or OpenCode with `uds config` does not delete the file either). **Who sees a difference:** with this option Codex and OpenCode get no UDS instructions, because that is the file they read; `uds init` says so. A project set up earlier is unchanged, since nothing was recorded for it. `.agents/AGENTS.md` (Antigravity) is a different file and is still written.
 
 ## [7.1.0] - 2026-12-23
 

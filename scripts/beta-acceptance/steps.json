@@ -16233,6 +16233,56 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "b72-no-agents-md",
+      "workspace": "b72-no-agents-md",
+      "title": "uds init --no-agents-md in a project with its own AGENTS.md leaves the file as it is and records the choice",
+      "titleZh": "有自己的 AGENTS.md 的專案，uds init --no-agents-md 原封不動並記錄這個選擇",
+      "changelog": [
+        "**`--no-agents-md` now means the root `AGENTS.md` is left alone.**"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "writeFile": "AGENTS.md",
+          "content": "# my agents\nkeep me\n"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--no-agents-md"
+      ],
+      "expect": {
+        "contains": [
+          "AGENTS.md is left as it is"
+        ],
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "contains": [
+              "keep me"
+            ],
+            "notContains": [
+              "UDS:STANDARDS"
+            ]
+          },
+          {
+            "path": ".standards/manifest.json",
+            "contains": [
+              "\"agentsMd\": \"off\""
+            ]
+          }
+        ]
+      }
     }
   ]
 }

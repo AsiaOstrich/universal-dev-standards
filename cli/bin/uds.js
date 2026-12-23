@@ -135,7 +135,7 @@ program
   // the retirement note into a dangling semicolon in three locales.
   .option('--content-mode <mode>', 'Content mode for integration files (minimal, index) [default: index]; full is retired and resolves to index')
   .option('--agents-md', 'Generate AGENTS.md universal summary')
-  .option('--no-agents-md', 'Skip AGENTS.md generation')
+  .option('--no-agents-md', 'Do not create or change the root AGENTS.md, now or in later updates (Codex and OpenCode read that file, so they get no UDS instructions)')
   .option('--with-hooks', 'Install enforcement hooks declared by the installed standards')
   .option('--no-git-hooks', 'Do not install the git commit-msg hook (installed by default: it refuses a malformed commit message for every AI tool; an existing hook or core.hooksPath is left alone)')
   .option('--content-layout <layout>', 'Content layout (flat, layered) [default: flat]')

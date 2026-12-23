@@ -132,11 +132,13 @@ export async function installIntegrations(config, projectPath) {
       // Pass output_language for dynamic commit standards generation
       outputLanguage,
       // XSPEC-418 R2: forwarded so writeIntegrationFile resolves the actual target.
-      integrationTargets: config.integrationTargets
+      integrationTargets: config.integrationTargets,
+      agentsMdOff: config.agentsMdOff // wire:init-passes-no-agents-md
     };
 
     // Use dynamic generator
     const result = writeIntegrationFile(tool, enhancedConfig, projectPath);
+    if (result.skipped) continue; // --no-agents-md: nothing written, nothing to record
     if (result.success) {
       results.integrations.push(result.path);
       generatedFiles.add(targetFile);
