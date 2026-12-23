@@ -16190,6 +16190,49 @@
           "✓ [anti-fake-test]"
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "b72-opencode-agents-only",
+      "workspace": "b72-opencode",
+      "title": "uds init in a project that only has AGENTS.md installs nothing for OpenCode",
+      "titleZh": "只有 AGENTS.md 的專案，uds init 不安裝任何 OpenCode 的東西",
+      "changelog": [
+        "**A project that only has `AGENTS.md` is no longer taken for an OpenCode project.**"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "writeFile": "AGENTS.md",
+          "content": "# my agents\n"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "init",
+        "-y",
+        "--skills-location",
+        "project"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ],
+        "notContains": [
+          "OpenCode"
+        ],
+        "files": [
+          {
+            "path": ".standards/manifest.json",
+            "notContains": [
+              "opencode"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

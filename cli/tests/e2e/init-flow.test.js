@@ -472,10 +472,10 @@ describe('E2E: uds init', () => {
       expect(manifest.aiTools).toContain('claude-code');
     });
 
-    it('should auto-install commands when AGENTS.md exists (OpenCode detection)', async () => {
+    it('should auto-install commands when opencode.json exists (OpenCode detection)', async () => {
       await setupTestDir(testDir, {});
-      // Create AGENTS.md to trigger OpenCode detection
-      await writeFile(join(testDir, 'AGENTS.md'), '# Agents Configuration');
+      // OpenCode is detected by its own file, not by AGENTS.md
+      await writeFile(join(testDir, 'opencode.json'), '{}\n');
 
       const result = await runNonInteractive({}, testDir);
 

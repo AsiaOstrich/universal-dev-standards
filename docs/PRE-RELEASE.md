@@ -36,8 +36,8 @@ node scripts/beta-acceptance/run.mjs --version 7.1.0
 It installs the published 7.1.0 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
 它把已發布的 7.1.0 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
-This list is generated from `scripts/beta-acceptance/steps.json`: 477 steps (469 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
-本清單由 `scripts/beta-acceptance/steps.json` 產生：共 477 步（469 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
+This list is generated from `scripts/beta-acceptance/steps.json`: 478 steps (470 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
+本清單由 `scripts/beta-acceptance/steps.json` 產生：共 478 步（470 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
 
 1. `smoke-version` — The installed uds command starts and prints its version.
    已安裝的 uds 指令能啟動並印出版本。
@@ -1470,6 +1470,9 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 477 steps (469
 477. `b72-unmeasured-check` (**new 新**) — uds check --ci in a project with no test file says the test scan was not measured, without a tick, and exits 0.
    沒有測試檔的專案，uds check --ci 說測試掃描未量測、不打勾，結束碼 0。
    `uds --ui-lang en check --ci --offline` → exit 0; output has "○ [anti-fake-test] scripts/check-anti-fake-tests.mjs: not measured"
+478. `b72-opencode-agents-only` (**new 新**) — uds init in a project that only has AGENTS.md installs nothing for OpenCode.
+   只有 AGENTS.md 的專案，uds init 不安裝任何 OpenCode 的東西。
+   `uds --ui-lang en init -y --skills-location project` → exit 0; output has "Standards initialized successfully"
 <!-- BETA-ACCEPTANCE-TEST:END -->
 
 Report anything wrong as a GitHub issue. | 有問題請開 GitHub issue。

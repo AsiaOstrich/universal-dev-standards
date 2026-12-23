@@ -58,7 +58,7 @@ const NEWER_STANDARD = '.standards/commit-message.ai.yaml';
  */
 const TOOLS = [
   { id: 'claude-code', plant: ['CLAUDE.md'], target: 'CLAUDE.md', format: 'markdown', aiTool: 'claude-code' },
-  { id: 'opencode', plant: ['AGENTS.md'], target: 'AGENTS.md', format: 'markdown', aiTool: 'opencode' },
+  { id: 'opencode', plant: ['AGENTS.md', 'opencode.json'], target: 'AGENTS.md', format: 'markdown', aiTool: 'opencode' },
   { id: 'codex', plant: ['AGENTS.md'], target: 'AGENTS.md', format: 'markdown', aiTool: 'codex' },
   { id: 'cursor', plant: ['.cursorrules'], target: '.cursorrules', format: 'plaintext', aiTool: 'cursor' },
   { id: 'cline', plant: ['.clinerules'], target: '.clinerules', format: 'plaintext', aiTool: 'cline' },

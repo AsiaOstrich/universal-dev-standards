@@ -54,6 +54,7 @@ function writeMarkers(project) {
   for (const marker of [['.cursorrules'], ['.github', 'copilot-instructions.md'], ['.roorules'], ['GEMINI.md'], ['AGENTS.md']]) {
     writeFileSync(join(project, ...marker), '# my own instructions\n');
   }
+  writeFileSync(join(project, 'opencode.json'), '{}\n'); // OpenCode is detected by its own file, not by AGENTS.md
 }
 
 /**

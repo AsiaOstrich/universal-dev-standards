@@ -209,13 +209,14 @@ function runCli(args, cwd, { fakeTty = false, ui = null } = {}) {
   });
 }
 
-/** An initialised project. `claude` adds `.claude/`; AGENTS.md always makes codex and opencode appear. */
+/** An initialised project. `claude` adds `.claude/`; AGENTS.md makes codex appear, opencode.json makes OpenCode appear. */
 async function buildTemplate(name, { claude }) {
   ensureSandbox();
   const dir = join(sandbox, `template-${name}`);
   mkdirSync(dir, { recursive: true });
   if (claude) mkdirSync(join(dir, '.claude'), { recursive: true });
   writeFileSync(join(dir, 'AGENTS.md'), '# project notes\n');
+  writeFileSync(join(dir, 'opencode.json'), '{}\n');
   const run = await runCli(['init', '--yes', '--skills-location', 'project'], dir);
   if (run.code !== 0) throw new Error(`fixture: uds init failed (${run.code}): ${run.stdout}\n${run.stderr}`);
   return dir;
@@ -630,7 +631,7 @@ it('uds audit --offline --report says it does not submit in every language, and 
 // ─────────────────────────── R4 ───────────────────────────
 
 it('uds update --commands says how many tools and how many commands, as two different numbers, in English, Traditional and Simplified Chinese (XSPEC-454 R4)', async () => {
-  // Only OpenCode takes slash commands here: AGENTS.md is the only marker, there is no .claude/.
+  // Only OpenCode takes slash commands here: the markers are AGENTS.md (codex) and opencode.json, there is no .claude/.
   const dir = await newProject('agents-only', { claude: false });
   const m = readJson(join(dir, '.standards', 'manifest.json'));
   const commandTools = [...new Set(m.commands.installations.map((i) => i.agent))];

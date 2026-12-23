@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.1.0
 translation_version: 7.1.0
 last_synced: 2026-12-23
-source_hash: f38068a87427
+source_hash: 8fcd6988f952
 status: current
 ---
 
@@ -22,6 +22,10 @@ status: current
 
 - **`uds update --allow-downgrade` 現在會真的降回去。** 在較新版 UDS 安裝過的專案裡，不加 `--force` 或 `--apply` 時，它回報「標準已是最新版本」、結束碼 0，較新的檔案原封不動。現在會改寫成這個 `uds` 內附的版本，並記錄自己的版本號。
 - **沒看到任何東西的檢查不再打勾。** 沒有測試檔的專案跑 `uds check`，會先打勾印「沒有發現問題」，下一行才說「沒有量到任何東西」。測試掃描、空殼掃描與沒有東西可比對的 AGENTS.md 同步檢查，現在改說「未量測」；掃描腳本自己的 `RESULT` 行寫 `NOT MEASURED`。結束碼不變（0），新專案或純文件專案不會因此變紅。專案裡既有的腳本副本同樣判讀，只有新寫入的副本才有新的 `RESULT` 行。
+
+### 變更
+
+- **只有 `AGENTS.md` 的專案不再被當成 OpenCode 專案。** `uds init` 原本把根目錄的 `AGENTS.md` 當成有在用 OpenCode 的證據，連 OpenCode 的技能與指令一起安裝。現在看 OpenCode 自己的檔案：`opencode.json`、`opencode.jsonc` 或 `.opencode/` 目錄。**誰會感覺到：**專案裡三者都沒有的 OpenCode 使用者，`uds init` 不會再產生 OpenCode 的檔案；先放一個 `opencode.json`，或之後用 `uds config` 加入這個工具。已設定好的專案保留原本記錄的工具。只有 `AGENTS.md` 仍和以前一樣判為 OpenAI Codex。
 
 ## [7.1.0] - 2026-12-23
 

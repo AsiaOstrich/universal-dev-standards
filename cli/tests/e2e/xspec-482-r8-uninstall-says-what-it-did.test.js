@@ -36,13 +36,14 @@ const NATIVE = '.git/hooks/pre-commit';
 let envCache = null;
 const env = () => (envCache ??= gitEnv(h.makeDir('git-home')));
 
-/** A git project with Gemini CLI and OpenCode detected (GEMINI.md, AGENTS.md), so their skills AND commands are installed. */
+/** A git project with Gemini CLI and OpenCode detected (GEMINI.md, opencode.json), so their skills AND commands are installed. */
 async function projectWithCommands() {
   const dir = h.makeDir('cmds');
   runProgram('git', ['init', '-q', '-b', 'main'], dir, env());
   mkdirSync(join(dir, '.claude'), { recursive: true });
   writeFileSync(join(dir, 'GEMINI.md'), '# mine\n');
   writeFileSync(join(dir, 'AGENTS.md'), '# mine\n');
+  writeFileSync(join(dir, 'opencode.json'), '{}\n');
   const init = await h.runCli(['init', '--yes', '--skills-location', 'project'], dir, { env: { VITEST: '' } });
   expect(init.code, out(init)).toBe(0);
   return dir;
