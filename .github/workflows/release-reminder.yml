@@ -50,7 +50,9 @@ jobs:
       - name: Compute days since latest tag
         id: tag
         run: |
-          LATEST_TAG=$(git tag --sort=-version:refname | head -1)
+          # versionsort.suffix=-: without it git lists v7.1.0-beta.3 above v7.1.0,
+          # so a stable release did not count as the latest one.
+          LATEST_TAG=$(git -c versionsort.suffix=- tag --sort=-version:refname | head -1)
           if [ -z "$LATEST_TAG" ]; then
             echo "days=999" >> $GITHUB_OUTPUT
             echo "tag=(none)" >> $GITHUB_OUTPUT
