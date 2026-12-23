@@ -808,6 +808,7 @@ export const messages = {
       common: {
         // git commit-msg hook (decision 659甲, board #225): what `uds init` / `uds update` / `uds check` say about it
         commitMsgHookInstalled: '✓ Installed the git commit-msg hook ({file}): a malformed commit message is refused, whichever AI tool (or none) made the commit. Turn it off with --no-git-hooks.',
+        preCommitStillInstalled: '--no-git-hooks turns off the commit-msg hook only: the pre-commit check is installed in {file}. To turn it off, delete the lines from "# UDS Standard Check" to "# End UDS Standard Check" in that file (there is no option for this).',
         commitMsgHookUpdated: '✓ Updated the git commit-msg hook ({file}) to this UDS version.',
         commitMsgHookCurrent: '✓ git commit-msg hook already in place ({file})',
         commitMsgHookWouldInstall: 'Would install the git commit-msg hook ({file}).',
@@ -2511,6 +2512,7 @@ export const messages = {
       common: {
         // git commit-msg hook（決策 659甲，看板 #225）：`uds init` / `uds update` / `uds check` 對它的說明
         commitMsgHookInstalled: '✓ 已安裝 git commit-msg hook（{file}）：不論用哪個 AI 工具（或沒用）提交，格式不合的提交訊息都會被擋下。可用 --no-git-hooks 關閉。',
+        preCommitStillInstalled: '--no-git-hooks 只關掉 commit-msg 掛鉤：pre-commit 檢查仍裝在 {file}。不想要的話，刪掉該檔中「# UDS Standard Check」到「# End UDS Standard Check」之間的內容（沒有對應的選項）。',
         commitMsgHookUpdated: '✓ 已把 git commit-msg hook（{file}）更新為這個 UDS 版本。',
         commitMsgHookCurrent: '✓ git commit-msg hook 已就位（{file}）',
         commitMsgHookWouldInstall: '將會安裝 git commit-msg hook（{file}）。',
@@ -4137,6 +4139,7 @@ export const messages = {
       common: {
         // git commit-msg hook（决策 659甲，看板 #225）：`uds init` / `uds update` / `uds check` 对它的说明
         commitMsgHookInstalled: '✓ 已安装 git commit-msg hook（{file}）：无论用哪个 AI 工具（或没用）提交，格式不合的提交信息都会被拦下。可用 --no-git-hooks 关闭。',
+        preCommitStillInstalled: '--no-git-hooks 只关掉 commit-msg 挂钩：pre-commit 检查仍装在 {file}。不想要的话，删掉该文件中「# UDS Standard Check」到「# End UDS Standard Check」之间的内容（没有对应的选项）。',
         commitMsgHookUpdated: '✓ 已把 git commit-msg hook（{file}）更新为这个 UDS 版本。',
         commitMsgHookCurrent: '✓ git commit-msg hook 已就位（{file}）',
         commitMsgHookWouldInstall: '将会安装 git commit-msg hook（{file}）。',

@@ -16283,6 +16283,47 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "b72-no-git-hooks-note",
+      "workspace": "b72-no-git-hooks-note",
+      "title": "uds init --no-git-hooks says the pre-commit check is installed all the same, and where",
+      "titleZh": "uds init --no-git-hooks 會說明 pre-commit 檢查照樣裝了，裝在哪",
+      "changelog": [
+        "**`uds init --no-git-hooks` now says that the pre-commit check is installed all the same.**"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "init",
+        "-y",
+        "--skills-location",
+        "none",
+        "--no-git-hooks"
+      ],
+      "expect": {
+        "contains": [
+          "the pre-commit check is installed in .git/hooks/pre-commit",
+          "# End UDS Standard Check"
+        ],
+        "files": [
+          {
+            "path": ".git/hooks/pre-commit",
+            "contains": [
+              "UDS Standard Check"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

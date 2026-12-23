@@ -573,7 +573,20 @@ export function setupCommitMsgHook(projectPath, options, { common, allowInTest =
   if (off) recordGitHooksChoice(projectPath, true);
   persistRecorder(projectPath, recorder);
   reportCommitMsgHook(result, common, projectPath);
+  if (off) reportPreCommitStillInstalled(projectPath, common); // wire:init-says-pre-commit-is-still-there
   console.log();
+}
+
+/**
+ * `--no-git-hooks` turns off the commit-msg hook only; the pre-commit check was installed just before. Say so, name the
+ * file and say how to remove it (there is no option for that). Silent when no pre-commit file runs the UDS check.
+ */
+function reportPreCommitStillInstalled(projectPath, common) {
+  const file = ['.husky/pre-commit', '.git/hooks/pre-commit'].find((rel) => {
+    const path = join(projectPath, rel);
+    return existsSync(path) && hookRunsUdsCheck(readFileSync(path, 'utf-8'));
+  });
+  if (file) console.log(chalk.yellow(`  ${common.preCommitStillInstalled.replace('{file}', file)}`));
 }
 
 /** The manifest as JSON on disk (install records, the opt-out), or null. Not through readManifest: that migrates on read. */

@@ -137,7 +137,7 @@ program
   .option('--agents-md', 'Generate AGENTS.md universal summary')
   .option('--no-agents-md', 'Do not create or change the root AGENTS.md, now or in later updates (Codex and OpenCode read that file, so they get no UDS instructions)')
   .option('--with-hooks', 'Install enforcement hooks declared by the installed standards')
-  .option('--no-git-hooks', 'Do not install the git commit-msg hook (installed by default: it refuses a malformed commit message for every AI tool; an existing hook or core.hooksPath is left alone)')
+  .option('--no-git-hooks', 'Do not install the git commit-msg hook (installed by default: it refuses a malformed commit message for every AI tool; an existing hook or core.hooksPath is left alone). It does not turn off the pre-commit check, which init installs all the same: to remove that one, delete its UDS Standard Check block from the pre-commit file')
   .option('--content-layout <layout>', 'Content layout (flat, layered) [default: flat]')
   .option('--claude-target <target>', 'Claude Code integration target: project (default, writes CLAUDE.md) or local (writes CLAUDE.local.md — not committed to git; gitignore it yourself)')
   .option('-y, --yes', 'Use defaults, skip interactive prompts')
