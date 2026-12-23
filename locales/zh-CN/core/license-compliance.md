@@ -1,9 +1,9 @@
 ---
 source: ../../../core/license-compliance.md
-source_version: 2.1.0
-translation_version: 2.1.0
-last_synced: 2026-06-10
-source_hash: 8ac1763bd1a1
+source_version: 2.1.1
+translation_version: 2.1.1
+last_synced: 2026-12-23
+source_hash: a2c26041bfbf
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **语言**: [English](../../../core/license-compliance.md) | [繁體中文](../../zh-TW/core/license-compliance.md) | 简体中文
 
-> **版本**: 2.1.0 | **状态**: Active
+> **版本**: 2.1.1 | **状态**: Active
 > **AI 优化版本**: `ai/standards/license-compliance.ai.yaml`
 > **Agent Spec**: ASPEC-001 (cross-project/aspec/ASPEC-001-license-compliance-agent.md)
 
@@ -38,9 +38,11 @@ status: current
 
 | 分级 | 许可证 | 动作 |
 |------|--------|------|
-| APPROVED | MIT, Apache 2.0, BSD-2/3-Clause, ISC, CC0 | 自动批准 |
+| APPROVED | MIT, MIT-0, BSD-2-Clause, BSD-3-Clause, BSD-3-Clause-Clear, Apache-2.0, ISC, 0BSD, CC0-1.0, Unlicense, Zlib, WTFPL, CC-BY-4.0 （仅限文档）, CC-BY-SA-4.0 （仅限文档）, Python-2.0 | 自动批准 |
 | REVIEW-REQUIRED | LGPL-2.1/3.0, MPL-2.0, CDDL | 采用前须法务评审 |
 | PROHIBITED | GPL-2.0/3.0, AGPL-3.0, SSPL-1.0, BUSL-1.1 | 立即阻断 PR |
+
+APPROVED 这一行与 AI 优化版本的 `LC-003` `allowlist` 是同一份清单，以 SPDX 标识符书写。两边要一起改：有测试比对。
 
 ## Tier 2 — AI 专属规则
 
@@ -129,3 +131,4 @@ status: current
 | v1.0.0 | 2026-04-30 | 初版 — REQ-001~006 通用 OSS 实践 |
 | v2.0.0 | 2026-05-14 | 新增 Tier 2 LC-001~009 AI 专属规则 |
 | v2.1.0 | 2026-05-16 | ClearlyDefined API + AST PII + EmbeddingProvider + ASPEC-001 引用 |
+| v2.1.1 | 2026-12-23 | APPROVED 列出 AI 优化版本的完整允许清单（原本缺 MIT-0、0BSD 等） |

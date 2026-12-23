@@ -6,11 +6,11 @@
 
 id: license-compliance
 title: License Compliance Standards for AI-Generated Code
-version: "2.1.0"
+version: "2.1.1"
 status: Active
 tags: [compliance, licensing, open-source, legal, supply-chain, ai-generated, eu-ai-act, sbom, pii, clearly-defined, ast-pii, embedding]
 created: 2026-04-30
-updated: 2026-05-16
+updated: 2026-12-23
 
 agent_ref: ASPEC-001   # License Compliance Agent spec (XSPEC-205 format)
 
@@ -103,8 +103,11 @@ requirements:
     title: License Classification and Allowlist
     description: |
       Every project MUST maintain a documented license policy classifying
-      licenses into three tiers. APPROVED: MIT, Apache 2.0, BSD-2-Clause,
-      BSD-3-Clause, ISC, CC0 — can be used without review. REVIEW-REQUIRED:
+      licenses into three tiers. APPROVED: MIT, MIT-0, BSD-2-Clause,
+      BSD-3-Clause, BSD-3-Clause-Clear, Apache-2.0, ISC, 0BSD, CC0-1.0,
+      Unlicense, Zlib, WTFPL, CC-BY-4.0 (documentation only),
+      CC-BY-SA-4.0 (documentation only), Python-2.0 — can be used without
+      review. REVIEW-REQUIRED:
       LGPL-2.1, LGPL-3.0, MPL-2.0, CDDL — requires legal/architecture
       review before adoption. PROHIBITED: GPL-2.0 (without exception),
       GPL-3.0, AGPL-3.0, SSPL, Commons Clause additions — MUST NOT be

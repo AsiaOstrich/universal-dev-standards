@@ -16324,6 +16324,63 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "b72-license-init",
+      "workspace": "b72-license",
+      "smoke": true,
+      "title": "set up a project to add the license standard to",
+      "titleZh": "建立要加入授權標準的專案",
+      "changelog": [],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "none"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b72-license-allowlist",
+      "workspace": "b72-license",
+      "title": "the license standard UDS installs lists MIT-0 and 0BSD among the approved licenses",
+      "titleZh": "UDS 安裝的授權標準，核准清單含 MIT-0 與 0BSD",
+      "changelog": [
+        "**The human-readable license standard now lists the same approved licenses as the AI-optimized one.**"
+      ],
+      "uds": [
+        "update",
+        "--apply",
+        "-y",
+        "--offline",
+        "--add-standard",
+        "license-compliance"
+      ],
+      "expect": {
+        "files": [
+          {
+            "path": ".standards/license-compliance.ai.yaml",
+            "contains": [
+              "APPROVED: MIT, MIT-0, BSD-2-Clause,",
+              "ISC, 0BSD, CC0-1.0,"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

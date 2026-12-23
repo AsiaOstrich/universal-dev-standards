@@ -1,6 +1,6 @@
 # License Compliance Standards
 
-> **Version**: 2.1.0 | **Status**: Active | **Updated**: 2026-05-16
+> **Version**: 2.1.1 | **Status**: Active | **Updated**: 2026-12-23
 > **AI-optimized version**: `ai/standards/license-compliance.ai.yaml`
 > **Agent Spec**: ASPEC-001 (cross-project/aspec/ASPEC-001-license-compliance-agent.md)
 
@@ -27,9 +27,11 @@ Applies to every project regardless of AI use.
 
 | Tier | Licenses | Action |
 |------|----------|--------|
-| APPROVED | MIT, Apache 2.0, BSD-2/3-Clause, ISC, CC0 | Auto-approve |
+| APPROVED | MIT, MIT-0, BSD-2-Clause, BSD-3-Clause, BSD-3-Clause-Clear, Apache-2.0, ISC, 0BSD, CC0-1.0, Unlicense, Zlib, WTFPL, CC-BY-4.0 (documentation only), CC-BY-SA-4.0 (documentation only), Python-2.0 | Auto-approve |
 | REVIEW-REQUIRED | LGPL-2.1/3.0, MPL-2.0, CDDL | Legal review before adoption |
 | PROHIBITED | GPL-2.0/3.0, AGPL-3.0, SSPL-1.0, BUSL-1.1 | Block PR immediately |
+
+The APPROVED row is the same list as `LC-003` `allowlist` in the AI-optimized version, written as SPDX identifiers. Change the two together: a test compares them.
 
 ## Tier 2 — AI-Specific Rules
 
@@ -118,3 +120,4 @@ Binding on AI Agents that produce code (VibeOps Generator Agent and equivalents)
 | v1.0.0 | 2026-04-30 | Initial — REQ-001~006 general OSS practices |
 | v2.0.0 | 2026-05-14 | Added Tier 2 LC-001~009 AI-specific rules |
 | v2.1.0 | 2026-05-16 | ClearlyDefined API + AST PII + EmbeddingProvider + ASPEC-001 ref |
+| v2.1.1 | 2026-12-23 | The APPROVED row lists the whole allowlist of the AI-optimized version (it lacked MIT-0, 0BSD and others) |
