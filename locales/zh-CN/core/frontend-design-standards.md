@@ -3,7 +3,7 @@ source: ../../../core/frontend-design-standards.md
 source_version: 1.2.0
 translation_version: 1.2.0
 last_synced: 2026-12-13
-source_hash: 315d7872a01e
+source_hash: 8454b62e7f5e
 status: current
 ---
 

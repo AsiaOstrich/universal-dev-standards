@@ -1,8 +1,8 @@
 # Translation Lifecycle Standards
 
-> **Language**: English | [繁體中文](../locales/zh-TW/core/translation-lifecycle-standards.md)
+> **Language**: English | [繁體中文](../locales/zh-TW/core/translation-lifecycle-standards.md) | [简体中文](../locales/zh-CN/core/translation-lifecycle-standards.md)
 
-**Version**: 1.0.1
+**Version**: 1.0.2
 **Status**: Trial (expires 2026-10-20)
 **Applicability**: All projects with multi-language documentation
 **Scope**: universal
@@ -80,16 +80,19 @@ source: ../../../core/<filename>.md          # relative path to source
 source_version: <X.Y.Z>                      # source version at last sync
 translation_version: <X.Y.Z>                 # translation's own version
 last_synced: <YYYY-MM-DD>                    # date of last sync
-status: current | outdated | draft           # human-readable status
+status: current | outdated | draft           # older field, see translation_status
+translation_status: current | needs_update | in_progress  # does the translation match the source
 ---
 ```
+
+`translation_status` is the field that says whether the translation matches its source; it is defined in [documentation-writing-standards](documentation-writing-standards.md). `status` is the older field for the same thing: `check-translation-sync.sh` reads `translation_status` first and falls back to `status`. UDS has deprecated `status` in its own skill files and removes it from them in 8.0.
 
 When updating a translation after a source change:
 1. Translate the new/changed content
 2. Set `source_version` = new source version
 3. Set `translation_version` = same as `source_version` (or bump independently)
 4. Set `last_synced` = today's date
-5. Set `status: current`
+5. Set `translation_status: current` (and `status: current` while the file still carries it)
 
 ---
 

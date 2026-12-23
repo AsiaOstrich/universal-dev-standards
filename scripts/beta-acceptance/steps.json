@@ -148,6 +148,10 @@
     {
       "changelog": "Removed the stale `cli/scripts/test-refactoring.sh`",
       "reason": "A maintainer script that is not in the npm package and that nothing ran; the three removed exports had no user in the CLI, so no command behaves differently."
+    },
+    {
+      "changelog": "Stale documents were brought up to date",
+      "reason": "Documentation and one CI step; no uds command reads or behaves differently. The reference table is checked by scripts/check-standards-reference-sync.sh, now run by CI, and tested by cli/tests/unit/scripts/standards-reference-sync.test.js."
     }
   ],
   "steps": [

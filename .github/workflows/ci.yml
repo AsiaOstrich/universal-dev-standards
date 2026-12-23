@@ -854,6 +854,13 @@ jobs:
           chmod +x ./scripts/check-cli-docs-sync.sh
           ./scripts/check-cli-docs-sync.sh
 
+      # docs/STANDARDS-REFERENCE.md listed 29 of the core standards while this check, which says so, was run by
+      # nothing. It rides in this job (same checkout, no install) instead of a job of its own.
+      - name: Check the standards reference lists every core standard
+        run: |
+          ./scripts/check-standards-reference-sync.sh
+          node scripts/generate-standards-reference.mjs --check
+
   # XSPEC-357：一句「還沒做」，就寫在做完它的那個目錄旁邊。
   #
   # antigravity-1.0.14/STATUS.md 說結果量測「只對 Codex 跑過」。git 說:

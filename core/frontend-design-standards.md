@@ -1,6 +1,6 @@
 # Frontend Design Standards
 
-> **Language**: English | [繁體中文](../locales/zh-TW/core/frontend-design-standards.md)
+> **Language**: English | [繁體中文](../locales/zh-TW/core/frontend-design-standards.md) | [简体中文](../locales/zh-CN/core/frontend-design-standards.md)
 
 **Version**: 1.2.0
 **Applicability**: All projects with frontend user interfaces

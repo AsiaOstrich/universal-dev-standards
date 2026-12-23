@@ -1,7 +1,7 @@
 # [SHARED-07] Prompts Specification
 
-**Version**: 1.0.0
-**Last Updated**: 2026-01-23
+**Version**: 1.1.0
+**Last Updated**: 2026-12-23
 **Status**: Stable
 **Spec ID**: SHARED-07
 
@@ -37,17 +37,14 @@ cli/src/prompts/integrations.js
 |----------|---------|---------|
 | `promptAITools(detected)` | string[] | init, configure |
 | `promptSkillsInstallLocation(agents)` | AgentInstallation[] | init, configure |
-| `promptLevel()` | 1 \| 2 \| 3 | init, configure |
 | ~~`promptStandardsScope()`~~ (removed in 7.1; not called since 5.0) | 'minimal' \| 'full' | - |
-| `promptContentMode()` | 'minimal' \| 'index' \| 'full' | init, configure |
+| `promptContentMode()` | 'minimal' \| 'index' | init |
 | ~~`promptLocale()`~~ (removed in 7.1; not called since 5.0, `promptDisplayLanguage()` picks the locale) | 'en' \| 'zh-TW' \| 'zh-CN' | - |
 | `promptFormat()` | 'ai' \| 'human' \| 'both' | init |
 | `promptLanguage(detected)` | string[] | init |
 | `promptFramework(detected)` | string[] | init |
 | `promptCommandsInstallation(agents)` | boolean | init |
 | `promptIntegrationConfig(tools, detected)` | IntegrationConfig | init, configure |
-| `promptConflictResolution(file)` | 'overwrite' \| 'keep' \| 'backup' | update |
-| `promptRestoreItems(items)` | string[] | check --restore |
 
 ### Prompt Implementation Pattern
 
@@ -92,22 +89,6 @@ export async function promptAITools(detected = []) {
   ]);
 
   return aiTools;
-}
-```
-
-### Validation Functions
-
-```javascript
-function validateLevel(level) {
-  return [1, 2, 3].includes(level) ? true : 'Level must be 1, 2, or 3';
-}
-
-function validateAITools(tools) {
-  return tools.length > 0 ? true : 'At least one tool must be selected';
-}
-
-function validateLocale(locale) {
-  return ['en', 'zh-TW', 'zh-CN'].includes(locale) ? true : 'Invalid locale';
 }
 ```
 

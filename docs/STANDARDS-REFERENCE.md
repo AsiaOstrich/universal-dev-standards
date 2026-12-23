@@ -15,7 +15,7 @@
 
 | Statistic | Count |
 |-----------|-------|
-| Core Standards / 核心標準 | 29 |
+| Core Standards / 核心標準 | 154 |
 | Industry Standards Referenced / 引用業界標準 | 27 |
 | Common Practices / 通用做法 | 75+ |
 | Reference Books / 參考書籍 | 15 |
@@ -350,6 +350,388 @@
 
 ---
 
+<!-- GENERATED:OTHER-STANDARDS:START (node scripts/generate-standards-reference.mjs) -->
+### Other standards (generated) / 其他標準（自動產生）
+
+Title and industry standards as each standard states them. The other counts in the overview cover the detailed entries above.
+
+#### 30. Acceptance Criteria Traceability Standards
+`core/acceptance-criteria-traceability.md` · Not stated in the standard
+
+#### 31. Architecture Decision Records (ADR)
+`core/adr-standards.md` · ISO/IEC/IEEE 42010 (Architecture Description), TOGAF ADR
+
+#### 32. 對抗性測試標準
+`core/adversarial-test.md` · Not stated in the standard
+
+#### 33. Agent Behavior Discipline
+`core/agent-behavior-discipline.md` · Informed by Karpathy 2026-01 observations + andrej-karpathy-skills (MIT)
+
+#### 34. Agent Communication Protocol
+`core/agent-communication-protocol.md` · Not stated in the standard
+
+#### 35. Agent Dispatch & Parallel Coordination
+`core/agent-dispatch.md` · Not stated in the standard
+
+#### 36. AI Command Behavior Standards
+`core/ai-command-behavior.md` · None (Emerging AI tool practice)
+
+#### 37. AI Response Navigation Standards
+`core/ai-response-navigation.md` · None (Emerging AI tool practice)
+
+#### 38. Alerting Standards
+`core/alerting-standards.md` · Google SRE, PagerDuty Best Practices
+
+#### 39. Anti-Sycophancy Prompting Standards
+`core/anti-sycophancy-prompting.md` · None (UDS original, informed by RLHF sycophancy research)
+
+#### 40. API Design Standards
+`core/api-design-standards.md` · OpenAPI 3.x, JSON:API 1.1, Google API Design Guide, RFC 7231 (HTTP Semantics)
+
+#### 41. Audit Trail Standards
+`core/audit-trail.md` · Not stated in the standard
+
+#### 42. Behavior Snapshot Standard
+`core/behavior-snapshot.md` · Not stated in the standard
+
+#### 43. Branch Completion Workflow
+`core/branch-completion.md` · Not stated in the standard
+
+#### 44. Browser Compatibility Standards
+`core/browser-compatibility-standards.md` · Browserslist, W3C WebDriver, WebDriver BiDi
+
+#### 45. Capability Declaration Standard
+`core/capability-declaration.md` · Not stated in the standard
+
+#### 46. CD Deployment Strategies（CD 部署策略）
+`core/cd-deployment-strategies.md` · Not stated in the standard
+
+#### 47. Change Batching Standards
+`core/change-batching-standards.md` · Not stated in the standard
+
+#### 48. Chaos Engineering Standards
+`core/chaos-engineering-standards.md` · Not stated in the standard
+
+#### 49. Chaos Injection Tests
+`core/chaos-injection-tests.md` · Not stated in the standard
+
+#### 50. Circuit Breaker Standard
+`core/circuit-breaker.md` · Not stated in the standard
+
+#### 51. Class-Level Fix Standard
+`core/class-level-fix.md` · Not stated in the standard
+
+#### 52. Container Image Build and Security Standards
+`core/container-image-standards.md` · Not stated in the standard
+
+#### 53. 容器安全標準
+`core/container-security.md` · Not stated in the standard
+
+#### 54. Containerization Standards
+`core/containerization-standards.md` · OCI Image Spec, Docker Best Practices, CIS Docker Benchmark
+
+#### 55. Context-Aware Standard Loading
+`core/context-aware-loading.md` · Not stated in the standard
+
+#### 56. Contract Testing Standards
+`core/contract-testing-standards.md` · Consumer-Driven Contract Testing (CDCT), Pact Specification v3
+
+#### 57. Cost Budget Test Standards
+`core/cost-budget-test.md` · Not stated in the standard
+
+#### 58. Cross-Flow Regression
+`core/cross-flow-regression.md` · ISTQB Advanced Test Analyst (Regression Test Strategy)
+
+#### 59. Data Contract Standards
+`core/data-contract.md` · Not stated in the standard
+
+#### 60. Data Migration Testing
+`core/data-migration-testing.md` · Not stated in the standard
+
+#### 61. Data Pipeline Standards
+`core/data-pipeline.md` · Not stated in the standard
+
+#### 62. Database Standards
+`core/database-standards.md` · ISO/IEC 9075 (SQL), ACID Properties, BASE Theorem
+
+#### 63. Deferred Item Exit Standard
+`core/deferred-item-exit.md` · Not stated in the standard
+
+#### 64. Deployment Standards
+`core/deployment-standards.md` · Twelve-Factor App, Google SRE — Release Engineering, DORA State of DevOps
+
+#### 65. Deprecation & Sunset Standards
+`core/deprecation-standards.md` · RFC 8594 (Sunset Header), RFC 8288 (Web Linking)
+
+#### 66. Design Document Standards
+`core/design-document-standards.md` · C4 Model, ADR (Architecture Decision Records), IEEE 1016
+
+#### 67. Developer Persistent Memory Standards
+`core/developer-memory.md` · None (UDS original)
+
+#### 68. Disaster Recovery Drill Standards
+`core/disaster-recovery-drill.md` · Not stated in the standard
+
+#### 69. Documentation Lifecycle Standard
+`core/documentation-lifecycle.md` · ISO/IEC 26514 (Systems and software engineering — Design and development of information for users), ISO/IEC 26515 (Agile documentation), Docs as Code
+
+#### 70. Dual-Phase LLM Output Standard
+`core/dual-phase-output.md` · Not stated in the standard
+
+#### 71. Environment Management Standards
+`core/environment-standards.md` · The Twelve-Factor App, NIST SP 800-123, CIS Benchmarks
+
+#### 72. Estimation Standards
+`core/estimation-standards.md` · Agile Estimation, PERT, Wideband Delphi
+
+#### 73. Execution History Repository Standards
+`core/execution-history.md` · Not stated in the standard
+
+#### 74. Failure Source Taxonomy Standard
+`core/failure-source-taxonomy.md` · Not stated in the standard
+
+#### 75. Feature Discovery Standards
+`core/feature-discovery-standards.md` · Not stated in the standard
+
+#### 76. Feature Flag Management Standards
+`core/feature-flag-standards.md` · Martin Fowler Feature Toggles, LaunchDarkly Best Practices
+
+#### 77. Feature Manifest Standard
+`core/feature-manifest-standard.md` · Not stated in the standard
+
+#### 78. Flaky Test Management Standards
+`core/flaky-test-management.md` · Not stated in the standard
+
+#### 79. Flow Audit Standard
+`core/flow-audit.md` · none claimed as a whole. Six of the seven questions borrow from outside sources (workflow-net soundness, BPMN 2.0.2 boundary events, Little's Law, the Kanban Guide). The seven-question set and question 4 are this standard's own. See [Sources](#sources)
+
+#### 80. Flow-Based Testing
+`core/flow-based-testing.md` · ISO/IEC/IEEE 29119-4 (Test Techniques), ISTQB Foundation Syllabus
+
+#### 81. Frontend Design Standards
+`core/frontend-design-standards.md` · Not stated in the standard
+
+#### 82. Full Coverage Testing Standards
+`core/full-coverage-testing.md` · Not stated in the standard
+
+#### 83. Git Worktree Isolation
+`core/git-worktree.md` · Not stated in the standard
+
+#### 84. Governance Layer Standard
+`core/governance-layer.md` · None (UDS original)
+
+#### 85. Health Check Standards
+`core/health-check-standards.md` · Not stated in the standard
+
+#### 86. Infrastructure as Code Design Principles
+`core/iac-design-principles.md` · Not stated in the standard
+
+#### 87. Immutability-First Architecture Standard
+`core/immutability-first.md` · Not stated in the standard
+
+#### 88. Incident Response Standards
+`core/incident-response.md` · Not stated in the standard
+
+#### 89. Knowledge Graph Memory Standards
+`core/knowledge-graph-memory.md` · Not stated in the standard
+
+#### 90. Knowledge Transfer Standards
+`core/knowledge-transfer-standards.md` · Not stated in the standard
+
+#### 91. License Compliance Standards
+`core/license-compliance.md` · Not stated in the standard
+
+#### 92. LLM 輸出驗證標準
+`core/llm-output-validation.md` · Not stated in the standard
+
+#### 93. Mock Boundary Standards
+`core/mock-boundary.md` · ISTQB Foundation (Test Doubles), xUnit Patterns (Gerard Meszaros)
+
+#### 94. Model Provenance Policy Standards
+`core/model-provenance.md` · Not stated in the standard
+
+#### 95. AI Model Selection Strategy
+`core/model-selection.md` · Not stated in the standard
+
+#### 96. Multi-Environment E2E Testing Standards
+`core/multi-environment-e2e-testing.md` · Not stated in the standard
+
+#### 97. Mutation Testing Standards
+`core/mutation-testing.md` · ISTQB Foundation Syllabus (test effectiveness metrics)
+
+#### 98. No-CI/CD Deployment Strategy
+`core/no-cicd-deployment.md` · Not stated in the standard
+
+#### 99. Observability Standards
+`core/observability-standards.md` · OpenTelemetry, W3C Trace Context, Google SRE (Golden Signals)
+
+#### 100. Open Work Tracking Standard
+`core/open-work-tracking.md` · Not stated in the standard
+
+#### 101. Packaging Standards
+`core/packaging-standards.md` · Not stated in the standard
+
+#### 102. PII Classification and Handling Standards
+`core/pii-classification.md` · Not stated in the standard
+
+#### 103. Pipeline Integration Standards
+`core/pipeline-integration-standards.md` · Not stated in the standard
+
+#### 104. Pipeline Security Gates（CI Pipeline 安全檢查點）
+`core/pipeline-security-gates.md` · Not stated in the standard
+
+#### 105. Policy as Code 測試標準
+`core/policy-as-code-testing.md` · Not stated in the standard
+
+#### 106. Postmortem Standards (Blameless Post-Incident Review)
+`core/postmortem-standards.md` · Google SRE, Etsy Debriefing, CMMI Level 3
+
+#### 107. Product Requirements Document Standards
+`core/prd-standards.md` · Not stated in the standard
+
+#### 108. Privacy Standards
+`core/privacy-standards.md` · GDPR, CCPA, Privacy by Design (Ann Cavoukian)
+
+#### 109. Product Metrics Framework Standards
+`core/product-metrics-standards.md` · Not stated in the standard
+
+#### 110. Project Context Memory Standards
+`core/project-context-memory.md` · Not stated in the standard
+
+#### 111. Prompt Regression Standards
+`core/prompt-regression.md` · Not stated in the standard
+
+#### 112. Property-Based Testing Standards
+`core/property-based-testing.md` · Not stated in the standard
+
+#### 113. Git Push Safety Gates
+`core/push-standards.md` · Not stated in the standard
+
+#### 114. Recovery Recipe Registry Standard
+`core/recovery-recipe-registry.md` · Not stated in the standard
+
+#### 115. Release Quality Manifest
+`core/release-quality-manifest.md` · Not stated in the standard
+
+#### 116. Release Readiness Gate
+`core/release-readiness-gate.md` · ISO/IEC 25010 (Product Quality), ISTQB Advanced Test Manager
+
+#### 117. Replay Test Standards
+`core/replay-test.md` · Not stated in the standard
+
+#### 118. Resource / Cost Boundary Declaration Standards
+`core/resource-cost-boundary.md` · Not stated in the standard
+
+#### 119. Retrospective Standards
+`core/retrospective-standards.md` · Scrum Guide (Sprint Retrospective), CMMI Level 3, ISO/IEC 12207 §6.3.6
+
+#### 120. Retry Standards
+`core/retry-standards.md` · Not stated in the standard
+
+#### 121. Rollback Standards（回滾標準）
+`core/rollback-standards.md` · Not stated in the standard
+
+#### 122. Runbook Standards
+`core/runbook-standards.md` · PagerDuty Runbook Best Practices, Google SRE
+
+#### 123. Runbook Writing Standards
+`core/runbook.md` · Not stated in the standard
+
+#### 124. Advanced SAST Standards
+`core/sast-advanced.md` · Not stated in the standard
+
+#### 125. Schema Evolution Standards
+`core/schema-evolution.md` · Not stated in the standard
+
+#### 126. Secret Management and Credential Hygiene Standards
+`core/secret-management-standards.md` · Not stated in the standard
+
+#### 127. Secure-Op：AI Agent 安全操作標準
+`core/secure-op.md` · Not stated in the standard
+
+#### 128. Security Decision Standard
+`core/security-decision.md` · Not stated in the standard
+
+#### 129. Security Testing Standards
+`core/security-testing.md` · OWASP Testing Guide v4, NIST SP 800-115, ISO/IEC 27001
+
+#### 130. Self-Review Protocol
+`core/self-review-protocol.md` · ISO/IEC 25010 (Documentation maintainability), IEEE 1063-2001 (Software user documentation)
+
+#### 131. 伺服器操作安全標準
+`core/server-ops-security.md` · Not stated in the standard
+
+#### 132. Skill-Standard Alignment Check
+`core/skill-standard-alignment-check.md` · Not stated in the standard
+
+#### 133. SLO/SLI Definition Standards
+`core/slo-sli.md` · Not stated in the standard
+
+#### 134. SLO Standards (Service Level Objectives)
+`core/slo-standards.md` · Google SRE, ISO/IEC 20000
+
+#### 135. Smoke Test Standards
+`core/smoke-test.md` · Not stated in the standard
+
+#### 136. Standard Admission Criteria
+`core/standard-admission-criteria.md` · Not stated in the standard
+
+#### 137. Standard Lifecycle Management
+`core/standard-lifecycle-management.md` · Not stated in the standard
+
+#### 138. Structured Task Definition Standards
+`core/structured-task-definition.md` · Inspired by GSD (Get Shit Done) task structure
+
+#### 139. Supply Chain Attestation Standards
+`core/supply-chain-attestation.md` · Not stated in the standard
+
+#### 140. Supply Chain Security Standards
+`core/supply-chain-security-standards.md` · SLSA, SPDX, CycloneDX, OpenSSF Scorecard
+
+#### 141. Systematic Debugging Workflow
+`core/systematic-debugging.md` · Not stated in the standard
+
+#### 142. Tech Debt Management Standards
+`core/tech-debt-standards.md` · Martin Fowler's Technical Debt Quadrant, Ward Cunningham's Debt Metaphor
+
+#### 143. Test Data Standards
+`core/test-data-standards.md` · Not stated in the standard
+
+#### 144. Test Governance Standards
+`core/test-governance.md` · Not stated in the standard
+
+#### 145. Timeout Standards
+`core/timeout-standards.md` · Not stated in the standard
+
+#### 146. Token Budget Zone Standard
+`core/token-budget.md` · Not stated in the standard
+
+#### 147. Translation Lifecycle Standards
+`core/translation-lifecycle-standards.md` · Not stated in the standard
+
+#### 148. Turn Completion Integrity
+`core/turn-completion-integrity.md` · none claimed — derived from observed failures, see Evidence
+
+#### 149. User Journey Testing Standard
+`core/user-journey-testing.md` · Not stated in the standard
+
+#### 150. User Story Mapping Standards
+`core/user-story-mapping.md` · Not stated in the standard
+
+#### 151. Verification Evidence Standard
+`core/verification-evidence.md` · Not stated in the standard
+
+#### 152. Verification Oracle Standards
+`core/verification-oracle.md` · Not stated in the standard
+
+#### 153. Workflow Enforcement Standards
+`core/workflow-enforcement.md` · Not stated in the standard
+
+#### 154. Workflow State Protocol
+`core/workflow-state-protocol.md` · Inspired by LangGraph checkpointing, OpenHands event sourcing, GSD state frontmatter
+
+<!-- GENERATED:OTHER-STANDARDS:END -->
+
 ## Standards Organizations Index / 標準組織索引
 
 | Organization | Standards | Reference Count |
@@ -440,5 +822,6 @@ The following standards are UDS original contributions to the industry:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.1.0 | 2026-12-23 | List every core standard: the ones without a detailed entry are generated from their own header |
 | 1.0.1 | 2025-02-02 | Fix: Correct count to 29 standards, add 9 more book references |
 | 1.0.0 | 2025-02-02 | Initial release |

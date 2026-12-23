@@ -3,8 +3,8 @@
 
 id: translation-lifecycle-standards
 meta:
-  version: "1.0.1"
-  updated: "2026-12-08"
+  version: "1.0.2"
+  updated: "2026-12-23"
   status: trial
   since: "2026-04-20"
   expires: "2026-10-20"
@@ -48,7 +48,10 @@ frontmatter_schema:
     - source_version  # source version at last sync (semver)
     - translation_version  # translation's own version
     - last_synced     # YYYY-MM-DD
-    - status          # current | outdated | draft
+    - status          # current | outdated | draft (older field; read only when translation_status is absent)
+  state:
+    field: translation_status   # current | needs_update | in_progress; does the translation match the source
+    fallback: status            # read only when translation_status is absent
 
 trigger_conditions:
   - event: new_standard_added

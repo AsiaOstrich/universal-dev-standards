@@ -1,7 +1,7 @@
 # [SHARED-06] AI Agent Paths Specification
 
-**Version**: 1.1.0
-**Last Updated**: 2026-01-26
+**Version**: 1.2.0
+**Last Updated**: 2026-12-23
 **Status**: Stable
 **Spec ID**: SHARED-06
 
@@ -24,46 +24,44 @@ cli/src/config/ai-agent-paths.js
 ### Agent Configuration Structure
 
 ```typescript
+interface Paths {
+  project: string;
+  user: string;
+}
+
 interface AgentPathConfig {
   name: string;
-  skills?: {
-    project: string;
-    user: string;
-  };
-  commands?: {
-    project: string;
-    user: string;
-  };
-  agents?: {
-    project: string;
-    user: string;
-  };
-  workflows?: {
-    project: string;
-    user: string;
-  };
+  tier: string;
+  skills: Paths | null;
+  commands: Paths | null;
+  agents: Paths | null;
+  workflows: Paths | null;
+  fallbackSkillsPath: string | null;
   supportsSkills: boolean;
-  supportsCommands: boolean;
   supportsAgents: boolean;
-  supportsWorkflows: boolean;
   supportsMarketplace: boolean;
   supportsTask: boolean;
+  commandFormat?: string; // only agents whose commands are not Markdown
+  installNote?: string;
 }
 ```
 
 ### Agent Configurations
 
+A tick under Skills means `supportsSkills` and a skills path; under Commands, Agents and Workflows it means the entry has that path (Agents here is the path, not `supportsAgents`).
+
 | Agent | Skills | Commands | Agents | Workflows | Marketplace | Task |
 |-------|--------|----------|--------|-----------|-------------|------|
 | claude-code | ✅ | ❌¹ | ✅ | ✅ | ✅ | ✅ |
-| opencode | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ |
-| cursor | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| windsurf | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| cline | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ |
-| roo | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ |
-| aider | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| copilot | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| antigravity | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ |
+| opencode | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
+| cursor | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| cline | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ |
+| roo-code | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
+| codex | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| copilot | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| windsurf | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ |
+| gemini-cli | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
+| antigravity | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
 > ¹ **Claude Code v2.1.3+**: Commands and Skills have been merged. UDS CLI now uses Skills for Claude Code.
 > See: *"Merged slash commands and skills, simplifying the mental model with no change in behavior."*
@@ -101,7 +99,7 @@ function getSkillsDirForAgent(agent, level, projectPath) {
 
 ## Acceptance Criteria
 
-- [ ] All 9 agents have correct configurations
+- [ ] Every agent in `AI_AGENT_PATHS` has a correct configuration
 - [ ] Path resolution handles ~ for user directories
 - [ ] Capability flags are accurate per agent
 - [ ] Functions throw for unsupported operations
@@ -120,5 +118,6 @@ function getSkillsDirForAgent(agent, level, projectPath) {
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.2.0 | 2026-12-23 | Interface and capability table brought back to the code (`supportsWorkflows` and `supportsCommands` never existed there) |
 | 1.1.0 | 2026-01-26 | Claude Code commands set to null (v2.1.3+ merged Commands/Skills) |
 | 1.0.0 | 2026-01-23 | Initial specification |

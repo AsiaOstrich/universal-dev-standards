@@ -70,17 +70,26 @@ uds init --yes
 uds init --lang php --locale zh-tw
 ```
 
-**Options | 選項:**
+**Options | 選項** (`uds init --help` is the authoritative list | 以 `uds init --help` 為準):
+- `-m, --mode <mode>` - Installation mode | 安裝模式 (skills, full)
 - `-f, --format <format>` - Standards format | 標準格式 (ai, human, both)
-- `--skills-location <loc>` - Skills installation location | Skills 安裝位置 (marketplace, user, project, none)
-- `--content-mode <mode>` - Integration file content mode | 整合檔案內容模式 (minimal, index, full)
-- `--workflow <strategy>` - Git workflow strategy | Git 工作流程 (github-flow, gitflow, trunk-based)
+- `--skills-location <location>` - Where skills are installed | Skills 安裝位置 (project [default | 預設], user, marketplace, none)
+- `--capability-tier <tier>` - Capability layer the installed skills are composed for | 安裝的 Skills 依哪個能力層組合 (fast, standard, capable)
+- `--content-mode <mode>` - Integration file content mode | 整合檔案內容模式 (minimal, index [default | 預設])
+- `--claude-target <target>` - Write `CLAUDE.md` or `CLAUDE.local.md` | 寫入哪一個檔 (project, local)
+- `--content-layout <layout>` - Content layout | 內容配置 (flat, layered)
+- `--agents-md` / `--no-agents-md` - Generate the root `AGENTS.md`, or never touch it | 產生根目錄 `AGENTS.md`，或完全不動它
+- `--with-hooks` - Install the enforcement hooks the installed standards declare | 安裝標準宣告的強制掛鉤
+- `--no-git-hooks` - Do not install the git commit-msg hook | 不安裝 git commit-msg 掛鉤
+- `--workflow <workflow>` - Git workflow | Git 工作流程 (github-flow, gitflow, trunk-based)
 - `--merge-strategy <strategy>` - Merge strategy | 合併策略 (squash, merge-commit, rebase-ff)
 - `--output-lang <lang>` - Output language | 產出語言 (english, traditional-chinese, bilingual)
-- `--test-levels <levels>` - Test levels (comma-separated) | 測試層級 (unit,integration,system,e2e)
+- `--test-levels <levels>` - Test levels, comma-separated | 測試層級 (unit-testing, integration-testing, ...)
 - `--lang <language>` - Language extension | 語言延伸 (csharp, php)
-- `--framework <name>` - Framework extension | 框架延伸 (fat-free)
+- `--framework <framework>` - Framework extension | 框架延伸 (fat-free)
 - `--locale <locale>` - Locale extension | 地區延伸 (zh-tw)
+- `-E, --experimental` - Enable experimental features | 啟用實驗功能
+- `--force` - Allow running inside the UDS source repository | 允許在 UDS 原始碼庫內執行
 - `-y, --yes` - Use defaults, skip interactive prompts | 使用預設值，跳過互動提示
 
 > **Detailed Options**: See [CLI Init Options Guide](../docs/CLI-INIT-OPTIONS.md) | **詳細選項說明**：[繁體中文](../locales/zh-TW/docs/CLI-INIT-OPTIONS.md) | [简体中文](../locales/zh-CN/docs/CLI-INIT-OPTIONS.md)
@@ -136,23 +145,20 @@ uds skills
 - List of installed skills | 已安裝的 Skills 清單
 - The two ways to install skills, side by side, with what each can and cannot do | 並列兩種安裝方式與各自的限制
 
-**Example Output | 範例輸出:**
+**Example Output | 範例輸出** (shortened | 節錄):
 ```
 Universal Dev Standards - Installed Skills
 ──────────────────────────────────────────────────
 
-✓ Plugin Marketplace
-  Version: 3.2.2
-  Path: /Users/.../.claude/plugins/universal-dev-standards@...
+● Project Level
+  Version: <installed UDS version>
+  Path: /path/to/your-project/.claude/skills
 
-  Skills (14):
+  Skills (<count>):
+    ✓ ac-coverage
+    ✓ adr-assistant
     ✓ ai-collaboration-standards
-    ✓ changelog-guide
-    ✓ code-review-assistant
     ...
-
-──────────────────────────────────────────────────
-Total unique skills: 14 / 14
 ```
 
 ### `uds audit`
@@ -224,14 +230,12 @@ cd my-project
 
 # 3. Initialize standards (interactive)
 uds init
-# ? Detected PHP project. Select style guides: PHP Style Guide
-# ? Select AI tool integrations: Cursor, GitHub Copilot
-# ? Install Claude Code Skills? Yes
+# Answer the questions: display language, AI tools, skills location, format, workflow
 
 # 4. Review what was created
 ls .standards/
-# checkin-standards.md
-# spec-driven-development.md
+# checkin-standards.ai.yaml
+# spec-driven-development.ai.yaml
 # manifest.json
 
 # 5. Check status anytime
@@ -249,9 +253,10 @@ After initialization, your project will have: | 初始化後，您的專案將�
 your-project/
 ├── .standards/
 │   ├── manifest.json        # Tracks what was installed
-│   ├── checkin-standards.md # Reference documents
-│   ├── spec-driven-development.md
+│   ├── checkin-standards.ai.yaml
+│   ├── spec-driven-development.ai.yaml
 │   └── (other standards...)
+├── .claude/skills/          # Skills (when installed into the project)
 ├── .cursorrules             # AI tool integrations
 ├── .github/
 │   └── copilot-instructions.md
@@ -262,21 +267,26 @@ your-project/
 
 The `.standards/manifest.json` tracks your adoption: | `.standards/manifest.json` 追蹤您的採用狀態：
 
+A shortened example; `<...>` stands for the value written in your project.
+節錄範例，`<...>` 代表寫進您專案的實際值。
+
 ```json
 {
-  "version": "1.0.0",
+  "version": "<manifest schema version>",
   "upstream": {
     "repo": "AsiaOstrich/universal-dev-standards",
-    "version": "2.0.0",
-    "installed": "2025-12-23"
+    "version": "<installed UDS version>",
+    "installed": "<YYYY-MM-DD>"
   },
-  "standards": ["core/checkin-standards.md", ...],
-  "extensions": ["extensions/languages/php-style.md"],
-  "integrations": [".cursorrules"],
+  "format": "ai",
+  "standards": ["checkin-standards", "spec-driven-development"],
+  "integrations": ["AGENTS.md"],
   "skills": {
     "installed": true,
-    "version": "1.1.0"
-  }
+    "location": "project",
+    "names": ["ac-coverage", "adr-assistant"]
+  },
+  "fileHashes": { ".standards/checkin-standards.ai.yaml": { "hash": "sha256:<...>", "size": "<bytes>" } }
 }
 ```
 
@@ -359,7 +369,7 @@ Git 鉤子透過 Git Bash 運作，它包含在 Git for Windows 中。不需要�
 ## Related | 相關資源
 
 - [universal-dev-standards](https://github.com/AsiaOstrich/universal-dev-standards) - Source repository | 原始碼庫
-- [Claude Code Skills](../skills/) - 14 AI-assisted development skills | 14 個 AI 輔助開發 Skills
+- [Claude Code Skills](../skills/) - AI-assisted development skills | AI 輔助開發 Skills
 - [Adoption Guide](https://github.com/AsiaOstrich/universal-dev-standards/blob/main/adoption/ADOPTION-GUIDE.md) - Complete guidance | 完整指南
 - [Windows Guide](../docs/WINDOWS-GUIDE.md) - Windows-specific guide | Windows 專用指南
 
@@ -367,13 +377,8 @@ Git 鉤子透過 Git Bash 運作，它包含在 Git for Windows 中。不需要�
 
 ## Version History | 版本歷史
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 3.2.2 | 2026-01-06 | Added: `uds skills` command to list installed Claude Code skills; Deprecated: manual installation scripts |
-| 3.2.0 | 2026-01-02 | Added: Marketplace installation support; Fixed: wildcard paths, process hanging |
-| 3.0.0 | 2025-12-30 | Published to npm, enhanced init with AI tools selection |
-| 1.0.1 | 2025-12-24 | Added: Bilingual support (English + Chinese) |
-| 1.0.0 | 2025-12-23 | Initial CLI documentation |
+See the [changelog](https://github.com/AsiaOstrich/universal-dev-standards/blob/main/CHANGELOG.md).
+版本歷史見[變更日誌](https://github.com/AsiaOstrich/universal-dev-standards/blob/main/CHANGELOG.md)。
 
 ---
 

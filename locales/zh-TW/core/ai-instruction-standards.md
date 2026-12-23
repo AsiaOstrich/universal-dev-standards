@@ -1,9 +1,9 @@
 ---
 source: ../../../core/ai-instruction-standards.md
-source_version: 1.3.0
-translation_version: 1.3.0
-last_synced: 2026-12-04
-source_hash: 23092dd031cb
+source_version: 1.4.0
+translation_version: 1.4.0
+last_synced: 2026-12-23
+source_hash: 6f74a925a651
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/ai-instruction-standards.md) | 繁體中文 | [简体中文](../../zh-CN/core/ai-instruction-standards.md)
 
-**版本**: 1.3.0
+**版本**: 1.4.0
 **適用範圍**: 所有使用 AI 編碼助手的專案
 **範圍**: partial
 **產業標準**: 無（新興 AI 工具實踐）
@@ -370,6 +370,12 @@ uds update --locale zh-tw   # 對既有採用重新同步
 
 長期執行都沒有發現，或發現長期被忽略的技能，是退役候選。多長算長期，由採用的專案自行決定；本標準不訂數字。候選技能不會只憑這項量測就被刪除：它要走「刪減指令與量測遵守度」中的刪減流程，在變更前後各量一次。
 
+## 記錄哪些技能被呼叫（選用掛鉤）
+
+UDS 為此出貨一個選用掛鉤 `scripts/hooks/log-skill-use.mjs`。只有專案裝了本標準、並執行 `uds init --with-hooks` 或 `uds update --with-hooks` 時才會接上。在 Claude Code 上，它在每次 `Skill` 呼叫之前執行，於 `.standards/skill-use.jsonl` 追加一行，只有 `timestamp` 與 `skill_name` 兩個欄位。它不記使用者名稱、不記技能參數、不傳送任何資料、永遠不擋呼叫，檔案維持在 2 MB 以內。讀不懂的輸入記成 `unreadable`，不留空白。
+
+這份紀錄只能回答「哪些裝了的技能，模型從沒呼叫過」。它就是上面說的呼叫次數，不是效果的量測。使用者自己輸入 `/name` 時掛鉤是否也會觸發，尚未量過，因此這個檔案要讀成「模型呼叫過的技能」。
+
 ---
 
 ## 維護檢查清單
@@ -435,6 +441,7 @@ grep -n "npm\|yarn\|pip\|cargo" CLAUDE.md | head -20
 | 1.1.2 | 2026-11-20 | Locale 解析優先順序補上 `~/.udsrc`、`init -y` 的 `LANG` 與 `uds update` 自己的順序（XSPEC-533 R2） |
 | 1.2.0 | 2026-11-28 | 新增「刪減指令與量測遵守度」：刪什麼的判準、判斷型指引優先於禁令清單、範例會限縮讀者，以及以最後狀態判定、變更前後各跑一次的遵守度檢查（正面與負面準則、不計 agent 自己的報告、規則被漏掉的四種方式） |
 | 1.3.0 | 2026-12-04 | 新增「以效果評量技能」：會產生發現的技能，以每次執行的發現數、被處理的發現與帶著未處理發現被合併的變更來評量，而不是呼叫次數；每個發現歸屬到它的技能；長期沒有發現或發現被忽略的技能是退役候選，交給刪減流程 |
+| 1.4.0 | 2026-12-23 | 說明選用的 `log-skill-use` 掛鉤（記錄模型呼叫了哪些技能），以及它的紀錄量不到什麼 |
 
 ---
 

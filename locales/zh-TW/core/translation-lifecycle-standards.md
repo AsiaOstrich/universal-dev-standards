@@ -1,9 +1,9 @@
 ---
 source: ../../../core/translation-lifecycle-standards.md
-source_version: 1.0.1
-translation_version: 1.0.1
-last_synced: 2026-10-11
-source_hash: 6c24140b4fc8
+source_version: 1.0.2
+translation_version: 1.0.2
+last_synced: 2026-12-23
+source_hash: 75ca12188058
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/translation-lifecycle-standards.md) | 繁體中文
 
-**版本**: 1.0.1
+**版本**: 1.0.2
 **狀態**: Trial（到期 2026-10-20）
 **適用範圍**: 所有具備多語言文件的專案
 **Scope**: universal
@@ -89,16 +89,19 @@ source: ../../../core/<filename>.md          # 指向來源的相對路徑
 source_version: <X.Y.Z>                      # 最後同步時的來源版本
 translation_version: <X.Y.Z>                 # 翻譯自身的版本
 last_synced: <YYYY-MM-DD>                    # 最後同步日期
-status: current | outdated | draft           # 人類可讀狀態
+status: current | outdated | draft           # 舊欄位，見 translation_status
+translation_status: current | needs_update | in_progress  # 翻譯是否與來源相符
 ---
 ```
+
+`translation_status` 是記「翻譯是否與來源相符」的欄位，定義於 [documentation-writing-standards](documentation-writing-standards.md)。`status` 是記同一件事的舊欄位：`check-translation-sync.sh` 先讀 `translation_status`，沒有才讀 `status`。UDS 已在自己的技能檔棄用 `status`，8.0 從技能檔移除。
 
 更新翻譯時：
 1. 翻譯新增或修改的內容
 2. 設定 `source_version` = 新的來源版本
 3. 設定 `translation_version` = 與 `source_version` 相同（或獨立升版）
 4. 設定 `last_synced` = 今天日期
-5. 設定 `status: current`
+5. 設定 `translation_status: current`（檔案仍帶 `status` 時，一併設 `status: current`）
 
 ---
 

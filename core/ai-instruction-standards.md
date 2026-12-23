@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/ai-instruction-standards.md) | [简体中文](../locales/zh-CN/core/ai-instruction-standards.md)
 
-**Version**: 1.3.0
+**Version**: 1.4.0
 **Applicability**: All projects using AI coding assistants
 **Scope**: partial
 **Industry Standards**: None (Emerging AI tool practice)
@@ -361,6 +361,12 @@ Every finding records which skill produced it. Without that record the three mea
 
 A skill whose runs yield no findings over a long period, or whose findings are ignored over a long period, is a retirement candidate. How long a period is the adopting project's decision; this standard fixes no number. A candidate is not deleted on this measure alone: it goes through the pruning process in "Pruning Instructions and Measuring Compliance", which measures before and after the change.
 
+## Recording Which Skills Are Called (Optional Hook)
+
+UDS ships one opt-in hook for this, `scripts/hooks/log-skill-use.mjs`. It is wired only when a project has this standard installed and runs `uds init --with-hooks` or `uds update --with-hooks`. On Claude Code it runs before each `Skill` call and appends one line to `.standards/skill-use.jsonl` with two fields, `timestamp` and `skill_name`. It records no user name and no skill arguments, sends nothing anywhere, never blocks the call, and keeps the file under 2 MB. A payload it cannot read is written as `unreadable`, not left blank.
+
+The log answers only "which installed skills did the model never call". It is the invocation count described above, not a measure of effect. Whether a skill that a user types as `/name` also reaches the hook has not been measured, so read the file as "skills the model called".
+
 ---
 
 ## Maintenance Checklist
@@ -426,6 +432,7 @@ Review each match to ensure it's in a project-specific section.
 | 1.1.2 | 2026-11-20 | Locale resolution order lists `~/.udsrc`, `LANG` for `init -y`, and the separate `uds update` order (XSPEC-533 R2) |
 | 1.2.0 | 2026-11-28 | Add "Pruning Instructions and Measuring Compliance": criteria for what to delete, judgment over prohibition lists, examples narrow the reader, and a before-and-after compliance check judged by the final state (positive and negative criteria, the agent's report not counted, the four ways rules get missed) |
 | 1.3.0 | 2026-12-04 | Add "Judging a Skill by Its Effect": a skill that produces findings is judged by findings per run, findings acted on and changes merged with an open finding, not by invocation count; each finding is attributed to its skill; a skill with no findings, or whose findings are ignored, over a long period is a retirement candidate handed to the pruning process |
+| 1.4.0 | 2026-12-23 | Describe the opt-in `log-skill-use` hook that records which skills the model calls, and what its log does not measure |
 
 ---
 

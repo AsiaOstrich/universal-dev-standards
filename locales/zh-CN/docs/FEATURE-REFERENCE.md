@@ -15,9 +15,9 @@
 4. [代理](#agents) (5)
 5. [工作流程](#workflows) (5)
 6. [核心规范](#core-standards) (154)
-7. [脚本](#scripts) (72)
+7. [脚本](#scripts) (73)
 
-**Total Features: 371**
+**Total Features: 372**
 
 ---
 
@@ -109,7 +109,7 @@
 | `--allow-downgrade` | With --restore, --restore-missing or --migrate: let this uds write over a project a NEWER UDS installed (without it they refuse and exit 1) |
 | `--i18n` | Run i18n lint rules (XSPEC-239) across canonical + locale variants |
 | `--commit-msg` | Judge the commit message in <file> against the commit-message standard (the entry the git commit-msg hook runs); exit 1 when it is malformed |
-| `--now` | Treat this date (YYYY-MM-DD) as today when judging how old the skill verification stamps in .uds/skill-verification-stamps.json are (a stamp older than 90 days is reported); for tests and CI that must not depend on the day they run |
+| `--now` | Treat this date (YYYY-MM-DD) as today when judging how old the skill verification stamps in .uds/skill-verification-stamps.json are (a stamp older than 90 days is reported); for tests and CI that must not depend on the day they run. A value that is not a real YYYY-MM-DD day is refused (exit 1) |
 
 ### `uds lint`
 
@@ -174,7 +174,7 @@
 | `--ai-tool` | With --with-hooks: comma-separated tools to install hooks for (claude-code, codex, gemini-cli, antigravity) instead of detecting them |
 | `--git-hooks` | Turn the git commit-msg hook back on for this project (clears the --no-git-hooks choice) and install it |
 | `--no-git-hooks` | Turn the git commit-msg hook off for this project: removes the one UDS installed (if untouched) and records the choice so later updates do not install it again |
-| `--dismiss-hint` | Stop `uds update` and `uds check` from listing one opt-in feature this project has not turned on (the code is the one the line names); recorded in .standards/manifest.json, cleared when the feature is turned on; with --plan, writes nothing |
+| `--dismiss-hint` | Stop `uds update` and `uds check` from asking you to turn on one opt-in feature this project has not turned on (the code is the one the line names); recorded in .standards/manifest.json, cleared when the feature is turned on; with --plan, writes nothing. For commit-msg-hook, `uds check` still says in one line that commit messages are not checked |
 
 ### `uds skills`
 
@@ -494,7 +494,7 @@
 | `ai-agreement-standards` | 1.0.0 | This standard formalizes the interaction between Human (Acquirer) and AI (Suppli |
 | `ai-command-behavior` | 1.0.0 | This standard defines a structure for specifying AI Agent runtime behavior in co |
 | `ai-friendly-architecture` | 1.0.0 | This standard defines architecture and documentation practices that maximize the |
-| `ai-instruction-standards` | 1.3.0 | This standard defines best practices for creating and maintaining AI instruction |
+| `ai-instruction-standards` | 1.4.0 | This standard defines best practices for creating and maintaining AI instruction |
 | `ai-response-navigation` | 1.4.0 | This standard defines navigation behavior for AI responses: every substantive AI |
 | `alerting-standards` | 1.0.0 |  |
 | `anti-hallucination` | 1.5.1 | This standard defines strict guidelines for AI assistants to prevent hallucinati |
@@ -627,7 +627,7 @@
 | `testing-standards` | 3.4.0 | This standard defines actionable testing rules and conventions for AI agents and |
 | `timeout-standards` | - |  |
 | `token-budget` | - |  |
-| `translation-lifecycle-standards` | 1.0.1 | Translation lifecycle standards: MISSING vs OUTDATED distinction, semver-aware s |
+| `translation-lifecycle-standards` | 1.0.2 | Translation lifecycle standards: MISSING vs OUTDATED distinction, semver-aware s |
 | `turn-completion-integrity` | 1.5.1 | An agent writes *"I'll do X next"* and then ends the turn without doing X. |
 | `user-journey-testing` | - |  |
 | `user-story-mapping` | 1.0.0 | **Status**: Active | **Updated**: 2026-06-17 |  |
@@ -703,6 +703,7 @@
 | `generate-integration-matrix.mjs` | Writes (or checks) docs/reference/INTEGRATION-VERIFICATION-MATRIX.md from integrations/REGISTRY.json. |
 | `generate-llms-txt.mjs` | llms.txt Generator and Drift Gate — XSPEC-385 |
 | `generate-locale-coverage.mjs` | Locale Coverage Generator |
+| `generate-standards-reference.mjs` | Keep docs/STANDARDS-REFERENCE.md (and its two translations) listing every core standard. |
 | `generate-version-manifest.mjs` | Generate Version Manifest (SPEC-SELFDIAG-001 REQ-9, AC-14) |
 | `install-hooks.mjs` | Install Hooks |
 | `install-hooks.sh` | Thin wrapper — scripts/install-hooks.mjs is the only copy of the installer |

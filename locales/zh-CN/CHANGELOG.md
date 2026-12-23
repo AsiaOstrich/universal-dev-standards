@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.1.0
 translation_version: 7.1.0
 last_synced: 2026-12-23
-source_hash: 0fed9244325f
+source_hash: 236aa77ce140
 status: current
 ---
 
@@ -25,9 +25,19 @@ status: current
 - **授权标准的人类版现在与 AI 版列出相同的核准授权。**`core/license-compliance.md` 与两份译本的 APPROVED 行只写六种；代理实际遵循的 `LC-003` 允许列表有十五种（缺 MIT-0、0BSD、BSD-3-Clause-Clear、Unlicense、Zlib、WTFPL、限文档的 CC-BY-4.0 与 CC-BY-SA-4.0、Python-2.0）。YAML 里的 `REQ-001` 也只列六种。现在全部以 SPDX 标识符列出十五种，不一致时测试会红。标准版本 2.1.1。
 - **`uds init` 后的第一次提交，不再因 UDS 自己安装的脚本而警告。**「改了程序没改测试」的检查原本会列出 `scripts/check-*.mjs`，装了 hooks 时还包括 `scripts/hooks/` 下的全部。UDS 安装、之后没人改过的脚本现在不列入，并以一行说明有几个。判断依据是安装记录与内容，不是文件夹：你放在那里的文件、以及你改过的 UDS 脚本，照旧列出。
 - **繁中与简中的安全政策不再显示与英文版脱节。**内容本来就一致，是记录的来源哈希过旧。
+- **`uds check --now` 给了不是真实日期的值，现在会报错。** `uds check --now 2026-9-1` 原本一声不吭地改用今天、退出码 0，测试或 CI 会以为自己已经把日期固定住。不是真实 `YYYY-MM-DD` 日期的值（`2026-02-30` 也算）现在会打印 `error: --now expects YYYY-MM-DD`，在任何检查之前以退出码 1 结束，`--json` 形式也一样。**谁会感觉到：**传了格式错误的日期、又依赖退出码 0 的脚本。
+- **你说过不要再问之后，`uds check` 就不再问。** 执行 `uds update --dismiss-hint commit-msg-hook` 之后，`uds check` 仍打印自己的 `[commit-msg]` 警告要你把钩子开起来。现在只打印一行灰字，说明这份 clone 没有钩子、提交消息没有被检查，不再要求任何事。退出码不变，`--dismiss-hint` 的帮助文字写明留下什么。
+- **`uds skill-rewrite` 打印你给的技能名称。** 对 `tdd-assistant` 它原本打印“Rewrite of tdd”；现在打印它写出的覆盖文件名称与已安装技能文件夹的名称。
+- **移除 `uds config` 里的 AI 工具不再删掉你写的文字。** 原本整个指令文件（`AGENTS.md`、`CLAUDE.md` 等）都被删掉。现在的做法和 `uds uninstall` 一样：拿掉 UDS 区块、保留你自己的文字，只有整个文件都是 UDS 写的才删除。项目里还有其他工具（Codex、OpenCode）在读 `AGENTS.md` 时，该文件原样不动。
+- **`uds check` 不再看起来自相矛盾。** 刚 `uds init` 完，它先说上游标准一项不缺，下一行又说缺两项建议标准。第一行现在讲明它算的是 `uds init` 默认安装的标准，讲那两项的几行（`uds check`、`uds update --plan`／`--apply`、`uds audit --friction`）讲明它们是可选的、默认不安装。安装的内容不变。
+- **Claude Code 模型对照表更新到现行型号。** `integrations/claude-code/model-selection-mapping.md`（与 `.ai.yaml`）取得于 2026-08-12、描述的是上一代。现在列出 Fable 5.2、Opus 5.6、Sonnet 5.6、Haiku 5.5，以及厂商目前文档记载的 effort 级别与默认值（文件内附来源与日期）。最大的变化：`haiku` 在 Anthropic API 上接受 effort，在其他供应商仍不接受。
+- **模型锁定新鲜度检查现在也读代理定义文件。** `npm run check:model-pins` 原本只读 YAML，`agents/*.md` 前置数据里写死的型号它看不到。现在会警告（别名、`inherit` 或没写都没问题）；仍然不拦截。
+- **过时文档更新。** `cli/README.md`（选项、示例输出、manifest 示例、手写数字）、根目录 README 的技能数、`docs/STANDARDS-REFERENCE.md`（原本只列 29 份核心标准，现在全列，CI 会检查）、`docs/specs/cli/shared/` 下两份规格、两份核心标准的标头、翻译生命周期标准的 `translation_status`（1.0.2），以及 AI 指令文件标准的可选 `log-skill-use` 钩子（1.4.0）。
 
 ### 变更
 
+- **贡献者：本仓库的 `git commit` 现在会拦下 CI 会拒绝的消息。** `commit-msg` 钩子原本只给建议，不合格的消息要推上去才知道。现在用仓库自己的规则执行 `commitlint`，不合格就拦下提交。根目录依赖没装时（在仓库根目录 `npm ci`），只说明消息没有检查并放行。
+- **移除过时的 `cli/scripts/test-refactoring.sh`。** 它检查的是 2026-01 的一次重构、预期版本 4.1.0，没有任何地方执行它。只有它提到的三个导出（`PERMISSIONS`、`FILE_PATTERNS`、`UDSError`）一并移除，`cli/scripts/TESTING.md` 改列现行命令。
 - **只有 `AGENTS.md` 的项目不再被当成 OpenCode 项目。** `uds init` 原本把根目录的 `AGENTS.md` 当成有在用 OpenCode 的证据，连 OpenCode 的技能与指令一起安装。现在看 OpenCode 自己的文件：`opencode.json`、`opencode.jsonc` 或 `.opencode/` 目录。**谁会感觉到：**项目里三者都没有的 OpenCode 用户，`uds init` 不会再产生 OpenCode 的文件；先放一个 `opencode.json`，或之后用 `uds config` 加入这个工具。已设置好的项目保留原本记录的工具。只有 `AGENTS.md` 仍和以前一样判为 OpenAI Codex。
 - **`--no-agents-md` 现在代表不动根目录的 `AGENTS.md`。** 它原本只略过通用摘要：在 Codex 或 OpenCode 项目，`uds init` 照样改写既有的 `AGENTS.md`。现在不建立也不改写这个文件，把选择记成 `.standards/manifest.json` 的 `"agentsMd": "off"`，之后 `uds update` 与 `uds config` 都遵守（用 `uds config` 移除 Codex 或 OpenCode 也不会删掉它）。**谁会感觉到：**加了这个选项后，Codex 与 OpenCode 拿不到任何 UDS 指示，因为它们读的就是这个文件；`uds init` 会说明。先前已设置好的项目不受影响，因为没有记录过这个选择。`.agents/AGENTS.md`（Antigravity）是另一个文件，照样写入。
 - **`uds init --no-git-hooks` 现在会明讲 pre-commit 检查照样装了。**这个选项只关掉 `commit-msg` 挂钩，光看名称看不出来。输出现在指出 pre-commit 文件，并说明怎么移除该检查（删掉 `# UDS Standard Check` 到 `# End UDS Standard Check` 之间的内容；没有对应的选项），选项说明文字也写明。原生的 `.git/hooks/pre-commit` 另外会说明同一个文件还跑你所用语言的 linter，要一并移除就删掉整个文件。选项的行为不变。
@@ -82,6 +92,7 @@ status: current
 
 ### 移除
 
+- **移除 `adoption/standards-registry.json`。** 它自 2026-10-07 起没有再更新；权威登记档是 `cli/standards-registry.json`，采用指南的链接已改指它。
 - **移除 `cli/src` 中 138 个没有任何程式在用的汇出，并新增 `npm run check:unused-exports`，让这个数字只能变少（dev-platform 决策 1159甲，看板 #659）。** 2026-12-17 的量测找到 109 个汇出，`cli/src`、`cli/bin`、`cli/scripts`、`scripts/` 里没有任何程式呼叫它们，只有它们自己的测试在用。删掉之后又有 30 个变成没人用（原本只被第一批呼叫），所以一共少了 138 个名字：134 个宣告、`utils/github.js` 的三个转汇出名称，以及 `core/paths.js` 的 `EXTENSIONS` 别名。约 2,700 行原始码，以及只测这些函式的 253 个测试用例（约 2,700 行）一并删除。这些名字都没有列在套件入口 `cli/src/index.js`，`uds` 的任何指令行为都没变。**但 `cli/package.json` 没有 `exports` 栏位，所以有程式可以用深层路径（例如 `universal-dev-standards/src/utils/hasher.js`）直接 import 它们。如果你的程式这样用，以下是不再存在的名字：**
   - `src/commands/quickstart.js`: `WORKFLOWS`
   - `src/config/ai-agent-paths.js`: `AVAILABLE_AGENTS`, `AVAILABLE_WORKFLOWS`, `getAgentTier`, `getCommandsSupportedAgents`, `getFallbackSkillsPath`, `getTaskSupportedAgents`, `getWorkflowsDirForAgent`, `getWorkflowsSupportedAgents`, `supportsMarketplace`
@@ -114,6 +125,7 @@ status: current
 
 ### 修复
 
+- **中文界面下仍打印英文的四个画面已翻译：**`uds quickstart`、`uds audit --report` 的询问与报告、提交前的测试变更警告、`uds skills` 的标签。
 - **从项目读到的名称不能再操控你的终端（CWE-150）。** `uds check`、`uds audit` 等命令原本把 `.standards/` 里的版本与文件名原样输出。克隆别人的项目时，这种名称可能夹带控制码，用来清屏、移动光标或修改窗口标题。现在 CLI 的每一条 `console` 消息都把这些字符显示成文本，例如 `\u001b`。颜色不变，JSON 输出解析后仍是原来的值。
 - **`uds report` 现在有数据了：已安装的 logging hook 会写它读取的本机记录 `.standards/telemetry.jsonl`（dev-platform 决策 1131）。** `scripts/hooks/telemetry-wrapper.mjs` 里的 `recordTelemetry()` 原本没有任何调用者，所以没有任何出货 hook 写过那个文件，`uds report` 永远只说“No telemetry data”。`check-logging-standard.mjs`（`logging` 标准）现在在退出前调用它，字段与 SPEC-TELEMETRY-001 记载的一样（`timestamp`、`standard_id`、`hook_type`、`result`、`duration_ms`）。**这个功能默认开启，而且没有开关：** SPEC-TELEMETRY-001 没有给本机记录开关，只有上传（SPEC-TELEMETRY-002）是 opt-in，而这份记录里没有任何东西会离开这台机器。**你会看到：** hook 第一次运行后，项目里出现一个新的未跟踪文件 `.standards/telemetry.jsonl`（不想让它出现在 `git status`，就加进 `.gitignore`）；超过 2 MB 时会被裁成较新的一半。文件写不进去时，hook 会在 stderr 打印一行（`[uds] could not write .standards/telemetry.jsonl; ...`），并保持它自己的退出码。`uds init --with-hooks` 会对每个已安装的 hook 询问 `--languages`；logging hook 现在回答这个问题时不算一次运行，所以全新的项目一开始没有记录。**已检查：** `cli/tests/e2e/telemetry-local-record-through-hook.test.js` 运行 `uds init --with-hooks`，把装好的 hook 运行两次（先失败、再通过），然后运行 `uds report`，读回 `logging 2 50.0%` 这一行；去掉 hook 里的 `recordTelemetry` 那一行，测试就变红。**没做：** 只有 `logging` hook 会记录，其他出货 hook 仍然什么都不写，所以 `uds report` 只列 `logging` 标准。
 - **opt-in 遥测上传现在能从已安装的 hook 运作（dev-platform 看板卡 514、决策 1123）。** 它此前从未发送任何数据。实测到三个原因：（1）没有任何出货 hook 调用 `uploadTelemetry()`；（2）`scripts/hooks/telemetry-wrapper.mjs` import `../../cli/src/utils/telemetry-uploader.js`，这个路径在 `uds init --with-hooks` 安装后的项目里不存在，失败被 `catch` 吞掉；（3）上传器的默认服务器地址没有路径，而客户端会原封不动 POST 到收到的地址，服务器的路由是 `POST /api/v1/ingest/telemetry`。（第四个是最早发现、本版稍早已修的：上传器 import 了已退役的包名，而 `cli` 的依赖里没有列它。）改动：上传逻辑移到 `scripts/hooks/telemetry-wrapper.mjs`，它只用 Node 内置模块并内含一份 SDK 脱敏规则的副本（测试会在副本与 `asiaostrich-telemetry-client` 不同时失败），所以能在用户项目里运作；`check-logging-standard.mjs`（`logging` 标准）在结束前调用它；`telemetryServer` 只给域名时自动补上 `/api/v1/ingest/telemetry`，非本机地址必须是 `https`（API key 放在请求头）；上传最多等 2 秒，绝不改变 hook 的退出码；服务器返回错误状态时，hook 在 stderr 打印一行。`cli/src/utils/telemetry-uploader.js`、它的单元测试与 `cli/scripts/reachability-baseline.json` 已删除；`asiaostrich-telemetry-client` 从 `cli` 的 `dependencies` 移到 `devDependencies`（发布的包不再需要它）。**默认仍然关闭**：只有 `.uds/config.json` 有 `telemetryUpload: true` 且 `telemetryApiKey` 非空才发送。发送什么、发到哪、怎么关：[docs/TELEMETRY-UPLOAD.md](../../docs/TELEMETRY-UPLOAD.md)（[简体中文](docs/TELEMETRY-UPLOAD.md)）。**已验证：** `cli/tests/e2e/telemetry-upload-through-hook.test.js` 运行 `uds init --with-hooks`，对本机假服务器执行装好的 hook 并读回请求（路径、key 请求头、六个字段、退出码、不响应的服务器、401、没在监听的服务器）。**没做：** 只有 `logging` hook 会发送，其他出货 hook 不发送。`.standards/telemetry.jsonl`（`uds report` 读的文件）由 `logging` hook 写入；其他出货 hook 仍然不写。采用者如何获取 AsiaOstrich 服务器的 API key，这里没有文档。

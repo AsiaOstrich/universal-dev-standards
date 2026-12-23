@@ -398,6 +398,7 @@
 | `generate-integration-matrix.mjs` | Writes (or checks) docs/reference/INTEGRATION-VERI |
 | `generate-llms-txt.mjs` | llms.txt Generator and Drift Gate — XSPEC-385 |
 | `generate-locale-coverage.mjs` | Locale Coverage Generator |
+| `generate-standards-reference.mjs` | Keep docs/STANDARDS-REFERENCE.md (and its two tran |
 | `generate-version-manifest.mjs` | Generate Version Manifest (SPEC-SELFDIAG-001 REQ-9 |
 | `install-hooks.mjs` | Install Hooks |
 | `install-hooks.sh` | Thin wrapper — scripts/install-hooks.mjs is the on |

@@ -111,7 +111,7 @@ it('ai-instruction-standards requires an end-state compliance check before and a
 
   // ── the human-facing standard ──
   const core = read('core', 'ai-instruction-standards.md');
-  expect(core).toMatch(/^\*\*Version\*\*: 1\.3\.0$/m);
+  expect(core).toMatch(/^\*\*Version\*\*: 1\.4\.0$/m);
   expect(core).toMatch(/^## Pruning Instructions and Measuring Compliance$/m);
   for (const heading of [
     'What to Delete',
@@ -145,10 +145,10 @@ it('ai-instruction-standards requires an end-state compliance check before and a
   );
   for (const locale of ['zh-TW', 'zh-CN']) {
     const localized = read('locales', locale, 'core', 'ai-instruction-standards.md');
-    expect(localized, `${locale} source_version`).toMatch(/^source_version: 1\.3\.0$/m);
-    expect(localized, `${locale} translation_version`).toMatch(/^translation_version: 1\.3\.0$/m);
+    expect(localized, `${locale} source_version`).toMatch(/^source_version: 1\.4\.0$/m);
+    expect(localized, `${locale} translation_version`).toMatch(/^translation_version: 1\.4\.0$/m);
     expect(localized, `${locale} status`).toMatch(/^status: current$/m);
-    expect(localized, `${locale} version line`).toMatch(/^\*\*版本\*\*: 1\.3\.0$/m);
+    expect(localized, `${locale} version line`).toMatch(/^\*\*版本\*\*: 1\.4\.0$/m);
     // same number of third-level headings inside the new section as the English one
     const section = localized.split(/^## (?:刪減指令與量測遵守度|删减指令与量测遵守度)$/m)[1].split(/^---$/m)[0];
     expect((section.match(/^### /gm) || []).length, `${locale} subsections`).toBe(7);
