@@ -3,7 +3,7 @@ source: ../../../docs/CLI-INIT-OPTIONS.md
 source_version: 3.10.0
 translation_version: 3.10.0
 last_synced: 2026-12-18
-source_hash: c45cf7cbca89
+source_hash: 10aebc184571
 status: current
 ---
 
@@ -828,7 +828,7 @@ uds check                                # 在 [commit-msg] 下回報這個 hook
 - **檢查什麼。** 與 Claude Code hook 同一套規則（`scripts/hooks/validate-commit-msg.mjs`）：第一行必須是 `<type>(<scope>): <subject>`，type 取自 `.standards/options/` 裡已安裝的 commit-message 選項檔（沒有選項檔時用 Conventional Commits 的集合）。它**不**套用標準裡 72 字元的 `subject-max-length` 規則（`uds simulate -s commit-message` 會套用）：雙語單行主旨（`<English>. <中文>.`）常常比這長。git 自己產生的主旨（`Merge ...`、`Revert "..."`、`fixup! ...`、`squash! ...`、`amend! ...`）不檢查，訊息檔裡的註解行也忽略。
 - **裝在哪裡。** `.git/hooks/commit-msg`；Node 專案若 `uds init` 已把 `core.hooksPath` 指向 `.husky`（見上節），則是 `.husky/commit-msg`。它從本專案的 `node_modules/.bin` 或 `PATH` 執行 `universal-dev-standards check --commit-msg "$1"`，不經過 `npx`。找不到 CLI 時，hook 會說明並擋下提交，規則與 pre-commit hook 相同；`git commit --no-verify` 可略過一次。
 - **絕不動的東西。** 不是 UDS 的 `commit-msg` hook、不是 `uds init` 自己接上的 `.husky` 的其他 `core.hooksPath`（`.githooks`、husky 9 的 `.husky/_`、全域設定），以及你改過的 UDS hook。這幾種情況 `uds init` 與 `uds update` 都只印一行，說明如何自己加上這個檢查：`universal-dev-standards check --commit-msg "$1"`。把自己的 hook 裡的標記行（`# UDS commit-msg hook`）刪掉，就能永遠保留它。
-- **關閉會被記住。** `--no-git-hooks` 會把 `gitHooks.commitMsg: "off"` 記在 `.standards/manifest.json`，所以 `uds update` 不會再裝 hook，也不會再提示——你的 clone 與同事的 clone 都一樣。`--no-git-hooks` 只管這個 hook：上節的 pre-commit 檢查不受影響。`uds init --no-git-hooks` 會明講並指出檔案；不想要那個檢查的話，刪掉該檔中 `# UDS Standard Check` 到 `# End UDS Standard Check` 之間的內容（沒有對應的選項）。
+- **關閉會被記住。** `--no-git-hooks` 會把 `gitHooks.commitMsg: "off"` 記在 `.standards/manifest.json`，所以 `uds update` 不會再裝 hook，也不會再提示——你的 clone 與同事的 clone 都一樣。`--no-git-hooks` 只管這個 hook：上節的 pre-commit 檢查不受影響。`uds init --no-git-hooks` 會明講並指出檔案；不想要那個檢查的話，刪掉該檔中 `# UDS Standard Check` 到 `# End UDS Standard Check` 之間的內容（沒有對應的選項）。原生的 `.git/hooks/pre-commit` 另外會跑你所用語言的 linter；要一併移除就刪掉整個檔案。
 - **`uds update` 不會自己安裝它。** git hook 是每份 clone 各自一份，所以在這個 hook 出現之前就設定好的專案，以及新 clone，都沒有它。一般的 `uds update`（含 `--plan`）什麼都不裝；當專案沒有 hook、也沒有記錄不要時，只印一行：這個 hook 做什麼、`uds update --git-hooks` 開啟、`uds update --no-git-hooks` 不再提示。只有 `--git-hooks` 才會安裝（`--git-hooks --plan` 只說會做什麼，不寫檔）。已經存在、沒被改過的 UDS hook，一般的 update 仍會更新它。
 - **`uds check`** 在 `[commit-msg]` 下回報四種狀態之一：運作中、已關閉（選擇不裝）、別人的 hook 且沒有執行 UDS 檢查、這份 clone 沒有 hook。只有「運作中」讀起來是已檢查，而且四種都不會改變 `uds check --ci` 的結束碼。
 - **`uds uninstall`** 會移除 UDS 寫入且沒被改過的 hook，被改過的會保留。

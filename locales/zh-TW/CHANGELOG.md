@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.1.0
 translation_version: 7.1.0
 last_synced: 2026-12-23
-source_hash: 73fa922a5343
+source_hash: 0fed9244325f
 status: current
 ---
 
@@ -30,7 +30,7 @@ status: current
 
 - **只有 `AGENTS.md` 的專案不再被當成 OpenCode 專案。** `uds init` 原本把根目錄的 `AGENTS.md` 當成有在用 OpenCode 的證據，連 OpenCode 的技能與指令一起安裝。現在看 OpenCode 自己的檔案：`opencode.json`、`opencode.jsonc` 或 `.opencode/` 目錄。**誰會感覺到：**專案裡三者都沒有的 OpenCode 使用者，`uds init` 不會再產生 OpenCode 的檔案；先放一個 `opencode.json`，或之後用 `uds config` 加入這個工具。已設定好的專案保留原本記錄的工具。只有 `AGENTS.md` 仍和以前一樣判為 OpenAI Codex。
 - **`--no-agents-md` 現在代表不動根目錄的 `AGENTS.md`。** 它原本只略過通用摘要：在 Codex 或 OpenCode 專案，`uds init` 照樣改寫既有的 `AGENTS.md`。現在不建立也不改寫這個檔案，把選擇記成 `.standards/manifest.json` 的 `"agentsMd": "off"`，之後 `uds update` 與 `uds config` 都遵守（用 `uds config` 移除 Codex 或 OpenCode 也不會刪掉它）。**誰會感覺到：**加了這個選項後，Codex 與 OpenCode 拿不到任何 UDS 指示，因為它們讀的就是這個檔案；`uds init` 會說明。先前已設定好的專案不受影響，因為沒有記錄過這個選擇。`.agents/AGENTS.md`（Antigravity）是另一個檔案，照樣寫入。
-- **`uds init --no-git-hooks` 現在會明講 pre-commit 檢查照樣裝了。**這個選項只關掉 `commit-msg` 掛鉤，光看名稱看不出來。輸出現在指出 pre-commit 檔案，並說明怎麼移除該檢查（刪掉 `# UDS Standard Check` 到 `# End UDS Standard Check` 之間的內容；沒有對應的選項），選項說明文字也寫明。選項的行為不變。
+- **`uds init --no-git-hooks` 現在會明講 pre-commit 檢查照樣裝了。**這個選項只關掉 `commit-msg` 掛鉤，光看名稱看不出來。輸出現在指出 pre-commit 檔案，並說明怎麼移除該檢查（刪掉 `# UDS Standard Check` 到 `# End UDS Standard Check` 之間的內容；沒有對應的選項），選項說明文字也寫明。原生的 `.git/hooks/pre-commit` 另外會說明同一個檔案還跑你所用語言的 linter，要一併移除就刪掉整個檔案。選項的行為不變。
 
 ## [7.1.0] - 2026-12-23
 

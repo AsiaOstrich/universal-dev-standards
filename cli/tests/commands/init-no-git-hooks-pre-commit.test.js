@@ -43,6 +43,12 @@ it.each([
   expect(init).toContain('delete the lines from "# UDS Standard Check" to "# End UDS Standard Check"');
   const hook = readFileSync(join(dir, file), 'utf-8');
   expect(hook).toContain('universal-dev-standards check --ci');
+  // the native hook runs a linter too, and init says so; the husky one does not
+  if (node) expect(init).not.toContain('delete the whole file');
+  else {
+    expect(hook, 'control: there is a lint step').toContain('ruff check');
+    expect(init).toContain("also runs your language's linter (Python, Go, Rust); delete the whole file");
+  }
   if (!posix) return;
 
   installCliShim(dir, h.cliPath());

@@ -586,7 +586,10 @@ function reportPreCommitStillInstalled(projectPath, common) {
     const path = join(projectPath, rel);
     return existsSync(path) && hookRunsUdsCheck(readFileSync(path, 'utf-8'));
   });
-  if (file) console.log(chalk.yellow(`  ${common.preCommitStillInstalled.replace('{file}', file)}`));
+  if (!file) return;
+  console.log(chalk.yellow(`  ${common.preCommitStillInstalled.replace('{file}', file)}`));
+  // The native hook UDS writes does more than the UDS check: it runs the language's linter as well.
+  if (readFileSync(join(projectPath, file), 'utf-8').includes('# Lint, when the language')) console.log(chalk.yellow(`  ${common.preCommitLintStays}`));
 }
 
 /** The manifest as JSON on disk (install records, the opt-out), or null. Not through readManifest: that migrates on read. */

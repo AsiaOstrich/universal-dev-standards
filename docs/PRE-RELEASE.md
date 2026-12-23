@@ -1478,7 +1478,7 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 484 steps (476
    `uds --ui-lang en init -y --skills-location project --no-agents-md` → exit 0; output has "AGENTS.md is left as it is"
 480. `b72-no-git-hooks-note` (**new 新**) — uds init --no-git-hooks says the pre-commit check is installed all the same, and where.
    uds init --no-git-hooks 會說明 pre-commit 檢查照樣裝了，裝在哪。
-   `uds --ui-lang en init -y --skills-location none --no-git-hooks` → exit 0; output has "the pre-commit check is installed in .git/hooks/pre-commit", "# End UDS Standard Check"
+   `uds --ui-lang en init -y --skills-location none --no-git-hooks` → exit 0; output has "the pre-commit check is installed in .git/hooks/pre-commit", "# End UDS Standard Check" (+1)
 481. `b72-license-init` — set up a project to add the license standard to.
    建立要加入授權標準的專案。
    `uds init -y --skills-location none` → exit 0; output has "Standards initialized successfully"

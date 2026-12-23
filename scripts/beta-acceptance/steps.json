@@ -16327,7 +16327,8 @@
       "expect": {
         "contains": [
           "the pre-commit check is installed in .git/hooks/pre-commit",
-          "# End UDS Standard Check"
+          "# End UDS Standard Check",
+          "delete the whole file"
         ],
         "files": [
           {
