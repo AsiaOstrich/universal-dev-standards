@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.1.0
 translation_version: 7.1.0
 last_synced: 2026-12-23
-source_hash: 3a9e36798d5a
+source_hash: 3438984fb067
 status: current
 ---
 
@@ -17,6 +17,10 @@ status: current
 並遵循[語意化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+### 修正
+
+- **`uds update --allow-downgrade` 現在會真的降回去。** 在較新版 UDS 安裝過的專案裡，不加 `--force` 或 `--apply` 時，它回報「標準已是最新版本」、結束碼 0，較新的檔案原封不動。現在會改寫成這個 `uds` 內附的版本，並記錄自己的版本號。
 
 ## [7.1.0] - 2026-12-23
 

@@ -16063,6 +16063,80 @@
           "\u001b[2J"
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "b72-downgrade-init",
+      "workspace": "b72-downgrade",
+      "title": "uds init sets up the project for the downgrade step",
+      "titleZh": "uds init 建立專案，供降級步驟使用",
+      "changelog": [],
+      "smoke": true,
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b72-downgrade-plain",
+      "workspace": "b72-downgrade",
+      "title": "in a project recorded as installed by UDS 99.0.0, uds update --allow-downgrade without --apply or --force rewrites the project and records this uds's version",
+      "titleZh": "專案記錄為 UDS 99.0.0 安裝時，不加 --apply 或 --force 的 uds update --allow-downgrade 會改寫專案並記錄這個 uds 的版本",
+      "changelog": [
+        "**`uds update --allow-downgrade` now really goes back.**"
+      ],
+      "prepare": [
+        {
+          "setManifest": {
+            "upstream.version": "99.0.0",
+            "skills.version": "99.0.0"
+          }
+        },
+        {
+          "removeFile": ".standards/testing.ai.yaml"
+        }
+      ],
+      "uds": [
+        "update",
+        "--allow-downgrade",
+        "--yes",
+        "--offline"
+      ],
+      "expect": {
+        "contains": [
+          "--allow-downgrade is on"
+        ],
+        "notContains": [
+          "Standards are up to date"
+        ],
+        "files": [
+          {
+            "path": ".standards/testing.ai.yaml"
+          },
+          {
+            "path": ".standards/manifest.json",
+            "notContains": [
+              "\"version\": \"99.0.0\""
+            ]
+          }
+        ]
+      }
     }
   ]
 }

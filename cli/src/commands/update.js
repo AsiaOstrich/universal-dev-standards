@@ -90,7 +90,7 @@ import {
 } from '../reconciler/index.js';
 import { stepWritePaths } from '../reconciler/install-roots.js';
 import { alignRecordedVersions, alignUpstreamVersion } from '../reconciler/recorded-versions.js';
-import { refuseOlderCli, shouldRecordShipped } from '../utils/downgrade-guard.js';
+import { findNewerProject, refuseOlderCli, shouldRecordShipped } from '../utils/downgrade-guard.js';
 import { restoreSingleFile } from './check.js';
 import { guardAgainstSelfAdoption } from '../utils/detect-self-adoption.js';
 import { resolveIntegrationFile, SUPPORTED_AI_TOOLS, getToolFormat } from '../core/constants.js';
@@ -470,6 +470,9 @@ export async function updateCommand(options) {
   // below, because nearly all of them write and most run before the version comparison further down. `--plan` still runs
   // (it writes nothing) and says so first; `--rollback` restores the backup the user chose, so it is let through with a note.
   const olderCliMode = options.rollback ? 'note' : options.plan ? 'warn' : 'refuse';
+  // `--allow-downgrade` in a newer project is a request to go back to what this uds ships. Read BEFORE any step below can
+  // move a version record, because plain `uds update` otherwise sees "recorded >= shipped" and says it is up to date.
+  const downgrading = !!options.allowDowngrade && !!findNewerProject(manifest); // wire:allow-downgrade-is-detected
   if (refuseOlderCli(manifest, { command: 'update', allowDowngrade: !!options.allowDowngrade, mode: olderCliMode })) return; // wire:update-refuses-older-cli
 
   // Hook scripts in scripts/hooks/ (decision 212甲, 2026-10-30). The forms that update the project
@@ -647,7 +650,10 @@ export async function updateCommand(options) {
   // A scope flag alone still means "only that scope"; combined with a mode it
   // means "that mode, and also that scope" — the reconciler tracks Skills
   // files only when the manifest records them, so `--skills` is not redundant.
-  if (options.apply || options.force) {
+  // Going back with `--allow-downgrade` and no mode is an apply: the reconciler compares file contents, so it rewrites what
+  // the newer UDS wrote and records this version, whatever the version markers say. A scope keeps its own path below.
+  const applyDowngrade = downgrading && !scopedToSkills && !scopedToCommands && !options.standardsOnly; // wire:allow-downgrade-applies
+  if (options.apply || options.force || applyDowngrade) {
     if (!scopedToSkills && !scopedToCommands) {
       await handleReconcile(projectPath, options, { force: !!options.force, addStandards, tierChoice });
       return;
@@ -728,7 +734,7 @@ export async function updateCommand(options) {
   // Compare versions properly using semver
   const versionComparison = compareVersions(currentVersion, latestVersion);
 
-  if (versionComparison >= 0) {
+  if (versionComparison >= 0 && !downgrading) { // wire:allow-downgrade-is-not-up-to-date
     // Current version is same or newer than registry
     console.log(chalk.green(msg.upToDate));
     if (versionComparison > 0) {

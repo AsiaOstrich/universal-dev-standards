@@ -36,8 +36,8 @@ node scripts/beta-acceptance/run.mjs --version 7.1.0
 It installs the published 7.1.0 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
 它把已發布的 7.1.0 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
-This list is generated from `scripts/beta-acceptance/steps.json`: 473 steps (465 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
-本清單由 `scripts/beta-acceptance/steps.json` 產生：共 473 步（465 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
+This list is generated from `scripts/beta-acceptance/steps.json`: 475 steps (467 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
+本清單由 `scripts/beta-acceptance/steps.json` 產生：共 475 步（467 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
 
 1. `smoke-version` — The installed uds command starts and prints its version.
    已安裝的 uds 指令能啟動並印出版本。
@@ -1458,6 +1458,12 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 473 steps (465
 473. `terminal-control-characters-check` — uds check shows an escape sequence held by the manifest as text, so it cannot clear the screen.
    uds check 把 manifest 裡的終端控制碼顯示成文字，不會清掉畫面。
    `uds check --offline` → exit 0; output has "6.0.0\u001b[2JX"
+474. `b72-downgrade-init` — uds init sets up the project for the downgrade step.
+   uds init 建立專案，供降級步驟使用。
+   `uds init -y --skills-location project` → exit 0; output has "Standards initialized successfully"
+475. `b72-downgrade-plain` (**new 新**) — in a project recorded as installed by UDS 99.0.0, uds update --allow-downgrade without --apply or --force rewrites the project and records this uds's version.
+   專案記錄為 UDS 99.0.0 安裝時，不加 --apply 或 --force 的 uds update --allow-downgrade 會改寫專案並記錄這個 uds 的版本。
+   `uds update --allow-downgrade --yes --offline` → exit 0; output has "--allow-downgrade is on"
 <!-- BETA-ACCEPTANCE-TEST:END -->
 
 Report anything wrong as a GitHub issue. | 有問題請開 GitHub issue。

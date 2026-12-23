@@ -549,7 +549,7 @@ describe('Update Command', () => {
       expect(writeManifest).not.toHaveBeenCalled();
     });
 
-    it('--allow-downgrade lets the older uds go on (and the plain path then says it is up to date)', async () => {
+    it('--allow-downgrade lets the older uds go on: the plain form applies instead of saying "up to date"', async () => {
       isInitialized.mockReturnValue(true);
       readManifest.mockReturnValue({
         upstream: { version: '4.0.0' },
@@ -563,10 +563,12 @@ describe('Update Command', () => {
         skills: { version: '1.0.0' }
       });
 
-      await updateCommand({ allowDowngrade: true });
+      await updateCommand({ allowDowngrade: true, yes: true, offline: true });
 
       const output = consoleLogs.join('\n');
       expect(output).toContain('--allow-downgrade is on');
+      expect(output).toContain('Running declarative state reconciliation');
+      expect(output).not.toContain('Standards are up to date');
       expect(process.exitCode).not.toBe(1);
     });
 
