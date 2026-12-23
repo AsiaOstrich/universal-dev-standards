@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [7.2.0-beta.1] - 2026-12-24
+
+*Pre-release, install with `npm install -g universal-dev-standards@beta`. **Read this first:** if you copied the sample outbound allowlist from the server security standard, remove the `telemetry.asiaostrich.com` line: that domain is not ours. A project whose only sign of OpenCode was a root `AGENTS.md` no longer gets OpenCode's files; `--no-agents-md` now leaves that file alone in every case; `uds update --allow-downgrade` really writes the older files; and `uds check --now` with a value that is not a day is an error. The rest makes `uds check` say plainly what it did not measure, and brings documents and model names up to date.*
+
 ### Fixed
 
 - **`uds check --now` with a value that is not a real day is now an error.** `uds check --now 2026-9-1` used today's date without a word and exited 0, so a test or CI job believed it had pinned the date. A value that is not a real `YYYY-MM-DD` day (also `2026-02-30`) now prints `error: --now expects YYYY-MM-DD` and exits 1 before anything is checked, in the `--json` form too. **Who sees a difference:** a script that passed a malformed date and relied on exit 0.

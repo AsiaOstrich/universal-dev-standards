@@ -1,9 +1,9 @@
 ---
 source: ../../CHANGELOG.md
-source_version: 7.1.0
-translation_version: 7.1.0
+source_version: 7.2.0-beta.1
+translation_version: 7.2.0-beta.1
 last_synced: 2026-12-23
-source_hash: 2db849c0c9eb
+source_hash: 57ce2086311d
 status: current
 ---
 
@@ -17,6 +17,10 @@ status: current
 并且本项目遵循[语义化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+## [7.2.0-beta.1] - 2026-12-24
+
+*预览版，以 `npm install -g universal-dev-standards@beta` 安装。**升级前请先读：** 如果你抄过服务器安全标准里的出站白名单示例，请删掉 `telemetry.asiaostrich.com` 那一行，那个域名不是我们的。只因为根目录有 `AGENTS.md` 就被当成 OpenCode 的项目，不会再装 OpenCode 的文件；`--no-agents-md` 现在一律不动那个文件；`uds update --allow-downgrade` 真的会写回较旧的文件；`uds check --now` 给的不是日期时会报错。其余是让 `uds check` 讲清楚哪些没有量到，并把文档与模型名称更新到现状。*
 
 ### 修复
 

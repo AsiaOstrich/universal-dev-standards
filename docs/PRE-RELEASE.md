@@ -30,11 +30,11 @@ Run this once on each machine you test on — Windows (PowerShell, cmd or Git Ba
 在你測試的每一台機器上執行一次——Windows（PowerShell、cmd 或 Git Bash）、macOS、Linux。需要 Node 22.13 以上與網路。在 repository 的複本裡執行：
 
 ```bash
-node scripts/beta-acceptance/run.mjs --version 7.1.0
+node scripts/beta-acceptance/run.mjs --version 7.2.0-beta.1
 ```
 
-It installs the published 7.1.0 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
-它把已發布的 7.1.0 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
+It installs the published 7.2.0-beta.1 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
+它把已發布的 7.2.0-beta.1 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
 This list is generated from `scripts/beta-acceptance/steps.json`: 491 steps (483 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
 本清單由 `scripts/beta-acceptance/steps.json` 產生：共 491 步（483 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
@@ -1461,37 +1461,37 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 491 steps (483
 474. `b72-downgrade-init` — uds init sets up the project for the downgrade step.
    uds init 建立專案，供降級步驟使用。
    `uds init -y --skills-location project` → exit 0; output has "Standards initialized successfully"
-475. `b72-downgrade-plain` (**new 新**) — in a project recorded as installed by UDS 99.0.0, uds update --allow-downgrade without --apply or --force rewrites the project and records this uds's version.
+475. `b72-downgrade-plain` — in a project recorded as installed by UDS 99.0.0, uds update --allow-downgrade without --apply or --force rewrites the project and records this uds's version.
    專案記錄為 UDS 99.0.0 安裝時，不加 --apply 或 --force 的 uds update --allow-downgrade 會改寫專案並記錄這個 uds 的版本。
    `uds update --allow-downgrade --yes --offline` → exit 0; output has "--allow-downgrade is on"
 476. `b72-unmeasured-init` — uds init sets up a project with no test file.
    uds init 建立沒有測試檔的專案。
    `uds init -y --skills-location project` → exit 0; output has "Standards initialized successfully"
-477. `b72-unmeasured-check` (**new 新**) — uds check --ci in a project with no test or source file of its own says both scans were not measured, without a tick, and exits 0.
+477. `b72-unmeasured-check` — uds check --ci in a project with no test or source file of its own says both scans were not measured, without a tick, and exits 0.
    沒有自己的測試檔與原始碼的專案，uds check --ci 說兩個掃描都未量測、不打勾，結束碼 0。
    `uds --ui-lang en check --ci --offline` → exit 0; output has "○ [anti-fake-test] scripts/check-anti-fake-tests.mjs: not measured", "○ [stub] scripts/check-stubs.mjs: not measured"
-478. `b72-opencode-agents-only` (**new 新**) — uds init in a project that only has AGENTS.md installs nothing for OpenCode.
+478. `b72-opencode-agents-only` — uds init in a project that only has AGENTS.md installs nothing for OpenCode.
    只有 AGENTS.md 的專案，uds init 不安裝任何 OpenCode 的東西。
    `uds --ui-lang en init -y --skills-location project` → exit 0; output has "Standards initialized successfully"
-479. `b72-no-agents-md` (**new 新**) — uds init --no-agents-md in a project with its own AGENTS.md leaves the file as it is and records the choice.
+479. `b72-no-agents-md` — uds init --no-agents-md in a project with its own AGENTS.md leaves the file as it is and records the choice.
    有自己的 AGENTS.md 的專案，uds init --no-agents-md 原封不動並記錄這個選擇。
    `uds --ui-lang en init -y --skills-location project --no-agents-md` → exit 0; output has "AGENTS.md is left as it is"
-480. `b72-no-git-hooks-note` (**new 新**) — uds init --no-git-hooks says the pre-commit check is installed all the same, and where.
+480. `b72-no-git-hooks-note` — uds init --no-git-hooks says the pre-commit check is installed all the same, and where.
    uds init --no-git-hooks 會說明 pre-commit 檢查照樣裝了，裝在哪。
    `uds --ui-lang en init -y --skills-location none --no-git-hooks` → exit 0; output has "the pre-commit check is installed in .git/hooks/pre-commit", "# End UDS Standard Check" (+1)
 481. `b72-license-init` — set up a project to add the license standard to.
    建立要加入授權標準的專案。
    `uds init -y --skills-location none` → exit 0; output has "Standards initialized successfully"
-482. `b72-license-allowlist` (**new 新**) — the license standard UDS installs lists MIT-0 and 0BSD among the approved licenses.
+482. `b72-license-allowlist` — the license standard UDS installs lists MIT-0 and 0BSD among the approved licenses.
    UDS 安裝的授權標準，核准清單含 MIT-0 與 0BSD。
    `uds update --apply -y --offline --add-standard license-compliance` → exit 0
 483. `b72-uds-scripts-init` — set up a project with the scripts UDS writes.
    建立含 UDS 寫入指令稿的專案。
    `uds init -y --skills-location none --with-hooks` → exit 0; output has "Standards initialized successfully"
-484. `b72-uds-scripts-first-commit` (**new 新**) — with everything staged for the first commit, the scripts UDS installed are not reported as code without a test.
+484. `b72-uds-scripts-first-commit` — with everything staged for the first commit, the scripts UDS installed are not reported as code without a test.
    首次提交全部暫存時，UDS 安裝的指令稿不會被列為缺測試的程式碼。
    `uds --ui-lang en check --ci --offline` → exit 0; output has "that UDS installed and nobody has changed"
-485. `b72-check-now-bad-date` (**new 新**) — a date that is not a real day is refused by uds check.
+485. `b72-check-now-bad-date` — a date that is not a real day is refused by uds check.
    uds check 拒絕不是真實日期的 --now 值。
    `uds check --offline --now 2026-9-1` → exit 1; output has "error: --now expects YYYY-MM-DD, got "2026-9-1""
 486. `b72-dismiss-init` — set up a git project to dismiss the commit-msg hint in.
@@ -1500,16 +1500,16 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 491 steps (483
 487. `b72-dismiss-record` — remove the hook and ask not to be reminded.
    移除掛鉤並要求不再提示。
    `uds --ui-lang en update --dismiss-hint commit-msg-hook --offline` → exit 0; output has "Recorded: this project will not be asked about "commit-msg-hook" again."
-488. `b72-dismiss-check` (**new 新**) — uds check says the hook is absent without asking to turn it on.
+488. `b72-dismiss-check` — uds check says the hook is absent without asking to turn it on.
    uds check 只說明沒有掛鉤，不再要求開啟。
    `uds --ui-lang en check --offline` → exit 0; output has "so commit messages are NOT checked (you asked not to be reminded)."
-489. `b72-rewrite-name` (**new 新**) — uds skill-rewrite names the skill by the name of the file it writes.
+489. `b72-rewrite-name` — uds skill-rewrite names the skill by the name of the file it writes.
    uds skill-rewrite 用它寫出的檔名稱呼技能。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json --dry-run` → exit 0; output has "Rewrite of tdd-assistant would adopt:"
 490. `b72-optional-init` — set up a project with the default standards.
    用預設標準建立專案。
    `uds init -y --skills-location none` → exit 0; output has "Standards initialized successfully"
-491. `b72-optional-check` (**new 新**) — uds check calls the recommended standards optional and says what the none line counts.
+491. `b72-optional-check` — uds check calls the recommended standards optional and says what the none line counts.
    uds check 說明建議標準是選用的，以及「沒有」算的是哪些。
    `uds --ui-lang en check --offline` → exit 0; output has "(counting the standards `uds init` installs by default)", "Optional: 2 recommended core standard(s) not installed"
 <!-- BETA-ACCEPTANCE-TEST:END -->
@@ -1519,14 +1519,14 @@ Report anything wrong as a GitHub issue. | 有問題請開 GitHub issue。
 ### Verified on | 已在哪些機器驗過
 
 <!-- BETA-ACCEPTANCE-VERIFIED:START — generated by scripts/beta-acceptance/generate-pre-release.mjs; edit its inputs, not this block -->
-Filled only from the acceptance reports in `scripts/beta-acceptance/reports/7.1.0/` (published package, this version). A platform without a report says "not yet verified".
-只由 `scripts/beta-acceptance/reports/7.1.0/` 裡的驗收報告填入（已發布的套件、這個版本）。沒有報告的平台寫「尚未驗證」。
+Filled only from the acceptance reports in `scripts/beta-acceptance/reports/7.2.0-beta.1/` (published package, this version). A platform without a report says "not yet verified".
+只由 `scripts/beta-acceptance/reports/7.2.0-beta.1/` 裡的驗收報告填入（已發布的套件、這個版本）。沒有報告的平台寫「尚未驗證」。
 
 | Platform 平台 | Status 狀態 | Details 細節 |
 |---|---|---|
-| Windows | Not yet verified 尚未驗證 | no report for 7.1.0 沒有 7.1.0 的報告 |
-| macOS | Not yet verified 尚未驗證 | no report for 7.1.0 沒有 7.1.0 的報告 |
-| Linux | Not yet verified 尚未驗證 | no report for 7.1.0 沒有 7.1.0 的報告 |
+| Windows | Not yet verified 尚未驗證 | no report for 7.2.0-beta.1 沒有 7.2.0-beta.1 的報告 |
+| macOS | Not yet verified 尚未驗證 | no report for 7.2.0-beta.1 沒有 7.2.0-beta.1 的報告 |
+| Linux | Not yet verified 尚未驗證 | no report for 7.2.0-beta.1 沒有 7.2.0-beta.1 的報告 |
 <!-- BETA-ACCEPTANCE-VERIFIED:END -->
 
 ### Known limitations | 已知限制
