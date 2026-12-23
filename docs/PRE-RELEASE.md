@@ -1467,9 +1467,9 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 484 steps (476
 476. `b72-unmeasured-init` — uds init sets up a project with no test file.
    uds init 建立沒有測試檔的專案。
    `uds init -y --skills-location project` → exit 0; output has "Standards initialized successfully"
-477. `b72-unmeasured-check` (**new 新**) — uds check --ci in a project with no test file says the test scan was not measured, without a tick, and exits 0.
-   沒有測試檔的專案，uds check --ci 說測試掃描未量測、不打勾，結束碼 0。
-   `uds --ui-lang en check --ci --offline` → exit 0; output has "○ [anti-fake-test] scripts/check-anti-fake-tests.mjs: not measured"
+477. `b72-unmeasured-check` (**new 新**) — uds check --ci in a project with no test or source file of its own says both scans were not measured, without a tick, and exits 0.
+   沒有自己的測試檔與原始碼的專案，uds check --ci 說兩個掃描都未量測、不打勾，結束碼 0。
+   `uds --ui-lang en check --ci --offline` → exit 0; output has "○ [anti-fake-test] scripts/check-anti-fake-tests.mjs: not measured", "○ [stub] scripts/check-stubs.mjs: not measured"
 478. `b72-opencode-agents-only` (**new 新**) — uds init in a project that only has AGENTS.md installs nothing for OpenCode.
    只有 AGENTS.md 的專案，uds init 不安裝任何 OpenCode 的東西。
    `uds --ui-lang en init -y --skills-location project` → exit 0; output has "Standards initialized successfully"

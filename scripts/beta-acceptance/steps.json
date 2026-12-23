@@ -16182,8 +16182,8 @@
       "platform": "all",
       "id": "b72-unmeasured-check",
       "workspace": "b72-unmeasured",
-      "title": "uds check --ci in a project with no test file says the test scan was not measured, without a tick, and exits 0",
-      "titleZh": "沒有測試檔的專案，uds check --ci 說測試掃描未量測、不打勾，結束碼 0",
+      "title": "uds check --ci in a project with no test or source file of its own says both scans were not measured, without a tick, and exits 0",
+      "titleZh": "沒有自己的測試檔與原始碼的專案，uds check --ci 說兩個掃描都未量測、不打勾，結束碼 0",
       "changelog": [
         "**A check that looked at nothing no longer prints a tick.**"
       ],
@@ -16196,10 +16196,12 @@
       ],
       "expect": {
         "contains": [
-          "○ [anti-fake-test] scripts/check-anti-fake-tests.mjs: not measured"
+          "○ [anti-fake-test] scripts/check-anti-fake-tests.mjs: not measured",
+          "○ [stub] scripts/check-stubs.mjs: not measured"
         ],
         "notContains": [
-          "✓ [anti-fake-test]"
+          "✓ [anti-fake-test]",
+          "✓ [stub]"
         ]
       }
     },

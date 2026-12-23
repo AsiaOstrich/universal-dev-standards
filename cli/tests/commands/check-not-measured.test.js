@@ -13,10 +13,11 @@
  *   cli/src/commands/check.js                `if (aiYamlStandards.length === 0) {` // wire:agents-md-nothing-to-compare
  *   templates/gates/check-anti-fake-tests.mjs, check-stubs.mjs   the `RESULT: NOT MEASURED` line
  *   templates/gates/check-error-exit.mjs     the `files.length === 0` answer of the "not applicable" branch
+ *   templates/gates/check-stubs.mjs          // wire:stub-scan-skips-uds-scripts
  */
 
 import { it, expect, afterAll } from 'vitest';
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'fs';
+import { appendFileSync, readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'fs';
 import { join } from 'path';
 import { spawnSync } from 'child_process';
 import { createHarness, REAL_CLI_DIR } from '../utils/staged-cli-harness.js';
@@ -46,6 +47,24 @@ it('uds check --ci in a project with no test file says the test scan was not mea
   expect(line).toContain('not measured');
   expect(line).not.toContain('✓');
   expect(line).not.toContain('nothing found');
+}, 240000);
+
+it('a project whose only source files are the scripts UDS installed gets no tick from the stub scan', async () => {
+  const dir = h.makeDir('only-uds');
+  mkdirSync(join(dir, '.claude'), { recursive: true });
+  const init = await h.runCli(['init', '--yes', '--with-hooks', '--skills-location', 'none'], dir);
+  expect(init.code, out(init)).toBe(0);
+  expect(readFileSync(join(dir, 'scripts', 'hooks', 'validate-commit-msg.mjs'), 'utf-8').length, 'control: UDS wrote scripts').toBeGreaterThan(0);
+
+  const before = lineOf(out(await h.runCli(['check', '--ci', '--offline'], dir)), 'stub');
+  expect(before).toContain('○');
+  expect(before).toContain('not measured');
+
+  // a UDS script the adopter edited is theirs from then on: it is scanned, and an empty function in it is found
+  appendFileSync(join(dir, 'scripts', 'hooks', 'validate-commit-msg.mjs'), '\nexport function mine() {}\n');
+  const after = node(['scripts/check-stubs.mjs'], dir);
+  expect(after.out).toContain('scanned 1 source file(s)');
+  expect(after.out).toContain('scripts/hooks/validate-commit-msg.mjs');
 }, 240000);
 
 it('control: with a test file and a source file both scans are ticked as before', async () => {

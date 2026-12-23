@@ -18,7 +18,7 @@
  */
 
 import { it, expect, afterAll } from 'vitest';
-import { readFileSync, writeFileSync } from 'fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { createHarness } from '../utils/staged-cli-harness.js';
 
@@ -38,6 +38,9 @@ async function checkIn(ui, { extraEntry } = {}) {
     m.standards = [...m.standards, extraEntry];
     writeFileSync(manifestPath, JSON.stringify(m, null, 2));
   }
+  // one source file of the project's own: the stub scan does not count the scripts UDS installed
+  mkdirSync(join(dir, 'src'), { recursive: true });
+  writeFileSync(join(dir, 'src', 'add.js'), 'export function add(a, b) { return a + b; }\n');
   const run = await h.runCli(['check'], dir, { ui });
   return run.stdout + run.stderr;
 }

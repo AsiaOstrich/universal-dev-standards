@@ -47,6 +47,7 @@ import { existsSync, readFileSync, readdirSync, lstatSync, realpathSync } from '
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 // ---- BEGIN SHARED POLICY (identical in templates/gates/check-anti-fake-tests.mjs and check-stubs.mjs; test-policy-drift.test.js compares them) ----
 /** Where an adopter's policy lives (inside `.standards/`, beside release-config.yaml). */
@@ -613,6 +614,24 @@ export function selfTest() {
 const SELF = (() => { try { return realpathSync(fileURLToPath(import.meta.url)); } catch { return null; } })();
 const isSelf = (abs) => { try { return SELF !== null && realpathSync(abs) === SELF; } catch { return false; } };
 
+/**
+ * Is this a script UDS wrote into the project and nobody has changed since (install record in .standards/manifest.json)?
+ * Such a script is not the project's code: counting it would let a project with no source of its own read as scanned and
+ * clean. Decided by the record and the content, never by the folder; an edited one is the project's from then on.
+ */
+export function udsUnchanged(root) {
+  let records = {};
+  try {
+    records = JSON.parse(readFileSync(join(root, '.standards', 'manifest.json'), 'utf8')).installedArtifacts?.files || {};
+  } catch { /* no manifest: nothing is on record */ }
+  return (rel, text) => {
+    const record = records[String(rel).replace(/\\/g, '/')];
+    if (!record || (record.kind !== 'gate-script' && record.kind !== 'hook-script')) return false;
+    const lf = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    return record.hash === `sha256:${createHash('sha256').update(lf, 'utf8').digest('hex')}`;
+  };
+}
+
 export function scan(root, { staged = false, maxFiles = WALK_LIMIT } = {}) {
   const { policy, problems } = loadPolicy(root);
   let files;
@@ -632,6 +651,7 @@ export function scan(root, { staged = false, maxFiles = WALK_LIMIT } = {}) {
     mode: staged ? 'staged' : 'all', problems, incomplete: false, truncated, walkLimit: staged ? null : maxFiles, unreadableDirs,
     files: 0, findings: [], noEmptyRule: new Set(), unreadable: [], readFailures: 0
   };
+  const fromUds = udsUnchanged(root);
   for (const rel of files) {
     const kind = classifyPath(rel, policy).kind;
     if (kind !== 'source' && kind !== 'unclassified') continue;
@@ -643,6 +663,7 @@ export function scan(root, { staged = false, maxFiles = WALK_LIMIT } = {}) {
       if (r.failed) result.readFailures++;
       continue;
     }
+    if (fromUds(rel, r.text)) continue; // wire:stub-scan-skips-uds-scripts
     const a = analyzeStubText(r.text, ext);
     result.files++;
     if (!a.emptyRule) result.noEmptyRule.add(ext ? `.${ext}` : '(no extension)');
