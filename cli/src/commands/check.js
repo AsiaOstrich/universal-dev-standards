@@ -1999,7 +1999,9 @@ function checkAgentsMdSync(manifest, projectPath, msg) {
     }
   }
 
-  if (missingFromAgentsMd.length === 0) {
+  if (aiYamlStandards.length === 0) { // wire:agents-md-nothing-to-compare
+    console.log(chalk.gray(`  ○ AGENTS.md ${msg.standardsNothingToCompare}`));
+  } else if (missingFromAgentsMd.length === 0) {
     const mark = unresolvedEntries.length === 0 ? chalk.green('✓') : chalk.yellow('⚠');
     const paint = unresolvedEntries.length === 0 ? chalk.green : chalk.yellow;
     console.log(`  ${mark} ` + paint(`AGENTS.md ${unresolvedEntries.length === 0 ? msg.standardsSynced : msg.standardsSyncedSkipped} (${listedCount}/${aiYamlStandards.length})`));

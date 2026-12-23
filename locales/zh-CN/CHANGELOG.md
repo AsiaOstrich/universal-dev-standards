@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.1.0
 translation_version: 7.1.0
 last_synced: 2026-12-23
-source_hash: 3438984fb067
+source_hash: f38068a87427
 status: current
 ---
 
@@ -21,6 +21,7 @@ status: current
 ### 修复
 
 - **`uds update --allow-downgrade` 现在会真的降回去。** 在较新版 UDS 安装过的项目里，不加 `--force` 或 `--apply` 时，它回报「标准已是最新版本」、退出码 0，较新的文件原封不动。现在会改写成这个 `uds` 内附的版本，并记录自己的版本号。
+- **没看到任何东西的检查不再打勾。** 没有测试文件的项目运行 `uds check`，会先打勾打印「没有发现问题」，下一行才说「没有量到任何东西」。测试扫描、空壳扫描与没有东西可比对的 AGENTS.md 同步检查，现在改说「未测量」；扫描脚本自己的 `RESULT` 行写 `NOT MEASURED`。退出码不变（0），新项目或纯文档项目不会因此变红。项目里既有的脚本副本同样判读，只有新写入的副本才有新的 `RESULT` 行。
 
 ## [7.1.0] - 2026-12-23
 

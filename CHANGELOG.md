@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - **`uds update --allow-downgrade` now really goes back.** Without `--force` or `--apply`, in a project a newer UDS had installed, it said "Standards are up to date", exited 0 and left the newer files in place. It now rewrites them with the ones this `uds` ships and records its version.
+- **A check that looked at nothing no longer prints a tick.** In a project with no test file, `uds check` printed "nothing found" with a tick and, on the next line, "nothing was measured". It now says "not measured", for the test scan, the stub scan and an AGENTS.md comparison with nothing to compare; the scanners' own `RESULT` line says `NOT MEASURED`. Exit codes are unchanged (0), so a new or docs-only project does not turn red. Scanner copies already in a project are read the same way; only a newly written copy has the new `RESULT` line.
 
 ## [7.1.0] - 2026-12-23
 

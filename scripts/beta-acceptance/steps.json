@@ -16137,6 +16137,59 @@
           }
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "b72-unmeasured-init",
+      "workspace": "b72-unmeasured",
+      "title": "uds init sets up a project with no test file",
+      "titleZh": "uds init 建立沒有測試檔的專案",
+      "changelog": [],
+      "smoke": true,
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b72-unmeasured-check",
+      "workspace": "b72-unmeasured",
+      "title": "uds check --ci in a project with no test file says the test scan was not measured, without a tick, and exits 0",
+      "titleZh": "沒有測試檔的專案，uds check --ci 說測試掃描未量測、不打勾，結束碼 0",
+      "changelog": [
+        "**A check that looked at nothing no longer prints a tick.**"
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "check",
+        "--ci",
+        "--offline"
+      ],
+      "expect": {
+        "contains": [
+          "○ [anti-fake-test] scripts/check-anti-fake-tests.mjs: not measured"
+        ],
+        "notContains": [
+          "✓ [anti-fake-test]"
+        ]
+      }
     }
   ]
 }

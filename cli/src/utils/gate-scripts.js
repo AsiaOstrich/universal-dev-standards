@@ -73,6 +73,12 @@ export function installGateScripts(projectPath, recorder = newRecorder()) {
 
 const MAX_SHOWN = 12;
 
+/** The first line each scanner prints says how many files it looked at. Older copies in adopters' projects print it too. */
+const SCANNED_LINE = /^check-(?:anti-fake-tests|stubs): scanned (\d+) (?:test|source) file\(s\)/m;
+
+/** True when the scan says it looked at no file at all. A line UDS does not know (an edited copy) is not read as zero. */
+const measuredNothing = (stdout) => SCANNED_LINE.exec(stdout || '')?.[1] === '0';
+
 /**
  * The scripts print their own `·` lines in English (they are the adopter's files, edited and run on their own too). Where this
  * UDS knows the exact line it says it in the display language; a line it does not know (an adopter's edit, a newer script) is
@@ -101,10 +107,10 @@ function localizeScriptLine(line, msg) {
  *   staged — scan only the files staged for commit (what a pre-commit run wants);
  *            otherwise the whole project (a CI or manual run). Default: staged when
  *            something is staged, whole project when nothing is.
- * @returns {{ ran: string[], findings: Record<string, number>, couldNotJudge: string[], blocked: boolean, missing: string[] }}
+ * @returns {{ ran: string[], findings: Record<string, number>, couldNotJudge: string[], notMeasured: string[], blocked: boolean, missing: string[] }}
  */
 export function runTestQualityGates(projectPath, { staged, mode, log = console.log } = {}) {
-  const result = { ran: [], findings: {}, couldNotJudge: [], blocked: false, missing: [] };
+  const result = { ran: [], findings: {}, couldNotJudge: [], notMeasured: [], blocked: false, missing: [] };
   const effectiveMode = mode || loadPolicy(projectPath).policy.mode;
   const msg = t().commands.check;
   const blocking = effectiveMode === 'block';
@@ -125,7 +131,12 @@ export function runTestQualityGates(projectPath, { staged, mode, log = console.l
     result.ran.push(file);
 
     if (r.status === 0) {
-      log(chalk.gray(`  ✓ [${label}] ${rel}: ${staged ? msg.gateNothingFoundStaged : msg.gateNothingFound}`));
+      if (measuredNothing(r.stdout)) { // wire:gate-zero-files-is-not-measured
+        result.notMeasured.push(label);
+        log(chalk.gray(`  ○ [${label}] ${rel}: ${staged ? msg.gateNotMeasuredStaged : msg.gateNotMeasured}`));
+      } else {
+        log(chalk.gray(`  ✓ [${label}] ${rel}: ${staged ? msg.gateNothingFoundStaged : msg.gateNothingFound}`));
+      }
       // "Nothing found" must not hide what was NOT looked at: the script lists files it could not
       // judge (a language it has no rule for, an unparsable call) on lines that start with `·`.
       for (const l of (r.stdout || '').split('\n').filter((x) => /^\s*·/.test(x))) log((/NOT scanned|could not be parsed/.test(l) ? chalk.yellow : chalk.gray)(`    ${localizeScriptLine(l, msg)}`));

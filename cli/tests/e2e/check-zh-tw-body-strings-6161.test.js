@@ -49,7 +49,8 @@ it('uds check --ui-lang zh-tw says the body sentences in Traditional Chinese and
   expect(out).toMatch(/✓ 所有 UDS 區塊完整 \(\d+ 個檔案\)/);
   expect(out).toContain('UDS 區塊以外的使用者自訂內容會被保留');
   expect(out).toMatch(/✓ AGENTS\.md 標準已同步 \(\d+\/\d+\)/);
-  expect(out).toMatch(/\[anti-fake-test\] scripts\/check-anti-fake-tests\.mjs: 沒有發現問題/);
+  expect(out).toMatch(/○ \[anti-fake-test\] scripts\/check-anti-fake-tests\.mjs: 未量測/); // the project has no test file
+  expect(out).toMatch(/✓ \[stub\] scripts\/check-stubs\.mjs: 沒有發現問題/);
   expect(out).toContain('找不到測試檔——沒有量到任何東西');
 }, 180000);
 

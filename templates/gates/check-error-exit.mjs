@@ -234,6 +234,10 @@ function main() {
       for (const t of talkers.slice(0, 5)) say(`             · ${relative(REPO_ROOT, t)}`);
       return emit("violations", { why: "false-declaration", files: talkers.map((t) => relative(REPO_ROOT, t)) });
     }
+    if (files.length === 0) {
+      say("[error-exit] ○ 未量測：走訪範圍內沒有任何檔案，這個宣告沒有被驗證到。");
+      return emit("pass", { state: "not-applicable-unmeasured" });
+    }
     say("[error-exit] ✓ 宣告成立：走訪範圍內沒有任何檔案在讀 HTTP 回應。");
     return emit("pass", { state: "not-applicable" });
   }

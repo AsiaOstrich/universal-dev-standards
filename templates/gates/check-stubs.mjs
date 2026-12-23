@@ -674,6 +674,7 @@ function report(r) {
   }
   if (r.findings.length > 0) out.push(`RESULT: ${r.findings.length} finding(s)${r.incomplete ? ' — and the search was INCOMPLETE' : ''}`);
   else if (r.incomplete) out.push('RESULT: INCOMPLETE — the search did not cover everything it should have, so this is NOT a pass');
+  else if (r.files === 0) out.push('RESULT: NOT MEASURED — no source file was scanned, so nothing was judged');
   else out.push('RESULT: no stubs found among the files scanned');
   return out.join('\n');
 }
