@@ -3,7 +3,7 @@ source: ../../../core/flaky-test-management.md
 source_version: 1.0.0
 translation_version: 1.0.0
 last_synced: 2026-06-10
-source_hash: 04c9ce181011
+source_hash: 2781c854660e
 status: current
 ---
 
@@ -65,13 +65,22 @@ it.skip("reconnects after WebSocket disconnect", async () => {
 | 未設 seed 的隨機值 | 在測試中設定固定 seed |
 | 時序相依 | 使用假計時器（`vi.useFakeTimers()`） |
 
+## CI 變紅時怎麼做
+
+不要讓測試工具自動重試失敗的測試。重試後通過，會把失敗蓋掉。
+
+1. 失敗的測試在這次沒改到的檔案裡時，先查分支是否落後基底分支。
+2. 最多手動重跑一次。
+3. 第二次出現同樣的失敗就不是偶發，當成真的缺陷處理。
+4. 先紅後綠不算通過。合併或發版前，要記下哪一支測試失敗、印出什麼、為什麼判斷是偶發，然後隔離它。
+
 ## Vitest 設定
 
 ```typescript
 // vitest.config.ts
 export default defineConfig({
   test: {
-    retry: 2,              // retry failed tests up to 2 times
+    retry: 0,              // 不自動重試：重試後通過會把失敗蓋掉
     testTimeout: 10000,    // 10s timeout prevents infinite hangs
     hookTimeout: 5000,     // 5s hook timeout
   }

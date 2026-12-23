@@ -152,6 +152,10 @@
     {
       "changelog": "Stale documents were brought up to date",
       "reason": "Documentation and one CI step; no uds command reads or behaves differently. The reference table is checked by scripts/check-standards-reference-sync.sh, now run by CI, and tested by cli/tests/unit/scripts/standards-reference-sync.test.js."
+    },
+    {
+      "changelog": "The flaky-test standard no longer tells you to retry failed tests automatically",
+      "reason": "A text change in an optional standard that uds init does not install by default; no command behaves differently. The shipped files are checked by cli/tests/unit/standards/flaky-test-no-auto-retry.test.js."
     }
   ],
   "steps": [

@@ -54,13 +54,22 @@ it.skip("reconnects after WebSocket disconnect", async () => {
 | Random without seed | Set fixed seed in test |
 | Timing-dependent | Fake timers (`vi.useFakeTimers()`) |
 
+## When CI Goes Red
+
+Do not let the runner retry failed tests automatically. A retry that passes hides the failure.
+
+1. If the failing test is in a file the change did not touch, first check whether the branch is behind its base.
+2. Re-run by hand at most once.
+3. The same failure a second time is not flaky. Treat it as a real defect.
+4. Red then green is not a pass. Before merging or releasing, record which test failed, what it printed, and why you believe it is flaky. Then quarantine it.
+
 ## Vitest Configuration
 
 ```typescript
 // vitest.config.ts
 export default defineConfig({
   test: {
-    retry: 2,              // retry failed tests up to 2 times
+    retry: 0,              // no automatic retry: a passing retry hides the failure
     testTimeout: 10000,    // 10s timeout prevents infinite hangs
     hookTimeout: 5000,     // 5s hook timeout
   }

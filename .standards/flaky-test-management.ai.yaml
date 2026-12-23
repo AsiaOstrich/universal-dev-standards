@@ -2,7 +2,7 @@
 name: Flaky Test Management Standards
 nameZh: 不穩定測試管理標準
 id: flaky-test-management
-version: "1.0.0"
+version: "1.1.0"
 category: testing
 scope: test-reliability
 summary: >
@@ -36,9 +36,13 @@ requirements:
     titleZh: 重試策略
     level: SHOULD
     description: >
-      CI SHOULD allow a maximum of 2 retries for tests in the quarantine list.
-      Retries SHOULD be applied only to known-flaky tests, not the entire suite.
-      A test that passes after retry is still considered flaky and MUST be fixed.
+      The test runner SHOULD NOT retry failed tests automatically: a retry that
+      passes hides the failure. When a CI run goes red, (1) if the failing test
+      is in a file the change did not touch, first check whether the branch is
+      behind its base; (2) re-run by hand at most once; (3) the same failure a
+      second time is not flaky - treat it as a real defect; (4) red then green is
+      not a pass - record which test, what it printed and why it is believed to
+      be flaky before merging or releasing, then follow REQ-02.
 
   - id: REQ-04
     title: Flaky Test Elimination SLA
@@ -66,16 +70,19 @@ examples:
       // Root cause: race condition in WebSocket reconnection
       it.skip("reconnects after disconnect", async () => { ... })
 
-  - name: "Vitest retry config for known flaky tests"
+  - name: "Vitest config: a failure stays visible"
     code: |
       // vitest.config.ts
       export default defineConfig({
         test: {
-          retry: 2,  // global retry for all tests
+          retry: 0,  // no automatic retry: a retry that passes hides the failure
         }
       })
 
 anti_patterns:
+  - description: >
+      Setting an automatic retry for the whole suite - an intermittent defect
+      turns green and nobody records that it ever failed.
   - description: >
       Allowing flaky tests to block CI without quarantine — developers learn
       to ignore CI failures, which hides real bugs.

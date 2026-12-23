@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.1.0
 translation_version: 7.1.0
 last_synced: 2026-12-23
-source_hash: 236aa77ce140
+source_hash: 59790f310f8d
 status: current
 ---
 
@@ -33,6 +33,7 @@ status: current
 - **Claude Code 模型对照表更新到现行型号。** `integrations/claude-code/model-selection-mapping.md`（与 `.ai.yaml`）取得于 2026-08-12、描述的是上一代。现在列出 Fable 5.2、Opus 5.6、Sonnet 5.6、Haiku 5.5，以及厂商目前文档记载的 effort 级别与默认值（文件内附来源与日期）。最大的变化：`haiku` 在 Anthropic API 上接受 effort，在其他供应商仍不接受。
 - **模型锁定新鲜度检查现在也读代理定义文件。** `npm run check:model-pins` 原本只读 YAML，`agents/*.md` 前置数据里写死的型号它看不到。现在会警告（别名、`inherit` 或没写都没问题）；仍然不拦截。
 - **过时文档更新。** `cli/README.md`（选项、示例输出、manifest 示例、手写数字）、根目录 README 的技能数、`docs/STANDARDS-REFERENCE.md`（原本只列 29 份核心标准，现在全列，CI 会检查）、`docs/specs/cli/shared/` 下两份规格、两份核心标准的标头、翻译生命周期标准的 `translation_status`（1.0.2），以及 AI 指令文件标准的可选 `log-skill-use` 钩子（1.4.0）。
+- **不稳定测试标准不再教你自动重试失败的测试。** 规则原本写只重试已知不稳定的测试，示例设置却让每个测试都重试两次，间歇出现的缺陷就这样变绿、不留记录。示例现在是 `retry: 0`，标准也写明 CI 变红时怎么做：先查分支是否落后、最多重跑一次、同样失败两次就当真的缺陷、先红后绿要记录后才能合并。装了这份选用标准的项目，执行 `uds update` 就会拿到新内容。
 
 ### 变更
 
