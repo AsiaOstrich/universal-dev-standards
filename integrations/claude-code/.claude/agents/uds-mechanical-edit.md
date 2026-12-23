@@ -14,21 +14,25 @@ color: green
 
 ## Why this agent has no `effort` field | 為何本檔沒有 effort 欄位
 
-`haiku` accepts **no effort level at all** — it is absent from the host's effort-support table,
-and that table's caption reads "Models not listed here do not support effort".
+What `haiku` accepts depends on the provider. On the Anthropic API it is Haiku 5.5, which takes all
+five effort levels. On every other provider in the alias table it is Haiku 4.5, which accepts **no
+effort level at all** — it is absent from the effort-support table, and the line above that table
+reads "Models not listed here do not support effort".
 
-Writing `effort: low` here would record a decision that is never executed. The frontmatter would
-say depth was chosen; the runtime would ignore it. **An omitted field and a field that is silently
-discarded look identical in a log, so the field is omitted deliberately** — see
-[`model-selection-mapping.md` §4.1](../../model-selection-mapping.md#41-effort-parameter-support).
+Writing `effort: low` here would, on those providers, record a decision that is never executed. The
+field is left out so that one definition means the same thing everywhere — see
+[`model-selection-mapping.md` §4.1](../../model-selection-mapping.md#41-effort-parameter-support)
+and §4.2. If you only run on the Anthropic API and want this tier's depth pinned, add `effort` to
+your copy.
 
-`haiku` 完全不接受 effort 級距。在此寫上 `effort` 只會留下一個從未被執行的決定。
+`haiku` 能不能設 effort 看供應商：Anthropic API 上是 Haiku 5.5（五級都收），其他供應商是
+Haiku 4.5（完全不收）。這份範本不寫 `effort`，讓它在每個供應商上意思一樣。
 
-**Operational consequence you must know before dispatching to this agent**: MS-005
-("output shallow but sound → raise effort on the same model") **cannot be applied here.** There is
-no effort axis at this tier. If this agent returns shallow work, the remedy is MS-001 — escalate to
-the `standard` tier — and that is not a violation of the ordering rule, because the effort set at
-this tier was empty from the start.
+**Operational consequence you must know before dispatching to this agent**: where `haiku` is Haiku
+4.5, MS-005 ("output shallow but sound → raise effort on the same model") **cannot be applied.**
+There is no effort axis at this tier there. If this agent returns shallow work, the remedy is MS-001
+— escalate to the `standard` tier — and that is not a violation of the ordering rule, because the
+effort set at this tier was empty from the start.
 
 ## When you are the right agent
 

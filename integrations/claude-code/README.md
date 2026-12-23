@@ -35,8 +35,9 @@ Two facts from that mapping are worth knowing before you read anything else:
 
 - **UDS `very-high` is spelled `xhigh` in Claude Code.** It is the only renamed level. The standard
   is not bent to match the tool; the rename is absorbed here.
-- **The `fast` tier has no effort axis on this host.** Its model accepts no effort level, so the
-  standard's "raise effort before escalating the tier" rule has nothing to raise there.
+- **The `fast` tier has an effort axis only on the Anthropic API.** There `haiku` is Haiku 5.5;
+  on other providers it is Haiku 4.5, which accepts no effort level, so the standard's "raise effort
+  before escalating the tier" rule has nothing to raise there.
 
 Dispatch mechanics — parallel safety, independent domains, the status protocol — are **not** covered
 by these files. They belong to [`core/agent-dispatch.md`](../../core/agent-dispatch.md), which these

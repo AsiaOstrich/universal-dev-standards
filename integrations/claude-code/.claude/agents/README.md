@@ -12,7 +12,7 @@ mapping applied, not a second source for it.
 
 | File | UDS tier | `model` | `effort` | Writes files? |
 |---|---|---|---|---|
-| [`uds-mechanical-edit.md`](uds-mechanical-edit.md) | `fast` | `haiku` | **omitted** — unsupported on this model | yes |
+| [`uds-mechanical-edit.md`](uds-mechanical-edit.md) | `fast` | `haiku` | **omitted** — unsupported where `haiku` is Haiku 4.5 | yes |
 | [`uds-feature-implementer.md`](uds-feature-implementer.md) | `standard` | `sonnet` | `medium` | yes |
 | [`uds-architecture-reviewer.md`](uds-architecture-reviewer.md) | `capable` | `opus` | `xhigh` | no — read-only by design |
 | [`uds-deep-investigator.md`](uds-deep-investigator.md) | `capable`, long-horizon | `fable` | `xhigh` | yes, in an isolated worktree |
@@ -25,8 +25,8 @@ sub-criterion applied inside `capable` — not a fourth tier. See
 
 1. **`very-high` is spelled `xhigh` here.** The vendor-neutral standard keeps its own label; the
    rename is absorbed by the host layer rather than by bending the standard.
-2. **The `fast` tier has no effort axis on this host**, so `uds-mechanical-edit` carries no `effort`
-   field — writing one would record a decision that is never executed.
+2. **The `fast` tier has an effort axis only on some providers**, so `uds-mechanical-edit` carries no
+   `effort` field — where `haiku` is Haiku 4.5, a written value would never be executed.
 3. **Each file cites [`core/agent-dispatch.md`](../../../../core/agent-dispatch.md) rather than
    restating it.** Status protocol, parallel safety and independent-domain criteria are that
    standard's; these files decide only which model and how deep.

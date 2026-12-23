@@ -3,7 +3,7 @@ source: ../../../../integrations/claude-code/README.md
 source_version: 1.2.0
 translation_version: 1.2.0
 last_synced: 2026-10-11
-source_hash: 3308f2ae440b
+source_hash: ddf4068ac61d
 status: current
 ---
 
@@ -43,7 +43,8 @@ Claude Code 是一個先進的 AI 編碼代理，可以直接與您的程式碼�
 
 - **UDS 的 `very-high` 在 Claude Code 寫作 `xhigh`。** 這是唯一名稱不同的一級。標準不改名去遷就工具，
   改名由宿主層吸收。
-- **`fast` 層在本宿主沒有 effort 軸。** 該層的模型不接受任何 effort 級距，
+- **`fast` 層只有在 Anthropic API 上才有 effort 軸。** 那裡的 `haiku` 是 Haiku 5.5；
+  其他供應商是 Haiku 4.5，不接受任何 effort 級距，
   所以標準的「先調 effort 再升級模型層」在那裡沒有東西可調。
 
 派工機制——並行安全、獨立域、狀態協定——**不**由這些檔案涵蓋。

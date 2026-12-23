@@ -17,7 +17,7 @@ color: blue
 
 **Model axis** — the `standard` tier signals are "some components need reasoning, but none are
 unreachable by thinking longer" and "requires understanding inter-module relationships". The host
-describes `sonnet` as the model "for daily coding tasks". Those match.
+describes `sonnet` as suited to "lighter, well-scoped tasks". Those match.
 
 **Effort axis** — UDS `medium` is "ordinary deliberation; the default", typical use "most defined
 implementation work". This is that work.
@@ -27,9 +27,10 @@ it is a statement about how deep *this* dispatch needs to go.
 
 模型軸與 effort 軸分開決定：`medium` 不是在說這個模型比較弱，而是在說「這一次要它想多深」。
 
-> **Portability warning.** `sonnet` does not resolve to the same model on every provider. On Amazon
-> Bedrock, Google Cloud's Agent Platform and Microsoft Foundry it resolves to a model that accepts
-> **no effort parameter at all**, and the `effort: medium` above is then silently inert. See
+> **Portability warning.** An alias can resolve to an older model than the one listed for your
+> provider — on Amazon Bedrock with Mantle or in a region that keeps an older version, under
+> organization model restrictions, or on an older Claude Code. An older model may accept fewer effort
+> levels, or none, and the `effort: medium` above is then lowered or ignored without an error. See
 > [`model-selection-mapping.md` §4.2](../../model-selection-mapping.md#42-provider-dependent-alias-resolution--the-same-alias-is-not-the-same-model).
 > To confirm what actually ran, read the effort shown in the session header — not this file.
 

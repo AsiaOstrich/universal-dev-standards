@@ -132,6 +132,14 @@
     {
      "changelog": "**Removing an AI tool with `uds config` no longer deletes text you wrote.**",
      "reason": "The removal is a choice in the interactive menu of `uds config --type ai_tools`; this runner starts commands without a terminal and cannot press keys, and there is no option that removes a tool. Tested from the command by cli/tests/commands/config-remove-tool-keeps-own-text.test.js, which drives that menu in a real process, reads AGENTS.md and the manifest back, and goes red when the whole file is deleted and when a file another tool still reads is touched."
+    },
+    {
+      "changelog": "The Claude Code model mapping names the current models",
+      "reason": "A reference document and four sample agent files under integrations/claude-code/ in the repository; no uds command reads or installs them, so there is nothing to run."
+    },
+    {
+      "changelog": "The model-pin freshness check reads agent definitions too",
+      "reason": "Maintainer script in the repository (scripts/check-model-pin-freshness.ts, run by pre-release-check); it is not part of the npm package. Tested from the script's entry by cli/tests/unit/scripts/model-pin-agent-definitions.test.js."
     }
   ],
   "steps": [

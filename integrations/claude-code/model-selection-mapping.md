@@ -3,11 +3,18 @@
 > **Language**: this file is bilingual in place — every normative statement carries its 繁體中文
 > counterpart. There is no separate `locales/` copy, so the two cannot drift apart.
 
-**Version**: 1.0.0
-**Last Updated**: 2026-08-12
+**Version**: 1.1.0
+**Last Updated**: 2026-12-23
 **Implements**: [`core/model-selection.md`](../../core/model-selection.md) 2.1.0 (XSPEC-362 R5)
 **Host**: [Claude Code](https://code.claude.com/docs/en/overview)
-**Evidence**: `https://code.claude.com/docs/en/sub-agents.md` and `https://code.claude.com/docs/en/model-config.md`, both fetched **2026-08-12**
+**Evidence**, all fetched **2026-12-23** (取得日期):
+
+- <https://code.claude.com/docs/en/model-config.md> — aliases, per-provider resolution, effort levels and defaults in Claude Code, version floors
+- <https://code.claude.com/docs/en/sub-agents.md> — subagent frontmatter, background tool set, subagent effort and context window
+- <https://platform.claude.com/docs/en/build-with-claude/effort> — effort support and defaults on the Claude API
+- <https://platform.claude.com/docs/en/about-claude/models/overview> — current model IDs and context windows
+
+A statement marked **[未確認]** was not found, or not re-read, in these pages on 2026-12-23.
 
 ---
 
@@ -75,14 +82,17 @@ UDS 的 `very-high` 對應 Claude Code 的 `xhigh`。**這是唯一名稱不同�
 標準不改名去遷就工具，映射由本檔承擔——這正是 R5 存在的理由。
 
 **Writing `effort: very-high` in frontmatter is not a supported value.** The documented options are
-exactly `low`, `medium`, `high`, `xhigh`, `max` [確認, sub-agents.md frontmatter table, 2026-08-12].
+exactly `low`, `medium`, `high`, `xhigh`, `max` [確認, sub-agents.md frontmatter table, 2026-12-23].
 
 ### `ultracode` is not an effort level
 
-Claude Code's `/effort` menu also offers `ultracode`. Per model-config.md it is
-"a Claude Code setting rather than a model effort level: it sends `xhigh` to the model and
-additionally has Claude orchestrate dynamic workflows" [確認]. It has **no UDS effort counterpart**
-and is not listed among the `effort` frontmatter options — do not write it in an agent definition.
+Claude Code's `/effort` slider also has an **Ultracode** toggle. Per model-config.md it is "a Claude
+Code setting rather than a model effort level: with it on, Claude orchestrates dynamic workflows for
+substantive tasks, at whichever effort level the session runs at" [確認, 2026-12-23]. The
+`--effort ultracode` flag turns it on and also sets `xhigh`. It has **no UDS effort counterpart** and
+is not among the `effort` frontmatter options — do not write it in an agent definition.
+
+`ultracode` 是 Claude Code 的設定而不是 effort 級距；不要寫在 agent 定義裡。
 
 ---
 
@@ -94,10 +104,24 @@ The tier ids are fixed (XSPEC-362 OQ1). The mapping below is derived from the ti
 
 | UDS tier | Claude Code `model` | Host's own description | Which tier signal it matches |
 |---|---|---|---|
-| `fast` | `haiku` | "the fast and efficient Haiku model for **simple tasks**" | "步驟已寫出，無需尋路"；"字面遵循正是想要的行為" |
-| `standard` | `sonnet` | "the latest Sonnet model for **daily coding tasks**" | "部分成分需要推理，但沒有一項是想更久也想不出來"；"需要理解模組間關係" |
-| `capable` | `opus` | "the latest Opus model for **complex reasoning tasks**" | "存在單靠更多思考時間解決不了的成分" |
-| `capable` (long-horizon variant) | `fable` | "most capable model in Claude Code, suited to tasks **larger than a single sitting** … sustains long autonomous sessions, investigates before acting"; "**Hand it ambiguous problems**: root-cause investigations, outage debugging, architecture decisions" | "路徑未知；答案要找出來，不是套用"；"需要導航模糊性而非遵循文字" |
+| `fast` | `haiku` | "Uses the fast and efficient Haiku model for **simple tasks**" | "步驟已寫出，無需尋路"；"字面遵循正是想要的行為" |
+| `standard` | `sonnet` | "Uses Sonnet, which suits **lighter, well-scoped tasks**" | "部分成分需要推理，但沒有一項是想更久也想不出來"；"需要理解模組間關係" |
+| `capable` | `opus` | "Uses Opus, the recommended starting point for most coding and other **complex, multi-step work**" | "存在單靠更多思考時間解決不了的成分" |
+| `capable` (long-horizon variant) | `fable` | "the most capable models in Claude Code, suited to tasks **larger than a single sitting**" | "路徑未知；答案要找出來，不是套用"；"需要導航模糊性而非遵循文字" |
+
+The quoted descriptions are from model-config.md [確認, 2026-12-23].
+
+### Current model IDs | 現行型號
+
+What each alias resolves to **on the Anthropic API** [確認, models overview and model-config.md, 2026-12-23].
+Other providers differ for `haiku` — see §4.2.
+
+| Alias | Model | Claude API ID | Context window |
+|---|---|---|---|
+| `fable` | Claude Fable 5.2 | `claude-fable-5-2` | 1M |
+| `opus` | Claude Opus 5.6 | `claude-opus-5-6` | 1M |
+| `sonnet` | Claude Sonnet 5.6 | `claude-sonnet-5-6` | 1M |
+| `haiku` | Claude Haiku 5.5 | `claude-haiku-5-5` | 1M |
 
 ### Why `fable` is not a fourth tier | 為何 fable 不是第四層
 
@@ -120,7 +144,7 @@ space, where every other host would then have to answer a question its own model
 
 `best`, `default`, `opusplan`, `sonnet[1m]`, `opus[1m]` are documented as aliases for the **session**
 `model` setting (model-config.md). The subagent frontmatter reference lists only the aliases
-`sonnet` / `opus` / `haiku` / `fable`, a full model ID, or `inherit` [確認, sub-agents.md].
+`sonnet` / `opus` / `haiku` / `fable`, a full model ID, or `inherit` [確認, sub-agents.md, 2026-12-23].
 Whether the session-only aliases are accepted in subagent frontmatter is **[未知]** — not documented
 either way — so they are not used here. See [Unverified items](#unverified-items).
 
@@ -128,50 +152,53 @@ either way — so they are not used here. See [Unverified items](#unverified-ite
 
 ## 3. The grid — tier × effort, resolved | 已解析的格子
 
-**Anthropic API**, where `haiku` / `sonnet` / `opus` resolve to Haiku / Sonnet 5 / Opus 5
-[確認, model-config.md provider table, 2026-08-12]:
+**Anthropic API**, where `haiku` / `sonnet` / `opus` / `fable` resolve to Haiku 5.5 / Sonnet 5.6 /
+Opus 5.6 / Fable 5.2 [確認, model-config.md provider table, 2026-12-23]:
 
 | tier ↓ / effort → | `low` | `medium` | `high` | `very-high` → `xhigh` | `max` |
 |---|---|---|---|---|---|
-| `fast` (`haiku`) | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ |
-| `standard` (`sonnet` → Sonnet 5) | ✅ `low` | ✅ `medium` | ✅ `high` | ✅ `xhigh` | ✅ `max` |
-| `capable` (`opus` → Opus 5) | ✅ `low` | ✅ `medium` | ✅ `high` | ✅ `xhigh` | ✅ `max` |
-| `capable` (`fable` → Fable 5) | ✅ `low` | ✅ `medium` | ✅ `high` | ✅ `xhigh` | ✅ `max` |
+| `fast` (`haiku` → Haiku 5.5) | ✅ `low` | ✅ `medium` | ✅ `high` | ✅ `xhigh` | ✅ `max` |
+| `standard` (`sonnet` → Sonnet 5.6) | ✅ `low` | ✅ `medium` | ✅ `high` | ✅ `xhigh` | ✅ `max` |
+| `capable` (`opus` → Opus 5.6) | ✅ `low` | ✅ `medium` | ✅ `high` | ✅ `xhigh` | ✅ `max` |
+| `capable` (`fable` → Fable 5.2) | ✅ `low` | ✅ `medium` | ✅ `high` | ✅ `xhigh` | ✅ `max` |
 
-⛔ = **hard boundary**, not a poor choice. See §4.1.
-
-> **The `fast` row is entirely a hard boundary, and that has a consequence for the standard's own
-> rules.** Because Haiku accepts no effort level, **MS-005** ("output shallow but sound, effort not
-> yet at max → raise effort on the same model") **cannot be executed at the `fast` tier on this
-> host.** There is no effort axis there to move along. The only available remedy is MS-001
-> (escalate `fast` → `standard`), and taking it is not a violation of the ordering rule — the
-> ordering rule says to exhaust effort first, and at this tier the effort axis is empty from the
-> start.
+> **The `fast` row is only open on the Anthropic API.** On every other provider in the table, `haiku`
+> resolves to Haiku 4.5, which accepts no effort level: there the whole row is a **hard boundary**
+> (§4.1, §4.2), and **MS-005** ("output shallow but sound, effort not yet at max → raise effort on the
+> same model") cannot be executed at the `fast` tier. The only available remedy is then MS-001
+> (escalate `fast` → `standard`), and taking it is not a violation of the ordering rule, because the
+> effort set at that tier was empty from the start.
 >
-> `fast` 這一整列都是硬邊界，而這件事對標準本身的規則有後果：**MS-005 在本宿主的 `fast` 層無法執行**，
-> 因為那裡根本沒有 effort 軸可移動。唯一可用的補救是 MS-001（升級到 `standard`），
-> 且這樣做不違反排序規則——排序規則要求先用盡 effort，而這一層的 effort 從一開始就是空集合。
+> `fast` 這一列只在 Anthropic API 上成立。其他供應商的 `haiku` 是 Haiku 4.5，不接受任何 effort 級距——
+> 那裡整列是硬邊界，MS-005 無法執行，唯一補救是 MS-001（升級到 `standard`），且不違反排序規則。
 
 ### Recommended default per tier
 
-Frontmatter `effort` **omitted** means "inherit from the session" [確認]. An omitted value makes the
-dispatch non-reproducible: the same agent definition runs at a different depth depending on who
-launched the session. The reference agents therefore state effort explicitly, **except** where the
-model supports none.
-
 | tier | `model` | `effort` | why this default |
 |---|---|---|---|
-| `fast` | `haiku` | **omit** | unsupported; writing one records a decision that was never executed |
-| `standard` | `sonnet` | `medium` | UDS `medium` = "ordinary deliberation; the default … most defined implementation work" |
+| `fast` | `haiku` | **omit** | Haiku 4.5 (other providers) has no effort level, so a written value would not be executed there; on Haiku 5.5 an omitted value runs at the model default `medium` (when the main conversation is on another model) |
+| `standard` | `sonnet` | `medium` | UDS `medium` = "ordinary deliberation; the default … most defined implementation work"; also Sonnet 5.6's own default |
 | `capable` (review / design) | `opus` | `xhigh` | UDS `very-high` = "explores and discards candidate approaches … design, review, non-obvious debugging" |
 | `capable` (long-horizon) | `fable` | `xhigh` | see the `max` note below |
+
+The vendor's own starting points are lower for the two `capable` rows: "Start with `medium`, the
+default" for Opus 5.6 and "Start with `high`" for Fable 5.2 [確認, effort page, 2026-12-23]. Effort
+is calibrated per model, so these UDS defaults were chosen for an older model generation and have
+**not been re-measured** on the current one **[未確認]**.
+
+**When `effort` is omitted**, a subagent (other than a fork or a teammate) runs at the first of these
+that applies: `CLAUDE_CODE_EFFORT_LEVEL`; the effort of the subagent that spawned it (or one set for
+the current turn); `CLAUDE_CODE_SUBAGENT_EFFORT`. With none of them, a subagent on the main
+conversation's model runs at the session's level; on another model that level does not apply
+[確認, sub-agents.md, 2026-12-23]. An omitted value therefore makes the dispatch depend on who
+launched the session, which is why the reference agents state it wherever every provider accepts it.
 
 **Why no reference agent ships with `effort: max`.** UDS defines `max` as "the last attempt before
 escalating the model axis". An agent whose standing default is `max` has nowhere left to go: its
 first failure is already at the top of the effort axis, and the depth-vs-ceiling diagnosis
 (MS-005 / MS-006) can no longer distinguish the two cases. `max` belongs to a **re-dispatch**, not
 to a definition. The host says the same thing from the other direction: `max` "may show diminishing
-returns and is **prone to overthinking**. Test before adopting broadly" [確認, model-config.md].
+returns and is **prone to overthinking**, so test before adopting it broadly" [確認, model-config.md, 2026-12-23].
 
 ---
 
@@ -183,15 +210,29 @@ scores, and to exclude on them **before** cost comparison. This is that register
 ### 4.1 Effort-parameter support
 
 model-config.md: *"The available effort levels depend on the model. **Models not listed here do not
-support effort**"* [確認, 2026-08-12].
+support effort**"* [確認, 2026-12-23].
 
 | Model | Effort levels accepted |
 |---|---|
-| Fable 5 | `low`, `medium`, `high`, `xhigh`, `max` |
-| Opus 5, Sonnet 5, Opus 4.8, Opus 4.7 | `low`, `medium`, `high`, `xhigh`, `max` |
+| Fable models | `low`, `medium`, `high`, `xhigh`, `max` |
+| Opus 4.7 and later, Sonnet 5 and later, **Haiku 5.5** | `low`, `medium`, `high`, `xhigh`, `max` |
 | Opus 4.6, Sonnet 4.6 | `low`, `medium`, `high`, `max` — **no `xhigh`** |
-| **Haiku** | **not listed → no effort support at all** |
-| Sonnet 4.5 | **not listed → no effort support at all** |
+| **Haiku 4.5** and any model not listed | **no effort support at all** |
+
+**Default effort** (when nothing sets one), and it differs between Claude Code and the Claude API for
+Fable 5.2:
+
+| Where | `medium` | `high` | `xhigh` |
+|---|---|---|---|
+| Claude Code [確認, model-config.md] | Fable 5.2, Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5 | other models with effort | Opus 4.7 |
+| Claude API [確認, effort page] | Opus 5.5 and 5.6, Sonnet 5.6, Haiku 5.5 | every other model with effort, including Fable 5.2 and Sonnet 5.5 | — |
+
+**Thinking cannot be turned off on Opus 5.6 or Sonnet 5.6** through the Claude API: a request with
+thinking `disabled` returns a 400 error at every effort level [確認, effort page, 2026-12-23]. Effort is
+the control for how much they think. A subagent has no thinking setting of its own; it inherits the
+main conversation's [確認, sub-agents.md].
+
+Opus 5.6 與 Sonnet 5.6 不能關閉思考；要它少想，調低 effort。
 
 **Violation is silent, which is the whole reason this register exists.** Per model-config.md:
 *"If you set a level the active model does not support, Claude Code falls back to the highest
@@ -202,73 +243,79 @@ says so**. That is exactly R3a's stated consequence: *"Request rejected, or sile
 the model's fixed depth."*
 
 **Observable check** — the only one that reads the executed value rather than the declared one:
-the session header shows the active effort next to the model name (for example "with low effort"),
-and the footer shows it at startup and on change [確認, model-config.md]. Read the header, not the
-frontmatter.
+the session header shows the effort level (for example "with low effort"), and the footer shows it
+briefly on change [確認, model-config.md]. Read the header, not the frontmatter.
 
 > 宣告的 effort 與實際執行的 effort 可能不同，而**檔案上看不出來**。
 > 要驗證，看 session header 顯示的 effort，不要看 frontmatter。
 
 ### 4.2 Provider-dependent alias resolution — the same alias is not the same model
 
-`sonnet` and `opus` resolve differently per provider [確認, model-config.md]. Combining that table
-with §4.1 produces a boundary that is **invisible in the agent file**, because the file only ever
-says `sonnet`:
+Aliases resolve per provider [確認, model-config.md, 2026-12-23]. Combining that table with §4.1
+produces a boundary that is **invisible in the agent file**, because the file only ever says the alias:
 
-| Provider | `sonnet` → | effort accepted | `opus` → | effort accepted |
+| Provider | `opus` → | `sonnet` → | `haiku` → | effort on `haiku` |
 |---|---|---|---|---|
-| Anthropic API | Sonnet 5 | full range incl. `xhigh` | Opus 5 | full range incl. `xhigh` |
-| Claude Platform on AWS | Sonnet 4.6 | **no `xhigh`** (silently → `high`) | Opus 5 | full range |
-| Amazon Bedrock, Google Cloud's Agent Platform | Sonnet 4.5 | **none** | Opus 5 | full range |
-| Microsoft Foundry | Sonnet 4.5 | **none** | Opus 4.6 | **no `xhigh`** (silently → `high`) |
+| Anthropic API | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 | full range |
+| Claude Platform on AWS | Opus 5.6 | Sonnet 5.6 | Haiku 4.5 | **none** |
+| Claude Models on Google Cloud (Anthropic managed) | Opus 5.6 | Sonnet 5.6 | Haiku 4.5 | **none** |
+| Amazon Bedrock, including Mantle | Opus 5.6 | Sonnet 5.6 | Haiku 4.5 | **none** |
+| Google Cloud's Agent Platform, Microsoft Foundry | Opus 5.6 | Sonnet 5.6 | Haiku 4.5 | **none** |
 
-**Consequence for portability**: a `standard`-tier agent with `effort: xhigh` is a valid dispatch
-on the Anthropic API, a silently downgraded dispatch on Claude Platform on AWS, and a dispatch with
-no effort axis at all on Bedrock. To pin the model rather than the alias, use a full model ID (for
-example `claude-sonnet-5`) or set `ANTHROPIC_DEFAULT_SONNET_MODEL` [確認].
+An alias can still give an **earlier** version: on Amazon Bedrock with Mantle or in a region that keeps
+an older version, under organization model restrictions, with fast mode on for `opus`, or with a
+Claude Code version below the ones in §"Unverified items". An older Sonnet or Opus may lack `xhigh`, or
+effort altogether.
+
+**Consequence for portability**: a `fast`-tier agent with an `effort` value is a valid dispatch on the
+Anthropic API and has no effort axis anywhere else. To pin the model rather than the alias, use a full
+model ID (for example `claude-sonnet-5-6`) or set `ANTHROPIC_DEFAULT_SONNET_MODEL`,
+`ANTHROPIC_DEFAULT_HAIKU_MODEL` and so on [確認].
 
 ### 4.3 Context capacity
 
 | Boundary | State |
 |---|---|
-| `sonnet[1m]` / `opus[1m]` select a 1M-token context window; Sonnet 5 has that window natively | [確認, model-config.md] |
+| Fable models, Sonnet 5 and later, Haiku 5.5 and Opus 4.7 and later run with a 1M-token window, no `[1m]` suffix needed | [確認, model-config.md, 2026-12-23] |
+| Haiku 4.5 (what `haiku` means outside the Anthropic API) has a 200K window | [確認, models overview] |
 | Whether the `[1m]` aliases are accepted in **subagent frontmatter** `model` | **[未知]** — the subagent frontmatter reference does not list them |
 | A subagent's context window is sized by **its own** model, not the parent's — "Delegating to a model with a smaller window gives that subagent the smaller window" | [確認, sub-agents.md] |
 
-The third row is the operative one for tier selection: **dispatching a large input to the `fast`
-tier can truncate it**, and truncation is R3a's context-capacity violation ("the model never saw
-part of the task"). Check the input size against the tier before choosing on cost.
+The last row is the operative one for tier selection: **dispatching a large input to the `fast`
+tier can truncate it** where `haiku` is Haiku 4.5, and truncation is R3a's context-capacity violation
+("the model never saw part of the task"). Check the input size against the tier before choosing on cost.
 
 ### 4.4 Background execution silently narrows the tool set
 
 Not a model boundary, but a host boundary with the same shape — a capability that is absent rather
 than degraded, and absent without an error.
 
-From sub-agents.md [確認]:
+From sub-agents.md [確認, 2026-12-23]:
 
-- Subagents run in the **background by default** as of v2.1.198.
-- A background subagent keeps every MCP tool but only these built-in tools: `Read`, `Grep`, `Glob`,
-  `Bash`, `PowerShell`, `Edit`, `Write`, `NotebookEdit`, `WebFetch`, `WebSearch`, `TodoWrite`,
-  `Skill`, `ToolSearch`, `EnterWorktree`, `ExitWorktree`, `Monitor`, `TaskStop`, `SendMessage`,
-  `Artifact`.
-- *"Claude Code removes every other built-in tool from a background subagent, whether inherited or
-  listed in the `tools` field … **The removal reports no error** unless it leaves the `tools` list
-  resolving to nothing."*
+- With nothing configured, a subagent other than `web-fetch` that Claude spawns from the main
+  conversation **starts in the background**.
+- A background subagent keeps every MCP tool (and `SubagentHandback`) but only these built-in tools:
+  `Read`, `Grep`, `Glob`, `LSP`, `Bash`, `PowerShell`, `Edit`, `Write`, `NotebookEdit`, `WebFetch`,
+  `WebSearch`, `TodoWrite`, `Skill`, `ToolSearch`, `EnterWorktree`, `ExitWorktree`, `Monitor`,
+  `TaskStop`, `SendMessage`, `Artifact`, `ListPlugins`, `ListSkills`, `SearchPlugins`,
+  `SearchSkills`, `REPL`. (Before v2.1.280 they could not use `LSP`.)
+- *"Don't rely on other built-in tools in a background subagent: Claude Code removes most of them,
+  whether inherited or listed in the `tools` field. **The removal reports no error** unless it leaves
+  the `tools` list resolving to nothing."*
 
 **Rule for every reference agent in this directory**: keep `tools` within the background-safe set
 above. A definition that lists a tool outside it resolves to different capabilities in the
 foreground and the background, and says nothing when it loses one.
 
-There is **no documented frontmatter field that forces foreground execution** — `background: true`
-forces background, and when unset "Claude chooses" [確認]. So the narrow set is the one to design
-against, not an edge case to handle.
+No frontmatter field was found that forces foreground execution — `background: true` only keeps a
+subagent in the background [確認]. So the narrow set is the one to design against.
 
 ### 4.5 Modality
 
-**[未知].** Neither fetched document states per-model image or audio input support for subagents.
-Per the standard's own rule, an unmeasured boundary is recorded as unknown — never as `false`, and
-never as a score. Fill this row from provider documentation before dispatching modality-dependent
-work.
+The models overview says all current models support text and image input [確認, 2026-12-23]. Whether a
+**subagent** receives image input, and any audio support, is **[未知]**: neither Claude Code page
+states it. Per the standard's own rule, an unmeasured boundary is recorded as unknown — never as
+`false`, and never as a score.
 
 ---
 
@@ -278,11 +325,11 @@ R3b is not theoretical on this host. Both risks appear in the vendor's own docum
 
 ### 5.1 Safety-classifier refusal (R3b #1)
 
-model-config.md, on Fable 5 — the highest-capability model here:
-*"Requests that its safety classifiers flag, most often in **cybersecurity and biology domains**,
-trigger automatic model fallback."*
+model-config.md: *"Requests that a Fable model's safety classifiers flag, most often in
+**cybersecurity and biology domains**, trigger automatic model fallback"* [確認, 2026-12-23]. The
+page's fallback table (Anthropic API) lists Opus 5.6 and Sonnet 5.6 as well as the Fable models.
 
-This is R3b #1 observed in the host: the **highest** tier is the one that declines
+This is R3b #1 observed in the host: the highest tiers are the ones that decline
 specification-sensitive work, and the remedy the host applies automatically — falling back to a
 different model — is the same remedy R3b prescribes ("re-dispatch to a different tier or provider;
 do not retry the same request at higher effort").
@@ -293,14 +340,15 @@ agent file names**, which is a silent substitution unless something reads it bac
 
 ### 5.2 Over-specified prompts degrade high-ceiling models (R3b #2)
 
-model-config.md, on getting the most from Fable 5:
-*"**Describe the outcome, not the steps**: hand it the result you want and let it plan the path"*
-and *"**Skip the verification reminders**: it verifies its own work with less prompting."*
+On 2026-08-12 model-config.md said of the Fable model: *"Describe the outcome, not the steps: hand it
+the result you want and let it plan the path"* and *"Skip the verification reminders: it verifies its
+own work with less prompting."* **[未確認]** — those two sentences were not found on that page on
+2026-12-23; it now points to the vendor's "Prompting Claude Fable 5.2" guide, which was not read here.
 
-This is R3b #2 stated by the vendor: a fully written-out step list is the correct prompt for a
-literal-following tier and the wrong prompt for a high-ceiling one. It is also MS-009 in operational
-form — **if the only prompt available is a written-out step list, that is evidence for the `fast`
-tier, not for `capable`.**
+The risk itself is R3b #2 of the standard and does not depend on the quotation: a fully written-out
+step list is the correct prompt for a literal-following tier and the wrong prompt for a high-ceiling
+one. It is also MS-009 in operational form — **if the only prompt available is a written-out step list,
+that is evidence for the `fast` tier, not for `capable`.**
 
 ---
 
@@ -310,15 +358,15 @@ Every concrete value above has an expiry date and this section is its clock.
 
 | Field | Value |
 |---|---|
-| `pin_date` | **2026-08-12** |
+| `pin_date` | **2026-12-23** |
 | Threshold | 90 days, consistent with `model-selection` MS-010 |
-| Sources | `sub-agents.md`, `model-config.md` (Claude Code documentation) |
+| Sources | `sub-agents.md`, `model-config.md` (Claude Code documentation); the effort and models-overview pages (platform documentation) |
 | Automated check | `npm run check:model-pins` — see the note below |
 
 Re-verify with the same commands used to produce this file:
 
 ```bash
-# The two documents this file is derived from
+# The two Claude Code documents this file is derived from
 curl -fsSL https://code.claude.com/docs/en/sub-agents.md   | grep -A20 'Supported frontmatter fields'
 curl -fsSL https://code.claude.com/docs/en/model-config.md | grep -A12 'The available effort levels depend on the model'
 ```
@@ -351,9 +399,9 @@ conclusion.
 | Are tool names in `tools` case-sensitive? | **[未知]** — every documented example uses exact PascalCase (`Read, Grep, Glob`), and none tests another casing | Define an agent with `tools: read` and observe whether it launches or reports "would be spawned with zero tools" |
 | Is a space required after the comma in `tools`? | **[未知]** — every documented example has one | Same method, with `tools: Read,Grep` |
 | Are `sonnet[1m]` / `opus[1m]` / `opusplan` / `best` valid in subagent `model`? | **[未知]** — listed for the session setting, absent from the subagent field reference | Define an agent with `model: sonnet[1m]` and read the startup header |
-| Minimum Claude Code version per frontmatter field | **partially [確認]** — the docs give floors for some behaviours (`effort ultracode` ≥ v2.1.203, `permissionMode: manual` ≥ v2.1.200, name-with-`:` rejection ≥ v2.1.218, background-by-default ≥ v2.1.198, Opus 5 ≥ v2.1.219, Sonnet 5 ≥ v2.1.197, Fable 5 ≥ v2.1.170) but **no floor is stated for `effort` itself** | Consult release notes; do not infer a floor from an adjacent one |
+| Minimum Claude Code version | **partially [確認, 2026-12-23]** — Opus 5.6 and Sonnet 5.6 ≥ v2.1.354; Fable 5.2 ≥ v2.1.321; `haiku` resolves to Haiku 5.5 from v2.1.293; `--effort ultracode` ≥ v2.1.203. **No floor is stated for the `effort` field itself.** The floors recorded here on 2026-08-12 for `permissionMode: manual`, names containing `:` and background-by-default were not re-checked **[未確認]** | Consult release notes; do not infer a floor from an adjacent one |
 | Per-model modality support for subagent input | **[未知]** | Provider documentation |
-| What happens when `effort` is set on a model supporting no levels at all | **[推斷]** — the documented fallback is "highest supported level at or below"; with an empty supported set, the inferred outcome is that the value is ignored and the model runs at its fixed depth. **Not stated for this case.** | Set `effort: low` on a `haiku` agent and read the session header |
+| What happens when `effort` is set on a model supporting no levels at all | **[推斷]** — the documented fallback is "highest supported level at or below"; with an empty supported set, the inferred outcome is that the value is ignored and the model runs at its fixed depth. **Not stated for this case.** | On a provider where `haiku` is Haiku 4.5, set `effort: low` on a `haiku` agent and read the session header |
 
 ---
 
@@ -370,4 +418,5 @@ conclusion.
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.1.0 | 2026-12-23 | Current models (Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5) and their IDs; `haiku` on the Anthropic API now accepts effort; per-provider resolution table and default effort rewritten from the current pages; thinking cannot be disabled on Opus 5.6 and Sonnet 5.6; new omitted-`effort` order and background tool list. |
 | 1.0.0 | 2026-08-12 | Initial host mapping (XSPEC-362 R5). Tier → model, effort label mapping including `very-high` → `xhigh`, resolved tier × effort grid, hard-boundary register (effort support, provider-dependent alias resolution, context capacity, background tool filter, modality unknown), R3b as the host itself documents it. |

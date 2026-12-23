@@ -10,7 +10,7 @@
  * past its own 90-day threshold, and on the page it was indistinguishable from
  * a current entry. A recorded date with no clock is a comment.
  *
- * This script is the clock. It reports two kinds of rot:
+ * This script is the clock. It reports three kinds of rot:
  *
  *   1. STALE   — `pin_date` or `measured.at` older than THRESHOLD_DAYS.
  *   2. VENDOR  — a concrete vendor model ID in a shipped standard's *examples*.
@@ -20,6 +20,12 @@
  *                Suppressed under `integrations/`, which R5 designates as the home
  *                for concrete IDs — see `vendorIdsBelongHere`. STALE is not
  *                suppressed there: the clock is exactly why that tree is scanned.
+ *   3. AGENT_PIN — an agent definition (`agents/*.md`) whose frontmatter `model:` is a
+ *                concrete model ID. The host executes that line, so a retired ID breaks
+ *                every call to the agent. An alias (`sonnet`, `opus`, ...), `inherit` or
+ *                no line at all follows model upgrades. Under `integrations/` a concrete
+ *                ID is accepted when the frontmatter also carries `pin_date`, which then
+ *                ages like any other (STALE).
  *
  * ── WARN, never BLOCK ──────────────────────────────────────────────────────
  * Per XSPEC-361 R8: purely in-file invariants have a measured false-positive
@@ -43,6 +49,7 @@
  *   tsx scripts/check-model-pin-freshness.ts              # scan, report, exit 0
  *   tsx scripts/check-model-pin-freshness.ts --json       # machine-readable
  *   tsx scripts/check-model-pin-freshness.ts --self-test  # prove predicates fire
+ *   tsx scripts/check-model-pin-freshness.ts --root <dir> # scan another tree
  *   THRESHOLD_DAYS=30 tsx scripts/check-model-pin-freshness.ts
  *
  * Exit codes:
@@ -51,12 +58,18 @@
  */
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
+import {
+  ageInDays, inspectAgent, inspectAgentDefinitions, isPlaceholder, vendorIdsBelongHere,
+  type Finding, type Skipped,
+} from './lib/agent-model-pins.js';
 
 const __filename = fileURLToPath(import.meta.url);
-const ROOT_DIR = dirname(dirname(__filename));
+const argv = process.argv.slice(2);
+const rootFlag = argv.indexOf('--root');
+const ROOT_DIR = rootFlag === -1 ? dirname(dirname(__filename)) : resolve(argv[rootFlag + 1] ?? '');
 
 const RED = '\x1b[0;31m';
 const GREEN = '\x1b[0;32m';
@@ -70,60 +83,9 @@ const THRESHOLD_DAYS = Number(process.env.THRESHOLD_DAYS ?? '90');
 /** Directories walked. Each is a tree the repo actually ships or self-adopts. */
 const SCAN_ROOTS = ['ai', '.standards', 'options', 'core', 'integrations'];
 
-/**
- * `integrations/` is the one tree where a concrete vendor model ID is the *required*
- * form, not a defect (XSPEC-362 R5): the standards stay vendor-neutral and the host-layer
- * mapping is where the real identifiers live. So VENDOR is suppressed there.
- *
- * STALE is **not** suppressed, and that is the whole point of scanning the tree at all.
- * The reason a model ID rots in a standard — a citation with an expiry date and no clock —
- * applies to a host mapping just as much. A concrete ID here is correct; a concrete ID
- * here that is 91 days old is not.
- *
- * Suppressed VENDOR hits are recorded in `skipped`, not dropped, so the exclusion stays
- * visible in the denominator rather than becoming an invisible carve-out.
- */
-function vendorIdsBelongHere(file: string): boolean {
-  return file === '<host-fixture>' || file.split(/[/\\]/)[0] === 'integrations';
-}
-
-const args = new Set(process.argv.slice(2));
+const args = new Set(argv);
 const JSON_OUTPUT = args.has('--json');
 const SELF_TEST = args.has('--self-test');
-
-interface Finding {
-  kind: 'STALE' | 'VENDOR';
-  file: string;
-  modelId: string;
-  field: string;
-  value: string;
-  ageDays?: number;
-}
-
-interface Skipped {
-  file: string;
-  modelId: string;
-  field: string;
-  value: string;
-  reason: string;
-}
-
-/**
- * A placeholder is any value wrapped in angle brackets: `<provider>/<model-name>`,
- * `<YYYY-MM-DD>`. Placeholders are the *required* form for examples (R4), so they
- * are excluded from both checks — and counted, so the exclusion is visible.
- */
-function isPlaceholder(value: string): boolean {
-  return /<[^>]+>/.test(value);
-}
-
-/** ISO date → age in whole days, or null when the string is not an ISO date. */
-function ageInDays(value: string, now: Date): number | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const then = Date.parse(`${value}T00:00:00Z`);
-  if (Number.isNaN(then)) return null;
-  return Math.floor((now.getTime() - then) / 86_400_000);
-}
 
 /**
  * Walk one registry entry. `entry` is whatever sat in `capability_registry.examples[]`
@@ -287,12 +249,57 @@ function selfTest(): number {
     },
   ];
 
+  const agentCases: Array<{ name: string; frontmatter: unknown; file: string; expect: Finding['kind'] | 'clean' }> = [
+    {
+      name: 'agent definition pins a concrete model',
+      frontmatter: { model: 'claude-sonnet-4-20250514' },
+      file: 'skills/agents/x.md',
+      expect: 'AGENT_PIN',
+    },
+    {
+      name: 'agent definition uses an alias (must stay clean)',
+      frontmatter: { model: 'sonnet' },
+      file: 'skills/agents/x.md',
+      expect: 'clean',
+    },
+    {
+      name: 'host-layer agent pins a concrete model with no pin_date',
+      frontmatter: { model: 'claude-opus-5-6' },
+      file: '<host-fixture>',
+      expect: 'AGENT_PIN',
+    },
+    {
+      name: 'host-layer agent pin with a fresh pin_date (must stay clean)',
+      frontmatter: { model: 'claude-opus-5-6', pin_date: '2026-08-01' },
+      file: '<host-fixture>',
+      expect: 'clean',
+    },
+    {
+      name: 'host-layer agent pin with an expired pin_date',
+      frontmatter: { model: 'claude-opus-5-6', pin_date: '2026-04-13' },
+      file: '<host-fixture>',
+      expect: 'STALE',
+    },
+  ];
+
   let failed = 0;
   console.log(`${BLUE}Self-test — do the predicates actually fire?${NC}`);
-  for (const c of cases) {
+  const runs = [
+    ...cases.map((c) => ({
+      name: c.name,
+      expect: c.expect,
+      inspect: (f: Finding[], s: Skipped[]) => void inspectEntry(c.entry, c.file ?? '<fixture>', now, f, s),
+    })),
+    ...agentCases.map((c) => ({
+      name: c.name,
+      expect: c.expect,
+      inspect: (f: Finding[], s: Skipped[]) => inspectAgent(c.frontmatter, c.file, { now, thresholdDays: THRESHOLD_DAYS }, f, s),
+    })),
+  ];
+  for (const c of runs) {
     const f: Finding[] = [];
     const s: Skipped[] = [];
-    inspectEntry(c.entry, c.file ?? '<fixture>', now, f, s);
+    c.inspect(f, s);
     const kinds = new Set(f.map((x) => x.kind));
     const ok = c.expect === 'clean' ? f.length === 0 : kinds.has(c.expect);
     console.log(
@@ -307,7 +314,7 @@ function selfTest(): number {
     console.log('A clean scan from this build proves nothing. Fix before trusting output.');
     return 2;
   }
-  console.log(`${GREEN}All ${cases.length} predicates behave as declared.${NC}`);
+  console.log(`${GREEN}All ${runs.length} predicates behave as declared.${NC}`);
   return 0;
 }
 
@@ -380,8 +387,18 @@ function main(): void {
     }
   }
 
+  let agentFilesRead = 0;
+  try {
+    const clock = { now, thresholdDays: THRESHOLD_DAYS };
+    agentFilesRead = inspectAgentDefinitions(ROOT_DIR, clock, findings, skipped); // wire:pin-check-reads-agent-definitions
+  } catch (err) {
+    console.error(`${RED}[check-model-pin-freshness] ${(err as Error).message}${NC}`);
+    process.exit(2);
+  }
+
   const stale = findings.filter((f) => f.kind === 'STALE');
   const vendor = findings.filter((f) => f.kind === 'VENDOR');
+  const agentPins = findings.filter((f) => f.kind === 'AGENT_PIN');
 
   if (JSON_OUTPUT) {
     console.log(
@@ -392,6 +409,7 @@ function main(): void {
           filesWithRegistry,
           entriesInspected,
           dateFieldsInspected,
+          agentDefinitionsRead: agentFilesRead,
           skipped: skipped.length,
           missingRoots,
           findings,
@@ -417,6 +435,7 @@ function main(): void {
       `${dateFieldsInspected} date field(s); excluded ${skipped.length} placeholder/` +
       `non-date value(s).${NC}`,
   );
+  console.log(`${DIM}  Read ${agentFilesRead} agent definition(s) for a pinned model.${NC}`);
   if (missingRoots.length > 0) {
     console.log(`${YELLOW}  Roots absent (not scanned): ${missingRoots.join(', ')}${NC}`);
   }
@@ -429,6 +448,16 @@ function main(): void {
       console.log(`    ${f.field}: ${f.value}`);
     }
     console.log(`  ${DIM}→ Replace with a placeholder, e.g. <provider>/<model-name>.${NC}`);
+    console.log('');
+  }
+
+  if (agentPins.length > 0) {
+    console.log(`${YELLOW}[WARN] Agent definition pins a concrete model:${NC}`);
+    for (const f of agentPins) {
+      console.log(`  ${f.file}`);
+      console.log(`    ${f.field}: ${f.value}`);
+    }
+    console.log(`  ${DIM}→ Use an alias (sonnet, opus, haiku, fable), inherit, or drop the line.${NC}`);
     console.log('');
   }
 
@@ -450,7 +479,7 @@ function main(): void {
     );
   } else {
     console.log(
-      `${YELLOW}${findings.length} warning(s): ${stale.length} stale, ${vendor.length} vendor ID.${NC}`,
+      `${YELLOW}${findings.length} warning(s): ${stale.length} stale, ${vendor.length} vendor ID, ${agentPins.length} agent pin.${NC}`,
     );
     console.log(`${DIM}  Advisory — this check does not block a release.${NC}`);
   }
