@@ -1,7 +1,7 @@
 # UDS 功能参考手册
 
 > Universal Development Standards - 完整功能文档
-> Auto-generated | Last updated: 2026-12-16
+> Auto-generated | Last updated: 2026-12-23
 
 **Language**: [English](../../../docs/reference/FEATURE-REFERENCE.md) | [繁體中文](../../zh-TW/docs/FEATURE-REFERENCE.md) | 简体中文
 
@@ -52,9 +52,9 @@
 | `--capability-tier` | Capability layer the installed skills are composed for: fast, standard or capable. Without it: .uds/install.yaml capability_tier, a calibration label in .uds/model-calibration.yaml, then a question (interactive) or standard |
 | `--content-mode` | Content mode for integration files (minimal, index) [default: index]; full is retired and resolves to index |
 | `--agents-md` | Generate AGENTS.md universal summary |
-| `--no-agents-md` | Do not create or change the root AGENTS.md |
+| `--no-agents-md` | Do not create or change the root AGENTS.md, now or in later updates (Codex and OpenCode read that file, so they get no UDS instructions) |
 | `--with-hooks` | Install enforcement hooks declared by the installed standards |
-| `--no-git-hooks` | Do not install the git commit-msg hook (installed by default: it refuses a malformed commit message for every AI tool; an existing hook or core.hooksPath is left alone) |
+| `--no-git-hooks` | Do not install the git commit-msg hook (installed by default: it refuses a malformed commit message for every AI tool; an existing hook or core.hooksPath is left alone). It does not turn off the pre-commit check, which init installs all the same: to remove that one, delete its UDS Standard Check block from the pre-commit file |
 | `--content-layout` | Content layout (flat, layered) [default: flat] |
 | `--claude-target` | Claude Code integration target: project (default, writes CLAUDE.md) or local (writes CLAUDE.local.md — not committed to git; gitignore it yourself) |
 | `-y, --yes` | Use defaults, skip interactive prompts |
@@ -560,7 +560,7 @@
 | `incident-response` | 1.0.0 | **Status**: Active | **Updated**: 2026-06-17 |  |
 | `knowledge-graph-memory` | 1.0.0 | This standard defines a **relationship schema** so that specifications, decision |
 | `knowledge-transfer-standards` | 1.0.0 |  |
-| `license-compliance` | 2.1.0 | **Status**: Active | **Updated**: 2026-05-16 |  |
+| `license-compliance` | 2.1.1 | **Status**: Active | **Updated**: 2026-12-23 |  |
 | `llm-output-validation` | - |  |
 | `logging-standards` | 1.4.0 |  |
 | `mock-boundary` | 1.3.0 | This document defines rules for what can and cannot be mocked in tests. Its goal |
