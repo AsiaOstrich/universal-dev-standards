@@ -481,6 +481,7 @@ function executeMigrateBlock(projectPath, action, manifest) {
   const config = buildIntegrationConfig(manifest, toolName);
 
   const result = writeIntegrationFile(toolName, config, projectPath);
+  if (result.skipped) return { action, success: true }; // --no-agents-md: the file is the adopter's
   if (result.success) {
     // Update block hash tracking
     if (result.blockHashInfo) {

@@ -1063,6 +1063,7 @@ export const messages = {
         manifestUpdatedShort: 'Manifest updated.',
         // File restore messages
         restored: 'Restored',
+        restoreLeftAlone: 'left as it is (--no-agents-md)',
         couldNotDetermineSource: 'Could not determine source',
         // Diff display
         couldNotReadFile: 'Could not read current file.',
@@ -2768,6 +2769,7 @@ export const messages = {
         manifestUpdatedShort: 'Manifest 已更新。',
         // File restore messages
         restored: '已還原',
+        restoreLeftAlone: '維持原樣（--no-agents-md）',
         couldNotDetermineSource: '無法判斷來源',
         // Diff display
         couldNotReadFile: '無法讀取目前檔案。',
@@ -4497,6 +4499,7 @@ export const messages = {
         manifestUpdatedShort: 'Manifest 已更新。',
         // File restore messages
         restored: '已恢复',
+        restoreLeftAlone: '保持原样（--no-agents-md）',
         couldNotDetermineSource: '无法确定源',
         // Diff display
         couldNotReadFile: '无法读取当前文件。',

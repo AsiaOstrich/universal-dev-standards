@@ -61,6 +61,9 @@ it('uds init --no-agents-md leaves an existing AGENTS.md byte for byte, says so,
 it('uds init --no-agents-md does not create an AGENTS.md in an OpenCode project that has none', async () => {
   const { dir } = await project({ own: false });
   expect(existsSync(join(dir, 'AGENTS.md'))).toBe(false);
+  await ok(dir, ['check', '--ci', '--offline']);
+  await ok(dir, ['update', '--apply', '--yes', '--offline']);
+  expect(existsSync(join(dir, 'AGENTS.md'))).toBe(false);
 }, 240000);
 
 it('later uds update commands keep to the choice', async () => {
@@ -99,6 +102,23 @@ it('a manifest that also asks for the universal summary does not get AGENTS.md r
   writeManifest(dir, older);
   await ok(dir, ['update', '--yes', '--offline']);
   expect(agentsMd(dir)).toBe(MINE);
+}, 240000);
+
+it('uds check --restore leaves AGENTS.md alone once the manifest says off', async () => {
+  // a project whose AGENTS.md UDS managed, then opted out by hand and rewrote the file
+  const dir = h.makeDir('proj');
+  writeFileSync(join(dir, 'AGENTS.md'), '# my agents\n');
+  writeFileSync(join(dir, 'opencode.json'), '{}\n');
+  await ok(dir, ['init', '--yes', '--skills-location', 'none']);
+  const manifest = readManifest(dir);
+  expect(Object.keys(manifest.integrationConfigs), 'control: UDS managed the file').toContain('AGENTS.md');
+  manifest.agentsMd = 'off';
+  writeManifest(dir, manifest);
+  writeFileSync(join(dir, 'AGENTS.md'), MINE);
+
+  const text = await ok(dir, ['check', '--restore', '--offline']);
+  expect(agentsMd(dir), text).toBe(MINE);
+  expect(text, 'it is not announced as restored').toContain('AGENTS.md: left as it is (--no-agents-md)');
 }, 240000);
 
 it('removing Codex with uds config does not delete the AGENTS.md that UDS was told to leave alone', async () => {

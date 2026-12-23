@@ -1048,6 +1048,10 @@ export async function restoreSingleFile(projectPath, manifest, relativePath, msg
       ...genConfig,
       installedStandards: genConfig.installedStandards || manifest.standards || []
     }, projectPath);
+    if (result.skipped) { // wire:no-agents-md-restore
+      console.log(chalk.gray(`  ○ ${relativePath}: ${msg.restoreLeftAlone}`));
+      return true;
+    }
     if (result.success) {
       // XSPEC-418 R6: this rewrites the UDS block, so the BLOCK hash is what
       // must be refreshed — not a whole-file hash. Restoring used to call

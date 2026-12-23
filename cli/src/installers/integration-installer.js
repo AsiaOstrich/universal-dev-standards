@@ -241,6 +241,10 @@ export async function generateUniversalAgentsMd(config, integrationResults, proj
 
   const result = writeAgentsMdSummary(summaryConfig, projectPath);
 
+  if (result.skipped) { // --no-agents-md: nothing was generated, so nothing is announced
+    spinner.stop();
+    return { path: null, error: null };
+  }
   if (result.success) {
     spinner.succeed(msg.generatedAgentsMd || 'Generated AGENTS.md (universal summary)');
     return { path: result.path, error: null, blockHashInfo: result.blockHashInfo, created: result.created };
