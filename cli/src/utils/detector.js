@@ -399,8 +399,6 @@ export function detectAntigravity(projectPath) {
   return ANTIGRAVITY_MARKERS.some((m) => existsSync(join(dir, m)));
 }
 
-const OPENCODE_MARKERS = ['opencode.json', 'opencode.jsonc', '.opencode'];
-
 /**
  * Detect AI tools configured in the project
  * @param {string} projectPath - Path to the project
@@ -441,7 +439,10 @@ export function detectAITools(projectPath) {
     codex: hasAgentsMd,
     // OpenCode's own files (opencode.ai/docs/config): `opencode.json` / `opencode.jsonc` in the project, or `.opencode/`.
     // Not AGENTS.md: many tools read it, so it is not evidence that this one is used.
-    opencode: OPENCODE_MARKERS.some((m) => existsSync(join(projectPath, m))), // wire:opencode-detected-by-its-own-files
+    // Written out as literal existsSync calls, the directory first: scripts/check-skills-install-paths.ts reads them.
+    opencode: existsSync(join(projectPath, '.opencode')) || // wire:opencode-detected-by-its-own-files
+              existsSync(join(projectPath, 'opencode.json')) ||
+              existsSync(join(projectPath, 'opencode.jsonc')),
     geminiCli: existsSync(join(projectPath, 'GEMINI.md'))
   };
 
