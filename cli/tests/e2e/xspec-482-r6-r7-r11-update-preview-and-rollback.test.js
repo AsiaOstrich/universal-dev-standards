@@ -36,13 +36,14 @@ const read = (dir, rel) => readFileSync(join(dir, rel), 'utf-8');
 /** The backup folders in .uds-backups/ (it also holds a .gitignore of its own). */
 const backupFolders = (dir) => readdirSync(join(dir, '.uds-backups')).filter((f) => !f.startsWith('.'));
 
-/** A project where Claude Code, Cursor, Gemini CLI and Codex/OpenCode (AGENTS.md) are all detected, so every integration file and commands exist. */
+/** A project where Claude Code, Cursor, Gemini CLI, Codex (AGENTS.md) and OpenCode (opencode.json) are all detected, so every integration file and commands exist. */
 async function fullProject(extra = []) {
   const dir = h.makeDir('full');
   mkdirSync(join(dir, '.claude'), { recursive: true });
   writeFileSync(join(dir, '.cursorrules'), '# mine\n');
   writeFileSync(join(dir, 'GEMINI.md'), '# mine\n');
   writeFileSync(join(dir, 'AGENTS.md'), '# mine\n');
+  writeFileSync(join(dir, 'opencode.json'), '{}\n');
   const init = await h.runCli(['init', '--yes', '--skills-location', 'project', ...extra], dir);
   expect(init.code, out(init)).toBe(0);
   return dir;
