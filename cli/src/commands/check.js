@@ -44,7 +44,8 @@ import { writeUpdateCache } from '../utils/update-checker.js';
 import { StandardValidator } from '../utils/standard-validator.js';
 import { WorkflowGate } from '../utils/workflow-gate.js';
 import { t, setLanguage, isLanguageExplicitlySet, getLanguage } from '../i18n/messages.js';
-import { printOptInHints } from '../utils/opt-in-registry.js';
+import { printOptInHints, isHintDismissed } from '../utils/opt-in-registry.js';
+import { rejectBadNow } from '../utils/now-option.js';
 import { guardAgainstSelfAdoption } from '../utils/detect-self-adoption.js';
 import { lintAll as lintI18nAll, partitionFindings as partitionI18nFindings } from '../lint/i18n.js';
 import { resolveIntegrationFile } from '../core/constants.js';
@@ -391,6 +392,8 @@ export async function checkCommand(options = {}) {
     await runI18nLint(projectPath, options);
     return;
   }
+
+  if (rejectBadNow(options.now)) return; // wire:check-refuses-bad-now
 
   // Refuse to run inside the UDS source repo itself.
   // See DEC-044 / XSPEC-071 — adoption-drift check makes no sense for the
@@ -765,7 +768,7 @@ function printVerificationStampLines(projectPath, nowOption) {
     return { stale: [], ignored: true };
   }
   if (stamps.length === 0) return null;
-  const now = nowOption && !Number.isNaN(Date.parse(`${nowOption}T00:00:00Z`)) ? new Date(`${nowOption}T00:00:00Z`) : new Date();
+  const now = nowOption ? new Date(`${nowOption}T00:00:00Z`) : new Date(); // checkCommand has refused a bad value
   const stale = staleStamps(stamps, now);
   for (const s of stale) console.log(chalk.yellow(`  ⚠ ${staleLine(s)}`));
   return { stale };
@@ -1621,9 +1624,14 @@ export function printCommitMsgHookStatus(projectPath, manifest, common) {
     case 'active': console.log(chalk.gray(`  ${fill('commitMsgStatusActive')}`)); break;
     case 'disabled': console.log(chalk.gray(`  ${fill('commitMsgStatusDisabled')}`)); break;
     case 'yielded': console.log(chalk.yellow(`  ${fill('commitMsgStatusYielded')}`)); break;
-    case 'not-installed':
-      console.log(chalk.yellow(`  ${fill(status.hooksPath ? 'commitMsgStatusNotInstalledHooksPath' : 'commitMsgStatusNotInstalled')}`));
+    case 'not-installed': {
+      let key = status.hooksPath ? 'commitMsgStatusNotInstalledHooksPath' : 'commitMsgStatusNotInstalled';
+      // "Do not ask again" (`uds update --dismiss-hint commit-msg-hook`) ends the asking, not the fact: not installed is
+      // still said, so the run never reads as "commit messages are checked". A core.hooksPath warning is not that hint.
+      if (!status.hooksPath && isHintDismissed(manifest, { code: 'commit-msg-hook', judge: 'commit-msg-hook' })) key = 'commitMsgStatusNotInstalledDismissed'; // wire:check-stops-asking-after-dismiss
+      console.log((key === 'commitMsgStatusNotInstalledDismissed' ? chalk.gray : chalk.yellow)(`  ${fill(key)}`));
       break;
+    }
     default: return status; // not a git repository, or git's hook directory cannot be told: nothing to report, nothing to guess
   }
   console.log();

@@ -836,12 +836,12 @@ uds check                                # reports the hook's state under [commi
 Some features change how a project behaves, and `uds update` never turns them on by itself in a project that already exists. They are listed in a registry that ships with the package (`cli/opt-in-features.json`). `uds update` (plain, `--plan`, `--apply` and `--force`) prints one line for each feature that the project has not turned on and has not asked to stop hearing about, and `uds check` prints the same lines. Today the registry has one feature, the git `commit-msg` hook (code `commit-msg-hook`, see above); `uds check` has its own, fuller `[commit-msg]` line for it, so it is not printed twice.
 
 ```bash
-uds update --dismiss-hint commit-msg-hook      # stop `uds update` from listing this feature for this project
+uds update --dismiss-hint commit-msg-hook      # stop `uds update` and `uds check` from asking about this feature in this project
 uds update --plan --dismiss-hint commit-msg-hook   # says what it would record, writes nothing
 ```
 
 - `--dismiss-hint <code>` records `optInHints.dismissed.<code>` in `.standards/manifest.json`. An unknown code exits 1 and lists the codes there are. The record survives `update --apply`, `update --force`, an upgrade from an older manifest and `check --restore`; the next real `uds update` removes it once the feature is on.
-- For the commit-msg hook, `--no-git-hooks` does the same job and also makes `uds check` report the hook as off (opted out). `--dismiss-hint commit-msg-hook` stops the line in `uds update` only: `uds check` keeps its own `[commit-msg]` line while the clone has no hook.
+- For the commit-msg hook, `--no-git-hooks` does the same job and also makes `uds check` report the hook as off (opted out). `--dismiss-hint commit-msg-hook` stops the asking in both: `uds update` no longer prints the line, and `uds check` keeps one grey `[commit-msg]` line that says commit messages are not checked in this clone, without asking you to turn the hook on. (A `core.hooksPath` warning is a different message and stays.)
 - A feature that will be on by default for existing projects from some version says so in its line ("Will be on by default from X.Y.").
 - The 24-hour "new version available" notice adds a line when the newest release lists opt-in features that your version does not know. `UDS_NO_UPDATE_CHECK=1` turns the notice off.
 - A registry that cannot be read is reported on screen and never changes an exit code.

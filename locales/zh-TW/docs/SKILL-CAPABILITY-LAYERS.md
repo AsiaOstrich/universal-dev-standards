@@ -3,7 +3,7 @@ source: ../../../docs/SKILL-CAPABILITY-LAYERS.md
 source_version: 1.2.1
 translation_version: 1.2.1
 last_synced: 2026-12-17
-source_hash: d5240e790f7c
+source_hash: 6416ca196e43
 status: current
 ---
 
@@ -196,7 +196,7 @@ node cli/scripts/skill-verification-stamps.mjs record --report report.json --tie
 node cli/scripts/skill-verification-stamps.mjs check --file .uds/skill-verification-stamps.json
 ```
 
-`uds check` 讀 `.uds/skill-verification-stamps.json`，逾 90 天的戳各印一行（91 天算過期，90 天不算）；沒有該檔的專案，文字與 `--json` 的輸出與以前完全相同。判定結果顯示「帶了也沒有比不帶好」的戳，會被腳本的 `check` 標為**可精簡**；要精簡或關閉該 skill 由人決定，可精簡不是把戳判為過期的理由。`uds check --now YYYY-MM-DD` 為測試與 CI 固定「今天」。
+`uds check` 讀 `.uds/skill-verification-stamps.json`，逾 90 天的戳各印一行（91 天算過期，90 天不算）；沒有該檔的專案，文字與 `--json` 的輸出與以前完全相同。判定結果顯示「帶了也沒有比不帶好」的戳，會被腳本的 `check` 標為**可精簡**；要精簡或關閉該 skill 由人決定，可精簡不是把戳判為過期的理由。`uds check --now YYYY-MM-DD` 為測試與 CI 固定「今天」；不是真實日期的值會被拒絕，結束碼 1。
 
 ## 8. 這個版本的限制
 

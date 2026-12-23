@@ -3,7 +3,7 @@ source: ../../../docs/CLI-INIT-OPTIONS.md
 source_version: 3.10.0
 translation_version: 3.10.0
 last_synced: 2026-12-18
-source_hash: 10aebc184571
+source_hash: c7fc5ee3497b
 status: current
 ---
 
@@ -838,12 +838,12 @@ uds check                                # 在 [commit-msg] 下报告这个 hook
 有些功能会改变项目的行为，而 `uds update` 绝不会在已有项目里自己把它们打开。它们登记在随包出货的登记表里（`cli/opt-in-features.json`）。`uds update`（单独运行、`--plan`、`--apply`、`--force`）会为每个“项目还没开、也没要求别再提”的功能打印一行，`uds check` 打印同样的行。目前登记表只有一个功能：git `commit-msg` hook（代号 `commit-msg-hook`，见上）；`uds check` 对它另有更完整的 `[commit-msg]` 行，所以不会打印两次。
 
 ```bash
-uds update --dismiss-hint commit-msg-hook      # 让 `uds update` 不再为这个项目列出这个功能
+uds update --dismiss-hint commit-msg-hook      # 让 `uds update` 与 `uds check` 不再为这个项目询问这个功能
 uds update --plan --dismiss-hint commit-msg-hook   # 说明它会记录什么，不写入任何东西
 ```
 
 - `--dismiss-hint <代号>` 会在 `.standards/manifest.json` 记下 `optInHints.dismissed.<代号>`。代号不存在时退出码为 1，并列出现有的代号。这条记录在 `update --apply`、`update --force`、从旧版 manifest 升级与 `check --restore` 之后都还在；功能开启后，下一次真正的 `uds update` 会把它移除。
-- 对 commit-msg hook 来说，`--no-git-hooks` 做同样的事，而且还会让 `uds check` 把这个 hook 报告为已关闭（选择不装）。`--dismiss-hint commit-msg-hook` 只会让 `uds update` 不再打印那一行：只要这份 clone 没有 hook，`uds check` 仍会保留它自己的 `[commit-msg]` 行。
+- 对 commit-msg hook 来说，`--no-git-hooks` 做同样的事，而且还会让 `uds check` 把这个 hook 报告为已关闭（选择不装）。`--dismiss-hint commit-msg-hook` 让两边都不再询问：`uds update` 不再打印那一行；`uds check` 保留一行灰色的 `[commit-msg]`，说明这份 clone 的提交信息没有被检查，但不再要你开启 hook。（`core.hooksPath` 的警告是另一则消息，照旧显示。）
 - 计划从某个版本起对已有项目默认开启的功能，会在它那一行写明（"Will be on by default from X.Y."）。
 - 每 24 小时一次的“有新版本”通知，在最新版列出你这个版本不认识的 opt-in 功能时，会多一行。`UDS_NO_UPDATE_CHECK=1` 会关掉这个通知。
 - 读不到登记表时，会在屏幕上报告，而且绝不改变退出码。

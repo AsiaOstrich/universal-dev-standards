@@ -828,6 +828,7 @@ export const messages = {
         commitMsgStatusDisabled: '· [commit-msg] git hook is off: this project opted out (--no-git-hooks). Turn it on with `uds update --git-hooks`.',
         commitMsgStatusYielded: '⚠ [commit-msg] {file} is not UDS\'s and does not run the UDS check, so UDS does not check commit messages here. Add this line to it: universal-dev-standards check --commit-msg "$1"',
         commitMsgStatusNotInstalled: '⚠ [commit-msg] this clone has no git commit-msg hook (git hooks are per-clone), so commit messages are NOT checked. Turn it on with `uds update --git-hooks` (what it does: refuses a commit whose message is not <type>(<scope>): <subject>), or record that this project does not want it with `uds update --no-git-hooks`.',
+        commitMsgStatusNotInstalledDismissed: '· [commit-msg] this clone has no git commit-msg hook, so commit messages are NOT checked (you asked not to be reminded).',
         commitMsgStatusNotInstalledHooksPath: '⚠ [commit-msg] git core.hooksPath is "{path}" and no commit-msg hook there runs the UDS check, so commit messages are NOT checked. Add this line to a commit-msg hook there: universal-dev-standards check --commit-msg "$1"',
         localePackMissingTitle: 'The {locale} skill texts are not in this copy of UDS, so the skills were installed in English.',
         localePackMissingLines: [
@@ -2535,6 +2536,7 @@ export const messages = {
         commitMsgStatusDisabled: '· [commit-msg] git hook 已關閉：這個專案選擇不裝（--no-git-hooks）。要重新開啟請執行 `uds update --git-hooks`。',
         commitMsgStatusYielded: '⚠ [commit-msg] {file} 不是 UDS 的，也沒有執行 UDS 檢查，所以這裡 UDS 不檢查提交訊息。請自行在裡面加上這一行：universal-dev-standards check --commit-msg "$1"',
         commitMsgStatusNotInstalled: '⚠ [commit-msg] 這份 clone 沒有 git commit-msg hook（git hook 是每份 clone 各自一份），所以提交訊息沒有被檢查。開啟請執行 `uds update --git-hooks`（作用：提交訊息不是 <type>(<scope>): <subject> 就擋下提交），或執行 `uds update --no-git-hooks` 記錄這個專案不要它。',
+        commitMsgStatusNotInstalledDismissed: '· [commit-msg] 這份 clone 沒有 git commit-msg hook，提交訊息沒有被檢查（你已選擇不再提示）。',
         commitMsgStatusNotInstalledHooksPath: '⚠ [commit-msg] git core.hooksPath 是「{path}」，而那裡沒有任何 commit-msg hook 執行 UDS 檢查，所以提交訊息沒有被檢查。請自行在那裡的 commit-msg hook 加上這一行：universal-dev-standards check --commit-msg "$1"',
         localePackMissingTitle: '這份 UDS 裡沒有 {locale} 的技能文字，所以技能裝的是英文版。',
         localePackMissingLines: [
@@ -4165,6 +4167,7 @@ export const messages = {
         commitMsgStatusDisabled: '· [commit-msg] git hook 已关闭：这个项目选择不装（--no-git-hooks）。要重新开启请执行 `uds update --git-hooks`。',
         commitMsgStatusYielded: '⚠ [commit-msg] {file} 不是 UDS 的，也没有执行 UDS 检查，所以这里 UDS 不检查提交信息。请自行在里面加上这一行：universal-dev-standards check --commit-msg "$1"',
         commitMsgStatusNotInstalled: '⚠ [commit-msg] 这份 clone 没有 git commit-msg hook（git hook 是每份 clone 各自一份），所以提交信息没有被检查。开启请执行 `uds update --git-hooks`（作用：提交信息不是 <type>(<scope>): <subject> 就拦下提交），或执行 `uds update --no-git-hooks` 记录这个项目不要它。',
+        commitMsgStatusNotInstalledDismissed: '· [commit-msg] 这份 clone 没有 git commit-msg hook，提交信息没有被检查（你已选择不再提示）。',
         commitMsgStatusNotInstalledHooksPath: '⚠ [commit-msg] git core.hooksPath 是“{path}”，而那里没有任何 commit-msg hook 执行 UDS 检查，所以提交信息没有被检查。请自行在那里的 commit-msg hook 加上这一行：universal-dev-standards check --commit-msg "$1"',
         localePackMissingTitle: '这份 UDS 里没有 {locale} 的技能文本，所以技能装的是英文版。',
         localePackMissingLines: [

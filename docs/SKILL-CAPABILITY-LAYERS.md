@@ -187,7 +187,7 @@ node cli/scripts/skill-verification-stamps.mjs record --report report.json --tie
 node cli/scripts/skill-verification-stamps.mjs check --file .uds/skill-verification-stamps.json
 ```
 
-`uds check` reads `.uds/skill-verification-stamps.json` and prints one line for each stamp older than 90 days (91 days is stale, 90 is not); a project without that file sees exactly what it saw before, in the text and in `--json`. A stamp whose verdict says the skill was no better than leaving it out is marked **slimmable** by the script's `check`; a person decides whether to slim or close the skill, and slimmable is not a reason to call a stamp stale. `uds check --now YYYY-MM-DD` fixes "today" for tests and CI.
+`uds check` reads `.uds/skill-verification-stamps.json` and prints one line for each stamp older than 90 days (91 days is stale, 90 is not); a project without that file sees exactly what it saw before, in the text and in `--json`. A stamp whose verdict says the skill was no better than leaving it out is marked **slimmable** by the script's `check`; a person decides whether to slim or close the skill, and slimmable is not a reason to call a stamp stale. `uds check --now YYYY-MM-DD` fixes "today" for tests and CI; a value that is not a real day is refused with exit code 1.
 
 ## 8. Limits of this release
 

@@ -16467,6 +16467,138 @@
           "touches no test file"
         ]
       }
+    },
+    {
+      "platform": "all",
+      "id": "b72-check-now-bad-date",
+      "workspace": "b72-check-now",
+      "title": "a date that is not a real day is refused by uds check",
+      "titleZh": "uds check 拒絕不是真實日期的 --now 值",
+      "changelog": [
+        "**`uds check --now` with a value that is not a real day is now an error.**"
+      ],
+      "uds": [
+        "check",
+        "--offline",
+        "--now",
+        "2026-9-1"
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "error: --now expects YYYY-MM-DD, got \"2026-9-1\""
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b72-dismiss-init",
+      "workspace": "b72-dismiss",
+      "smoke": true,
+      "title": "set up a git project to dismiss the commit-msg hint in",
+      "titleZh": "建立要關閉提交訊息提示的 git 專案",
+      "changelog": [],
+      "prepare": [
+        {
+          "gitInit": true
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "none"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b72-dismiss-record",
+      "workspace": "b72-dismiss",
+      "smoke": true,
+      "title": "remove the hook and ask not to be reminded",
+      "titleZh": "移除掛鉤並要求不再提示",
+      "changelog": [],
+      "prepare": [
+        {
+          "removeFile": ".git/hooks/commit-msg"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "update",
+        "--dismiss-hint",
+        "commit-msg-hook",
+        "--offline"
+      ],
+      "expect": {
+        "contains": [
+          "Recorded: this project will not be asked about \"commit-msg-hook\" again."
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b72-dismiss-check",
+      "workspace": "b72-dismiss",
+      "title": "uds check says the hook is absent without asking to turn it on",
+      "titleZh": "uds check 只說明沒有掛鉤，不再要求開啟",
+      "changelog": [
+        "**`uds check` stops asking once you have told it not to.**"
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "check",
+        "--offline"
+      ],
+      "expect": {
+        "contains": [
+          "so commit messages are NOT checked (you asked not to be reminded)."
+        ],
+        "notContains": [
+          "Turn it on with `uds update --git-hooks`"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b72-rewrite-name",
+      "workspace": "b72-rewrite",
+      "title": "uds skill-rewrite names the skill by the name of the file it writes",
+      "titleZh": "uds skill-rewrite 用它寫出的檔名稱呼技能",
+      "changelog": [
+        "**`uds skill-rewrite` names the skill you gave it.**"
+      ],
+      "prepare": [
+        {
+          "writeFile": "candidate.md",
+          "content": "## answer-briefly\n\nAnswer in at most two sentences.\n"
+        },
+        {
+          "writeFile": "measurements.json",
+          "content": "{\"skill\":\"tdd-assistant\",\"tier\":\"fast\",\"model\":\"made-up-local-7b\",\"measured_at\":\"2026-12-02\",\"original\":0.6,\"rewritten\":0.8,\"sections\":{\"answer-briefly\":{\"before\":0.6,\"after\":0.8}}}\n"
+        }
+      ],
+      "uds": [
+        "skill-rewrite",
+        "tdd-assistant",
+        "--candidate",
+        "candidate.md",
+        "--measurements",
+        "measurements.json",
+        "--dry-run"
+      ],
+      "expect": {
+        "contains": [
+          "Rewrite of tdd-assistant would adopt:"
+        ]
+      }
     }
   ]
 }

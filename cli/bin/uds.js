@@ -194,7 +194,7 @@ program
   .option('--allow-downgrade', 'With --restore, --restore-missing or --migrate: let this uds write over a project a NEWER UDS installed (without it they refuse and exit 1)')
   .option('--i18n', 'Run i18n lint rules (XSPEC-239) across canonical + locale variants')
   .option('--commit-msg <file>', 'Judge the commit message in <file> against the commit-message standard (the entry the git commit-msg hook runs); exit 1 when it is malformed')
-  .option('--now <date>', 'Treat this date (YYYY-MM-DD) as today when judging how old the skill verification stamps in .uds/skill-verification-stamps.json are (a stamp older than 90 days is reported); for tests and CI that must not depend on the day they run')
+  .option('--now <date>', 'Treat this date (YYYY-MM-DD) as today when judging how old the skill verification stamps in .uds/skill-verification-stamps.json are (a stamp older than 90 days is reported); for tests and CI that must not depend on the day they run. A value that is not a real YYYY-MM-DD day is refused (exit 1)')
   .action(checkCommand);
 
 program
@@ -247,7 +247,7 @@ program
   .option('--ai-tool <tools>', 'With --with-hooks: comma-separated tools to install hooks for (claude-code, codex, gemini-cli, antigravity) instead of detecting them')
   .option('--git-hooks', 'Turn the git commit-msg hook back on for this project (clears the --no-git-hooks choice) and install it')
   .option('--no-git-hooks', 'Turn the git commit-msg hook off for this project: removes the one UDS installed (if untouched) and records the choice so later updates do not install it again')
-  .option('--dismiss-hint <code>', 'Stop `uds update` and `uds check` from listing one opt-in feature this project has not turned on (the code is the one the line names); recorded in .standards/manifest.json, cleared when the feature is turned on; with --plan, writes nothing')
+  .option('--dismiss-hint <code>', 'Stop `uds update` and `uds check` from asking you to turn on one opt-in feature this project has not turned on (the code is the one the line names); recorded in .standards/manifest.json, cleared when the feature is turned on; with --plan, writes nothing. For commit-msg-hook, `uds check` still says in one line that commit messages are not checked')
   .action(updateCommand);
 
 program

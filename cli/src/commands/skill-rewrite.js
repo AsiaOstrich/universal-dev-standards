@@ -14,10 +14,10 @@
 
 import chalk from 'chalk';
 import { homedir } from 'os';
-import { relative } from 'path';
+import { basename, relative } from 'path';
 import { getAvailableSkillNames } from '../utils/skills-installer.js';
-import { resolveSkillName, skillDisplayName } from '../utils/skill-selection.js';
-import { localOverlayRoot, parseCapabilityTier } from '../utils/capability-layers.js';
+import { resolveSkillName } from '../utils/skill-selection.js';
+import { localOverlayPath, localOverlayRoot, parseCapabilityTier } from '../utils/capability-layers.js';
 import { resolveCapabilityTier } from '../utils/capability-tier-source.js';
 import { adoptRewrite, describeReason, percent, readTextFile, DEFAULT_MIN_GAIN } from '../utils/skill-rewrite.js';
 
@@ -72,7 +72,8 @@ export function skillRewriteCommand(skill, options = {}) {
     minGain
   });
 
-  const name = skillDisplayName(folder);
+  // the name of the file this command writes and of the installed skill folder (`tdd-assistant`, not `tdd`)
+  const name = basename(localOverlayPath(udsRoot, folder), '.md'); // wire:rewrite-names-skill-folder
   if (result.status === 'invalid') {
     console.error(chalk.red(`Cannot judge the rewrite of ${name}:`));
     for (const e of result.errors) console.error(chalk.red(`  - ${e}`));
