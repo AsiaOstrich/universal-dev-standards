@@ -1,8 +1,7 @@
 {
   "name": "asia-ostrich",
   "owner": {
-    "name": "AsiaOstrich",
-    "email": "contact@asiaostrich.com"
+    "name": "AsiaOstrich"
   },
   "metadata": {
     "description": "Official Universal Development Standards marketplace for Claude Code skills"

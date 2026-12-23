@@ -1,9 +1,9 @@
 ---
 source: ../../../core/server-ops-security.md
-source_version: 1.0.0
-translation_version: 1.0.0
+source_version: 1.0.1
+translation_version: 1.0.1
 last_synced: 2026-06-10
-source_hash: b1ae8f40a7e7
+source_hash: 162757922159
 status: current
 ---
 
@@ -12,7 +12,7 @@ status: current
 > **語言**：[English](../../../core/server-ops-security.md) | 繁體中文
 
 > **標準 ID**: server-ops-security
-> **版本**: 1.0.0
+> **版本**: 1.0.1
 > **AI 優化格式**: `ai/standards/server-ops-security.ai.yaml`
 
 ---
@@ -381,7 +381,7 @@ Internal VPC / Overlay Network
 ALLOW api.openai.com:443          # OpenAI API
 ALLOW registry.npmjs.org:443      # npm registry
 ALLOW api.github.com:443          # GitHub API
-ALLOW telemetry.asiaostrich.com:443  # 遙測上傳
+ALLOW telemetry.example.com:443   # 你自己的遙測端點；沒有就刪掉這一行
 # 預設拒絕所有其他出站
 DENY *:*
 ```

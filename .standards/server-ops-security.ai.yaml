@@ -3,7 +3,7 @@
 
 id: server-ops-security
 meta:
-  version: "1.0.0"
+  version: "1.0.1"
   updated: "2026-12-08"
   source: core/server-ops-security.md
   description: >

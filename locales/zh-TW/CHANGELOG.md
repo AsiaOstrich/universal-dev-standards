@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.1.0
 translation_version: 7.1.0
 last_synced: 2026-12-23
-source_hash: 59790f310f8d
+source_hash: 2db849c0c9eb
 status: current
 ---
 
@@ -34,6 +34,7 @@ status: current
 - **模型鎖定新鮮度檢查現在也讀代理定義檔。** `npm run check:model-pins` 原本只讀 YAML，`agents/*.md` 前置資料裡寫死的型號它看不到。現在會警告（別名、`inherit` 或沒寫都沒問題）；仍然不擋。
 - **過時文件更新。** `cli/README.md`（選項、範例輸出、manifest 範例、手寫數字）、根目錄 README 的技能數、`docs/STANDARDS-REFERENCE.md`（原本只列 29 份核心標準，現在全列，CI 會檢查）、`docs/specs/cli/shared/` 下兩份規格、兩份核心標準的標頭、翻譯生命週期標準的 `translation_status`（1.0.2），以及 AI 指令檔標準的選用 `log-skill-use` 掛鉤（1.4.0）。
 - **不穩定測試標準不再教你自動重試失敗的測試。** 規則原本寫只重試已知不穩定的測試，範例設定卻讓每支測試都重試兩次，間歇出現的缺陷就這樣變綠、不留紀錄。範例現在是 `retry: 0`，標準也寫明 CI 變紅時怎麼做：先查分支是否落後、最多重跑一次、同樣失敗兩次就當真的缺陷、先紅後綠要記錄後才能合併。有裝這份選用標準的專案，執行 `uds update` 就會拿到新內容。
+- **伺服器安全標準不再教你對不屬於我們的網域開放防火牆。** `core/server-ops-security.md` 的對外白名單範例原本寫著 `telemetry.asiaostrich.com`，它的母網域我們沒有註冊；誰註冊了，誰就有一條從你伺服器出去的放行通道。現在改成 `telemetry.example.com`，並註明那是放你自己端點的位置。如果你抄過那一行，請刪掉。外掛市集檔也不再提供該網域的聯絡信箱，寄到那裡沒有人收得到。另加一支測試，擋住 UDS 出貨的檔案再出現這類網域。
 
 ### 變更
 

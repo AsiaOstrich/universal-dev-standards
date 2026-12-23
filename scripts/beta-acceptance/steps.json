@@ -156,6 +156,10 @@
     {
       "changelog": "The flaky-test standard no longer tells you to retry failed tests automatically",
       "reason": "A text change in an optional standard that uds init does not install by default; no command behaves differently. The shipped files are checked by cli/tests/unit/standards/flaky-test-no-auto-retry.test.js."
+    },
+    {
+      "changelog": "The server security standard no longer tells you to open your firewall to a domain that is not ours",
+      "reason": "A text change in a sample and in the plugin marketplace file; no command behaves differently. The shipped files are checked by cli/tests/unit/standards/no-unowned-domains.test.js."
     }
   ],
   "steps": [
