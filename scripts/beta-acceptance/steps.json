@@ -10493,6 +10493,10 @@
         {
           "writeFile": "AGENTS.md",
           "content": "# mine\n"
+        },
+        {
+          "writeFile": "opencode.json",
+          "content": "{}\n"
         }
       ],
       "uds": [
