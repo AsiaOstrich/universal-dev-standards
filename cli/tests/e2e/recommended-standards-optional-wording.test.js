@@ -12,7 +12,7 @@
 import { it, expect, beforeAll, afterAll } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir, devNull } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { isolatedHome } from '../../../scripts/lib/isolated-home.mjs';
 import { stripAnsi } from '../utils/cli-runner.js';
@@ -25,7 +25,7 @@ let home;
 let dir;
 
 function run(args) {
-  const env = { ...home.env, FORCE_COLOR: '0', NO_COLOR: '1', UDS_NO_UPDATE_CHECK: '1', GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' };
+  const env = { ...home.env, FORCE_COLOR: '0', NO_COLOR: '1', UDS_NO_UPDATE_CHECK: '1', GIT_CONFIG_NOSYSTEM: '1' };
   delete env.UDS_SKILLS_SOURCE_DIR;
   delete env.VITEST;
   const r = spawnSync(process.execPath, [CLI, ...args], { cwd: dir, encoding: 'utf8', timeout: 180000, env });

@@ -26,7 +26,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir, devNull } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { isolatedHome } from '../../../scripts/lib/isolated-home.mjs';
 import { stripAnsi } from '../utils/cli-runner.js';
@@ -51,7 +51,7 @@ let home;
 let fixtureSkills;
 
 function run(args, cwd, { skills = fixtureSkills, extraEnv = {} } = {}) {
-  const env = { ...home.env, FORCE_COLOR: '0', NO_COLOR: '1', GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1', ...extraEnv };
+  const env = { ...home.env, FORCE_COLOR: '0', NO_COLOR: '1', GIT_CONFIG_NOSYSTEM: '1', ...extraEnv };
   if (skills) env.UDS_SKILLS_SOURCE_DIR = skills;
   else delete env.UDS_SKILLS_SOURCE_DIR;
   const r = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8', timeout: 180000, env });

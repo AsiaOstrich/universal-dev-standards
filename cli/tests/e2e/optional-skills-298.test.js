@@ -22,7 +22,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir, devNull } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { isolatedHome } from '../../../scripts/lib/isolated-home.mjs';
 import { stripAnsi } from '../utils/cli-runner.js';
@@ -46,7 +46,7 @@ function run(args, cwd) {
     cwd,
     encoding: 'utf8',
     timeout: 120000,
-    env: { ...home.env, FORCE_COLOR: '0', NO_COLOR: '1', GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' }
+    env: { ...home.env, FORCE_COLOR: '0', NO_COLOR: '1', GIT_CONFIG_NOSYSTEM: '1' }
   });
   return { status: r.status, text: stripAnsi(`${r.stdout}\n${r.stderr}`) };
 }

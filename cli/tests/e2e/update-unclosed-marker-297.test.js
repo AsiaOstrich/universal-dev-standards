@@ -9,13 +9,13 @@
  * read back the file bytes and the printed plan. Two control arms keep the fix honest: a file with no markers at all
  * still gets its block appended, and once the END line is put back the same update succeeds.
  *
- * Isolation: throwaway HOME (scripts/lib/isolated-home.mjs) and GIT_CONFIG_GLOBAL pointed at the null device.
+ * Isolation: throwaway HOME (scripts/lib/isolated-home.mjs), which also holds the global git config.
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir, devNull } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { isolatedHome } from '../../../scripts/lib/isolated-home.mjs';
 import { stripAnsi } from '../utils/cli-runner.js';
@@ -35,7 +35,7 @@ describe('E2E: uds update on an AGENTS.md whose UDS block lost a marker (issue #
       cwd: project,
       encoding: 'utf8',
       timeout: 120000,
-      env: { ...home.env, FORCE_COLOR: '0', GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' }
+      env: { ...home.env, FORCE_COLOR: '0', GIT_CONFIG_NOSYSTEM: '1' }
     });
     return { status: r.status, text: stripAnsi(`${r.stdout}\n${r.stderr}`) };
   }

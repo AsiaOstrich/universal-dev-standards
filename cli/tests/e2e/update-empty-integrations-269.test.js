@@ -9,14 +9,14 @@
  * the plan text and the file on disk. The control arm is the genuinely removed integration - nothing in the
  * manifest says it is still in use - which must still be proposed for removal, so the fix is not "never delete".
  *
- * Isolation: throwaway HOME (scripts/lib/isolated-home.mjs) and GIT_CONFIG_GLOBAL pointed at the null device,
+ * Isolation: throwaway HOME (scripts/lib/isolated-home.mjs), which also holds the global git config,
  * so nothing here can reach the maintainer's keychain-backed git config or ~/.claude.
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
-import { tmpdir, devNull } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { isolatedHome } from '../../../scripts/lib/isolated-home.mjs';
 import { stripAnsi } from '../utils/cli-runner.js';
@@ -79,7 +79,7 @@ describe('E2E: uds update with manifest.integrations empty (issue #269)', () => 
       cwd: project,
       encoding: 'utf8',
       timeout: 60000,
-      env: { ...home.env, FORCE_COLOR: '0', GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' }
+      env: { ...home.env, FORCE_COLOR: '0', GIT_CONFIG_NOSYSTEM: '1' }
     });
     return { status: r.status, text: stripAnsi(`${r.stdout}\n${r.stderr}`) };
   }

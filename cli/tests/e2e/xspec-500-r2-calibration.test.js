@@ -22,7 +22,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir, devNull } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import * as yaml from 'js-yaml';
 import { isolatedHome } from '../../../scripts/lib/isolated-home.mjs';
@@ -36,7 +36,7 @@ let root;
 let home;
 
 function env() {
-  const e = { ...home.env, FORCE_COLOR: '0', NO_COLOR: '1', GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' };
+  const e = { ...home.env, FORCE_COLOR: '0', NO_COLOR: '1', GIT_CONFIG_NOSYSTEM: '1' };
   delete e.UDS_SKILLS_SOURCE_DIR;
   return e;
 }
