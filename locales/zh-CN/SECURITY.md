@@ -14,8 +14,7 @@ status: current
 <!-- UDS_SUPPORTED_VERSIONS_START -->
 | 版本 | 支持状态 |
 |------|--------|
-| 7.2.0-beta.1 | ✅ 预发布版本 |
-| 7.1.0 | ✅ 最新正式版 |
+| 7.2.0 | ✅ 最新正式版 |
 | < 7.0.0 | ❌ 已终止支持 |
 <!-- UDS_SUPPORTED_VERSIONS_END -->
 

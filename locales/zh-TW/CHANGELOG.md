@@ -1,9 +1,9 @@
 ---
 source: ../../CHANGELOG.md
-source_version: 7.2.0-beta.1
-translation_version: 7.2.0-beta.1
-last_synced: 2026-12-23
-source_hash: 57ce2086311d
+source_version: 7.2.0
+translation_version: 7.2.0
+last_synced: 2026-12-24
+source_hash: 363fb5fb8900
 status: current
 ---
 
@@ -17,6 +17,10 @@ status: current
 並遵循[語意化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+## [7.2.0] - 2026-12-24
+
+> **正式版發布**：包含下方 7.2.0-beta.1 的所有內容。套件內容除版本號外與 7.2.0-beta.1 相同。7.2.0-beta.1 已在 Windows（cmd、PowerShell、Git Bash）、macOS、Linux 完成發布後驗收（0 項失敗）。**升級前請先讀：**如果你抄過伺服器安全標準裡的對外白名單範例，請刪掉 `telemetry.asiaostrich.com` 那一行，那個網域不是我們的。只因為根目錄有 `AGENTS.md` 就被當成 OpenCode 的專案，不會再裝 OpenCode 的檔案；`--no-agents-md` 現在一律不動那個檔案；`uds update --allow-downgrade` 真的會寫回較舊的檔案；`uds check --now` 給的不是日期時會報錯。其餘是讓 `uds check` 講清楚哪些沒有量到，並把文件與模型名稱更新到現況。
 
 ## [7.2.0-beta.1] - 2026-12-24
 

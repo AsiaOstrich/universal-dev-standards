@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [7.2.0] - 2026-12-24
+
+> **Stable Release**: everything in 7.2.0-beta.1 below. The package is the same as 7.2.0-beta.1 apart from the version number. 7.2.0-beta.1 was accepted on Windows (cmd, PowerShell, Git Bash), macOS and Linux (post-publish acceptance, 0 failed). **Read this first:** if you copied the sample outbound allowlist from the server security standard, remove the `telemetry.asiaostrich.com` line: that domain is not ours. A project whose only sign of OpenCode was a root `AGENTS.md` no longer gets OpenCode's files; `--no-agents-md` now leaves that file alone in every case; `uds update --allow-downgrade` really writes the older files; and `uds check --now` with a value that is not a day is an error. The rest makes `uds check` say plainly what it did not measure, and brings documents and model names up to date.
+
 ## [7.2.0-beta.1] - 2026-12-24
 
 *Pre-release, install with `npm install -g universal-dev-standards@beta`. **Read this first:** if you copied the sample outbound allowlist from the server security standard, remove the `telemetry.asiaostrich.com` line: that domain is not ours. A project whose only sign of OpenCode was a root `AGENTS.md` no longer gets OpenCode's files; `--no-agents-md` now leaves that file alone in every case; `uds update --allow-downgrade` really writes the older files; and `uds check --now` with a value that is not a day is an error. The rest makes `uds check` say plainly what it did not measure, and brings documents and model names up to date.*
