@@ -141,7 +141,7 @@ const ALWAYS_PASS_CHECK_RE = /\b(?:uds|universal-dev-standards)\s+check\b[^\n]*\
  * @returns {{
  *   file: '.git/hooks/pre-commit',
  *   state: 'none'|'migrated'|'would-migrate'|'kept'|'error',
- *   from?: 'legacy-6.11'|'without-ci',
+ *   from?: 'legacy-6.11'|'without-ci'|'says-passed',
  *   kept: Array<{line: number, text: string}>,   // lines that make the check always pass, in a file UDS cannot prove it wrote
  *   recorder: object|null,                        // install record to fold into the manifest when non-null
  *   error?: string
@@ -161,7 +161,7 @@ export function migrateOlderNativeHook(projectPath, { plan = false } = {}) {
   }
 
   const known = classifyNativePreCommitHook(content);
-  if (known === 'legacy-6.11' || known === 'without-ci') {
+  if (known && known !== 'current') {
     if (plan) return { ...none, state: 'would-migrate', from: known };
     try {
       // Keep the file's own line endings: a hook saved with CRLF stays CRLF (the husky path below does the same).
@@ -177,7 +177,7 @@ export function migrateOlderNativeHook(projectPath, { plan = false } = {}) {
     recordFile(recorder, projectPath, file, RECORD_KINDS.GIT_HOOK);
     return { ...none, state: 'migrated', from: known, recorder };
   }
-  if (known === 'current') return none;
+  if (known) return none;
 
   // Not a text UDS wrote: if it still carries the always-pass check, say where. It is not replaced.
   const kept = [];

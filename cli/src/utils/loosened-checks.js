@@ -21,6 +21,7 @@ import { pathToFileURL } from 'url';
 import chalk from 'chalk';
 import { getRepoRoot } from './copier.js';
 import { parseNameStatusZ } from './test-change-check.js';
+import { nameFiles } from './commit-output.js';
 import { loadPolicy, classifyPath, POLICY_FILE } from './test-policy.js';
 import { compareTests, compareSnapshot, compareConfig, compareCommands, comparePackageJson, testSections } from './loosened-checks-parse.js';
 import { pullRequestFromEnv, readApproval } from './pull-request-approval.js';
@@ -164,10 +165,12 @@ const onRecord = (item, requests) => requests.some((r) => r && ['file', 'kind', 
  * Run the check and print its report. In a pull request with mode "block", a looser check nobody else approved fails the run.
  * @returns {Promise<{ ran: boolean, mode: string|null, comparedWith: string|null, items: object[], notLooked: string[], approval: object|null, blocked: boolean }>}
  */
-export async function runLoosenedChecks(projectPath, { log = console.log, env = process.env, offline = false } = {}) {
+export async function runLoosenedChecks(projectPath, { log = console.log, env = process.env, offline = false, warn = () => {} } = {}) {
   const text = t().commands.loosenedChecks;
+  const say = t().commands.commitOutput;
+  const tell = (where, what, fix) => warn({ check: 'loosened-checks', where, what, fix });
   const result = { ran: false, mode: null, comparedWith: null, items: [], notLooked: [], approval: null, blocked: false };
-  const fail = (line) => {
+  const fail = (line, where, what, fix) => {
     // Not being able to look is not a pass. The base's settings are out of reach, so the project's own word decides.
     const { raw } = policyAt(projectPath, projectPath, '');
     result.mode = modeOf(raw, []);
@@ -175,17 +178,18 @@ export async function runLoosenedChecks(projectPath, { log = console.log, env = 
     log((result.blocked ? chalk.red : chalk.yellow)(`  ${line}`));
     log();
     if (result.blocked) process.exitCode = 1;
+    else tell(where, what, fix);
     return result;
   };
 
   const scope = comparison(projectPath, env);
   if (!scope) return result;
-  if (scope.missingBase) return fail(fill(text.noBase, { base: scope.missingBase }));
+  if (scope.missingBase) return fail(fill(text.noBase, { base: scope.missingBase }), 'git', fill(say.notChecked, { why: scope.missingBase }), say.fixHistory);
 
   const { policy, problems, raw } = policyAt(projectPath, projectPath, scope.settings); // wire:loosened-settings-from-base
   result.mode = modeOf(raw, problems);
   result.comparedWith = scope.from;
-  for (const p of problems) if (p.includes('loosenedChecks') || scope.enforced) log(chalk.yellow(`  ⚠ [loosened-checks] ${p}`));
+  for (const p of problems) if (p.includes('loosenedChecks') || scope.enforced) log(chalk.yellow(`  ⚠ [loosened-checks] ${p}`)); // the test-change check has already listed it as a warning
   if (result.mode === 'off') return result;
 
   let found;
@@ -194,14 +198,18 @@ export async function runLoosenedChecks(projectPath, { log = console.log, env = 
     found = findLoosened(projectPath, scope, policy, engine);
   } catch (e) {
     if (!scope.enforced) result.error = 'staged';
-    return fail(fill(text.couldNotLook, { error: String(e.stderr || e.message || e).trim().split('\n')[0] }));
+    const why = String(e.stderr || e.message || e).trim().split('\n')[0];
+    return fail(fill(text.couldNotLook, { error: why }), 'git', fill(say.notChecked, { why }), say.fixGit);
   }
   Object.assign(result, { ran: true, items: found.items, notLooked: found.notLooked });
   if (scope.enforced && found.items.length === 0) log(chalk.gray(`  ${fill(text.none, { count: found.changed, base: scope.from.slice(0, 8) })}`));
 
   if (found.items.length > 0) {
     const { requests, problem } = readRequests(projectPath, projectPath, scope.to);
-    if (problem) log(chalk.yellow(`  ${fill(text.badRequests, { file: REQUESTS_FILE, error: problem })}`));
+    if (problem) {
+      log(chalk.yellow(`  ${fill(text.badRequests, { file: REQUESTS_FILE, error: problem })}`));
+      tell(REQUESTS_FILE, fill(say.notChecked, { why: problem }), say.fixRequests);
+    }
     result.approval = !scope.enforced ? { state: 'local', by: [] }
       : !scope.pr ? { state: 'unknown', by: [], error: text.notGitHub }
         : offline ? { state: 'unknown', by: [], error: '--offline' }
@@ -214,10 +222,12 @@ export async function runLoosenedChecks(projectPath, { log = console.log, env = 
     result.blocked = scope.enforced && result.mode === 'block' && open.length > 0;
     report(result, open, text, log);
     if (result.blocked) process.exitCode = 1;
+    else for (const i of open) tell(`${i.file}${i.test ? ` › ${i.test}` : ''}`, text.kinds[i.kind], i.requested ? say.fixLoosenedOnRecord : fill(say.fixLoosened, { file: REQUESTS_FILE }));
   }
   if (found.notLooked.length > 0) {
     log(chalk.yellow(`  ${fill(text.notLooked, { count: found.notLooked.length })}`));
     for (const f of found.notLooked.slice(0, 12)) log(chalk.gray(`      - ${f}`));
+    tell(nameFiles(found.notLooked), say.notLookedInto, say.fixNotLookedInto);
     if (found.notLooked.length > 12) log(chalk.gray(`      ${fill(text.andMore, { count: found.notLooked.length - 12 })}`));
   }
   if (found.items.length + found.notLooked.length > 0 || scope.enforced) log();

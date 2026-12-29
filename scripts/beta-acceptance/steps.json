@@ -1870,10 +1870,11 @@
       "platform": "all",
       "id": "commit-warning-hook",
       "workspace": "commit-warning",
-      "title": "A commit that changes code and no test prints the test-change warning from the git hook and still goes through",
-      "titleZh": "只改程式、沒改測試的提交：git hook 印出 test-change 警告，提交照常完成",
+      "title": "A commit that changes code and no test ends with the test-change warning and a conclusion that counts it, and still goes through",
+      "titleZh": "只改程式、沒改測試的提交：最後列出 test-change 警告，結論寫出 1 項，提交照常完成",
       "changelog": [
-        "uds check warns when a commit changes code and touches no test"
+        "uds check warns when a commit changes code and touches no test",
+        "**A commit now ends with its warnings, and the conclusion counts them.**"
       ],
       "prepare": [
         {
@@ -1903,7 +1904,12 @@
         "contains": [
           "[test-change] This commit changes 1 code file(s) and touches no test file",
           "Warning only — the commit is not blocked",
-          "Pre-commit checks passed"
+          "Warnings in this commit: 1\n  - [test-change] src/app.js: code changed, no test changed",
+          "with 1 warning(s) about this commit (listed above). The commit was not blocked."
+        ],
+        "notContains": [
+          "Pre-commit checks passed",
+          "Coverage Summary"
         ]
       }
     },
@@ -1940,6 +1946,49 @@
         "inherit": true,
         "prompt": "Look at the warning printed above, the one that starts with \"test-change\". Is it readable, with the warning sign and the dash showing, not question marks or boxes? Run this in the shell you normally commit from (Git Bash on Windows).",
         "promptZh": "請看上面印出的警告（以 test-change 開頭的那一段）：警告符號與破折號是否正常顯示，而不是問號或方框？請在你平常提交用的殼層（Windows 上的 Git Bash）執行。"
+      }
+    },
+    {
+      "platform": "all",
+      "id": "commit-no-warning",
+      "workspace": "commit-warning",
+      "title": "A commit with code and a real test has no warning section and ends with the usual conclusion",
+      "titleZh": "程式和真的測試一起提交：沒有警告段，結論是原本那句",
+      "changelog": [
+        "**A commit now ends with its warnings, and the conclusion counts them.**"
+      ],
+      "prepare": [
+        {
+          "writeFile": "src/third.js",
+          "content": "module.exports = (a, b) => a + b;\n"
+        },
+        {
+          "writeFile": "tests/third.test.js",
+          "content": "const add = require('../src/third');\nit('adds', () => { expect(add(1, 2)).toBe(3); });\n"
+        },
+        {
+          "git": [
+            "add",
+            "src/third.js",
+            "tests/third.test.js"
+          ]
+        }
+      ],
+      "run": [
+        "git",
+        "commit",
+        "-m",
+        "feat: add a third file with its test"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "Standards files are intact. UDS does not check whether an AI has read or followed them"
+        ],
+        "notContains": [
+          "Warnings in this commit",
+          "Coverage Summary"
+        ]
       }
     },
     {
@@ -17020,6 +17069,74 @@
               "\"chosenBy\": \"command\""
             ]
           }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-layers",
+      "workspace": "b73-layers",
+      "title": "uds check --layers tells a linter nothing runs from a test tool CI runs",
+      "titleZh": "uds check --layers 分得出沒人執行的 linter 和 CI 有執行的測試工具",
+      "changelog": [
+        "**`uds check --layers` takes stock of the seven layers of checks.**"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".github/workflows"
+        },
+        {
+          "writeFile": "package.json",
+          "content": "{\"name\": \"x\", \"scripts\": {\"test\": \"vitest run\"}, \"devDependencies\": {\"eslint\": \"9.0.0\", \"vitest\": \"4.0.0\"}}"
+        },
+        {
+          "writeFile": ".github/workflows/ci.yml",
+          "content": "on: [push]\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "check",
+        "--layers"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "2 Static analysis: installed, nothing runs it",
+          "Vitest: run by .github/workflows/ci.yml",
+          "4 Formal proof: not found (optional, not a gap)"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-layers-json",
+      "workspace": "b73-layers",
+      "title": "after CI calls the linter the answer changes, and --json prints it",
+      "titleZh": "CI 呼叫 linter 後答案跟著改變，--json 會印出來",
+      "changelog": [
+        "**`uds check --layers` takes stock of the seven layers of checks.**"
+      ],
+      "prepare": [
+        {
+          "writeFile": ".github/workflows/ci.yml",
+          "content": "on: [push]\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n      - run: npx eslint .\n"
+        }
+      ],
+      "uds": [
+        "check",
+        "--layers",
+        "--json"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "\"layer\": 2,\n      \"state\": \"running\"",
+          "\"name\": \"ESLint\""
         ]
       }
     },

@@ -2118,8 +2118,9 @@ export function migrateLegacyPreCommitHook(projectPath, manifest, { plan = false
   const native = migrateOlderNativeHook(projectPath, { plan }); // wire:update-migrates-native-hook
   const nativeFrom = native.from === 'legacy-6.11' ? msg.hookNativeFromLegacy : msg.hookNativeFromWithoutCi;
   if (native.state === 'error') console.log(chalk.yellow(`  ${msg.hookNativeFailed.replace('{error}', native.error)}`));
-  if (native.state === 'migrated') console.log(chalk.green(`  ${msg.hookNativeMigrated.replace('{from}', nativeFrom)}`));
-  if (native.state === 'would-migrate') console.log(chalk.cyan(`  ${msg.hookNativeWouldMigrate.replace('{from}', nativeFrom)}`));
+  const saysPassed = native.from === 'says-passed';
+  if (native.state === 'migrated') console.log(chalk.green(`  ${saysPassed ? msg.hookNativePassedMigrated : msg.hookNativeMigrated.replace('{from}', nativeFrom)}`));
+  if (native.state === 'would-migrate') console.log(chalk.cyan(`  ${saysPassed ? msg.hookNativePassedWouldMigrate : msg.hookNativeWouldMigrate.replace('{from}', nativeFrom)}`));
   for (const k of native.kept) {
     console.log(chalk.yellow(`  ${msg.hookNativeKept.replace('{line}', k.line).replace('{text}', k.text)}`));
   }

@@ -139,14 +139,16 @@ const localDay = (now) => `${now.getFullYear()}-${String(now.getMonth() + 1).pad
  * The lines `uds check` prints. Information only: no verdict, no exit code. Silent when the switch is off or was never
  * recorded, and when there is nothing to judge and nothing due.
  */
-export function printDecisionRecords(projectPath, choice, now = new Date()) {
+export function printDecisionRecords(projectPath, choice, now = new Date(), { warn = () => {} } = {}) {
   if (!choice || choice.level === 'off') return;
   const msg = t().decisionRecords;
+  const say = t().commands.commitOutput;
   let records;
   try {
     records = readRecords(projectPath);
   } catch (error) {
     console.log(chalk.yellow(msg.couldNotLook.replace('{why}', error.message)));
+    warn({ check: 'decision-records', where: 'docs/adr', what: say.notChecked.replace('{why}', () => error.message), fix: say.fixRead });
     return;
   }
   const judged = records.filter((r) => choice.existing?.[r.path] !== fingerprint(r.content));
@@ -169,5 +171,9 @@ export function printDecisionRecords(projectPath, choice, now = new Date()) {
   if (judged.length) console.log(paint(msg.head.replace('{count}', judged.length).replace('{open}', problems.length)));
   for (const line of [...problems, ...reviews]) console.log(chalk.yellow(`  - ${line}`));
   if (reviews.length) console.log(chalk.gray(`  ${msg.howToReview}`));
+  for (const line of problems) {
+    const { path } = judged.find((r) => line.startsWith(r.path)); // every message starts with the file
+    warn({ check: 'decision-records', where: path, what: line.slice(path.length).replace(/^\s*[:：]\s*/, ''), fix: say.fixRecord });
+  }
   console.log();
 }

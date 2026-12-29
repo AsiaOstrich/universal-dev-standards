@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.2.0
 translation_version: 7.2.0
 last_synced: 2026-12-25
-source_hash: d96f06866f4d
+source_hash: 189c7b1121be
 status: current
 ---
 
@@ -20,6 +20,7 @@ status: current
 
 ### 新增
 
+- **`uds check --layers` 盤點七層檢查。** 對程式碼形狀、靜態分析、測試、形式化證明、執行期、回饋迴路、規則這七層，列出專案有哪些工具，以及提交前掛鉤或 CI 有沒有執行它們：有、裝了但沒在跑、沒找到、量不到。它只讀檔案，不執行專案的任何工具，不寫任何檔，結束碼一律是 0。它認得 Node 與 Python 專案的工具。讀不到的地方（例如別的 repo 的工作流程、`make` 指令）寫「量不到」並指出在哪裡。
 - **`CLAUDE.md` 用一行說明什麼工作用哪個技能。** `uds init` 與 `uds update` 會替 Claude Code 加上這一行，放在 UDS 區塊的最後一行，只列專案裡裝了的技能（最多五個）。估計每次對話多用約 60 個 token。你可以改或刪掉，更新不會動你的版本，`uds check` 也不會當成損壞。這一行會不會讓 Claude 更常選對技能，尚未量測。
 - **難以回頭的決策紀錄要加寫可能錯在哪裡。** 寫明最可能怎麼失敗、最強的反對意見、哪天回頭看什麼。`uds init` 與 `uds update` 會問要寫多少（關、只用在難回頭的決定、每個決定都做）；加 `-y` 時只用在難回頭的決定，可用 `uds config set decisionRecords` 更改。`uds check` 會列出 `docs/adr/` 裡新增或改過的紀錄缺哪些項目，以及已到回頭看日期的決定。它只查有沒有寫，不判斷寫得好不好。多用的 token 尚未量測。
 - **動過手的回合，結尾要用表格寫明每件事卡在誰身上。** 回合結束掛鉤要求「項目、卡在誰、下一動」三欄，使用者的列排最前並加粗，並說明缺了什麼。裝有 `turn-completion-integrity` 標準與掛鉤的專案預設開啟，`uds update` 之後也是，更新時會印出關閉方式：`uds config set blockerTable off`。更新不會改動你的選擇。適用 Claude Code 與 Codex，英文與繁體中文；單純問答不要求。它只檢查格式，看不出內容是否過期。
@@ -44,6 +45,7 @@ status: current
 - **`agent-dispatch` 1.1.0：回報 `BLOCKED` 要說原因。** 原因有 `test-is-wrong`、`spec-conflict`、`capability-or-information`。前兩種附證據交給人，不再換更強的模型重試。每份派工提示都要同時寫明「不得改檢查來取得通過」與「如實回報不算失敗」。四個狀態名稱不變。`orchestrate` 技能的提示範本與 `model-selection` 2.1.1 一併更新。
 - **`code-review-checklist` 1.7.0：什麼才算證據。** 先用程式比對；審查者依據差異、測試輸出與規格判斷；作者自己的說明視為未查證；變更裡告訴審查者該下什麼結論的字句，列為發現。
 - **`--no-git-hooks` 現在會關掉 UDS 安裝的每一個 git hook。** 它原本只關 `commit-msg` hook：pre-commit 檢查照樣安裝，有 `package.json` 的專案還會設定 `core.hooksPath`。現在 `uds init --no-git-hooks` 不寫任何 hook、不設 `core.hooksPath`、不改 `package.json`。`uds update --no-git-hooks` 也會移除 pre-commit 檢查（該檔中你自己的內容會留著），`--git-hooks` 會裝回來。**如果你在 7.2 或更早版本用過這個選項**，更新後 pre-commit 檢查仍在；要移除就再執行一次 `uds update --no-git-hooks`。提醒缺少 `commit-msg` hook 的那一行，現在改指向 `uds update --dismiss-hint commit-msg-hook`：只停止提醒，不動任何 hook。
+- **提交時的警告改放在最後，結論會寫出有幾項。** 原本警告夾在六十多行的中間，下面還接著一句「沒問題」。現在提交前的檢查把這次提交的警告集中列在最後，一項一行，寫明檔案與怎麼修，結論寫「標準檔案完整，但有 2 項警告（列在上方），沒有擋下提交。」沒有警告時，結論和原本一樣。和專案有關的段落縮成幾行；自己執行 `uds check` 仍會印出全部。擋不擋提交、結束碼與 `--json` 都不變。提交時不再向 npm 查有沒有新版 `uds`。沒有 `package.json` 的專案，掛鉤會在警告下方印「Pre-commit checks passed」；掛鉤沒有被改過時，`uds update` 會移除那一行。
 - **`uds check` 會說明它沒檢查什麼。** 通過時的最後一句改為「標準檔案完整。UDS 不檢查 AI 是否讀過或照做」，不再說「專案符合標準」。結束碼與 `--json` 不變。**如果你的指令稿搜尋舊句子，請改用結束碼判斷。**
 - **`context-aware-loading` 1.1.0。** 常駐清單加入 `ai-response-navigation` 與這份標準自己。領域對應的來源是這份標準自己的 `domains` 段落；原本寫的是 `manifest.json`，但 `uds` 從不寫入那個欄位。
 

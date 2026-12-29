@@ -422,7 +422,7 @@ describe('the native hook `uds init` writes for a non-Node project can say no', 
     env.STUB_LOG = log;
     const r = commitAll(dir, env);
     expect(r.code).toBe(0);
-    expect(r.all).toContain('Pre-commit checks passed');
+    expect(r.all, 'the check has the last word, not the hook').not.toContain('Pre-commit checks passed');
     expect(hasCommit(dir, env)).toBe(true);
     const calls = readFileSync(log, 'utf8').trim().split('\n');
     expect(calls[0]).toBe('check --ci'); // the hook runs the check in the mode whose exit code says "issues" (XSPEC-482 R3)

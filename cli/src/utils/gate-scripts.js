@@ -101,6 +101,19 @@ function localizeScriptLine(line, msg) {
 }
 
 /**
+ * One `✗` line of a scanner as a warning: where, what is wrong, how to fix it. A rule UDS does not know (the adopter edits
+ * these scripts) keeps the scanner's own words.
+ */
+function findingOf(line, say) {
+  const text = line.trim().replace(/^✗\s*/, '');
+  const m = text.match(/^(.+?) {2}([a-z-]+) {2}(.+?)(?: — (.*))?$/);
+  if (!m) return { where: text, what: say.foundByScanner, fix: say.fixFinding };
+  const [, where, rule, name, detail] = m;
+  const known = say.rules[rule];
+  return { where: name === '"(file)"' ? where : `${where} ${name}`, what: known?.what ?? `${rule}: ${detail ?? ''}`.trim(), fix: known?.fix ?? say.fixFinding };
+}
+
+/**
  * Run the installed scanners and print the outcome. Never throws.
  * @param {string} projectPath
  * @param {{ staged?: boolean, mode?: 'warn'|'block', log?: Function }} [opts]
@@ -109,7 +122,7 @@ function localizeScriptLine(line, msg) {
  *            something is staged, whole project when nothing is.
  * @returns {{ ran: string[], findings: Record<string, number>, couldNotJudge: string[], notMeasured: string[], blocked: boolean, missing: string[] }}
  */
-export function runTestQualityGates(projectPath, { staged, mode, log = console.log } = {}) {
+export function runTestQualityGates(projectPath, { staged, mode, log = console.log, warn = () => {} } = {}) {
   const result = { ran: [], findings: {}, couldNotJudge: [], notMeasured: [], blocked: false, missing: [] };
   const effectiveMode = mode || loadPolicy(projectPath).policy.mode;
   const msg = t().commands.check;
@@ -154,6 +167,7 @@ export function runTestQualityGates(projectPath, { staged, mode, log = console.l
       for (const l of shown) log(chalk.gray(`    ${l.trim()}`));
       if (lines.length > shown.length) log(chalk.gray(`    ${msg.gateSeeAll.replace('{rel}', rel)}`));
       if (blocking) result.blocked = true;
+      else for (const l of lines.filter((x) => /^\s*✗/.test(x))) warn({ check: label, ...findingOf(l, t().commands.commitOutput) });
       continue;
     }
     // exit 2, a crash, a timeout, a missing node: the scanner could not judge. Never a pass.
@@ -164,6 +178,7 @@ export function runTestQualityGates(projectPath, { staged, mode, log = console.l
       : `  ⚠ [${label}] ${msg.gateCouldNotJudge.replace('{rel}', rel).replace('{why}', why.trim())}`;
     log(blocking ? chalk.red(head) : chalk.yellow(head));
     if (blocking) result.blocked = true;
+    else warn({ check: label, where: rel, what: t().commands.commitOutput.notChecked.replace('{why}', () => why.trim()), fix: t().commands.commitOutput.fixScanner.replace('{rel}', rel) });
   }
 
   if (result.missing.length > 0) {

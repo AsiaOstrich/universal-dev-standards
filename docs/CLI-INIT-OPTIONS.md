@@ -1135,6 +1135,23 @@ uds init -y --claude-target local
 uds update --claude-target local
 ```
 
+### Taking stock of the checks a project has (`uds check --layers`)
+
+```bash
+uds check --layers          # or: uds check --layers --json
+```
+
+It lists seven layers: code shape, static analysis, tests, formal proof, runtime, the feedback loop (pre-commit hook and CI), and rules and skills. Each gets one answer:
+
+| Answer | Meaning |
+|--------|---------|
+| yes | A tool of the layer is called by the pre-commit hook git really uses, or by CI |
+| installed, nothing runs it | The tool is there, and neither of the two calls it |
+| not found | No tool UDS knows was found. For formal proof this is not a gap |
+| cannot tell | What runs is decided somewhere UDS cannot read; the lines below it name the place |
+
+It reads files only, starts none of the project's tools, writes nothing and always exits 0. It follows package scripts, `lint-staged`, the pre-commit framework, lefthook, shell scripts, GitHub Actions and GitLab CI. It does not follow `make` and other task runners, programs started with `node` or `python`, workflows in another repository, or other CI systems. It knows the tools of Node and Python projects. "Yes" means that the tool is called, not that its settings are strict.
+
 ---
 
 ## Related Documents

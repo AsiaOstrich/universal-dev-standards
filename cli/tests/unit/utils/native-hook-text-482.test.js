@@ -1,6 +1,6 @@
 /**
- * The three texts the native `.git/hooks/pre-commit` has had, and how `classifyNativePreCommitHook` tells them
- * apart (XSPEC-482 R3, R5). The older two are the files the published packages wrote
+ * The four texts the native `.git/hooks/pre-commit` has had, and how `classifyNativePreCommitHook` tells them
+ * apart (XSPEC-482 R3, R5). The older three are the files the published packages wrote
  * (tests/fixtures/older-uds-hooks/); the current one is what `buildNativePreCommitHook` returns.
  */
 import { describe, it, expect } from 'vitest';
@@ -21,6 +21,13 @@ describe('classifyNativePreCommitHook', () => {
 
   it('knows the hook universal-dev-standards@6.14.0-beta.12 wrote, byte for byte', () => {
     expect(classifyNativePreCommitHook(fixture('native-6.14.0-beta.12.pre-commit'))).toBe('without-ci');
+  });
+
+  it('should_know_the_hook_universal_dev_standards_7_2_0_wrote_and_that_the_current_one_does_not_say_passed', () => {
+    const old = fixture('native-7.2.0.pre-commit');
+    expect(classifyNativePreCommitHook(old)).toBe('says-passed');
+    expect(old).toBe(`${buildNativePreCommitHook()}\necho "Pre-commit checks passed"\n`);
+    expect(buildNativePreCommitHook()).not.toContain('passed');
   });
 
   it('knows the hook the current CLI writes, and that one runs the check with --ci', () => {

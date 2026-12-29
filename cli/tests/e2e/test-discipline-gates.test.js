@@ -12,8 +12,9 @@
  *
  * The wires that make it red when cut (each is one line of the CLI source):
  *   - cli/src/commands/init.js        `const gateResult = installGateScripts(projectPath, installRecorder);`   (R5 ships)
- *   - cli/src/commands/check.js       `runTestQualityGates(projectPath);`                                       (R5 runs)
- *   - cli/src/commands/check.js       `runTestChangeCheck(projectPath);`                                        (R2 runs)
+ *   - cli/src/commands/check.js       `runTestQualityGates(projectPath, { warn });`                             (R5 runs)
+ *   - cli/src/commands/check.js       `runTestChangeCheck(projectPath, { warn });`                              (R2 runs)
+ *   - cli/src/commands/check.js       `// wire:check-commit-warnings-last`                                      (a commit ends with its warnings)
  * and the strength of the detection (each makes a detector blind; see the mutation list in the commit message):
  *   - templates/gates/check-anti-fake-tests.mjs   `if (real > 0) continue;`
  *   - templates/gates/check-stubs.mjs             `if (IGNORED_NAMES.test(m[1]) || declaredNear(lines, line)) continue;`
@@ -555,4 +556,126 @@ it('an unreadable policy file is reported and the defaults stay in effect: it ca
   expect(r.all).toContain('test-policy.json cannot be read');
   expect(r.all).toContain('defaults are in effect');
   expect(r.all).toContain('touches no test file');
+});
+
+// ─── what a commit prints: its warnings last, one line each, and a conclusion that counts them ───
+
+const COMPLIANT = '✓ Standards files are intact. UDS does not check whether an AI has read or followed them';
+const said = (r) => r.all.split('\n').map((l) => l.trim()).filter(Boolean);
+
+it('should_end_with_every_warning_and_count_them_when_a_commit_has_fakes_or_no_test_and_still_let_it_through', (ctx) => {
+  if (!posix) ctx.skip(); // shown as SKIPPED on Windows, never as a pass that asserted nothing
+  const { dir } = newProject();
+  write(dir, 'tests/fake.test.js', [
+    "it('does nothing', () => { const a = 1; });",
+    "it('always passes', () => { expect(true).toBe(true); });",
+    ''
+  ].join('\n'));
+  write(dir, 'tests/off.test.js', "it.skip('off', () => { expect(f()).toBe(1); });\n");
+  write(dir, 'src/order.js', 'function saveOrder(order) {}\n');
+  const before = commitCount(dir);
+  const fakes = commit(dir, ['tests', 'src']);
+  expect(fakes.code, fakes.all).toBe(0);
+  expect(commitCount(dir), 'git recorded the commit').toBe(before + 1);
+  expect(said(fakes).slice(-6)).toEqual([
+    '⚠ Warnings in this commit: 4',
+    '- [anti-fake-test] tests/fake.test.js:1 "does nothing": this test checks nothing → assert on the result',
+    '- [anti-fake-test] tests/fake.test.js:2 "always passes": this test can never fail → compare what your code returns with the value you expect',
+    '- [anti-fake-test] tests/off.test.js: every test in this file is skipped → turn the tests back on, or delete the file and say why in the commit message',
+    '- [stub] src/order.js:1 saveOrder: this function is empty → write it, or remove it',
+    '⚠ Standards files are intact, with 4 warning(s) about this commit (listed above). The commit was not blocked.'
+  ]);
+  expect(fakes.all).not.toContain(COMPLIANT);
+
+  write(dir, 'src/order.js', 'function saveOrder(order) { return order; }\n');
+  const noTest = commit(dir, ['src/order.js']);
+  expect(noTest.code, noTest.all).toBe(0);
+  expect(commitCount(dir)).toBe(before + 2);
+  expect(said(noTest).slice(-3)).toEqual([
+    '⚠ Warnings in this commit: 1',
+    '- [test-change] src/order.js: code changed, no test changed → add a test that fails without this change, or write the reason under "exempt" in .standards/test-policy.json',
+    '⚠ Standards files are intact, with 1 warning(s) about this commit (listed above). The commit was not blocked.'
+  ]);
+});
+
+it('should_print_the_usual_conclusion_no_warning_section_and_a_short_report_when_the_commit_is_fine_and_keep_the_full_report_for_uds_check', (ctx) => {
+  if (!posix) ctx.skip(); // shown as SKIPPED on Windows, never as a pass that asserted nothing
+  const { dir } = newProject();
+  write(dir, 'tests/add.test.js', "it('adds', () => { expect(add(1, 2)).toBe(3); });\n");
+  write(dir, 'src/add.js', 'export function add(a, b) { return a + b; }\n');
+  const r = commit(dir, ['tests', 'src']);
+  expect(r.code, r.all).toBe(0);
+  expect(said(r).at(-1)).toBe(COMPLIANT);
+  expect(r.all).not.toContain('Warnings in this commit');
+  expect(r.all).not.toContain('Coverage Summary');
+  expect(said(r).length).toBeLessThan(12);
+
+  const byHand = uds(['check', '--ci'], dir);
+  expect(byHand.code, byHand.all).toBe(0);
+  for (const part of ['Adoption Status', 'File Integrity', 'Coverage Summary']) expect(byHand.all).toContain(part);
+  expect(said(byHand).at(-1)).toBe(COMPLIANT);
+});
+
+it('should_print_the_whole_report_and_never_say_not_blocked_when_the_commit_is_blocked', (ctx) => {
+  if (!posix) ctx.skip(); // shown as SKIPPED on Windows, never as a pass that asserted nothing
+  const { dir } = newProject();
+  setPolicy(dir, { mode: 'block' });
+  write(dir, 'src/a.js', 'export const a = 1;\n');
+  const before = commitCount(dir);
+  const byPolicy = commit(dir, ['src/a.js']);
+  expect(byPolicy.code).not.toBe(0);
+  expect(byPolicy.all).toContain('BLOCKED');
+  expect(byPolicy.all).toContain('Adoption Status');
+  expect(byPolicy.all).toContain('Some issues detected');
+  expect(byPolicy.all).not.toContain('was not blocked');
+
+  // a standard file somebody changed blocks too, and is named; the warning about this commit is still listed
+  setPolicy(dir, { mode: 'warn' });
+  writeFileSync(join(dir, '.standards/testing.ai.yaml'), 'changed\n');
+  const byFile = commit(dir, ['src/a.js']);
+  expect(byFile.code).not.toBe(0);
+  expect(byFile.all).toContain('testing.ai.yaml');
+  expect(byFile.all).toContain('Warnings in this commit: 1');
+  expect(byFile.all).not.toContain('was not blocked');
+  expect(commitCount(dir), 'git recorded nothing').toBe(before);
+});
+
+it('should_say_it_in_the_display_language_of_the_project_when_a_commit_has_a_warning', (ctx) => {
+  if (!posix) ctx.skip(); // shown as SKIPPED on Windows, never as a pass that asserted nothing
+  const { dir } = newProject();
+  const file = '.standards/manifest.json';
+  const conclusions = {
+    'zh-tw': ['⚠ 這次提交的警告：1 項', '⚠ 標準檔案完整，但有 1 項警告（列在上方），沒有擋下提交。'],
+    'zh-cn': ['⚠ 这次提交的警告：1 项', '⚠ 标准文件完整，但有 1 项警告（列在上方），没有拦下提交。']
+  };
+  for (const [lang, [head, end]] of Object.entries(conclusions)) {
+    const manifest = JSON.parse(read(dir, file));
+    manifest.options = { ...manifest.options, display_language: lang };
+    write(dir, file, JSON.stringify(manifest, null, 2));
+    write(dir, 'src/a.js', `export const a = '${lang}';\n`);
+    const r = commit(dir, ['src/a.js']);
+    expect(r.code, r.all).toBe(0);
+    expect(said(r).at(-3)).toBe(head);
+    expect(said(r).at(-2)).toContain('[test-change] src/a.js：');
+    expect(said(r).at(-1)).toBe(end);
+  }
+});
+
+it('should_list_a_loosened_check_an_unfinished_decision_record_and_a_bad_policy_file_among_the_warnings_at_the_end', (ctx) => {
+  if (!posix) ctx.skip(); // shown as SKIPPED on Windows, never as a pass that asserted nothing
+  const { dir } = newProject();
+  write(dir, 'tests/add.test.js', "it('adds', () => { expect(add(1, 2)).toBe(3); });\nit('subtracts', () => { expect(sub(3, 1)).toBe(2); });\n");
+  expect(commit(dir, ['tests']).code).toBe(0);
+
+  write(dir, 'tests/add.test.js', "it('adds', () => { expect(add(1, 2)).toBe(3); });\n");
+  write(dir, 'docs/adr/ADR-001-store.md', '# ADR-001: Store\n\n- **Status**: Accepted\n\n## Decision\n\nUse files.\n');
+  write(dir, '.standards/test-policy.json', '{ not json');
+  const r = commit(dir, ['tests', 'docs', '.standards/test-policy.json']);
+  expect(r.code, r.all).toBe(0);
+  const lines = said(r);
+  const list = lines.slice(lines.findIndex((l) => l.startsWith('⚠ Warnings in this commit:')) + 1, -1);
+  expect(list).toContainEqual(expect.stringMatching(/^- \[loosened-checks\] tests\/add\.test\.js › subtracts: test deleted → put the check back/));
+  expect(list).toContainEqual(expect.stringMatching(/^- \[decision-records\] docs\/adr\/ADR-001-store\.md: not written: .+ → fill it in$/));
+  expect(list).toContainEqual(expect.stringMatching(/^- \[test-change\] \.standards\/test-policy\.json: .+ → correct this setting$/));
+  expect(lines.at(-1)).toContain(`with ${list.length} warning(s) about this commit`);
 });

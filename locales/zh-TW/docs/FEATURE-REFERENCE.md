@@ -1,7 +1,7 @@
 # UDS 功能參考手冊
 
 > Universal Development Standards - 完整功能文件
-> Auto-generated | Last updated: 2026-12-26
+> Auto-generated | Last updated: 2026-12-27
 
 **Language**: [English](../../../docs/reference/FEATURE-REFERENCE.md) | 繁體中文 | [简体中文](../../zh-CN/docs/FEATURE-REFERENCE.md)
 
@@ -109,6 +109,7 @@
 | `--force` | Bypass UDS source-repo self-adoption guard (DEC-044 / XSPEC-071) |
 | `--allow-downgrade` | With --restore, --restore-missing or --migrate: let this uds write over a project a NEWER UDS installed (without it they refuse and exit 1) |
 | `--i18n` | Run i18n lint rules (XSPEC-239) across canonical + locale variants |
+| `--layers` | Take stock of the seven layers of checks: which tools the project has, and whether the pre-commit hook or CI runs them. Reads files only, starts none of the project\ |
 | `--commit-msg` | Judge the commit message in <file> against the commit-message standard (the entry the git commit-msg hook runs); exit 1 when it is malformed |
 | `--now` | Treat this date (YYYY-MM-DD) as today when judging how old the skill verification stamps in .uds/skill-verification-stamps.json are (a stamp older than 90 days is reported); for tests and CI that must not depend on the day they run. A value that is not a real YYYY-MM-DD day is refused (exit 1) |
 

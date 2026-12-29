@@ -10,6 +10,7 @@ exact text the old release wrote, and a hand-written copy contains only what its
 | `native-6.11.0.pre-commit` | `universal-dev-standards@6.11.0`, `uds init` in a git repo with no `package.json` | `sha512-67CIJ56JMmk9zM3/8ADR5CDcLmPBk2alMC775kkvNz65vDXSw8oODApR0s58euFNbhKICvYv9IB7Ujh5Cn7+Sw==` | `ad58d48277155c99518e9b6f78237146965f277acf50353a8d8bc28f8a091267` |
 | `native-6.14.0-beta.12.pre-commit` | `universal-dev-standards@6.14.0-beta.12`, same command | `sha512-WKJ++e5SYCL5Lo5C5pqDrOVYRcJkjx33Axfx9O8e01P1XqiR5NdgsCcCViM3tHFUFrK+nP8+9wvLM3ahF8YjEQ==` | `7a6b4c8ce4648029563b47ec905fc6fa2e817b9ffc38e68a9a02e08918ba5255` |
 | `husky-6.14.0-beta.12.pre-commit` | `universal-dev-standards@6.14.0-beta.12`, `uds init` in a git repo with a `package.json` | (same as above) | `ebd0fb98ac66ac86a797aa90c914a3b66f95c55610f5e233ae1353d300120f38` |
+| `native-7.2.0.pre-commit` | `universal-dev-standards@7.2.0`, `uds init` in a git repo with no `package.json` (2026-12-28) | `sha512-zZG/LO/j9Sh4fduO0rICJboaNqM/JCxA25Nuj0rHh2UzLQe2Q9pxgYb6/jK+JVqTCWG6tyTbIk3z1xPvK3O7aA==` | `702987c66479d37dbf226779c88ddefea30c2eb595050b558fcfcb2d433d8695` |
 
 Generated 2026-10-13 with:
 
@@ -29,3 +30,5 @@ cp .git/hooks/pre-commit <this directory>/native-<version>.pre-commit      # no 
 - `native-6.14.0-beta.12.pre-commit` and the `# UDS Standard Check` block of `husky-6.14.0-beta.12.pre-commit`
   run `universal-dev-standards check` without `--ci`: the installed CLI, but `check` exits 0 when a standard file
   was edited, so the commit goes through.
+- `native-7.2.0.pre-commit` runs `check --ci` and does stop a commit, but prints "Pre-commit checks passed" below the
+  warnings of a commit that went through with warnings.

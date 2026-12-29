@@ -43,6 +43,7 @@ import { checkForUpdates } from '../utils/npm-registry.js';
 import { writeUpdateCache } from '../utils/update-checker.js';
 import { StandardValidator } from '../utils/standard-validator.js';
 import { WorkflowGate } from '../utils/workflow-gate.js';
+import { printLayerInventory } from '../utils/layer-report.js';
 import { t, setLanguage, isLanguageExplicitlySet, getLanguage } from '../i18n/messages.js';
 import { printOptInHints, isHintDismissed } from '../utils/opt-in-registry.js';
 import { rejectBadNow } from '../utils/now-option.js';
@@ -54,6 +55,7 @@ import { runCommitMsgCheck, commitMsgHookStatus } from '../utils/commit-msg-hook
 import { printHookWiringCheck } from '../utils/hook-wiring-report.js';
 import { runTestChangeCheck } from '../utils/test-change-check.js';
 import { runLoosenedChecks } from '../utils/loosened-checks.js';
+import { createCommitOutput, holdBack, isCommitRun } from '../utils/commit-output.js';
 import { printDecisionRecords } from '../utils/decision-records.js';
 import { decisionChoiceOf } from '../utils/decision-records-choice.js';
 import { runTestQualityGates } from '../utils/gate-scripts.js';
@@ -403,6 +405,12 @@ export async function checkCommand(options = {}) {
   // source repo. `--force` bypasses (e.g. private forks of UDS).
   guardAgainstSelfAdoption('check', options, projectPath);
 
+  if (options.layers) {
+    if (!isLanguageExplicitlySet()) setLanguage(readManifest(projectPath)?.options?.display_language || 'en');
+    printLayerInventory(projectPath, options); // wire:check-layers
+    return;
+  }
+
   // Handle --standard option (validate specific standard physical spec)
   if (options.standard) {
     const validator = new StandardValidator(projectPath);
@@ -451,6 +459,15 @@ export async function checkCommand(options = {}) {
     return;
   }
 
+  // git runs this for a commit: say what matters for the commit, warnings last. What is checked and what blocks is the same.
+  if (isCommitRun(options) && !options._commit) {
+    const output = createCommitOutput();
+    await holdBack(output, () => checkCommand({ ...options, _commit: output })); // wire:check-commit-warnings-last
+    return;
+  }
+  const commitOutput = options._commit;
+  const warn = commitOutput?.warn;
+
   // Phase 0: Initialization
   const context = initializeCheckContext(projectPath);
   if (!context) {
@@ -483,7 +500,7 @@ export async function checkCommand(options = {}) {
     && refuseOlderCli(manifest, { command: 'check --restore', allowDowngrade: !!options.allowDowngrade })) return; // wire:check-restore-refuses-older-cli
 
   // Check for CLI updates from npm registry (unless --offline)
-  if (!offline) {
+  if (!offline && !commitOutput) { // a commit prints no update notice, so it does not ask the registry either
     await checkCliVersion(repoInfo.standards.version);
   }
 
@@ -677,12 +694,14 @@ export async function checkCommand(options = {}) {
   // .standards/test-policy.json. Both are read-only here (nothing is written to the project).
   // XSPEC-454 R2 (same class): both report whether they blocked; in "block" mode they set the exit code
   // themselves, but the run still ended "compliant" because the verdict below never read what they said.
-  const testChange = runTestChangeCheck(projectPath);
-  const testGates = runTestQualityGates(projectPath);
+  commitOutput?.aboutThisCommit();
+  const testChange = runTestChangeCheck(projectPath, { warn });
+  const testGates = runTestQualityGates(projectPath, { warn });
   // Every check this change deletes, skips or weakens, and whether someone other than the author approved it.
-  const loosened = await runLoosenedChecks(projectPath, { offline: !!options.offline }); // wire:check-names-loosened-checks
+  const loosened = await runLoosenedChecks(projectPath, { offline: !!options.offline, warn }); // wire:check-names-loosened-checks
   // What a new or changed decision record leaves out, and which decisions are due for a look back. Information only.
-  printDecisionRecords(projectPath, decisionChoiceOf(manifest)); // wire:check-reads-decision-records
+  printDecisionRecords(projectPath, decisionChoiceOf(manifest), new Date(), { warn }); // wire:check-reads-decision-records
+  commitOutput?.aboutTheProject();
 
   // Workflow status
   displayWorkflowStatus(projectPath);
@@ -733,10 +752,11 @@ export async function checkCommand(options = {}) {
     });
     if (stampReport) options._report.verificationStamps = stampReport;
   }
+  const compliant = commitMsgLeftAlone ? msg.projectCompliantCommitMsgLeftAlone : msg.projectCompliant;
   if (allGood) {
-    console.log(chalk.green(commitMsgLeftAlone ? msg.projectCompliantCommitMsgLeftAlone : msg.projectCompliant));
+    if (!commitOutput) console.log(chalk.green(compliant));
   } else {
-    console.log(chalk.yellow(msg.issuesDetected));
+    if (!commitOutput) console.log(chalk.yellow(msg.issuesDetected));
     if (commandIssues.length > 0) {
       console.log(chalk.gray(msg.commandsIntegrityFix || '  Command files listed above are missing or were changed: run `uds update --apply --commands` to reinstall them.'));
     }
@@ -756,6 +776,14 @@ export async function checkCommand(options = {}) {
   }
 
   console.log();
+  if (!commitOutput) return;
+  commitOutput.concluded();
+  return {
+    version: manifest.upstream?.version ?? '?',
+    files: fileStatus.unchanged.length,
+    verdict: allGood ? compliant : msg.issuesDetected,
+    blocked: !allGood || !!process.exitCode
+  };
 }
 
 /**

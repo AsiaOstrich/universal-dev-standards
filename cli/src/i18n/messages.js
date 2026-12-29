@@ -1002,6 +1002,42 @@ export const messages = {
       },
 
       // The pre-commit "code changed, no test changed" check (utils/test-change-check.js, XSPEC-444 R2), issue #344.
+      commitOutput: {
+        head: 'UDS check for this commit. Standards {version}, {files} file(s) as installed. Full report: run `uds check`',
+        notices: 'About the project, not this commit (`uds check` says more):',
+        andMore: '... and {count} more',
+        moreFiles: '{files} and {count} more',
+        warningsHead: '⚠ Warnings in this commit: {count}',
+        item: '[{check}] {where}: {what} → {fix}',
+        verdictWithWarnings: '⚠ Standards files are intact, with {count} warning(s) about this commit (listed above). The commit was not blocked.',
+        codeWithoutTest: 'code changed, no test changed',
+        fixCodeWithoutTest: 'add a test that fails without this change, or write the reason under "exempt" in {file}',
+        unknownType: 'UDS cannot tell whether this is code',
+        fixUnknownType: 'name the file type in {file} ("sourceExtensions" or "nonCodeExtensions")',
+        fixPolicy: 'correct this setting',
+        notChecked: 'not checked ({why})',
+        fixGit: 'fix the git error, then run `uds check` with the change staged',
+        fixHistory: 'fetch the full history, then run `uds check` again',
+        fixScanner: 'run `node {rel}` to see the error',
+        fixFinding: 'fix it, or write down why it is right',
+        foundByScanner: 'found by the scanner',
+        rules: {
+          tautology: { what: 'this test can never fail', fix: 'compare what your code returns with the value you expect' },
+          'no-assertion': { what: 'this test checks nothing', fix: 'assert on the result' },
+          'all-skipped': { what: 'every test in this file is skipped', fix: 'turn the tests back on, or delete the file and say why in the commit message' },
+          'empty-function': { what: 'this function is empty', fix: 'write it, or remove it' },
+          'not-implemented': { what: 'this only says it is not implemented', fix: 'write it, or remove it' },
+          'stub-marker': { what: 'a placeholder is left in the code', fix: 'finish it and delete the marker' }
+        },
+        fixLoosened: 'put the check back, or if the check was wrong, record it in {file} and have someone else approve it',
+        fixLoosenedOnRecord: 'have someone other than the author approve it on the pull request',
+        fixRequests: 'correct the file so it can be read',
+        notLookedInto: 'UDS did not look for loosened checks here',
+        fixNotLookedInto: 'compare it with the last version yourself',
+        fixRead: 'make the folder readable',
+        fixRecord: 'fill it in'
+      },
+
       testChange: {
         couldNotRead: '⚠ [test-change] could not read the staged changes ({error}); the code-without-test check did not run.',
         blockedHead: '✗ [test-change] BLOCKED: this commit changes {count} code file(s) and touches no test file (XSPEC-444 R2, mode "block").',
@@ -1017,6 +1053,22 @@ export const messages = {
         pureRename: 'pure rename of {oldPath} (content unchanged)',
         policyExemption: 'policy exemption "{pattern}": {reason}',
         udsOwn: 'ℹ [test-change] not counted: {count} script(s) that UDS installed and nobody has changed since.'
+      },
+
+      layers: {
+        title: 'The seven layers of checks (read only; none of the project\'s tools was started)',
+        names: ['Code shape', 'Static analysis', 'Tests', 'Formal proof', 'Runtime', 'Feedback loop', 'Rules and skills'],
+        states: { running: 'yes', idle: 'installed, nothing runs it', missing: 'not found', 'cannot-tell': 'cannot tell', found: 'found' },
+        optional: 'not found (optional, not a gap)',
+        runBy: 'run by {where}',
+        reasons: {
+          unread: 'UDS cannot read what this runs: {what} ({where})',
+          'only-if-installed': '{what} runs only on a machine that has it ({where})',
+          language: 'UDS knows the tools of Node and Python projects; this one has {what}',
+          runtime: 'flags, replay and rollback do not show in the files'
+        },
+        notLookedAt: 'Not looked at: {what} (UDS knows the tools of Node and Python projects).',
+        andMore: '... and {count} more'
       },
 
       loosenedChecks: {
@@ -1573,6 +1625,8 @@ export const messages = {
         hookNativeKept: '⚠ .git/hooks/pre-commit line {line} ("{text}") runs the UDS check and lets the commit through whatever it finds. The file is not exactly what UDS wrote, so it was left alone. Change that line to "universal-dev-standards check --ci" — it needs the UDS CLI installed in this project or on PATH.',
         hookHuskyCiMigrated: '✓ .husky/pre-commit: the UDS block now runs `check --ci`, so the hook stops a commit when the check finds an issue. (The block an earlier beta wrote ran `check` alone, which exits 0 even when a standard file was edited.)',
         hookHuskyCiWouldMigrate: '+ .husky/pre-commit: would change the UDS block to run `check --ci`, so the hook stops a commit when the check finds an issue. (The block an earlier beta wrote ran `check` alone, which exits 0 even when a standard file was edited.)',
+        hookNativePassedMigrated: '✓ .git/hooks/pre-commit: it no longer prints "Pre-commit checks passed" below the warnings about a commit.',
+        hookNativePassedWouldMigrate: '+ .git/hooks/pre-commit: would no longer print "Pre-commit checks passed" below the warnings about a commit.',
         hookNativeFromLegacy: 'UDS 5.x to 6.13.1: `uds check 2>/dev/null || true`',
         hookNativeFromWithoutCi: 'UDS 6.14.0 betas: `check` without `--ci`',
         hookNativeFailed: '⚠ Could not rewrite .git/hooks/pre-commit: {error}. It still lets every commit through — replace its UDS check line with "universal-dev-standards check --ci".',
@@ -2809,6 +2863,42 @@ export const messages = {
       },
 
       // 提交前「改了程式碼卻沒改測試」的檢查（utils/test-change-check.js，XSPEC-444 R2），issue #344。
+      commitOutput: {
+        head: 'UDS 檢查這次提交。標準 {version}，{files} 個檔案和安裝時相同。完整報告：執行 `uds check`',
+        notices: '和專案有關，不是這次提交造成的（詳情執行 `uds check`）：',
+        andMore: '……還有 {count} 項',
+        moreFiles: '{files} 等，另有 {count} 個',
+        warningsHead: '⚠ 這次提交的警告：{count} 項',
+        item: '[{check}] {where}：{what} → {fix}',
+        verdictWithWarnings: '⚠ 標準檔案完整，但有 {count} 項警告（列在上方），沒有擋下提交。',
+        codeWithoutTest: '改了程式，沒有改測試',
+        fixCodeWithoutTest: '補一個沒有這次改動就會失敗的測試，或在 {file} 的 "exempt" 寫下理由',
+        unknownType: 'UDS 無法判斷這是不是程式',
+        fixUnknownType: '在 {file} 寫明這種檔案（"sourceExtensions" 或 "nonCodeExtensions"）',
+        fixPolicy: '更正這項設定',
+        notChecked: '沒檢查成（{why}）',
+        fixGit: '先排除 git 的錯誤，把改動暫存後執行 `uds check`',
+        fixHistory: '取得完整的提交歷史，再執行 `uds check`',
+        fixScanner: '執行 `node {rel}` 看錯誤內容',
+        fixFinding: '修正它，或寫下這樣做的理由',
+        foundByScanner: '掃描程式發現的問題',
+        rules: {
+          tautology: { what: '這個測試永遠不會失敗', fix: '拿程式真正回傳的值和預期的值比較' },
+          'no-assertion': { what: '這個測試沒有檢查任何東西', fix: '對結果加上斷言' },
+          'all-skipped': { what: '這個檔案的測試全部被跳過', fix: '把測試打開，或刪掉檔案並在提交訊息說明原因' },
+          'empty-function': { what: '這個函式是空的', fix: '寫完它，或移除' },
+          'not-implemented': { what: '這裡只寫了「尚未實作」', fix: '寫完它，或移除' },
+          'stub-marker': { what: '程式裡留著佔位標記', fix: '寫完後刪掉標記' }
+        },
+        fixLoosened: '把檢查改回來；如果是檢查本身錯了，記在 {file} 並請別人核准',
+        fixLoosenedOnRecord: '請作者以外的人在 pull request 核准',
+        fixRequests: '修正這個檔案，讓它可以讀取',
+        notLookedInto: 'UDS 沒有檢查這裡有沒有放寬檢查',
+        fixNotLookedInto: '請自己和上一版比對',
+        fixRead: '讓這個資料夾可以讀取',
+        fixRecord: '把內容補上'
+      },
+
       testChange: {
         couldNotRead: '⚠ [test-change] 無法讀取暫存的變更（{error}）；「有程式碼變更卻沒有測試」的檢查未執行。',
         blockedHead: '✗ [test-change] 已擋下：這個提交修改了 {count} 個程式碼檔案，卻沒有動到任何測試檔（XSPEC-444 R2，模式 "block"）。',
@@ -2824,6 +2914,22 @@ export const messages = {
         pureRename: '純改名，來自 {oldPath}（內容未變）',
         policyExemption: '政策豁免 "{pattern}"：{reason}',
         udsOwn: 'ℹ [test-change] 不列入：{count} 個由 UDS 安裝、之後沒有人改過的指令稿。'
+      },
+
+      layers: {
+        title: '七層檢查盤點（只讀檔案，沒有執行專案的任何工具）',
+        names: ['程式碼形狀', '靜態分析', '測試', '形式化證明', '執行期', '回饋迴路', '規則與技能'],
+        states: { running: '有', idle: '裝了但沒在跑', missing: '沒找到', 'cannot-tell': '量不到', found: '找到' },
+        optional: '沒找到（選用，不算缺）',
+        runBy: '由 {where} 執行',
+        reasons: {
+          unread: 'UDS 讀不到這裡會跑什麼：{what}（{where}）',
+          'only-if-installed': '{what} 只在裝了它的電腦上才會跑（{where}）',
+          language: 'UDS 只認得 Node 與 Python 專案的工具；這個專案是 {what}',
+          runtime: '功能旗標、重播與回滾從檔案看不出來'
+        },
+        notLookedAt: '沒有看：{what}（UDS 只認得 Node 與 Python 專案的工具）。',
+        andMore: '... 另外還有 {count} 個'
       },
 
       loosenedChecks: {
@@ -3374,6 +3480,8 @@ export const messages = {
         hookNativeKept: '⚠ .git/hooks/pre-commit 第 {line} 行（「{text}」）會執行 UDS 檢查，但不論查到什麼都讓 commit 通過。這個檔案不是 UDS 寫入的原樣，所以沒有動它。請自行把那一行改成 universal-dev-standards check --ci——需要在本專案或 PATH 上已安裝 UDS CLI。',
         hookHuskyCiMigrated: '✓ .husky/pre-commit：UDS 區塊現在執行 `check --ci`，檢查發現問題時掛鉤會擋下 commit。（較早的 beta 寫入的區塊只跑 `check`，標準檔被改了也回 0。）',
         hookHuskyCiWouldMigrate: '+ .husky/pre-commit：將把 UDS 區塊改成執行 `check --ci`，檢查發現問題時掛鉤會擋下 commit。（較早的 beta 寫入的區塊只跑 `check`，標準檔被改了也回 0。）',
+        hookNativePassedMigrated: '✓ .git/hooks/pre-commit：不再於提交警告下方印「Pre-commit checks passed」。',
+        hookNativePassedWouldMigrate: '+ .git/hooks/pre-commit：將不再於提交警告下方印「Pre-commit checks passed」。',
         hookNativeFromLegacy: 'UDS 5.x 至 6.13.1：`uds check 2>/dev/null || true`',
         hookNativeFromWithoutCi: 'UDS 6.14.0 的 beta：`check` 沒帶 `--ci`',
         hookNativeFailed: '⚠ 無法改寫 .git/hooks/pre-commit：{error}。它仍會讓每個 commit 通過——請自行把其中的 UDS 檢查那一行換成 universal-dev-standards check --ci。',
@@ -4640,6 +4748,42 @@ export const messages = {
       },
 
       // 提交前“改了代码却没改测试”的检查（utils/test-change-check.js，XSPEC-444 R2），issue #344。
+      commitOutput: {
+        head: 'UDS 检查这次提交。标准 {version}，{files} 个文件和安装时相同。完整报告：执行 `uds check`',
+        notices: '和项目有关，不是这次提交造成的（详情执行 `uds check`）：',
+        andMore: '……还有 {count} 项',
+        moreFiles: '{files} 等，另有 {count} 个',
+        warningsHead: '⚠ 这次提交的警告：{count} 项',
+        item: '[{check}] {where}：{what} → {fix}',
+        verdictWithWarnings: '⚠ 标准文件完整，但有 {count} 项警告（列在上方），没有拦下提交。',
+        codeWithoutTest: '改了代码，没有改测试',
+        fixCodeWithoutTest: '补一个没有这次改动就会失败的测试，或在 {file} 的 "exempt" 写下理由',
+        unknownType: 'UDS 无法判断这是不是代码',
+        fixUnknownType: '在 {file} 写明这种文件（"sourceExtensions" 或 "nonCodeExtensions"）',
+        fixPolicy: '更正这项设置',
+        notChecked: '没检查成（{why}）',
+        fixGit: '先排除 git 的错误，把改动暂存后执行 `uds check`',
+        fixHistory: '取得完整的提交历史，再执行 `uds check`',
+        fixScanner: '执行 `node {rel}` 看错误内容',
+        fixFinding: '修正它，或写下这样做的理由',
+        foundByScanner: '扫描程序发现的问题',
+        rules: {
+          tautology: { what: '这个测试永远不会失败', fix: '拿代码真正返回的值和预期的值比较' },
+          'no-assertion': { what: '这个测试没有检查任何东西', fix: '对结果加上断言' },
+          'all-skipped': { what: '这个文件的测试全部被跳过', fix: '把测试打开，或删掉文件并在提交信息说明原因' },
+          'empty-function': { what: '这个函数是空的', fix: '写完它，或移除' },
+          'not-implemented': { what: '这里只写了“尚未实现”', fix: '写完它，或移除' },
+          'stub-marker': { what: '代码里留着占位标记', fix: '写完后删掉标记' }
+        },
+        fixLoosened: '把检查改回来；如果是检查本身错了，记在 {file} 并请别人批准',
+        fixLoosenedOnRecord: '请作者以外的人在 pull request 批准',
+        fixRequests: '修正这个文件，让它可以读取',
+        notLookedInto: 'UDS 没有检查这里有没有放宽检查',
+        fixNotLookedInto: '请自己和上一版比对',
+        fixRead: '让这个文件夹可以读取',
+        fixRecord: '把内容补上'
+      },
+
       testChange: {
         couldNotRead: '⚠ [test-change] 无法读取暂存的变更（{error}）；“有代码变更却没有测试”的检查未运行。',
         blockedHead: '✗ [test-change] 已拦下：这个提交修改了 {count} 个代码文件，却没有动到任何测试文件（XSPEC-444 R2，模式 "block"）。',
@@ -4655,6 +4799,22 @@ export const messages = {
         pureRename: '纯改名，来自 {oldPath}（内容未变）',
         policyExemption: '策略豁免 "{pattern}"：{reason}',
         udsOwn: 'ℹ [test-change] 不列入：{count} 个由 UDS 安装、之后没有人改过的脚本。'
+      },
+
+      layers: {
+        title: '七层检查盘点（只读文件，没有执行项目的任何工具）',
+        names: ['代码形状', '静态分析', '测试', '形式化证明', '运行期', '反馈回路', '规则与技能'],
+        states: { running: '有', idle: '装了但没在跑', missing: '没找到', 'cannot-tell': '量不到', found: '找到' },
+        optional: '没找到（选用，不算缺）',
+        runBy: '由 {where} 执行',
+        reasons: {
+          unread: 'UDS 读不到这里会跑什么：{what}（{where}）',
+          'only-if-installed': '{what} 只在装了它的电脑上才会跑（{where}）',
+          language: 'UDS 只认得 Node 与 Python 项目的工具；这个项目是 {what}',
+          runtime: '功能开关、重放与回滚从文件看不出来'
+        },
+        notLookedAt: '没有看：{what}（UDS 只认得 Node 与 Python 项目的工具）。',
+        andMore: '... 另外还有 {count} 个'
       },
 
       loosenedChecks: {
@@ -5099,6 +5259,8 @@ export const messages = {
         hookNativeKept: '⚠ .git/hooks/pre-commit 第 {line} 行（“{text}”）会执行 UDS 检查，但不论查到什么都让 commit 通过。这个文件不是 UDS 写入的原样，所以没有动它。请自行把那一行改成 universal-dev-standards check --ci——需要在本项目或 PATH 上已安装 UDS CLI。',
         hookHuskyCiMigrated: '✓ .husky/pre-commit：UDS 区块现在执行 `check --ci`，检查发现问题时钩子会拦下 commit。（较早的 beta 写入的区块只跑 `check`，标准文件被改了也返回 0。）',
         hookHuskyCiWouldMigrate: '+ .husky/pre-commit：将把 UDS 区块改成执行 `check --ci`，检查发现问题时钩子会拦下 commit。（较早的 beta 写入的区块只跑 `check`，标准文件被改了也返回 0。）',
+        hookNativePassedMigrated: '✓ .git/hooks/pre-commit：不再于提交警告下方打印“Pre-commit checks passed”。',
+        hookNativePassedWouldMigrate: '+ .git/hooks/pre-commit：将不再于提交警告下方打印“Pre-commit checks passed”。',
         hookNativeFromLegacy: 'UDS 5.x 至 6.13.1：`uds check 2>/dev/null || true`',
         hookNativeFromWithoutCi: 'UDS 6.14.0 的 beta：`check` 没带 `--ci`',
         hookNativeFailed: '⚠ 无法改写 .git/hooks/pre-commit：{error}。它仍会让每个 commit 通过——请自行把其中的 UDS 检查那一行换成 universal-dev-standards check --ci。',

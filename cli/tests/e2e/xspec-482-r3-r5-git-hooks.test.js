@@ -175,6 +175,21 @@ it('a project set up by UDS 6.11.0 lets an edited standard through; `update --pl
   expect(commitCount(dir, env())).toBe(after);
 }, 300000);
 
+it('should_drop_the_passed_line_from_the_hook_7_2_0_wrote_when_update_applies_and_leave_it_when_it_only_plans', async (ctx) => {
+  if (!posix) ctx.skip();
+  const expected = await freshNativeHook();
+  expect(expected).not.toContain('Pre-commit checks passed');
+  const dir = await gitProject();
+  putHook(dir, NATIVE, fixture('native-7.2.0.pre-commit'));
+  const plan = await h.runCli(['update', '--plan', '--offline'], dir);
+  expect(out(plan)).toContain('.git/hooks/pre-commit: would no longer print "Pre-commit checks passed"');
+  expect(readHook(dir, NATIVE), 'plan wrote nothing').toBe(fixture('native-7.2.0.pre-commit'));
+  const apply = await h.runCli(APPLY, dir);
+  expect(apply.code, out(apply)).toBe(0);
+  expect(out(apply)).toContain('.git/hooks/pre-commit: it no longer prints "Pre-commit checks passed"');
+  expect(readHook(dir, NATIVE)).toBe(expected);
+}, 300000);
+
 it('the hook of a 6.14.0 beta (native file and husky block, `check` without --ci) is swapped by `update --apply`, and the lines around the husky block stay (XSPEC-482 R5)', async (ctx) => {
   if (!posix) ctx.skip();
   const expectedNative = await freshNativeHook();

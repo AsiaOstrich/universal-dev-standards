@@ -3,7 +3,7 @@ source: ../../../docs/CLI-INIT-OPTIONS.md
 source_version: 3.10.0
 translation_version: 3.10.0
 last_synced: 2026-12-26
-source_hash: 3ee1715aedf0
+source_hash: c274c44899e4
 status: current
 ---
 
@@ -1105,6 +1105,23 @@ uds init -y --claude-target local
 # 之后把已有安装切换到 CLAUDE.local.md，不需要重装
 uds update --claude-target local
 ```
+
+### 盘点项目有哪些检查（`uds check --layers`）
+
+```bash
+uds check --layers          # 或：uds check --layers --json
+```
+
+它列出七层：代码形状、静态分析、测试、形式化证明、运行期、反馈回路（提交前钩子与 CI）、规则与技能。每一层有一个答案：
+
+| 答案 | 意思 |
+|------|------|
+| 有 | git 真正会用的提交前钩子，或 CI，有调用这一层的工具 |
+| 装了但没在跑 | 工具在，但两者都没有调用它 |
+| 没找到 | 找不到 UDS 认得的工具。形式化证明没找到不算缺 |
+| 量不到 | 会跑什么是在 UDS 读不到的地方决定的；下面几行会指出是哪里 |
+
+它只读文件，不执行项目的任何工具，不写任何文件，退出码一律是 0。它会跟踪 package 脚本、`lint-staged`、pre-commit 框架、lefthook、shell 脚本、GitHub Actions 与 GitLab CI。它不跟踪 `make` 等任务工具、用 `node` 或 `python` 启动的程序、别的仓库的工作流，以及其他 CI 系统。它认得 Node 与 Python 项目的工具。“有”只代表工具有被调用，不代表设置够严。
 
 ---
 

@@ -34,6 +34,7 @@ import { setLanguage, setLanguageExplicit, t } from '../src/i18n/messages.js';
 import { resolveLanguage } from '../src/i18n/resolve-language.js';
 import { maybeCheckForUpdates, formatUpdateNotice, shouldCheckUpdateForCommand } from '../src/utils/update-checker.js';
 import { readManifest, isInitialized } from '../src/utils/copier.js';
+import { isCommitRun } from '../src/utils/commit-output.js';
 import { isPersonalInstall, trackPersonalInstall, PERSONAL_COMMANDS } from '../src/utils/personal-install.js';
 import { guardConsole } from '../src/utils/safe-console.js';
 
@@ -112,6 +113,8 @@ program
     if (actionCommand?.opts?.().offline) return;
     // `check --commit-msg` is what the git commit-msg hook runs on every commit: no network, no notice in its output.
     if (actionCommand?.opts?.().commitMsg) return;
+    // Nor when git runs `check --ci` for a commit: the warnings about the commit are the last thing it prints.
+    if (actionCommand?.name() === 'check' && isCommitRun(actionCommand.opts())) return;
     await printUpdateNoticeIfAvailable();
   });
 
@@ -199,6 +202,7 @@ program
   .option('--force', 'Bypass UDS source-repo self-adoption guard (DEC-044 / XSPEC-071)')
   .option('--allow-downgrade', 'With --restore, --restore-missing or --migrate: let this uds write over a project a NEWER UDS installed (without it they refuse and exit 1)')
   .option('--i18n', 'Run i18n lint rules (XSPEC-239) across canonical + locale variants')
+  .option('--layers', 'Take stock of the seven layers of checks: which tools the project has, and whether the pre-commit hook or CI runs them. Reads files only, starts none of the project\'s tools, and always exits 0. With --json it prints JSON')
   .option('--commit-msg <file>', 'Judge the commit message in <file> against the commit-message standard (the entry the git commit-msg hook runs); exit 1 when it is malformed')
   .option('--now <date>', 'Treat this date (YYYY-MM-DD) as today when judging how old the skill verification stamps in .uds/skill-verification-stamps.json are (a stamp older than 90 days is reported); for tests and CI that must not depend on the day they run. A value that is not a real YYYY-MM-DD day is refused (exit 1)')
   .action(checkCommand);

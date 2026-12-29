@@ -37,6 +37,7 @@ import { computeContentHash, computeFileHash } from './hasher.js';
 import { getRepoRoot } from './copier.js';
 import { loadPolicy, classifyPath, POLICY_FILE } from './test-policy.js';
 import { t, fill } from '../i18n/messages.js';
+import { nameFiles } from './commit-output.js';
 
 /**
  * Parse `git diff --name-status -z` output.
@@ -162,17 +163,22 @@ const exemptReason = (e, text) => (e.kind === 'rename'
  * "warn" mode. In "block" mode a code change with no test sets `process.exitCode = 1`.
  * @returns {{ ran: boolean, stagedCount: number, verdict: string, mode: string, blocked: boolean, policyProblems: string[] }}
  */
-export function runTestChangeCheck(projectPath, { log = console.log } = {}) {
+export function runTestChangeCheck(projectPath, { log = console.log, warn = () => {} } = {}) {
   const text = t().commands.testChange; // wire:test-change-follows-ui-language
   const { policy, problems } = loadPolicy(projectPath);
   const staged = readStagedChanges(projectPath);
   const base = { ran: false, stagedCount: 0, verdict: 'none', mode: policy.mode, blocked: false, policyProblems: problems };
 
-  for (const p of problems) log(chalk.yellow(`  ⚠ [test-change] ${p}`));
+  const say = t().commands.commitOutput;
+  for (const p of problems) {
+    log(chalk.yellow(`  ⚠ [test-change] ${p}`));
+    warn({ check: 'test-change', where: POLICY_FILE, what: p, fix: say.fixPolicy });
+  }
 
   if (staged.notRepo) return base;
   if (staged.error) {
     log(chalk.yellow(`  ${fill(text.couldNotRead, { error: staged.error })}`));
+    warn({ check: 'test-change', where: 'git', what: fill(say.notChecked, { why: staged.error }), fix: say.fixGit });
     return base;
   }
   const judged = judgeChanges(staged.changes, policy, udsUnchangedScripts(projectPath, staged.changes)); // wire:test-change-skips-uds-scripts
@@ -188,12 +194,16 @@ export function runTestChangeCheck(projectPath, { log = console.log } = {}) {
     for (const l of show(judged.source, text)) log(chalk.gray(l));
     log(chalk.gray(`    ${text.needsTest}`));
     log(chalk.gray(`    ${fill(text.recordExemption, { file: POLICY_FILE })}`));
-    if (!blocking) log(chalk.gray(`    ${fill(text.makeBlock, { file: POLICY_FILE })}`));
+    if (!blocking) {
+      log(chalk.gray(`    ${fill(text.makeBlock, { file: POLICY_FILE })}`));
+      warn({ check: 'test-change', where: nameFiles(judged.source), what: say.codeWithoutTest, fix: fill(say.fixCodeWithoutTest, { file: POLICY_FILE }) });
+    }
   }
   if (judged.unclassified.length > 0) {
     log(chalk.yellow(`  ${fill(text.unclassifiedHead, { count: judged.unclassified.length })}`));
     for (const l of show(judged.unclassified, text)) log(chalk.gray(l));
     log(chalk.gray(`    ${fill(text.unclassifiedHow, { file: POLICY_FILE })}`));
+    warn({ check: 'test-change', where: nameFiles(judged.unclassified), what: say.unknownType, fix: fill(say.fixUnknownType, { file: POLICY_FILE }) });
   }
   if (judged.exempt.length > 0) {
     log(chalk.gray(`  ${text.exemptHead}`));

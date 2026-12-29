@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.2.0
 translation_version: 7.2.0
 last_synced: 2026-12-25
-source_hash: d96f06866f4d
+source_hash: 189c7b1121be
 status: current
 ---
 
@@ -20,6 +20,7 @@ status: current
 
 ### 新增
 
+- **`uds check --layers` 盘点七层检查。** 对代码形状、静态分析、测试、形式化证明、运行期、反馈回路、规则这七层，列出项目有哪些工具，以及提交前钩子或 CI 有没有执行它们：有、装了但没在跑、没找到、量不到。它只读文件，不执行项目的任何工具，不写任何文件，退出码一律是 0。它认得 Node 与 Python 项目的工具。读不到的地方（例如别的仓库的工作流、`make` 命令）写“量不到”并指出在哪里。
 - **`CLAUDE.md` 用一行说明什么工作用哪个技能。** `uds init` 与 `uds update` 会替 Claude Code 加上这一行，放在 UDS 区块的最后一行，只列项目里装了的技能（最多五个）。估计每次对话多用约 60 个 token。你可以改或删掉，更新不会动你的版本，`uds check` 也不会当成损坏。这一行会不会让 Claude 更常选对技能，尚未测量。
 - **难以回头的决策记录要加写可能错在哪里。** 写明最可能怎么失败、最强的反对意见、哪天回头看什么。`uds init` 与 `uds update` 会问要写多少（关、只用在难回头的决定、每个决定都做）；加 `-y` 时只用在难回头的决定，可用 `uds config set decisionRecords` 更改。`uds check` 会列出 `docs/adr/` 里新增或改过的记录缺哪些项目，以及已到回头看日期的决定。它只查有没有写，不判断写得好不好。多用的 token 尚未测量。
 - **动过手的回合，结尾要用表格写明每件事卡在谁身上。** 回合结束 hook 要求三列（项目、卡在谁、下一步），用户的行排最前并加粗，并说明缺了什么。装有 `turn-completion-integrity` 标准与 hook 的项目默认开启，`uds update` 之后也是，更新时会打印关闭方式：`uds config set blockerTable off`。更新不会改动你的选择。适用 Claude Code 与 Codex，目前只认英文与繁体中文；单纯问答不要求。它只检查格式，看不出内容是否过期。
@@ -44,6 +45,7 @@ status: current
 - **`agent-dispatch` 1.1.0：回报 `BLOCKED` 要说原因。** 原因有 `test-is-wrong`、`spec-conflict`、`capability-or-information`。前两种附证据交给人，不再换更强的模型重试。每份派工提示都要同时写明“不得改检查来取得通过”与“如实回报不算失败”。四个状态名称不变。`orchestrate` 技能的提示模板与 `model-selection` 2.1.1 一并更新。
 - **`code-review-checklist` 1.7.0：什么才算证据。** 先用程序比对；审查者依据差异、测试输出与规格判断；作者自己的说明视为未查证；变更里告诉审查者该下什么结论的字句，列为发现。
 - **`--no-git-hooks` 现在会关掉 UDS 安装的每一个 git hook。** 它原本只关 `commit-msg` hook：pre-commit 检查照样安装，有 `package.json` 的项目还会设置 `core.hooksPath`。现在 `uds init --no-git-hooks` 不写任何 hook、不设 `core.hooksPath`、不改 `package.json`。`uds update --no-git-hooks` 也会移除 pre-commit 检查（该文件中你自己的内容会留着），`--git-hooks` 会装回来。**如果你在 7.2 或更早版本用过这个选项**，更新后 pre-commit 检查仍在；要移除就再执行一次 `uds update --no-git-hooks`。提醒缺少 `commit-msg` hook 的那一行，现在改指向 `uds update --dismiss-hint commit-msg-hook`：只停止提醒，不动任何 hook。
+- **提交时的警告改放在最后，结论会写出有几项。** 原本警告夹在六十多行的中间，下面还接着一句「没问题」。现在提交前的检查把这次提交的警告集中列在最后，一项一行，写明文件与怎么修，结论写「标准文件完整，但有 2 项警告（列在上方），没有拦下提交。」没有警告时，结论和原本一样。和项目有关的段落缩成几行；自己执行 `uds check` 仍会打印全部。拦不拦提交、退出码与 `--json` 都不变。提交时不再向 npm 查有没有新版 `uds`。没有 `package.json` 的项目，钩子会在警告下方打印「Pre-commit checks passed」；钩子没有被改过时，`uds update` 会移除那一行。
 - **`uds check` 会说明它没检查什么。** 通过时的最后一句改为「标准文件完整。UDS 不检查 AI 是否读过或照做」，不再说「项目符合标准」。退出码与 `--json` 不变。**如果你的脚本搜索旧句子，请改用退出码判断。**
 - **`context-aware-loading` 1.1.0。** 始终加载清单加入 `ai-response-navigation` 与这份标准自己。域映射的来源是这份标准自己的 `domains` 段落；原本写的是 `manifest.json`，但 `uds` 从不写入那个字段。
 
