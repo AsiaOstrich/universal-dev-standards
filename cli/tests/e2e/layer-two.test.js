@@ -12,7 +12,7 @@
  */
 import { it, expect, afterAll } from 'vitest';
 import { spawnSync } from 'child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { createHarness, linkRepoEntry, REAL_CLI_DIR } from '../utils/staged-cli-harness.js';
 import { commitCount, gitEnv, installCliShim, out, runProgram } from '../utils/xspec-482.js';
@@ -50,6 +50,10 @@ async function project({ files = {}, eslint = true, on = true } = {}) {
   write(dir, { 'package.json': JSON.stringify({ name: 'x', type: 'module', devDependencies: { eslint: '10.0.0' } }), 'eslint.config.js': ESLINT, 'src/old.js': OLD, '.gitignore': 'node_modules\n', ...files });
   const init = await uds(dir, 'init', '--yes', '--skills-location', 'none');
   expect(init.code, init.all).toBe(0);
+  // `uds init` turns the layer on for a project with its own tool; these tests start from one set up before it did
+  expect(init.all).toContain('`uds check` will run your own');
+  expect(JSON.parse(read(dir, '.uds/config.json'))).toEqual({ layers: { 2: true } });
+  rmSync(join(dir, '.uds'), { recursive: true });
   installCliShim(dir, h.cliPath());
   if (eslint) linkRepoEntry(join(dir, 'node_modules', 'eslint'), join(REAL_CLI_DIR, 'node_modules', 'eslint'));
   const turnedOn = on ? await uds(dir, 'config', 'set', 'layers.2', 'on') : null;

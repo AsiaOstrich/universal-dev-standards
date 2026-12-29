@@ -2819,7 +2819,7 @@
           {
             "path": ".standards/code-review.ai.yaml",
             "contains": [
-              "version: \"2.3.0\"",
+              "version: \"2.4.0\"",
               "id: merge-danger-known",
               "one-way door"
             ]
@@ -17335,6 +17335,289 @@
         "exit": 0,
         "contains": [
           "2 Static analysis: turned off by you"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-layers-init",
+      "workspace": "b73-layers-new",
+      "title": "uds init says it adds ESLint, adds it from npm and records the problem that is there",
+      "titleZh": "uds init 先說會加入 ESLint，再從 npm 加入，並記下原有的問題",
+      "changelog": [
+        "**`uds init` sets up static analysis in a new project.**"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": "src"
+        },
+        {
+          "writeFile": "package.json",
+          "content": "{\"name\": \"x\"}\n"
+        },
+        {
+          "writeFile": ".gitignore",
+          "content": "node_modules\n"
+        },
+        {
+          "writeFile": "src/a.js",
+          "content": "const o = { a: 1, a: 2 };\nexport default o;\n"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "init",
+        "-y",
+        "--skills-location",
+        "none"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "adds ESLint with `npm install --save-dev eslint` and writes eslint.config.mjs",
+          "ESLint added, eslint.config.mjs written",
+          "ESLint: 1 existing problem(s) recorded"
+        ],
+        "files": [
+          {
+            "path": "eslint.config.mjs",
+            "contains": [
+              "'no-dupe-keys': 'error'"
+            ]
+          },
+          {
+            "path": "package.json",
+            "contains": [
+              "\"eslint\""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-layers-real-eslint",
+      "workspace": "b73-layers-new",
+      "title": "uds check runs the ESLint it added and names a new problem with its fix",
+      "titleZh": "uds check 執行剛加入的 ESLint，列出新問題與修法",
+      "changelog": [
+        "**`uds init` sets up static analysis in a new project.**"
+      ],
+      "prepare": [
+        {
+          "writeFile": "src/b.js",
+          "content": "const p = { a: 1, a: 2 };\nexport default p;\n"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "check"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "src/b.js:1:19  no-dupe-keys",
+          "keep one of the keys",
+          "1 older problem(s) are on record and not listed."
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-comment-on",
+      "workspace": "b73-layers-new",
+      "title": "uds config set commentRule on is recorded next to the layers",
+      "titleZh": "uds config set commentRule on 記下選擇，層的設定不變",
+      "changelog": [
+        "**`uds check` can warn about added comments.**"
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "config",
+        "set",
+        "commentRule",
+        "on"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "now warns about comments a change adds"
+        ],
+        "files": [
+          {
+            "path": ".uds/config.json",
+            "contains": [
+              "\"commentRule\": true",
+              "\"2\": true"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-layers-uninstall",
+      "workspace": "b73-layers-new",
+      "title": "uds uninstall removes the settings file UDS wrote and names the package it leaves",
+      "titleZh": "uds uninstall 移除 UDS 寫的設定檔，並列出留下的套件",
+      "changelog": [
+        "**`uds init` sets up static analysis in a new project.**"
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "uninstall",
+        "--yes"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "eslint.config.mjs",
+          "eslint (a dev dependency UDS added; it stays"
+        ],
+        "files": [
+          {
+            "path": "eslint.config.mjs",
+            "exists": false
+          },
+          {
+            "path": "package.json",
+            "contains": [
+              "\"eslint\""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-no-layer-init",
+      "workspace": "b73-no-layer",
+      "title": "uds init --no-layer 2 adds nothing and records the choice",
+      "titleZh": "uds init --no-layer 2 不加任何東西，並記下選擇",
+      "changelog": [
+        "**`uds init` sets up static analysis in a new project.**"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": "src"
+        },
+        {
+          "writeFile": "package.json",
+          "content": "{\"name\": \"x\"}\n"
+        },
+        {
+          "writeFile": ".gitignore",
+          "content": "node_modules\n"
+        },
+        {
+          "writeFile": "src/a.js",
+          "content": "const o = { a: 1, a: 2 };\nexport default o;\n"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "init",
+        "-y",
+        "--skills-location",
+        "none",
+        "--no-layer",
+        "2"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "2: left out, as you chose"
+        ],
+        "notContains": [
+          "Adding ESLint"
+        ],
+        "files": [
+          {
+            "path": ".uds/config.json",
+            "contains": [
+              "\"2\": false"
+            ]
+          },
+          {
+            "path": "eslint.config.mjs",
+            "exists": false
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-update-layers-plan",
+      "workspace": "b73-no-layer",
+      "title": "in a project with no choice recorded, uds update --layers --plan says what it would do and writes nothing",
+      "titleZh": "沒有記錄選擇的專案，uds update --layers --plan 只說會做什麼，不寫入",
+      "changelog": [
+        "**`uds init` sets up static analysis in a new project.**"
+      ],
+      "prepare": [
+        {
+          "writeFile": ".uds/config.json",
+          "content": "{}\n"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "update",
+        "--layers",
+        "--plan"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "adds ESLint with `npm install --save-dev eslint`"
+        ],
+        "files": [
+          {
+            "path": "eslint.config.mjs",
+            "exists": false
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-update-layers",
+      "workspace": "b73-no-layer",
+      "title": "uds update --layers sets it up in an existing project",
+      "titleZh": "uds update --layers 在既有專案設定好",
+      "changelog": [
+        "**`uds init` sets up static analysis in a new project.**"
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "update",
+        "--layers"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "ESLint added, eslint.config.mjs written"
+        ],
+        "files": [
+          {
+            "path": "eslint.config.mjs",
+            "contains": [
+              "no-dupe-keys"
+            ]
+          }
         ]
       }
     },

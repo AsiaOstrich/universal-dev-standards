@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.2.0
 translation_version: 7.2.0
 last_synced: 2026-12-25
-source_hash: 52264e1e32e8
+source_hash: ec3353720e24
 status: current
 ---
 
@@ -20,7 +20,9 @@ status: current
 
 ### 新增
 
-- **`uds check` 可以執行專案自己的 ESLint 與 Ruff，而且只列新問題。** 用 `uds config set layers.2 on` 打開；沒打開就不會執行任何東西。打開當下已有的問題記在 `.uds/layer-2-baseline.json`，這個檔要提交。之後 `uds check`（每次提交前也會跑）只列不在裡面的問題，每個都寫怎麼修根本原因，並寫出舊問題的數量。修掉的問題在你手動執行 `uds check` 時移出紀錄；紀錄不會自己變大。只警告，不擋下。它不下載任何東西：工具不在或執行失敗時寫「沒檢查成」與原因。`uds config set layers.<1-5> off` 標記你不要的層，`--layers` 會寫「使用者取消」，更新不會動這個選擇。
+- **`uds init` 會在新專案設定好靜態分析。** **誰會看到不同：** 在沒有語法檢查工具的 Node 專案執行 `uds init`，現在會加入 `eslint` 套件與 `eslint.config.mjs`；在有 Ruff、但沒有檢查工具設定的 Python 專案，會寫入 `ruff.toml`。最後一個問題之前會先列出來。已有 ESLint 或 Ruff 的專案不會多檔案，`uds check` 會執行你自己的工具。套件加不進去時全部還原，安裝仍算成功。不要設定：`uds init --no-layer 2`。`uds update` 不改既有專案，只印一行提示；要在那裡設定，用 `uds update --layers`。`uds uninstall` 會移除沒被改過的設定檔，套件留著。
+- **`uds check` 可以對新增的註解提出警告。** 預設關閉：`uds config set commentRule on`。它列出這次改動在 JavaScript、TypeScript、Python 新增的整行註解；給工具的指令、授權聲明與文件註解不算。只警告，不擋下。
+- **`uds check` 可以執行專案自己的 ESLint 與 Ruff，而且只列新問題。** 新專案預設打開；其他專案用 `uds config set layers.2 on` 打開，沒打開就不會執行任何東西。打開當下已有的問題記在 `.uds/layer-2-baseline.json`，這個檔要提交。之後 `uds check`（每次提交前也會跑）只列不在裡面的問題，每個都寫怎麼修根本原因，並寫出舊問題的數量。修掉的問題在你手動執行 `uds check` 時移出紀錄；紀錄不會自己變大。只警告，不擋下。它不下載任何東西：工具不在或執行失敗時寫「沒檢查成」與原因。`uds config set layers.<1-5> off` 標記你不要的層，`--layers` 會寫「使用者取消」，更新不會動這個選擇。
 - **`uds check --layers` 盤點七層檢查。** 對程式碼形狀、靜態分析、測試、形式化證明、執行期、回饋迴路、規則這七層，列出專案有哪些工具，以及提交前掛鉤或 CI 有沒有執行它們：有、裝了但沒在跑、沒找到、量不到。它只讀檔案，不執行專案的任何工具，不寫任何檔，結束碼一律是 0。它認得 Node 與 Python 專案的工具。讀不到的地方（例如別的 repo 的工作流程、`make` 指令）寫「量不到」並指出在哪裡。
 - **`CLAUDE.md` 用一行說明什麼工作用哪個技能。** `uds init` 與 `uds update` 會替 Claude Code 加上這一行，放在 UDS 區塊的最後一行，只列專案裡裝了的技能（最多五個）。估計每次對話多用約 60 個 token。你可以改或刪掉，更新不會動你的版本，`uds check` 也不會當成損壞。這一行會不會讓 Claude 更常選對技能，尚未量測。
 - **難以回頭的決策紀錄要加寫可能錯在哪裡。** 寫明最可能怎麼失敗、最強的反對意見、哪天回頭看什麼。`uds init` 與 `uds update` 會問要寫多少（關、只用在難回頭的決定、每個決定都做）；加 `-y` 時只用在難回頭的決定，可用 `uds config set decisionRecords` 更改。`uds check` 會列出 `docs/adr/` 裡新增或改過的紀錄缺哪些項目，以及已到回頭看日期的決定。它只查有沒有寫，不判斷寫得好不好。多用的 token 尚未量測。

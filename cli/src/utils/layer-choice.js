@@ -20,6 +20,12 @@ export function layerChoices(projectPath) {
   }
 }
 
+/** Record choices for layers, keeping every other setting. Throws when the file is there and cannot be read. */
+export function recordLayerChoices(projectPath, choices) {
+  const settings = readSettings(projectPath);
+  writeSettings(projectPath, { ...settings, layers: { ...settings.layers, ...choices } });
+}
+
 export function showLayerChoice(projectPath, key) {
   const value = layerChoices(projectPath)[key.slice(-1)];
   console.log(value === true ? 'on' : value === false ? 'off' : t().commands.layerTwo.notSet);
@@ -31,13 +37,11 @@ export function setLayerChoice(projectPath, key, value) {
   const on = { on: true, true: true, off: false, false: false }[String(value).toLowerCase()];
   const refuse = (text) => { console.error(chalk.red(text)); process.exitCode = 1; };
   if (on === undefined) return refuse(fill(msg.badValue, { key }));
-  let settings;
   try {
-    settings = readSettings(projectPath);
+    recordLayerChoices(projectPath, { [layer]: on });
   } catch (error) {
     return refuse(t().endingTable.unreadable.replace('{why}', () => error.message));
   }
-  writeSettings(projectPath, { ...settings, layers: { ...settings.layers, [layer]: on } });
   if (!on) console.log(chalk.green(fill(msg.turnedOff, { layer, key })));
   else if (layer !== '2') console.log(chalk.yellow(fill(msg.nothingToRun, { layer })));
   else {

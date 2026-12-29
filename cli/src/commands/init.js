@@ -1,5 +1,8 @@
 import chalk from 'chalk';
 import { printEndingHints } from '../utils/ending-table.js';
+import { checkbox } from '@inquirer/prompts';
+import { parseSkippedLayers, planLayerTwo, printLayerPlan, installLayerTwo } from '../utils/layer-install.js';
+import { recordLayerChoices } from '../utils/layer-choice.js';
 import { createSpinner } from '../utils/spinner.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from 'fs';
 import { join } from 'path';
@@ -142,6 +145,13 @@ export async function initCommand(options) {
     }
   }
 
+  const noLayers = parseSkippedLayers(options.layer);
+  if (noLayers === null) {
+    console.error(chalk.red(t().commands.layerInstall.badLayer));
+    process.exitCode = 1;
+    return;
+  }
+
   console.log();
   console.log(chalk.bold(msg.title));
   console.log(chalk.gray('─'.repeat(50)));
@@ -225,6 +235,22 @@ export async function initCommand(options) {
 
   // Show Configuration Summary
   displaySummary(config, msg, common);
+
+  // The layers of checks: say what will be written and added, before the last question. Skipped while tests run in-process,
+  // for the reason given in setupHuskyHook: it adds a package to the folder the tests are started in.
+  let layerPlan = null;
+  let skippedLayers = noLayers;
+  if (!options.personal && !process.env.VITEST) {
+    layerPlan = planLayerTwo(projectPath);
+    printLayerPlan(layerPlan, { skipped: skippedLayers });
+    if (!options.yes && layerPlan.does && !skippedLayers.includes(2)) {
+      const chosen = await checkbox({ // wire:init-asks-layers
+        message: t().commands.layerInstall.question,
+        choices: [{ name: t().commands.layerInstall.layerTwoName, value: 2, checked: true }]
+      });
+      if (!chosen.includes(2)) skippedLayers = [...skippedLayers, 2];
+    }
+  }
 
   // Confirm Installation
   if (!options.yes) {
@@ -577,6 +603,18 @@ export async function initCommand(options) {
   // 6. Setup the git commit-msg hook (decision 659甲). After step 5, because that step may point `core.hooksPath`
   // at `.husky`, and the hook has to go where git will look.
   setupCommitMsgHook(projectPath, options, { common: t().commands.common });
+
+  // 7. The layers of checks. Last, so that nothing it adds can stop a step before it.
+  try {
+    if (skippedLayers.length > 0 && !options.personal) recordLayerChoices(projectPath, Object.fromEntries(skippedLayers.map((n) => [n, false]))); // wire:init-reads-no-layer
+    if (layerPlan?.does && !skippedLayers.includes(2)) {
+      const layerRecorder = newRecorder();
+      installLayerTwo(projectPath, layerPlan, layerRecorder); // wire:init-installs-layer-2
+      persistRecorder(projectPath, layerRecorder);
+    }
+  } catch (error) {
+    console.log(chalk.yellow(`  ⚠ ${error.message}`));
+  }
 
   process.exit(0);
 }

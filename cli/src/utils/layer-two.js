@@ -46,6 +46,21 @@ function lineReader() {
   };
 }
 
+/** The folder of the project's own ESLint, found the way node looks for a package. Not NODE_PATH: that is another program's. */
+export function findEslint(projectPath) {
+  for (let dir = projectPath; ; dir = dirname(dir)) {
+    const eslint = join(dir, 'node_modules', 'eslint');
+    if (existsSync(join(eslint, 'bin', 'eslint.js'))) return eslint;
+    if (dir === dirname(dir)) return null;
+  }
+}
+
+/** The Ruff to run: the one of the project's virtual environment, else the one on PATH; null when there is none. */
+export function findRuff(projectPath) {
+  const inVenv = ['.venv', 'venv'].flatMap((v) => [join(projectPath, v, 'bin', 'ruff'), join(projectPath, v, 'Scripts', 'ruff.exe')]).find(existsSync);
+  return inVenv || (run('ruff', ['--version'], projectPath).status === 0 ? 'ruff' : null);
+}
+
 const TOOLS = {
   eslint: {
     name: 'ESLint',
@@ -59,15 +74,11 @@ const TOOLS = {
         const cwd = join(root, dir);
         let mine = inFolder(dir);
         if (mine?.length === 0) return [];
-        // the project's own ESLint, found the way node looks for a package; not NODE_PATH, which is another program's
-        let home = cwd;
-        while (!existsSync(join(home, 'node_modules', 'eslint', 'bin', 'eslint.js'))) {
-          if (home === dirname(home)) throw new Error(t().commands.layerTwo.eslintNotInstalled);
-          home = dirname(home);
-        }
+        const eslint = findEslint(cwd);
+        if (!eslint) throw new Error(t().commands.layerTwo.eslintNotInstalled);
         // before version 9 a file named on the command line is checked even when `eslint .` leaves it out
-        if (parseInt(JSON.parse(readFileSync(join(home, 'node_modules', 'eslint', 'package.json'), 'utf-8')).version, 10) < 9) mine = null;
-        const r = run(process.execPath, [join(home, 'node_modules', 'eslint', 'bin', 'eslint.js'), '--format', 'json', '--no-error-on-unmatched-pattern', '--', ...(mine || ['.'])], cwd);
+        if (parseInt(JSON.parse(readFileSync(join(eslint, 'package.json'), 'utf-8')).version, 10) < 9) mine = null;
+        const r = run(process.execPath, [join(eslint, 'bin', 'eslint.js'), '--format', 'json', '--no-error-on-unmatched-pattern', '--', ...(mine || ['.'])], cwd);
         return jsonOf(r).flatMap(({ filePath, messages }) => messages
           .filter((m) => m.fatal || m.ruleId) // without a rule it is a remark about the run, such as "File ignored"
           .map((m) => ({ path: filePath, line: m.line || 0, column: m.column || 0, rule: m.fatal ? SYNTAX : m.ruleId, message: m.message })));
@@ -79,16 +90,12 @@ const TOOLS = {
     files: /\.(pyi?|ipynb)$/i,
     scan(root, files) {
       const args = ['check', '--no-cache', '--force-exclude', '--exit-zero', '--output-format', 'json', '--', ...(files || ['.'])];
-      const inVenv = ['.venv', 'venv'].flatMap((v) => [join(root, v, 'bin', 'ruff'), join(root, v, 'Scripts', 'ruff.exe')]).filter(existsSync);
-      for (const cmd of [...inVenv, 'ruff']) {
-        const r = run(cmd, args, root);
-        if (r.error?.code === 'ENOENT') continue;
-        return jsonOf(r).map((m) => ({
-          path: m.filename, line: m.location?.row || 0, column: m.location?.column || 0, message: m.message,
-          rule: !m.code || m.code === 'invalid-syntax' ? SYNTAX : m.code, cell: m.cell !== null && m.cell !== undefined
-        }));
-      }
-      throw new Error(t().commands.layerTwo.ruffNotInstalled);
+      const ruff = findRuff(root);
+      if (!ruff) throw new Error(t().commands.layerTwo.ruffNotInstalled);
+      return jsonOf(run(ruff, args, root)).map((m) => ({
+        path: m.filename, line: m.location?.row || 0, column: m.location?.column || 0, message: m.message,
+        rule: !m.code || m.code === 'invalid-syntax' ? SYNTAX : m.code, cell: m.cell !== null && m.cell !== undefined
+      }));
     }
   }
 };

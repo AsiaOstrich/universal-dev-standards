@@ -22,11 +22,12 @@
  * Shape:
  *   installedArtifacts: {
  *     files: { '<rel/path>': { kind, hash, size, installedAt } },
- *     createdDirs: ['<rel/dir>', ...]          // directories UDS had to mkdir
+ *     createdDirs: ['<rel/dir>', ...],         // directories UDS had to mkdir
+ *     packages: ['eslint']                     // dev dependencies UDS added; only when there is one
  *   }
  *
  * `kind` selects what `hash` covers:
- *   'hook-script', 'gate-script', 'git-hook'  → whole file (line endings normalized)
+ *   'hook-script', 'gate-script', 'git-hook', 'layer-config'  → whole file (line endings normalized)
  *   'integration-file'         → everything outside the UDS marker block
  *
  * @module core/install-records
@@ -43,7 +44,8 @@ export const RECORD_KINDS = Object.freeze({
   HOOK_SCRIPT: 'hook-script',
   GATE_SCRIPT: 'gate-script',
   GIT_HOOK: 'git-hook',
-  INTEGRATION_FILE: 'integration-file'
+  INTEGRATION_FILE: 'integration-file',
+  LAYER_CONFIG: 'layer-config'
 });
 
 const norm = (p) => String(p).replace(/\\/g, '/');
@@ -99,6 +101,11 @@ export function mkdirTracked(recorder, projectPath, absDir) {
   }
 }
 
+const packagesOf = (...records) => {
+  const packages = [...new Set(records.flatMap((r) => r?.packages || []))];
+  return packages.length > 0 ? { packages } : {};
+};
+
 /** Fold a recorder into a manifest object (returned as a new object; input untouched). */
 export function mergeRecorderInto(manifest, recorder) {
   const prev = manifest?.[RECORDS_KEY] || {};
@@ -107,7 +114,8 @@ export function mergeRecorderInto(manifest, recorder) {
     ...manifest,
     [RECORDS_KEY]: {
       files: { ...(prev.files || {}), ...(recorder?.files || {}) },
-      createdDirs: [...dirs]
+      createdDirs: [...dirs],
+      ...packagesOf(prev, recorder)
     }
   };
 }
@@ -119,7 +127,7 @@ export function forgetRecords(manifest, relPaths) {
   const gone = new Set((relPaths || []).map(norm));
   const files = Object.fromEntries(Object.entries(prev.files || {}).filter(([k]) => !gone.has(k)));
   const createdDirs = (prev.createdDirs || []).filter((d) => !gone.has(d));
-  return { ...manifest, [RECORDS_KEY]: { files, createdDirs } };
+  return { ...manifest, [RECORDS_KEY]: { files, createdDirs, ...packagesOf(prev) } };
 }
 
 /** The record for a path, or undefined. */
@@ -129,7 +137,7 @@ export function getFileRecord(manifest, relPath) {
 
 /** True when the recorder holds anything worth writing. */
 export function hasRecords(recorder) {
-  return !!recorder && (Object.keys(recorder.files).length > 0 || recorder.createdDirs.length > 0);
+  return !!recorder && (Object.keys(recorder.files).length > 0 || recorder.createdDirs.length > 0 || recorder.packages?.length > 0);
 }
 
 /**

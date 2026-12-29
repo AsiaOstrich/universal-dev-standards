@@ -6,6 +6,7 @@ import { uninstallStandards } from '../uninstallers/standards-uninstaller.js';
 import { uninstallHook, pruneCreatedDirs } from '../uninstallers/hook-uninstaller.js';
 import { forgetRecords } from '../core/install-records.js';
 import { uninstallIntegrations } from '../uninstallers/integration-uninstaller.js';
+import { uninstallLayers } from '../uninstallers/layer-uninstaller.js';
 import { uninstallSkills } from '../uninstallers/skills-uninstaller.js';
 
 /**
@@ -219,6 +220,7 @@ async function gatherPreview(projectPath, manifest, categories, includeUserLevel
 
   if (categories.includes('hooks')) {
     preview.hooks = uninstallHook(projectPath, { dryRun: true, manifest });
+    preview.layers = uninstallLayers(projectPath, { dryRun: true, manifest });
   }
   if (categories.includes('skills')) {
     preview.skills = uninstallSkills(projectPath, manifest, { dryRun: true, includeUserLevel });
@@ -255,6 +257,7 @@ async function executeUninstall(projectPath, manifest, categories, options) {
 
   if (categories.includes('hooks')) {
     results.hooks = uninstallHook(projectPath, { manifest });
+    results.layers = uninstallLayers(projectPath, { manifest }); // wire:uninstall-removes-layers
   }
   if (categories.includes('skills')) {
     results.skills = uninstallSkills(projectPath, manifest, { includeUserLevel });

@@ -3,7 +3,7 @@ source: ../../../docs/CLI-INIT-OPTIONS.md
 source_version: 3.10.0
 translation_version: 3.10.0
 last_synced: 2026-12-26
-source_hash: 4c65914d870a
+source_hash: 25aa9c6fe450
 status: current
 ---
 
@@ -783,6 +783,7 @@ uds init --experimental
 | 內容佈局 | `--content-layout` | 內容佈局（`flat`、`layered`）- 預設：`flat` |
 | Claude Code 目標檔 | `--claude-target` | Claude Code 整合內容要寫到哪裡：`project`（`CLAUDE.md`，預設）或 `local`（`CLAUDE.local.md`） |
 | 個人安裝 | `--personal` | 在團隊 repo 只給自己用 UDS；見[個人安裝](#個人安裝--personal) |
+| 不設定某一層檢查 | `--no-layer` `<1-5>` | 不設定這一層（可重複）；見[靜態分析](#在-uds-check-做靜態分析第-2-層) |
 | 介面語言 | `--ui-lang` | 提示訊息的介面語言（`en`、`zh-tw`、`auto`）- 預設：`auto` |
 | 模式（已棄用） | `-m, --mode` | 安裝模式（skills, full）- 請改用 `--skills-location` |
 | 強制覆寫 | `-f, --force` | 覆寫既有配置（供 `uds ai-context init` 使用） |
@@ -1124,7 +1125,29 @@ uds check --layers          # 或：uds check --layers --json
 
 它只讀檔案，不執行專案的任何工具，不寫任何檔，結束碼一律是 0。它會追蹤 package 指令、`lint-staged`、pre-commit 框架、lefthook、shell 腳本、GitHub Actions 與 GitLab CI。它不追蹤 `make` 等任務工具、用 `node` 或 `python` 啟動的程式、別的 repo 的工作流程，以及其他 CI 系統。它認得 Node 與 Python 專案的工具。「有」只代表工具有被呼叫，不代表設定夠嚴。
 
-### 在 `uds check` 做靜態分析（第 2 層）：你打開才會執行
+### 在 `uds check` 做靜態分析（第 2 層）
+
+新專案由 `uds init` 設定好，並在最後一個問題之前先列出會寫什麼、加什麼：
+
+| 專案 | `uds init` 做什麼 |
+|------|-------------------|
+| 有 ESLint 或 Ruff | 不改任何檔案；`uds check` 用你的設定執行你自己的工具 |
+| Node，沒有這類工具 | 用專案的套件管理工具加入 `eslint`，並寫入 14 條規則的 `eslint.config.mjs`，只看 JavaScript |
+| Python，找得到 Ruff | 寫入 10 條規則的 `ruff.toml` |
+| Python，沒有 Ruff | 印出安裝方式；UDS 不替你選 |
+| 有 Biome、oxlint、`tsc`、Flake8、Pylint、mypy 或 Pyright | 維持原狀，不加任何東西 |
+| Yarn Plug'n'Play | 不加任何東西：`uds check` 在那裡找不到 ESLint |
+
+套件加不進去時，會還原 `package.json` 與鎖定檔、印出原因，其餘安裝照常完成。`uds init --no-layer 2` 可以不設定；`--personal` 一律不加。
+
+已經安裝過的專案，`uds update` 不會改動，只印一行提示。要在那裡設定：
+
+```bash
+uds update --layers --plan     # 只說會做什麼，不寫入
+uds update --layers
+```
+
+`uds uninstall` 會移除沒被改過的設定檔；加過的套件只列出來，不移除。
 
 ```bash
 uds config set layers.2 on     # uds check 會執行專案自己的 ESLint 與 Ruff
@@ -1140,6 +1163,15 @@ uds config get layers.2
 - **怎樣算同一個問題。** 檔案、規則、那一行的文字都相同。改了有舊問題的那一行，那個問題就變成新的。
 
 選擇存在 `.uds/config.json`，更新不會改它。
+
+### 對新增的註解提出警告（`commentRule`）：預設關閉
+
+```bash
+uds config set commentRule on    # 或 off
+uds config get commentRule
+```
+
+之後 `uds check` 會列出這次改動新增的註解：提交前看暫存的內容，手動執行看上次提交以來的全部。只警告。它只看 JavaScript、TypeScript、Python 裡整行的註解；給工具的指令、授權聲明、文件註解都不算。
 
 ---
 

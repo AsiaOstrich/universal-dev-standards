@@ -777,6 +777,7 @@ uds init --experimental
 | Content Layout | `--content-layout` | Content layout (`flat`, `layered`) - default: `flat` |
 | Claude Code target | `--claude-target` | Where the Claude Code integration content is written: `project` (`CLAUDE.md`, default) or `local` (`CLAUDE.local.md`) |
 | Personal install | `--personal` | Use UDS in a team repository for yourself only; see [Personal install](#personal-install---personal) |
+| Leave out a layer of checks | `--no-layer` `<1-5>` | Do not set up this layer (repeatable); see [static analysis](#static-analysis-in-uds-check-layer-2) |
 | UI Language | `--ui-lang` | UI language for prompts (`en`, `zh-tw`, `auto`) - default: `auto` |
 | Mode (deprecated) | `-m, --mode` | Installation mode (skills, full) - use `--skills-location` instead |
 | Force overwrite | `-f, --force` | Overwrite existing configuration (used by `uds ai-context init`) |
@@ -1153,7 +1154,29 @@ It lists seven layers: code shape, static analysis, tests, formal proof, runtime
 
 It reads files only, starts none of the project's tools, writes nothing and always exits 0. It follows package scripts, `lint-staged`, the pre-commit framework, lefthook, shell scripts, GitHub Actions and GitLab CI. It does not follow `make` and other task runners, programs started with `node` or `python`, workflows in another repository, or other CI systems. It knows the tools of Node and Python projects. "Yes" means that the tool is called, not that its settings are strict.
 
-### Static analysis in `uds check` (layer 2): off until you turn it on
+### Static analysis in `uds check` (layer 2)
+
+`uds init` sets this up in a new project, and lists what it will write and add before the last question:
+
+| The project | What `uds init` does |
+|-------------|----------------------|
+| Has ESLint or Ruff | Changes no file; `uds check` runs your own tool with your settings |
+| Node, no such tool | Adds `eslint` with the project's package manager and writes `eslint.config.mjs` with 14 rules, for JavaScript only |
+| Python, Ruff found | Writes `ruff.toml` with 10 rules |
+| Python, no Ruff | Prints how to install it; UDS does not choose for you |
+| Has Biome, oxlint, `tsc`, Flake8, Pylint, mypy or Pyright | Leaves it as it is and adds nothing |
+| Yarn Plug'n'Play | Adds nothing: `uds check` cannot find ESLint there |
+
+When the package cannot be added, `package.json` and the lock file are put back, the reason is printed and the rest of the install goes on. `uds init --no-layer 2` leaves it out, and `--personal` never adds it.
+
+A project that was already set up is not changed by `uds update`; it prints one line. To set it up there:
+
+```bash
+uds update --layers --plan     # what it would do; writes nothing
+uds update --layers
+```
+
+`uds uninstall` removes the settings file when nobody changed it, and names the package it added without removing it.
 
 ```bash
 uds config set layers.2 on     # run the project's own ESLint and Ruff in uds check
@@ -1169,6 +1192,15 @@ uds config get layers.2
 - **What counts as the same problem.** Same file, rule and line text. If you change a line that has an old problem, that problem is new again.
 
 The choice is kept in `.uds/config.json`; no update changes it.
+
+### Warn about added comments (`commentRule`): off by default
+
+```bash
+uds config set commentRule on    # or off
+uds config get commentRule
+```
+
+`uds check` then lists the comments a change adds: before a commit those that are staged, by hand everything since the last commit. It warns only. It looks at whole-line comments in JavaScript, TypeScript and Python, and leaves out instructions to tools, licence notices and documentation comments.
 
 ---
 

@@ -162,9 +162,9 @@ function newProject({ baseline = true, node = false } = {}) {
   git(['config', '--local', 'user.name', 'T'], dir);
   git(['config', '--local', 'user.email', 't@example.invalid'], dir);
   git(['config', '--local', 'commit.gpgsign', 'false'], dir);
-  // A Node project (package.json) gets the husky pre-commit; anything else gets the native .git/hooks one.
+  // A Node project (package.json) gets the husky pre-commit; anything else gets the native .git/hooks one. Without layer 2: it would download a package.
   if (node) writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'adopter', version: '1.0.0' }));
-  const init = uds(['init', '--yes'], dir);
+  const init = uds(['init', '--yes', '--no-layer', '2'], dir);
   expect(init.code, init.all).toBe(0);
   const bin = join(dir, 'node_modules', '.bin');
   mkdirSync(bin, { recursive: true });

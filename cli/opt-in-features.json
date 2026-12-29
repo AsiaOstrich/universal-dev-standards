@@ -17,6 +17,22 @@
       "flags": ["--git-hooks", "--no-git-hooks"],
       "defaultOnForExistingFrom": null,
       "ownCheckLine": true
+    },
+    {
+      "code": "layer-2",
+      "judge": "layer-2",
+      "addedIn": "7.3.0",
+      "newProjectDefault": "on",
+      "description": {
+        "en": "`uds check` does not run static analysis in this project. UDS can turn it on, with your own ESLint or Ruff, or with one it sets up; it lists new problems only and never blocks a commit.",
+        "zh-tw": "這個專案的 `uds check` 還不會做靜態分析。UDS 可以打開它：用你自己的 ESLint 或 Ruff，沒有的話替你設定一個；只列新問題，不擋提交。",
+        "zh-cn": "这个项目的 `uds check` 还不会做静态分析。UDS 可以打开它：用你自己的 ESLint 或 Ruff，没有的话替你设置一个；只列新问题，不拦提交。"
+      },
+      "enableCommand": "uds update --layers",
+      "dismissCommand": "uds update --dismiss-hint layer-2",
+      "flags": ["--layers", "--no-layer"],
+      "defaultOnForExistingFrom": null,
+      "ownCheckLine": true
     }
   ]
 }

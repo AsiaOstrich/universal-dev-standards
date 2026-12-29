@@ -1055,6 +1055,40 @@ export const messages = {
         udsOwn: 'ℹ [test-change] not counted: {count} script(s) that UDS installed and nobody has changed since.'
       },
 
+      layerInstall: {
+        title: 'Layers of checks:',
+        skipped: 'left out, as you chose',
+        willUse: '`uds check` will run your own {tools} and warn about new problems; no file is changed',
+        willAddEslint: 'adds ESLint with `{command}` and writes {file}; `uds check` will warn about new problems and never block',
+        willAddRuff: 'writes {file} for the Ruff you have; `uds check` will warn about new problems and never block',
+        keepsOther: 'you have {tools}; UDS leaves it as it is and adds nothing',
+        pnp: 'Yarn Plug\'n\'Play keeps no node_modules, and `uds check` cannot find ESLint there; set `nodeLinker: node-modules`, or run ESLint yourself',
+        noRuff: 'Ruff was not found; install it the way your project does (for example `uv add --dev ruff`, `poetry add --group dev ruff` or `pip install ruff`), then run `uds update --layers`',
+        noLanguage: 'nothing to set up: no Node or Python project in this folder',
+        notOffered: 'not offered in 7.3, so nothing is set up',
+        howToSkip: 'To leave it out: `uds init --no-layer 2`. To turn it off later: `uds config set layers.2 off`.',
+        question: 'Which layers of checks should UDS set up?',
+        layerTwoName: '2 Static analysis',
+        adding: 'Adding ESLint: {command}',
+        added: 'ESLint added, {file} written',
+        failed: '{tool} NOT set up: {why}',
+        tryAgain: 'Nothing was left behind in your project files. To try again: uds update --layers',
+        badLayer: '--no-layer takes a number from 1 to 5. Nothing was changed.',
+        wasTurnedOff: 'Layer 2 is turned off in this project. Turn it on first: uds config set layers.2 on',
+        packageStays: '{name} (a dev dependency UDS added; it stays, remove it yourself if nothing else uses it)'
+      },
+
+      commentRule: {
+        badValue: 'commentRule must be on or off. Nothing was changed.',
+        turnedOn: '`uds check` now warns about comments a change adds. It never blocks. Turn it off: uds config set commentRule off',
+        turnedOff: '`uds check` no longer warns about added comments.',
+        found: 'This change adds {count} comment(s). Warning only, nothing is blocked.',
+        inFile: '{count} added comment(s)',
+        clean: 'no added comment in JavaScript, TypeScript or Python files',
+        notChecked: 'NOT checked ({why})',
+        fix: 'name or split the code so that it says this itself; keep a comment only for a reason the code cannot show'
+      },
+
       layerTwo: {
         notSet: 'not set',
         badValue: '{key} must be on or off. Nothing was changed.',
@@ -2967,6 +3001,40 @@ export const messages = {
         pureRename: '純改名，來自 {oldPath}（內容未變）',
         policyExemption: '政策豁免 "{pattern}"：{reason}',
         udsOwn: 'ℹ [test-change] 不列入：{count} 個由 UDS 安裝、之後沒有人改過的指令稿。'
+      },
+
+      layerInstall: {
+        title: '各層檢查：',
+        skipped: '依你的選擇不設定',
+        willUse: '`uds check` 會執行你自己的 {tools}，對新問題提出警告；不改任何檔案',
+        willAddEslint: '用 `{command}` 加入 ESLint，並寫入 {file}；`uds check` 會對新問題提出警告，不會擋下提交',
+        willAddRuff: '為你已有的 Ruff 寫入 {file}；`uds check` 會對新問題提出警告，不會擋下提交',
+        keepsOther: '你已經有 {tools}，UDS 維持原狀，不加任何東西',
+        pnp: 'Yarn Plug\'n\'Play 沒有 node_modules，`uds check` 找不到 ESLint；請設定 `nodeLinker: node-modules`，或自己執行 ESLint',
+        noRuff: '找不到 Ruff；請用專案慣用的方式安裝（例如 `uv add --dev ruff`、`poetry add --group dev ruff` 或 `pip install ruff`），再執行 `uds update --layers`',
+        noLanguage: '沒有要設定的：這個資料夾不是 Node 或 Python 專案',
+        notOffered: '7.3 尚未提供，不會設定任何東西',
+        howToSkip: '不要設定：`uds init --no-layer 2`。之後要關閉：`uds config set layers.2 off`。',
+        question: 'UDS 要設定哪幾層檢查？',
+        layerTwoName: '2 靜態分析',
+        adding: '正在加入 ESLint：{command}',
+        added: '已加入 ESLint，並寫入 {file}',
+        failed: '{tool} 沒裝成：{why}',
+        tryAgain: '專案檔案裡沒有留下半套設定。要再試一次：uds update --layers',
+        badLayer: '--no-layer 只能是 1 到 5 的數字。沒有任何變更。',
+        wasTurnedOff: '這個專案關閉了第 2 層。請先打開：uds config set layers.2 on',
+        packageStays: '{name}（UDS 加入的開發相依套件；保留，沒有別的地方用到時請自己移除）'
+      },
+
+      commentRule: {
+        badValue: 'commentRule 只能是 on 或 off。沒有任何變更。',
+        turnedOn: '`uds check` 之後會對新增的註解提出警告，不會擋下提交。要關閉：uds config set commentRule off',
+        turnedOff: '`uds check` 不再對新增的註解提出警告。',
+        found: '這次改動新增了 {count} 則註解。僅警告，不會擋下任何東西。',
+        inFile: '新增 {count} 則註解',
+        clean: 'JavaScript、TypeScript、Python 檔案沒有新增註解',
+        notChecked: '沒檢查成（{why}）',
+        fix: '改名或拆開程式，讓程式自己說明；只有程式看不出的原因才留註解'
       },
 
       layerTwo: {
@@ -4905,6 +4973,40 @@ export const messages = {
         pureRename: '纯改名，来自 {oldPath}（内容未变）',
         policyExemption: '策略豁免 "{pattern}"：{reason}',
         udsOwn: 'ℹ [test-change] 不列入：{count} 个由 UDS 安装、之后没有人改过的脚本。'
+      },
+
+      layerInstall: {
+        title: '各层检查：',
+        skipped: '依你的选择不设置',
+        willUse: '`uds check` 会运行你自己的 {tools}，对新问题提出警告；不改任何文件',
+        willAddEslint: '用 `{command}` 加入 ESLint，并写入 {file}；`uds check` 会对新问题提出警告，不会拦下提交',
+        willAddRuff: '为你已有的 Ruff 写入 {file}；`uds check` 会对新问题提出警告，不会拦下提交',
+        keepsOther: '你已经有 {tools}，UDS 维持原状，不加任何东西',
+        pnp: 'Yarn Plug\'n\'Play 没有 node_modules，`uds check` 找不到 ESLint；请设置 `nodeLinker: node-modules`，或自己运行 ESLint',
+        noRuff: '找不到 Ruff；请用项目惯用的方式安装（例如 `uv add --dev ruff`、`poetry add --group dev ruff` 或 `pip install ruff`），再运行 `uds update --layers`',
+        noLanguage: '没有要设置的：这个文件夹不是 Node 或 Python 项目',
+        notOffered: '7.3 尚未提供，不会设置任何东西',
+        howToSkip: '不要设置：`uds init --no-layer 2`。之后要关闭：`uds config set layers.2 off`。',
+        question: 'UDS 要设置哪几层检查？',
+        layerTwoName: '2 静态分析',
+        adding: '正在加入 ESLint：{command}',
+        added: '已加入 ESLint，并写入 {file}',
+        failed: '{tool} 没装成：{why}',
+        tryAgain: '项目文件里没有留下半套设置。要再试一次：uds update --layers',
+        badLayer: '--no-layer 只能是 1 到 5 的数字。没有任何变更。',
+        wasTurnedOff: '这个项目关闭了第 2 层。请先打开：uds config set layers.2 on',
+        packageStays: '{name}（UDS 加入的开发依赖包；保留，没有别的地方用到时请自己移除）'
+      },
+
+      commentRule: {
+        badValue: 'commentRule 只能是 on 或 off。没有任何变更。',
+        turnedOn: '`uds check` 之后会对添加的注释提出警告，不会拦下提交。要关闭：uds config set commentRule off',
+        turnedOff: '`uds check` 不再对添加的注释提出警告。',
+        found: '这次改动添加了 {count} 则注释。仅警告，不会拦下任何东西。',
+        inFile: '添加 {count} 则注释',
+        clean: 'JavaScript、TypeScript、Python 文件没有添加注释',
+        notChecked: '没检查成（{why}）',
+        fix: '改名或拆开代码，让代码自己说明；只有代码看不出的原因才留注释'
       },
 
       layerTwo: {

@@ -56,6 +56,7 @@ import { printHookWiringCheck } from '../utils/hook-wiring-report.js';
 import { runTestChangeCheck } from '../utils/test-change-check.js';
 import { runLoosenedChecks } from '../utils/loosened-checks.js';
 import { layerChoices } from '../utils/layer-choice.js';
+import { runCommentRule } from '../utils/comment-rule.js';
 import { runLayerTwo } from '../utils/layer-two.js';
 import { createCommitOutput, holdBack, isCommitRun } from '../utils/commit-output.js';
 import { printDecisionRecords } from '../utils/decision-records.js';
@@ -701,6 +702,7 @@ export async function checkCommand(options = {}) {
   const testGates = runTestQualityGates(projectPath, { warn });
   // Static analysis, when the project turned it on. Warns only: it is not part of `allGood` or the exit code.
   const layer2 = runLayerTwo(projectPath, { on: layerChoices(projectPath)[2] === true, commit: !!commitOutput, mayWrite: !options.ci && !options.json, warn }); // wire:check-runs-layer-2
+  const comments = runCommentRule(projectPath, { commit: !!commitOutput, warn }); // wire:check-runs-comment-rule
   // Every check this change deletes, skips or weakens, and whether someone other than the author approved it.
   const loosened = await runLoosenedChecks(projectPath, { offline: !!options.offline, warn }); // wire:check-names-loosened-checks
   // What a new or changed decision record leaves out, and which decisions are due for a look back. Information only.
@@ -755,6 +757,7 @@ export async function checkCommand(options = {}) {
       hooks: { wired: hookWiring.wired, notWired: hookWiring.unwired.map(({ tool, standard, event, matcher, scriptPath, severity, configured, scriptPresent }) => ({ tool, standard, event, matcher, script: scriptPath, severity, configured, scriptPresent })) }
     });
     if (layer2) options._report.layer2 = layer2;
+    if (comments) options._report.commentRule = comments;
     if (stampReport) options._report.verificationStamps = stampReport;
   }
   const compliant = commitMsgLeftAlone ? msg.projectCompliantCommitMsgLeftAlone : msg.projectCompliant;

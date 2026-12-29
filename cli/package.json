@@ -92,7 +92,8 @@
     "vitest": "^5.1.2"
   },
   "udsOptInFeatures": [
-    "commit-msg-hook"
+    "commit-msg-hook",
+    "layer-2"
   ],
   "lint-staged": {
     "src/**/*.js": [

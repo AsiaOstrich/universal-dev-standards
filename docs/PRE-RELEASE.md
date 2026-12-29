@@ -36,8 +36,8 @@ node scripts/beta-acceptance/run.mjs --version 7.2.0
 It installs the published 7.2.0 into a throwaway folder (not the repository source), runs the steps below that apply to your machine, and writes a report. **Paste the `.md` report file back to us** (the `.json` next to it is the same report for comparing). An item that needs your eyes is asked in the terminal; with no answer it is recorded as "unconfirmed" and is not counted as passed.
 它把已發布的 7.2.0 裝進拋棄式資料夾（不是 repository 原始碼），執行下列適用於你這台機器的步驟，並寫出報告。**請把 `.md` 報告檔貼回來**（旁邊的 `.json` 是同一份報告，供比對）。需要用眼睛確認的項目會在終端機詢問；沒有回答就記為「未確認」，不計入通過。
 
-This list is generated from `scripts/beta-acceptance/steps.json`: 524 steps (516 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
-本清單由 `scripts/beta-acceptance/steps.json` 產生：共 524 步（516 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
+This list is generated from `scripts/beta-acceptance/steps.json`: 531 steps (523 checked by the program, 8 for a person's eyes). Steps marked **new** test changes that are on `main` but not in the published beta yet; against an older beta they are expected to fail.
+本清單由 `scripts/beta-acceptance/steps.json` 產生：共 531 步（523 步由程式判定、8 步靠人眼）。標 **新** 的步驟測的是已在 `main`、但尚未進入已發布測試版的變更；對舊測試版執行時預期會失敗。
 
 1. `smoke-version` — The installed uds command starts and prints its version.
    已安裝的 uds 指令能啟動並印出版本。
@@ -1566,49 +1566,70 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 524 steps (516
 509. `b73-layer2-off-inventory` (**new 新**) — the inventory says the user turned layer 2 off.
    盤點把第 2 層寫成使用者取消。
    `uds --ui-lang en check --layers` → exit 0; output has "2 Static analysis: turned off by you"
-510. `b73-personal-install` (**new 新**) — uds init --personal lists what it created in .git/info/exclude, writes CLAUDE.local.md and installs no git hook.
+510. `b73-layers-init` (**new 新**) — uds init says it adds ESLint, adds it from npm and records the problem that is there.
+   uds init 先說會加入 ESLint，再從 npm 加入，並記下原有的問題。
+   `uds --ui-lang en init -y --skills-location none` → exit 0; output has "adds ESLint with `npm install --save-dev eslint` and writes eslint.config.mjs", "ESLint added, eslint.config.mjs written" (+1)
+511. `b73-layers-real-eslint` (**new 新**) — uds check runs the ESLint it added and names a new problem with its fix.
+   uds check 執行剛加入的 ESLint，列出新問題與修法。
+   `uds --ui-lang en check` → exit 0; output has "src/b.js:1:19 no-dupe-keys", "keep one of the keys" (+1)
+512. `b73-comment-on` (**new 新**) — uds config set commentRule on is recorded next to the layers.
+   uds config set commentRule on 記下選擇，層的設定不變。
+   `uds --ui-lang en config set commentRule on` → exit 0; output has "now warns about comments a change adds"
+513. `b73-layers-uninstall` (**new 新**) — uds uninstall removes the settings file UDS wrote and names the package it leaves.
+   uds uninstall 移除 UDS 寫的設定檔，並列出留下的套件。
+   `uds --ui-lang en uninstall --yes` → exit 0; output has "eslint.config.mjs", "eslint (a dev dependency UDS added; it stays"
+514. `b73-no-layer-init` (**new 新**) — uds init --no-layer 2 adds nothing and records the choice.
+   uds init --no-layer 2 不加任何東西，並記下選擇。
+   `uds --ui-lang en init -y --skills-location none --no-layer 2` → exit 0; output has "2: left out, as you chose"
+515. `b73-update-layers-plan` (**new 新**) — in a project with no choice recorded, uds update --layers --plan says what it would do and writes nothing.
+   沒有記錄選擇的專案，uds update --layers --plan 只說會做什麼，不寫入。
+   `uds --ui-lang en update --layers --plan` → exit 0; output has "adds ESLint with `npm install --save-dev eslint`"
+516. `b73-update-layers` (**new 新**) — uds update --layers sets it up in an existing project.
+   uds update --layers 在既有專案設定好。
+   `uds --ui-lang en update --layers` → exit 0; output has "ESLint added, eslint.config.mjs written"
+517. `b73-personal-install` (**new 新**) — uds init --personal lists what it created in .git/info/exclude, writes CLAUDE.local.md and installs no git hook.
    uds init --personal 把產生的檔案列進 .git/info/exclude、寫 CLAUDE.local.md、不裝 git hook。
    `uds --ui-lang en init -y --skills-location none --personal` → exit 0; output has "Personal install: git no longer lists"
-511. `b72-license-init` — set up a project to add the license standard to.
+518. `b72-license-init` — set up a project to add the license standard to.
    建立要加入授權標準的專案。
    `uds init -y --skills-location none` → exit 0; output has "Standards initialized successfully"
-512. `b72-license-allowlist` — the license standard UDS installs lists MIT-0 and 0BSD among the approved licenses.
+519. `b72-license-allowlist` — the license standard UDS installs lists MIT-0 and 0BSD among the approved licenses.
    UDS 安裝的授權標準，核准清單含 MIT-0 與 0BSD。
    `uds update --apply -y --offline --add-standard license-compliance` → exit 0
-513. `b72-uds-scripts-init` — set up a project with the scripts UDS writes.
+520. `b72-uds-scripts-init` — set up a project with the scripts UDS writes.
    建立含 UDS 寫入指令稿的專案。
    `uds init -y --skills-location none --with-hooks` → exit 0; output has "Standards initialized successfully"
-514. `b72-uds-scripts-first-commit` — with everything staged for the first commit, the scripts UDS installed are not reported as code without a test.
+521. `b72-uds-scripts-first-commit` — with everything staged for the first commit, the scripts UDS installed are not reported as code without a test.
    首次提交全部暫存時，UDS 安裝的指令稿不會被列為缺測試的程式碼。
    `uds --ui-lang en check --ci --offline` → exit 0; output has "that UDS installed and nobody has changed"
-515. `b72-check-now-bad-date` — a date that is not a real day is refused by uds check.
+522. `b72-check-now-bad-date` — a date that is not a real day is refused by uds check.
    uds check 拒絕不是真實日期的 --now 值。
    `uds check --offline --now 2026-9-1` → exit 1; output has "error: --now expects YYYY-MM-DD, got "2026-9-1""
-516. `b72-dismiss-init` — set up a git project to dismiss the commit-msg hint in.
+523. `b72-dismiss-init` — set up a git project to dismiss the commit-msg hint in.
    建立要關閉提交訊息提示的 git 專案。
    `uds init -y --skills-location none` → exit 0; output has "Standards initialized successfully"
-517. `b72-dismiss-record` — remove the hook and ask not to be reminded.
+524. `b72-dismiss-record` — remove the hook and ask not to be reminded.
    移除掛鉤並要求不再提示。
    `uds --ui-lang en update --dismiss-hint commit-msg-hook --offline` → exit 0; output has "Recorded: this project will not be asked about "commit-msg-hook" again."
-518. `b72-dismiss-check` — uds check says the hook is absent without asking to turn it on.
+525. `b72-dismiss-check` — uds check says the hook is absent without asking to turn it on.
    uds check 只說明沒有掛鉤，不再要求開啟。
    `uds --ui-lang en check --offline` → exit 0; output has "so commit messages are NOT checked (you asked not to be reminded)."
-519. `b72-rewrite-name` — uds skill-rewrite names the skill by the name of the file it writes.
+526. `b72-rewrite-name` — uds skill-rewrite names the skill by the name of the file it writes.
    uds skill-rewrite 用它寫出的檔名稱呼技能。
    `uds skill-rewrite tdd-assistant --candidate candidate.md --measurements measurements.json --dry-run` → exit 0; output has "Rewrite of tdd-assistant would adopt:"
-520. `b72-optional-init` — set up a project with the default standards.
+527. `b72-optional-init` — set up a project with the default standards.
    用預設標準建立專案。
    `uds init -y --skills-location none` → exit 0; output has "Standards initialized successfully"
-521. `b72-optional-check` — uds check calls the recommended standards optional and says what the none line counts.
+528. `b72-optional-check` — uds check calls the recommended standards optional and says what the none line counts.
    uds check 說明建議標準是選用的，以及「沒有」算的是哪些。
    `uds --ui-lang en check --offline` → exit 0; output has "(counting the standards `uds init` installs by default)", "Optional: 2 recommended core standard(s) not installed"
-522. `b73-rules-init` (**new 新**) — uds init marks the rules for every session in CLAUDE.md and AGENTS.md.
+529. `b73-rules-init` (**new 新**) — uds init marks the rules for every session in CLAUDE.md and AGENTS.md.
    uds init 在 CLAUDE.md 與 AGENTS.md 標出每次都要遵守的規則。
    `uds --ui-lang en init -y --skills-location none` → exit 0; output has "Standards initialized successfully"
-523. `b73-rules-check` (**new 新**) — uds check says the files are intact and that it did not check whether an AI read them.
+530. `b73-rules-check` (**new 新**) — uds check says the files are intact and that it did not check whether an AI read them.
    uds check 說檔案完整，並說明沒有檢查 AI 是否讀過。
    `uds --ui-lang en check --offline` → exit 0; output has "Standards files are intact. UDS does not check whether an AI has read or followed them"
-524. `b73-human-links` (**new 新**) — uds init --format human links the .md files it installed.
+531. `b73-human-links` (**new 新**) — uds init --format human links the .md files it installed.
    uds init --format human 連到它安裝的 .md 檔。
    `uds --ui-lang en init -y --format human --skills-location none` → exit 0; output has "Standards initialized successfully"
 <!-- BETA-ACCEPTANCE-TEST:END -->

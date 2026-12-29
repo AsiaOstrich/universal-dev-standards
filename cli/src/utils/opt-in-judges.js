@@ -16,6 +16,8 @@
  */
 
 import { ensureCommitMsgHook, gitHooksDisabled } from './commit-msg-hook.js';
+import { layerChoices } from './layer-choice.js';
+import { planLayerTwo } from './layer-install.js';
 
 export const JUDGES = {
   // dev-platform #225 (decision 659甲, 680乙): `uds init` installs git's commit-msg hook; `uds update` does not.
@@ -28,5 +30,12 @@ export const JUDGES = {
       return 'not-applicable';
     },
     legacyDismissed: (manifest) => gitHooksDisabled(manifest)
+  },
+  // `uds init` turns static analysis on; `uds update` only names it. A layer the user turned off is not asked about again.
+  'layer-2': {
+    judge(projectPath) {
+      if (layerChoices(projectPath)[2] === true) return 'on';
+      return planLayerTwo(projectPath).does ? 'off' : 'not-applicable';
+    }
   }
 };

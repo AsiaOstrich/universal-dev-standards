@@ -74,6 +74,7 @@ import { OPTIONAL_SKILLS, readSkillChoices, resolveSkillName, skillDisplayName }
 import { printOptionalSkillsSection, fileBasedSkillInstallations } from '../utils/optional-skills-report.js';
 import { detectAITools } from '../utils/detector.js';
 import { printEndingHints } from '../utils/ending-table.js';
+import { planLayerTwo, printLayerPlan, installLayerTwo } from '../utils/layer-install.js';
 import { HOOK_CAPABLE_TOOLS, CLAUDE_HOOK_TRUST_BOUNDARY_NOTICE, resolveHookTools, installMissingHooks, diffHookScripts, replaceStaleHookScripts } from '../installers/hooks-installer.js';
 import { persistRecorder, mergeRecorderInto, newRecorder, RECORDS_KEY } from '../core/install-records.js';
 import { installGateScripts, gateStandardInstalled, GATE_SCRIPTS } from '../utils/gate-scripts.js';
@@ -557,6 +558,12 @@ export async function updateCommand(options) {
   // --claude-target and --sync-refs; and like them it honours --plan by writing nothing.
   if (options.withHooks) {
     await updateHooksOnly(projectPath, manifest, options);
+    return;
+  }
+
+  // `--layers`: set up the checks `uds init` sets up in a new project. Standalone, and `--plan` writes nothing.
+  if (options.layers) {
+    setUpLayers(projectPath, options);
     return;
   }
 
@@ -2132,6 +2139,17 @@ export function migrateLegacyPreCommitHook(projectPath, manifest, { plan = false
     }
   }
   return r;
+}
+
+/** `uds update --layers [--plan]` */
+function setUpLayers(projectPath, options) {
+  const plan = planLayerTwo(projectPath);
+  printLayerPlan(plan);
+  if (plan.off) console.log(chalk.yellow(`  ${t().commands.layerInstall.wasTurnedOff}`));
+  if (!plan.does || options.plan) return;
+  const recorder = newRecorder();
+  installLayerTwo(projectPath, plan, recorder); // wire:update-layers-installs
+  persistRecorder(projectPath, recorder);
 }
 
 /**

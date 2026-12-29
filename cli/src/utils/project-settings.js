@@ -1,11 +1,12 @@
 /**
- * `.uds/config.json`: the project's own choices that hook scripts and `uds check` read. Only `uds config set` writes it, so
- * an update cannot change a choice.
+ * `.uds/config.json`: the project's own choices that hook scripts and `uds check` read. `uds config set` writes it, and so
+ * does setting up the layers of checks (`uds init`, `uds update --layers`). A plain update never does.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 
-const file = (projectPath) => join(projectPath, '.uds', 'config.json');
+export const SETTINGS_FILE = '.uds/config.json';
+const file = (projectPath) => join(projectPath, SETTINGS_FILE);
 
 /** The settings, or `{}` when there is no such file. Throws when it is there and is not a JSON object. */
 export function readSettings(projectPath) {

@@ -149,6 +149,7 @@ program
   .option('--content-layout <layout>', 'Content layout (flat, layered) [default: flat]')
   .option('--claude-target <target>', 'Claude Code integration target: project (default, writes CLAUDE.md) or local (writes CLAUDE.local.md — not committed to git; gitignore it yourself)')
   .option('--personal', 'Use UDS in a team repository for yourself only: hide every file UDS creates through .git/info/exclude, write CLAUDE.local.md instead of CLAUDE.md, install no git hook, and leave files the team has committed alone. Recorded, so later updates do the same')
+  .option('--no-layer <number>', 'Do not set up this layer of checks (1-5, repeatable). Without it a Node project gets ESLint with a small eslint.config.mjs, a Python project that has Ruff gets ruff.toml, and uds check warns about new problems; a project that has its own tool keeps it', (value, previous) => [...previous, value], [])
   .option('-y, --yes', 'Use defaults, skip interactive prompts')
   .option('-E, --experimental', 'Enable experimental features (methodology)')
   .option('--force', 'Bypass UDS source-repo self-adoption guard (DEC-044 / XSPEC-071)')
@@ -257,6 +258,7 @@ program
   .option('--ai-tool <tools>', 'With --with-hooks: comma-separated tools to install hooks for (claude-code, codex, gemini-cli, antigravity) instead of detecting them')
   .option('--git-hooks', 'Turn the git hooks back on for this project (clears the --no-git-hooks choice): installs the commit-msg hook, and the pre-commit check if --no-git-hooks had turned it off')
   .option('--no-git-hooks', 'Turn every git hook UDS installed off for this project: removes the commit-msg hook (if untouched) and the pre-commit check (your own lines in that file stay), unsets core.hooksPath when .husky is left empty, and records the choice so later updates do not install them again')
+  .option('--layers', 'Set up the layers of checks uds init sets up in a new project: today static analysis with ESLint (Node) or Ruff (Python). With --plan it only says what it would do')
   .option('--dismiss-hint <code>', 'Stop `uds update` and `uds check` from asking you to turn on one opt-in feature this project has not turned on (the code is the one the line names); recorded in .standards/manifest.json, cleared when the feature is turned on; with --plan, writes nothing. For commit-msg-hook, `uds check` still says in one line that commit messages are not checked')
   .action(updateCommand);
 
