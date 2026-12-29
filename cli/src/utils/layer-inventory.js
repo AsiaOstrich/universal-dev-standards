@@ -1,10 +1,11 @@
 /**
  * `uds check --layers`: which of the seven layers of checks a project has, and whether anything runs them.
  *
- * Read only, and nothing of the project is started. Four answers per layer:
+ * Read only, and nothing of the project is started. Five answers per layer:
  *   running     a tool of the layer is called before a commit or in CI
  *   idle        a tool is installed, and nothing calls it
  *   missing     no tool found
+ *   cancelled   the user turned this layer off (`uds config set layers.<n> off`)
  *   cannot-tell what runs is decided somewhere this program cannot read; the reasons say where
  * The tools it knows are those of Node and Python projects.
  */
@@ -53,6 +54,9 @@ const TOOLS = [
   { layer: 5, name: 'feature flags', dep: ['@openfeature/server-sdk', '@openfeature/web-sdk', 'launchdarkly-node-server-sdk', '@launchdarkly/node-server-sdk', 'launchdarkly-js-client-sdk', 'unleash-client', 'flagsmith', '@growthbook/growthbook'], py: ['openfeature-sdk', 'launchdarkly-server-sdk', 'UnleashClient', 'flagsmith', 'growthbook'], extra: true }
 ];
 
+/** The tools `uds check` runs itself when layer 2 is on (utils/layer-two.js). */
+const UDS_RUNS = new Set(['ESLint', 'Ruff']);
+
 const read = (file) => { try { return readFileSync(file, 'utf-8'); } catch { return ''; } };
 const mentions = (text, name) => new RegExp(`(^|["'\\s\\[(,])${name}(?=[\\s"'\\[=<>~!;,)\\]]|$)|^\\[tool\\.${name}[.\\]]`, 'mi').test(text.replace(/^\s*#.*$/gm, ''));
 
@@ -69,7 +73,15 @@ function folders(root) {
   return found;
 }
 
-export function takeInventory(projectPath) {
+/** The folders ESLint is set up in, without those below another one: ESLint covers them from there. */
+export function eslintFolders(root) {
+  const found = folders(root).filter(({ dir, files }) => files.some((f) => ESLINT_CONFIG.test(f))
+    || (files.includes('package.json') && /"eslintConfig"\s*:/.test(read(join(root, dir, 'package.json'))))).map(({ dir }) => dir);
+  return found.filter((dir) => !found.some((other) => other !== dir && (other === '' || dir.startsWith(`${other}/`))));
+}
+
+/** @param {Record<string, boolean>} choices  what `uds config set layers.<n>` recorded, `{ "2": true }` */
+export function takeInventory(projectPath, choices = {}) {
   const dirs = folders(projectPath);
   const at = (dir, file) => (dir ? `${dir}/${file}` : file);
   const manifests = new Map();
@@ -102,7 +114,11 @@ export function takeInventory(projectPath) {
     for (const tool of TOOLS.filter((x) => x.layer === layer)) {
       const declared = declaredIn(tool);
       // rules of a tool are only this layer's when its settings hold them
-      const calledFrom = tool.call && (declared || !tool.eslintRules) ? [...new Set(callers.commands.filter((c) => tool.call.test(c.text)).map((c) => c.where))] : [];
+      let calledFrom = tool.call && (declared || !tool.eslintRules) ? [...new Set(callers.commands.filter((c) => tool.call.test(c.text)).map((c) => c.where))] : [];
+      if (layer === 2 && choices[2] === true && declared && UDS_RUNS.has(tool.name)) {
+        const byUds = callers.commands.filter((c) => /^(uds|universal-dev-standards) check(\s|$)/.test(c.text) && !/--(commit-msg|layers|summary|standard|i18n)/.test(c.text));
+        calledFrom = [...new Set([...calledFrom, ...byUds.map((c) => c.where)])];
+      }
       if (!declared && calledFrom.length === 0) continue;
       let state = calledFrom.length > 0 ? 'running' : 'idle';
       if (state === 'running' && !declared && [...callers.guards].some((g) => tool.call.test(`${g} check`) || tool.call.test(g))) {
@@ -123,6 +139,7 @@ export function takeInventory(projectPath) {
     }
     // whether a release can be rolled back, or a flag is really used, is not written in any file UDS can judge
     if (layer === 5) { state = 'cannot-tell'; reasons.add(JSON.stringify({ kind: 'runtime' })); }
+    if (choices[layer] === false) state = 'cancelled'; // wire:inventory-reads-layer-choice
     if (state !== 'cannot-tell') reasons.clear();
     return { layer, state, tools, reasons: [...reasons].map((r) => JSON.parse(r)) };
   });

@@ -1149,8 +1149,26 @@ It lists seven layers: code shape, static analysis, tests, formal proof, runtime
 | installed, nothing runs it | The tool is there, and neither of the two calls it |
 | not found | No tool UDS knows was found. For formal proof this is not a gap |
 | cannot tell | What runs is decided somewhere UDS cannot read; the lines below it name the place |
+| turned off by you | `uds config set layers.<1-5> off` was used; it is not counted as missing |
 
 It reads files only, starts none of the project's tools, writes nothing and always exits 0. It follows package scripts, `lint-staged`, the pre-commit framework, lefthook, shell scripts, GitHub Actions and GitLab CI. It does not follow `make` and other task runners, programs started with `node` or `python`, workflows in another repository, or other CI systems. It knows the tools of Node and Python projects. "Yes" means that the tool is called, not that its settings are strict.
+
+### Static analysis in `uds check` (layer 2): off until you turn it on
+
+```bash
+uds config set layers.2 on     # run the project's own ESLint and Ruff in uds check
+uds config set layers.2 off    # stop, and show the layer as turned off by you
+uds config get layers.2
+```
+
+`uds check`, also before each commit, then lists the new problems, each with how to fix the cause. It warns only: the exit code does not change.
+
+- **Old problems.** Those found when you turn it on are recorded in `.uds/layer-2-baseline.json` (file, rule, a hash of the line's text, count). Commit that file. They are counted, not listed. Solved ones leave the record when you run `uds check` by hand; a commit, `--ci` and `--json` never write it, and it never grows by itself. To accept today's problems as old, delete the file and run `uds check`.
+- **What it runs.** ESLint from the project's `node_modules`, and Ruff from `.venv`, `venv` or PATH, when the project has settings or a dependency for them, with those settings. It downloads nothing. A tool that is missing or fails is reported as "NOT checked" with the reason.
+- **What a commit looks at.** Only the staged files, as they are on disk: with a partly staged file, lines you did not stage count too.
+- **What counts as the same problem.** Same file, rule and line text. If you change a line that has an old problem, that problem is new again.
+
+The choice is kept in `.uds/config.json`; no update changes it.
 
 ---
 

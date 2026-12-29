@@ -17142,6 +17142,204 @@
     },
     {
       "platform": "all",
+      "id": "b73-layer2-init",
+      "workspace": "b73-layer2",
+      "title": "set up a project that has ESLint settings, for the layer 2 steps",
+      "titleZh": "準備一個有 ESLint 設定的專案，給第 2 層的步驟用",
+      "changelog": [
+        "**`uds check` can run the project's own ESLint and Ruff, and names only the new problems.**"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": "src"
+        },
+        {
+          "writeFile": "package.json",
+          "content": "{\"name\": \"x\", \"devDependencies\": {\"eslint\": \"10.0.0\"}}"
+        },
+        {
+          "writeFile": "eslint.config.js",
+          "content": "module.exports = [];\n"
+        },
+        {
+          "writeFile": "src/old.js",
+          "content": "bad();\nbad();\n"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--mode",
+        "skills",
+        "--format",
+        "ai"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ],
+        "files": [
+          {
+            "path": ".husky/pre-commit",
+            "contains": [
+              "universal-dev-standards check --ci"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-layer2-not-installed",
+      "workspace": "b73-layer2",
+      "title": "turning layer 2 on without ESLint installed says NOT checked, and records nothing",
+      "titleZh": "打開第 2 層但沒裝 ESLint：寫「沒檢查成」，不記錄",
+      "changelog": [
+        "**`uds check` can run the project's own ESLint and Ruff, and names only the new problems.**"
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "config",
+        "set",
+        "layers.2",
+        "on"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "NOT checked: ESLint (ESLint is set up here and not installed)"
+        ],
+        "notContains": [
+          "existing problem(s) recorded"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-layer2-record",
+      "workspace": "b73-layer2",
+      "title": "uds check records the two old problems once ESLint is there",
+      "titleZh": "裝好 ESLint 後，uds check 記下兩個舊問題",
+      "changelog": [
+        "**`uds check` can run the project's own ESLint and Ruff, and names only the new problems.**"
+      ],
+      "prepare": [
+        {
+          "writeFile": "node_modules/eslint/package.json",
+          "content": "{\"name\": \"eslint\", \"version\": \"10.0.0\"}"
+        },
+        {
+          "writeFile": "node_modules/eslint/bin/eslint.js",
+          "content": "// stands in for ESLint: every line `bad();` is a problem. The real ESLint and Ruff are used by the project's own tests.\nconst { readFileSync, readdirSync } = require('fs');\nconst { resolve } = require('path');\nconst named = process.argv.slice(process.argv.indexOf('--') + 1);\nconst files = named[0] === '.' ? readdirSync('src').map((f) => 'src/' + f) : named;\nconsole.log(JSON.stringify(files.map((f) => ({ filePath: resolve(f), messages: readFileSync(f, 'utf8').split('\\n').flatMap((l, i) => (l === 'bad();' ? [{ ruleId: 'no-undef', message: \"'bad' is not defined.\", line: i + 1, column: 1 }] : [])) }))));\n"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "check"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "ESLint: 2 existing problem(s) recorded in .uds/layer-2-baseline.json"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-layer2-commit",
+      "workspace": "b73-layer2",
+      "title": "a commit names the one new problem with its fix, counts the old ones and goes through",
+      "titleZh": "提交時只列一個新問題與修法，舊問題只寫數量，提交照常完成",
+      "changelog": [
+        "**`uds check` can run the project's own ESLint and Ruff, and names only the new problems.**"
+      ],
+      "prepare": [
+        {
+          "writeFile": "node_modules/.bin/universal-dev-standards",
+          "executable": true,
+          "content": "#!/bin/sh\nexec \"{nodePosix}\" \"{binPosix}\" \"$@\"\n"
+        },
+        {
+          "writeFile": "src/old.js",
+          "content": "bad();\nbad();\nbad();\n"
+        },
+        {
+          "git": [
+            "add",
+            "src/old.js"
+          ]
+        }
+      ],
+      "run": [
+        "git",
+        "commit",
+        "-m",
+        "feat: add a call"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "ESLint found 1 new problem(s)",
+          "[layer-2] src/old.js:3:1: no-undef: 'bad' is not defined. → import or declare the name, or correct its spelling",
+          "2 older problem(s) are on record and not listed."
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-layer2-off",
+      "workspace": "b73-layer2",
+      "title": "uds config set layers.2 off is recorded",
+      "titleZh": "uds config set layers.2 off 記下選擇",
+      "changelog": [
+        "**`uds check` can run the project's own ESLint and Ruff, and names only the new problems.**"
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "config",
+        "set",
+        "layers.2",
+        "off"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "Layer 2 is off"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-layer2-off-inventory",
+      "workspace": "b73-layer2",
+      "title": "the inventory says the user turned layer 2 off",
+      "titleZh": "盤點把第 2 層寫成使用者取消",
+      "changelog": [
+        "**`uds check` can run the project's own ESLint and Ruff, and names only the new problems.**"
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "check",
+        "--layers"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "2 Static analysis: turned off by you"
+        ]
+      }
+    },
+    {
+      "platform": "all",
       "id": "b73-personal-install",
       "workspace": "b73-personal-install",
       "title": "uds init --personal lists what it created in .git/info/exclude, writes CLAUDE.local.md and installs no git hook",

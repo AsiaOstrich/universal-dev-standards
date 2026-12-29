@@ -3,7 +3,7 @@ source: ../../../docs/CLI-INIT-OPTIONS.md
 source_version: 3.10.0
 translation_version: 3.10.0
 last_synced: 2026-12-26
-source_hash: c274c44899e4
+source_hash: 4c65914d870a
 status: current
 ---
 
@@ -1120,8 +1120,26 @@ uds check --layers          # 或：uds check --layers --json
 | 装了但没在跑 | 工具在，但两者都没有调用它 |
 | 没找到 | 找不到 UDS 认得的工具。形式化证明没找到不算缺 |
 | 量不到 | 会跑什么是在 UDS 读不到的地方决定的；下面几行会指出是哪里 |
+| 用户取消 | 运行过 `uds config set layers.<1-5> off`；不算缺 |
 
 它只读文件，不执行项目的任何工具，不写任何文件，退出码一律是 0。它会跟踪 package 脚本、`lint-staged`、pre-commit 框架、lefthook、shell 脚本、GitHub Actions 与 GitLab CI。它不跟踪 `make` 等任务工具、用 `node` 或 `python` 启动的程序、别的仓库的工作流，以及其他 CI 系统。它认得 Node 与 Python 项目的工具。“有”只代表工具有被调用，不代表设置够严。
+
+### 在 `uds check` 做静态分析（第 2 层）：你打开才会运行
+
+```bash
+uds config set layers.2 on     # uds check 会运行项目自己的 ESLint 与 Ruff
+uds config set layers.2 off    # 停止，盘点时写“用户取消”
+uds config get layers.2
+```
+
+之后 `uds check`（每次提交前也会跑）会列出新问题，每个都写怎么修根本原因。只警告，退出码不变。
+
+- **旧问题。** 打开时找到的问题记在 `.uds/layer-2-baseline.json`（文件、规则、那一行文字的哈希、数量），请提交这个文件。旧问题只写数量，不列出。修掉的问题在你手动运行 `uds check` 时移出记录；提交时、`--ci` 与 `--json` 都不写这个文件，它也不会自己变大。要把现在的问题都当成旧的，删掉这个文件再运行 `uds check`。
+- **运行什么。** 项目有设置或依赖包时，用那些设置运行 `node_modules` 里的 ESLint，以及 `.venv`、`venv` 或 PATH 上的 Ruff。它不下载任何东西。工具不在或运行失败时写“没检查成”与原因。
+- **提交时看什么。** 只看暂存的文件，读的是磁盘上的内容：只暂存一部分时，没暂存的行也会算进去。
+- **怎样算同一个问题。** 文件、规则、那一行的文字都相同。改了有旧问题的那一行，那个问题就变成新的。
+
+选择存在 `.uds/config.json`，更新不会改它。
 
 ---
 

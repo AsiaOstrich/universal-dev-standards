@@ -3,14 +3,15 @@
  * parts before it (R14, `threePartReport`). Each has its own on/off choice, and a line that says how to change it.
  *
  * The choices are in `.uds/config.json`, where the hook scripts read their settings (they carry no YAML parser,
- * so it is not the `.uds/config.yaml` other `uds config set` keys go to). Nothing else in UDS writes that file, so an update
- * cannot change a choice. No choice recorded means on.
+ * so it is not the `.uds/config.yaml` other `uds config set` keys go to). Only `uds config set` writes that file, so an
+ * update cannot change a choice. No choice recorded means on.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
-import { dirname, join } from 'path';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import chalk from 'chalk';
 import { t } from '../i18n/messages.js';
+import { readSettings, writeSettings } from './project-settings.js';
 
 /** The setting, and where its messages are. */
 const MESSAGES = { threePartReport: 'endingReport', blockerTable: 'endingTable' };
@@ -18,17 +19,6 @@ export const ENDING_KEYS = Object.keys(MESSAGES);
 
 /** Where each harness with evidence that a turn did work names its hook. The others are never asked for an ending. */
 const HOOK_CONFIGS = ['.claude/settings.json', '.codex/hooks.json'];
-
-const configFile = (projectPath) => join(projectPath, '.uds', 'config.json');
-
-/** The settings in `.uds/config.json`, or `{}` when there is no such file. Throws when it is there and is not a JSON object. */
-function readSettings(projectPath) {
-  const file = configFile(projectPath);
-  if (!existsSync(file)) return {};
-  const settings = JSON.parse(readFileSync(file, 'utf-8'));
-  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw new Error('not a JSON object');
-  return settings;
-}
 
 /** `uds config get blockerTable|threePartReport` */
 export function showEndingChoice(projectPath, key) {
@@ -57,9 +47,7 @@ export function setEndingChoice(projectPath, key, value) {
     process.exitCode = 1;
     return;
   }
-  const file = configFile(projectPath);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, `${JSON.stringify({ ...settings, [key]: on }, null, 2)}\n`);
+  writeSettings(projectPath, { ...settings, [key]: on });
   console.log(chalk.green(on ? msg.turnedOn : msg.turnedOff));
 }
 

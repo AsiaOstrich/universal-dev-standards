@@ -3,7 +3,7 @@ source: ../../CHANGELOG.md
 source_version: 7.2.0
 translation_version: 7.2.0
 last_synced: 2026-12-25
-source_hash: 189c7b1121be
+source_hash: 52264e1e32e8
 status: current
 ---
 
@@ -20,6 +20,7 @@ status: current
 
 ### 新增
 
+- **`uds check` 可以运行项目自己的 ESLint 与 Ruff，而且只列新问题。** 用 `uds config set layers.2 on` 打开；没打开就不会运行任何东西。打开当下已有的问题记在 `.uds/layer-2-baseline.json`，这个文件要提交。之后 `uds check`（每次提交前也会跑）只列不在里面的问题，每个都写怎么修根本原因，并写出旧问题的数量。修掉的问题在你手动运行 `uds check` 时移出记录；记录不会自己变大。只警告，不拦下。它不下载任何东西：工具不在或运行失败时写“没检查成”与原因。`uds config set layers.<1-5> off` 标记你不要的层，`--layers` 会写“用户取消”，更新不会动这个选择。
 - **`uds check --layers` 盘点七层检查。** 对代码形状、静态分析、测试、形式化证明、运行期、反馈回路、规则这七层，列出项目有哪些工具，以及提交前钩子或 CI 有没有执行它们：有、装了但没在跑、没找到、量不到。它只读文件，不执行项目的任何工具，不写任何文件，退出码一律是 0。它认得 Node 与 Python 项目的工具。读不到的地方（例如别的仓库的工作流、`make` 命令）写“量不到”并指出在哪里。
 - **`CLAUDE.md` 用一行说明什么工作用哪个技能。** `uds init` 与 `uds update` 会替 Claude Code 加上这一行，放在 UDS 区块的最后一行，只列项目里装了的技能（最多五个）。估计每次对话多用约 60 个 token。你可以改或删掉，更新不会动你的版本，`uds check` 也不会当成损坏。这一行会不会让 Claude 更常选对技能，尚未测量。
 - **难以回头的决策记录要加写可能错在哪里。** 写明最可能怎么失败、最强的反对意见、哪天回头看什么。`uds init` 与 `uds update` 会问要写多少（关、只用在难回头的决定、每个决定都做）；加 `-y` 时只用在难回头的决定，可用 `uds config set decisionRecords` 更改。`uds check` 会列出 `docs/adr/` 里新增或改过的记录缺哪些项目，以及已到回头看日期的决定。它只查有没有写，不判断写得好不好。多用的 token 尚未测量。

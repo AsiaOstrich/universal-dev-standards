@@ -1,5 +1,6 @@
 import chalk from 'chalk';
 import { ENDING_KEYS, setEndingChoice, showEndingChoice } from '../utils/ending-table.js';
+import { isLayerKey, setLayerChoice, showLayerChoice } from '../utils/layer-choice.js';
 import { DECISION_KEY, setDecisionLevel, showDecisionLevel } from '../utils/decision-records-choice.js';
 import { select, confirm as inquirerConfirm } from '@inquirer/prompts';
 import { createSpinner } from '../utils/spinner.js';
@@ -156,6 +157,7 @@ export async function configCommand(action, key, value, options) {
     }
     if (ENDING_KEYS.includes(key)) return showEndingChoice(process.cwd(), key);
     if (key === DECISION_KEY) return showDecisionLevel(process.cwd());
+    if (isLayerKey(key)) return showLayerChoice(process.cwd(), key);
     const val = config.get(key);
     console.log(val !== undefined ? val : chalk.gray('undefined'));
     return;
@@ -170,6 +172,7 @@ export async function configCommand(action, key, value, options) {
 
     if (ENDING_KEYS.includes(key)) return setEndingChoice(process.cwd(), key, value); // wire:config-sets-ending-table
     if (key === DECISION_KEY) return setDecisionLevel(process.cwd(), value); // wire:config-sets-decision-level
+    if (isLayerKey(key)) return setLayerChoice(process.cwd(), key, value); // wire:config-sets-layers
 
     // Type inference
     let typedValue = value;
