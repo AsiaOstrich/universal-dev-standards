@@ -111,7 +111,7 @@ it('uds init on a new project installs none of the open-work-tracking standard, 
   // Nothing for `uds check` to warn about.
   const check = await run(['check', '--ci', OFFLINE], dir);
   expect(check.code, out(check)).toBe(0);
-  expect(out(check)).toContain('Project is compliant with standards');
+  expect(out(check)).toContain('Standards files are intact. UDS does not check whether');
   expect(out(check)).not.toMatch(/match no installed standard|could not be matched/);
 }, 120000);
 
@@ -149,7 +149,7 @@ it('uds update --apply on a project the previous UDS set up removes the open-wor
   // `uds check` has nothing to warn about, and a second plan has nothing to do.
   const check = await run(['check', '--offline'], dir);
   expect(check.code, out(check)).toBe(0);
-  expect(out(check)).toContain('Project is compliant with standards');
+  expect(out(check)).toContain('Standards files are intact. UDS does not check whether');
   expect(out(check), 'no ghost entry warning').not.toMatch(/Manifest entries that match no installed standard/);
   const again = await run(['update', '--plan', OFFLINE], dir);
   expect(out(again)).toContain('No changes needed');
@@ -190,7 +190,7 @@ it('the older uds update path (no --apply) also leaves no name of open-work-trac
   expect(standardsNaming(manifest), 'manifest.standards no longer names the standard').toEqual([]);
   const check = await run(['check', '--offline'], dir);
   expect(check.code, out(check)).toBe(0);
-  expect(out(check)).toContain('Project is compliant with standards');
+  expect(out(check)).toContain('Standards files are intact. UDS does not check whether');
   expect(out(check), 'no ghost entry warning').not.toMatch(/Manifest entries that match no installed standard/);
 }, 180000);
 

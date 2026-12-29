@@ -46,6 +46,9 @@ export function writeFinalManifest(config, results, projectPath) {
     generateAgentsMd: config.generateAgentsMd || false,
     // Only ever present when --no-agents-md was given (see utils/agents-md-choice.js).
     ...(config.agentsMdOff ? { agentsMd: 'off' } : {}), // wire:init-records-no-agents-md
+    // Only ever present after --personal (see utils/personal-install.js).
+    ...(config.personal ? { personal: true } : {}),
+    ...(config.decisionRecords ? { decisionRecords: config.decisionRecords } : {}), // wire:init-records-decision-level
     aiTools: config.aiTools || [],
     skills: {
       installed: config.skillsConfig?.installed || false,

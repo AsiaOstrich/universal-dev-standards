@@ -76,7 +76,7 @@ it('uds update --add-standard <a standard the project lacks>: --plan adds one cr
   expect(existsSync(file), 'a later --apply without the flag does not treat it as surplus').toBe(true);
   const check = await h.runCli(['check', '--ci', '--offline'], dir);
   expect(check.code, check.stdout + check.stderr).toBe(0);
-  expect(check.stdout).toContain('Project is compliant with standards');
+  expect(check.stdout).toContain('Standards files are intact. UDS does not check whether');
   expect(check.stdout, 'and check counts the file as installed').toContain('Upstream standards not installed: none');
 
   // 4. One --rollback takes it out again: file gone, manifest as it was before the flag was used.

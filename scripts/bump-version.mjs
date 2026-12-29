@@ -322,9 +322,12 @@ if (!IS_PRERELEASE) {
   const marketplaceFile = at(VF.marketplace);
   if (existsSync(marketplaceFile)) {
     const content = readFileSync(marketplaceFile, 'utf8');
-    const updated = content.replace(/"version": "[^"]*"/, `"version": "${NEW_VERSION}"`);
+    // A marketplace install reads skills/ at this tag, so what is on main but not released stays out of it.
+    const updated = content
+      .replace(/"version": "[^"]*"/, `"version": "${NEW_VERSION}"`)
+      .replace(/"ref": "[^"]*"/, `"ref": "v${NEW_VERSION}"`);
     writeFileSync(marketplaceFile, updated, 'utf8');
-    console.log(`  ${GREEN}[OK]${NC} .claude-plugin/marketplace.json`);
+    console.log(`  ${GREEN}[OK]${NC} .claude-plugin/marketplace.json (version and release tag)`);
   }
 } else {
   console.log('');

@@ -231,6 +231,26 @@ export function resolveStandardFilename(entry, format = 'ai') {
 }
 
 /**
+ * The registry id of an installed-standard entry, whichever way it was written:
+ * an id, a path, or a bare filename, in the `ai` or the `human` format.
+ *
+ * @param {string} entry - Installed entry
+ * @returns {string|null} Registry id, or null when no standard matches
+ */
+export function resolveStandardId(entry) {
+  if (typeof entry !== 'string' || entry.length === 0) return null;
+  const standards = getAllStandards();
+  if (standards.some((s) => s.id === entry)) return entry;
+
+  const filename = entry.split(/[/\\]/).pop();
+  const found = standards.find((s) => ['ai', 'human'].some((format) => {
+    const source = getStandardSource(s, format);
+    return source && source.split(/[/\\]/).pop() === filename;
+  }));
+  return found ? found.id : null;
+}
+
+/**
  * Every filename UDS can install under `.standards/`, in either format.
  *
  * Built by walking the registry: each standard's own source plus every option

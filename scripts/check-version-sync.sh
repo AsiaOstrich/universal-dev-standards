@@ -198,6 +198,14 @@ if [ -f "$MARKETPLACE_JSON" ]; then
             ERRORS=$((ERRORS + 1))
         fi
     fi
+    # The tag a plugin install reads must be the tag of the version the listing names, pre-release and stable alike.
+    MARKETPLACE_REF=$(grep '"ref"' "$MARKETPLACE_JSON" | head -1 | sed 's/.*"ref"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')
+    if [ "$MARKETPLACE_REF" = "v$MARKETPLACE_VERSION" ]; then
+        echo -e "${GREEN}[OK]${NC}     marketplace.json release tag: $MARKETPLACE_REF"
+    else
+        echo -e "${RED}[MISMATCH]${NC} marketplace.json release tag: ${MARKETPLACE_REF:-none} (expected: v$MARKETPLACE_VERSION)"
+        ERRORS=$((ERRORS + 1))
+    fi
 else
     echo -e "${YELLOW}[SKIP]${NC}  marketplace.json not found"
 fi

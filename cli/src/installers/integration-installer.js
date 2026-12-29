@@ -127,6 +127,8 @@ export async function installIntegrations(config, projectPath) {
       categories: validCategories,
       language: integrationConfigs[tool]?.language || commonLanguage,
       installedStandards,
+      // Without it every link is written as `.ai.yaml`, and a `--format human` project has none of those files.
+      standardsFormat: config.format || 'ai',
       contentMode: resolved.contentMode,
       level: resolved.level ?? level,
       // Pass output_language for dynamic commit standards generation
@@ -234,6 +236,7 @@ export async function generateUniversalAgentsMd(config, integrationResults, proj
 
   const summaryConfig = {
     installedStandards: config.installedStandards || [],
+    standardsFormat: config.format || 'ai',
     language: config.displayLanguage || config.commonLanguage || 'en',
     outputLanguage,
     standardOptions: config.standardOptions || {}

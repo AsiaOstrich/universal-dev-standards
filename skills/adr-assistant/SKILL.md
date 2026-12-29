@@ -55,6 +55,10 @@ Select the best option and articulate the rationale.
 
 選擇最佳方案並闡述理由。
 
+Say whether it is **easy or hard to reverse**. Read `decisionRecords.level` in `.standards/manifest.json` first (`off`, `hard-to-reverse`, `every`; nothing there means `hard-to-reverse`). Hard to reverse, or `every`: also write "If This Is Wrong". `off`: write neither.
+
+寫明**容易或難以回頭**。先讀 `.standards/manifest.json` 的 `decisionRecords.level`（`off`、`hard-to-reverse`、`every`；沒有就照 `hard-to-reverse`）。難以回頭或設為 `every` 時，加寫「萬一選錯」一節；`off` 時兩者都不寫。
+
 ### Phase 4: RECORD | 記錄 ADR
 
 Generate the ADR file following the standard template.
@@ -106,12 +110,21 @@ Proposed ──► Accepted ──► Deprecated
 - Date: YYYY-MM-DD
 - Deciders: [people]
 - Technical Story: [SPEC-ID or Issue]
+- **Reversibility**: [Easy | Hard]
 
 ## Context
 ## Decision Drivers
 ## Considered Options
 ## Decision Outcome
 ### Consequences (Good / Bad / Neutral)
+## If This Is Wrong            <- hard to reverse only
+- **Most likely cause of failure**: [six months later it failed: why?]
+- **What that leads to**: [...]
+- **Strongest objection**: [...]
+- **Why we still choose this**: [...]
+- **Assumptions**: [...]
+- **Expected result**: [...]
+- **Review on**: YYYY-MM-DD
 ## Links
 ```
 
@@ -133,7 +146,7 @@ docs/adr/
 | `/adr list` | List all ADRs with status | 列出所有 ADR 及狀態 |
 | `/adr search [keyword]` | Search ADRs by keyword | 依關鍵字搜尋 ADR |
 | `/adr supersede [ADR-NNN]` | Supersede an existing ADR | 取代現有 ADR |
-| `/adr review` | Review ADRs for staleness | 審查過期的 ADR |
+| `/adr review` | Review ADRs for staleness and due review days | 審查過期或到了回頭看日期的 ADR |
 
 ## Integration with Other Skills | 與其他技能的整合
 
@@ -154,6 +167,7 @@ Before accepting an ADR:
 | ☐ Options | At least 2 options considered | 至少考慮 2 個選項 |
 | ☐ Drivers | Decision drivers explicitly listed | 決策驅動因素明確列出 |
 | ☐ Consequences | Both good and bad outcomes | 包含正面與負面結果 |
+| ☐ Reversibility | Stated; a hard one fills in "If This Is Wrong" | 已寫明；難回頭的填了「萬一選錯」 |
 | ☐ Links | Related artifacts referenced | 相關工件已引用 |
 
 ## Next Steps Guidance | 下一步引導
@@ -192,6 +206,11 @@ When the user invokes `/adr supersede [ADR-NNN]`:
 2. Guide creation of a new ADR
 3. Update old ADR status to `Superseded by ADR-NNN`
 4. Add `Supersedes ADR-NNN` to new ADR
+
+When the user invokes `/adr review`:
+1. List the ADRs whose `Review on` day has come and that have no `Actual result`
+2. For each, compare what happened with the expected result as written; do not rewrite it
+3. Add `- **Actual result**: ...` and `- **Verdict**: As expected | Wrong call | Right call, bad luck`
 
 ## Reference | 參考
 

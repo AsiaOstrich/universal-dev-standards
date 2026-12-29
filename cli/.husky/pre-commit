@@ -64,6 +64,11 @@ if [ -n "$STAGED_CLI" ] || [ -n "$STAGED_DOCS" ]; then
     fi
 fi
 
+# Release-cycle check. Development repository only: the script is not published, so this is a no-op elsewhere.
+if [ -f "$REPO_ROOT/.claude/private/release-cycle.mjs" ]; then
+    (cd "$REPO_ROOT" && node .claude/private/release-cycle.mjs --staged) || exit 1
+fi
+
 # Workflow compliance check (WARNING only, never blocks)
 if [ -f "$REPO_ROOT/scripts/check-workflow-compliance.sh" ]; then
     "$REPO_ROOT/scripts/check-workflow-compliance.sh"

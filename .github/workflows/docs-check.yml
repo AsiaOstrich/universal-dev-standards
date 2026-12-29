@@ -4,8 +4,6 @@ name: Docs Index Check
 # main (0 merges in 345 commits over three months), so it had never run. Also
 # added skills/commands/*.md — COMMANDS-INDEX.md is generated from those, and the
 # original path list only covered skills/*/SKILL.md.
-# NOTE: paths are duplicated below on purpose — GitHub Actions does not support
-# YAML anchors/aliases in workflow files. Keep the two lists in sync.
 on:
   pull_request:
     paths:
@@ -14,14 +12,10 @@ on:
       - 'skills/commands/*.md'
       - 'cli/standards-registry.json'
       - 'scripts/generate-skill-index.ts'
+  # No path filter on a push: a second push to a pretest branch is compared with the first one, so a filter could
+  # leave this check out of the results, and a missing check looks like nothing went wrong.
   push:
-    branches: [main]
-    paths:
-      - 'uds-manifest.json'
-      - 'skills/*/SKILL.md'
-      - 'skills/commands/*.md'
-      - 'cli/standards-registry.json'
-      - 'scripts/generate-skill-index.ts'
+    branches: [main, 'pretest/**']
 
 jobs:
   check-docs-index:

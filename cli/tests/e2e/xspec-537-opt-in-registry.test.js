@@ -244,9 +244,9 @@ it('turning the feature on clears the record: after that, turning it off again l
 // ── the commit-msg row (#225): same line, same words, in the three UI languages ────────────────────────────────────
 
 const OLD_HINT = {
-  en: 'ℹ This project has no git commit-msg hook. UDS can install one that refuses a commit whose message is not in the form <type>(<scope>): <subject>, whichever AI tool made it. Turn it on: uds update --git-hooks. Do not ask again: uds update --no-git-hooks (records the choice in the manifest).',
-  'zh-tw': 'ℹ 這個專案沒有 git commit-msg hook。UDS 可以裝一個：提交訊息不是 <type>(<scope>): <subject> 的格式就擋下提交，不論是哪個 AI 工具提交的。開啟：uds update --git-hooks。不要再提示：uds update --no-git-hooks（會把選擇記在 manifest）。',
-  'zh-cn': 'ℹ 这个项目没有 git commit-msg hook。UDS 可以装一个：提交信息不是 <type>(<scope>): <subject> 的格式就拦下提交，不论是哪个 AI 工具提交的。开启：uds update --git-hooks。不要再提示：uds update --no-git-hooks（会把选择记在 manifest）。'
+  en: 'ℹ This project has no git commit-msg hook. UDS can install one that refuses a commit whose message is not in the form <type>(<scope>): <subject>, whichever AI tool made it. Turn it on: uds update --git-hooks. Do not ask again: uds update --dismiss-hint commit-msg-hook (records the choice in the manifest).',
+  'zh-tw': 'ℹ 這個專案沒有 git commit-msg hook。UDS 可以裝一個：提交訊息不是 <type>(<scope>): <subject> 的格式就擋下提交，不論是哪個 AI 工具提交的。開啟：uds update --git-hooks。不要再提示：uds update --dismiss-hint commit-msg-hook（會把選擇記在 manifest）。',
+  'zh-cn': 'ℹ 这个项目没有 git commit-msg hook。UDS 可以装一个：提交信息不是 <type>(<scope>): <subject> 的格式就拦下提交，不论是哪个 AI 工具提交的。开启：uds update --git-hooks。不要再提示：uds update --dismiss-hint commit-msg-hook（会把选择记在 manifest）。'
 };
 const posix = process.platform !== 'win32';
 
@@ -283,12 +283,12 @@ it('the old `--no-git-hooks` choice counts as "do not ask again": no line, no da
   const dir = await gitProjectWithoutHook(real);
   const off = await real.runCli(['update', '--no-git-hooks', '--yes', '--offline'], dir, RUN);
   expect(off.code, out(off)).toBe(0);
-  expect(readManifest(dir).gitHooks, 'the existing field, unchanged').toEqual({ commitMsg: 'off' });
+  expect(readManifest(dir).gitHooks, 'the existing field, unchanged').toEqual({ commitMsg: 'off', preCommit: 'off' });
   expect(readManifest(dir).optInHints, 'no copy of it in the new field').toBeUndefined();
   const run = await update(real, dir, ['--apply', '--yes']);
   expect(out(run)).not.toContain('Do not ask again');
   expect(out(run)).not.toContain('This project has no git commit-msg hook');
-  expect(readManifest(dir).gitHooks).toEqual({ commitMsg: 'off' });
+  expect(readManifest(dir).gitHooks).toEqual({ commitMsg: 'off', preCommit: 'off' });
 }, 400000);
 
 // ── a registry that cannot be read is said out loud, and nothing else changes ───────────────────────────────────────

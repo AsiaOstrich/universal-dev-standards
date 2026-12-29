@@ -80,7 +80,7 @@ uds init --lang php --locale zh-tw
 - `--content-layout <layout>` - Content layout | 內容配置 (flat, layered)
 - `--agents-md` / `--no-agents-md` - Generate the root `AGENTS.md`, or never touch it | 產生根目錄 `AGENTS.md`，或完全不動它
 - `--with-hooks` - Install the enforcement hooks the installed standards declare | 安裝標準宣告的強制掛鉤
-- `--no-git-hooks` - Do not install the git commit-msg hook | 不安裝 git commit-msg 掛鉤
+- `--no-git-hooks` - Do not install any git hook (commit-msg, pre-commit) | 不安裝任何 git 掛鉤（commit-msg、pre-commit）
 - `--workflow <workflow>` - Git workflow | Git 工作流程 (github-flow, gitflow, trunk-based)
 - `--merge-strategy <strategy>` - Merge strategy | 合併策略 (squash, merge-commit, rebase-ff)
 - `--output-lang <lang>` - Output language | 產出語言 (english, traditional-chinese, bilingual)

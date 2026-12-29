@@ -63,22 +63,34 @@ function textOf(msg) {
  * transcript. The human's message is needed because a turn that ends by their
  * instruction looks, from the agent's words alone, exactly like one that ends
  * on an abandoned commitment.
+ *
+ * `acted`: since that message, the agent called a tool that changes files or runs commands (R13). Records checked on
+ * 2026-12-26 against a real session: a tool call is a `tool_use` part of an assistant message, and what a hook or another
+ * session writes back carries `isMeta`, so it does not start a new turn. A subagent's records carry `isSidechain`.
  */
+const ACTING_TOOLS = new Set(['Edit', 'MultiEdit', 'Write', 'NotebookEdit', 'Bash', 'PowerShell']);
+
 export function lastMessages(transcriptPath) {
   let assistant = '';
   let user = '';
+  let acted = false;
   for (const line of readFileSync(transcriptPath, 'utf8').split('\n')) {
     if (!line.trim()) continue;
     let ev;
     try { ev = JSON.parse(line); } catch { continue; }
     const msg = ev && ev.message;
     if (!msg) continue;
+    if (msg.role === 'assistant' && !ev.isSidechain && Array.isArray(msg.content)
+        && msg.content.some((p) => p && p.type === 'tool_use' && ACTING_TOOLS.has(p.name))) acted = true;
     const t = textOf(msg);
     if (!t) continue;
     if (msg.role === 'assistant') assistant = t;
-    else if (msg.role === 'user' && !isSelfEcho(t)) user = t;
+    else if (msg.role === 'user' && !isSelfEcho(t)) {
+      user = t;
+      if (!ev.isMeta && !ev.isSidechain) acted = false;
+    }
   }
-  return { assistant, user };
+  return { assistant, user, acted };
 }
 
 async function main() {
@@ -108,6 +120,7 @@ async function main() {
     sessionId: data.session_id,
     assistantText: fromStdin !== null ? fromStdin : msgs.assistant,
     userText: msgs.user,
+    acted: msgs.acted, // wire:claude-passes-acted
   });
   if (!verdict.fire) return;
 

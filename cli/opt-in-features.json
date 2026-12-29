@@ -13,7 +13,7 @@
         "zh-cn": "这个项目没有 git commit-msg hook。UDS 可以装一个：提交信息不是 <type>(<scope>): <subject> 的格式就拦下提交，不论是哪个 AI 工具提交的。"
       },
       "enableCommand": "uds update --git-hooks",
-      "dismissCommand": "uds update --no-git-hooks",
+      "dismissCommand": "uds update --dismiss-hint commit-msg-hook",
       "flags": ["--git-hooks", "--no-git-hooks"],
       "defaultOnForExistingFrom": null,
       "ownCheckLine": true

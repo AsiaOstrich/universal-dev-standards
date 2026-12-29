@@ -8,8 +8,8 @@ standard:
   description: Behavior-completeness full coverage paradigm replacing pyramid thresholds. Enforces anti-fake-test rules, STUB marker protocol, ratchet CI, and @ac traceability.
 
   meta:
-    version: "1.3.0"
-    updated: "2026-11-01"
+    version: "1.4.0"
+    updated: "2026-12-26"
     source: core/full-coverage-testing.md
     replaces: "testing pyramid thresholds (UT≥80%/IT≥70%/E2E happy-path-only)"
     xspec: "XSPEC-178, XSPEC-444, XSPEC-470"
@@ -238,6 +238,14 @@ standard:
         exempt: ["pure rename (git R100)", "policy exempt entry WITH a reason"]
       - id: unclassified-file
         finds: "a changed file of a type UDS does not recognise — listed, never assumed fine, never blocks"
+    loosened_checks:                             # run by `uds check`; lists every check a change makes looser, before and after
+      finds: [test-file-deleted, test-deleted, assertion-deleted, expectation-changed, snapshot-changed, test-skipped, test-only, threshold-lowered, config-changed, command-changed]
+      compares: "GitHub pull request: base commit against HEAD, settings read from the BASE commit | other CI: UDS_BASE_REF | locally: what is staged, a reminder that never blocks"
+      approved_when: "a request in .standards/loosened-checks.json names the requirement (spec) AND a member or collaborator who is not an author of the change approved the current commit on the pull request; `approved` written in a file never counts"
+      approval_unreadable: "cannot confirm — never shown as approved"
+      mode: "loosenedChecks.mode in the policy file: off | warn (default) | block; separate from the top-level mode"
+      reads: [javascript, typescript, python]    # other languages: only a deleted test file; a changed one is listed as NOT looked into
+      agent_rule: "an AI agent must not hold the right to approve"
     language_coverage:
       test_files: [javascript, typescript, python, java, kotlin, scala, csharp, go, rust, ruby, elixir, php, swift, dart, lua, cpp]
       empty_function: [javascript, typescript, python, go, rust, ruby, php]

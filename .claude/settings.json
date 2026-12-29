@@ -12,6 +12,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test ! -f \"$CLAUDE_PROJECT_DIR/.claude/private/stop-check.mjs\" || node \"$CLAUDE_PROJECT_DIR/.claude/private/stop-check.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

@@ -2,8 +2,8 @@
 source: ../../../docs/CLI-INIT-OPTIONS.md
 source_version: 3.10.0
 translation_version: 3.10.0
-last_synced: 2026-12-18
-source_hash: c7fc5ee3497b
+last_synced: 2026-12-26
+source_hash: 3ee1715aedf0
 status: current
 ---
 
@@ -779,17 +779,18 @@ uds init --experimental
 | AGENTS.md | `--agents-md` | 生成 AGENTS.md 通用摘要（默认：未选 codex/opencode 时自动生成） |
 | 不生成 AGENTS.md | `--no-agents-md` | 不建立也不改写根目录的 `AGENTS.md`（init 与之后的更新都一样）；Codex 与 OpenCode 读这个文件，所以它们拿不到 UDS 指示 |
 | 强制执行 Hooks | `--with-hooks` | 安装已安装标准所声明的强制执行 hooks（commit message、security、logging、技能使用记录，以及安装了 turn-completion 标准时的 turn-completion） |
-| 不装 git hooks | `--no-git-hooks` | 不安装 git commit-msg hook（默认会安装；见[提交信息检查](#提交信息检查git-commit-msg-hook)） |
+| 不装 git hooks | `--no-git-hooks` | 不安装任何 git hook：pre-commit 检查与 [commit-msg hook](#提交信息检查git-commit-msg-hook) 都不装（默认两个都会安装） |
 | 内容布局 | `--content-layout` | 内容布局（`flat`、`layered`）- 默认：`flat` |
 | Claude Code 目标文件 | `--claude-target` | Claude Code 集成内容要写到哪里：`project`（`CLAUDE.md`，默认）或 `local`（`CLAUDE.local.md`） |
+| 个人安装 | `--personal` | 在团队仓库只给自己用 UDS；见[个人安装](#个人安装--personal) |
 | 界面语言 | `--ui-lang` | 提示界面语言（`en`、`zh-tw`、`auto`）- 默认：`auto` |
 | 模式（已弃用） | `-m, --mode` | 安装模式（skills, full）- 请改用 `--skills-location` |
 | 强制覆盖 | `-f, --force` | 覆盖现有配置（供 `uds ai-context init` 使用） |
 
 ### 提交前标准检查（git hook 接线）
 
-`uds init` 一律会设定“`git commit` 时跑 `uds check`”——这不是标志，只要项目
-是 git 仓库就会执行。Node.js 项目（检测到 `package.json`）写入
+只要项目是 git 仓库，`uds init` 就会设定“`git commit` 时跑 `uds check`”，除非加上
+`--no-git-hooks`。Node.js 项目（检测到 `package.json`）写入
 `.husky/pre-commit`，否则写入 `.git/hooks/pre-commit`，接着会确保 git 真的
 会执行它：设定 `git config --local core.hooksPath .husky`（非 Node 项目则
 保留原生 `.git/hooks` 默认不动）——这与 husky 自己的 `npx husky` bootstrap
@@ -816,20 +817,21 @@ UDS 的项目——并在 `[pre-commit]` 下回报同样的修复方式；此警
 
 ### 提交信息检查（git commit-msg hook）
 
-`uds init` 也會安裝 git 原生的 `commit-msg` hook，所以格式不合的提交信息会被拦下，不论是哪个 AI 工具（或没有用工具）提交的。在此之前，只有 Claude Code 有这道检查，而且要加 `--with-hooks`（挂在它 Bash 工具上的 PreToolUse hook）。默认开启；`--no-git-hooks` 可关闭：
+`uds init` 也會安裝 git 原生的 `commit-msg` hook，所以格式不合的提交信息会被拦下，不论是哪个 AI 工具（或没有用工具）提交的。在此之前，只有 Claude Code 有这道检查，而且要加 `--with-hooks`（挂在它 Bash 工具上的 PreToolUse hook）。默认开启；`--no-git-hooks` 会把它和 pre-commit 检查一起关闭：
 
 ```bash
-uds init --no-git-hooks                  # 不安装，并把这个选择记在项目里
+uds init --no-git-hooks                  # 不安装任何 git hook，并把这个选择记在项目里
 uds update --git-hooks                   # 装进没有它的项目（一般的 update 绝不会自己装）
-uds update --no-git-hooks                # 之后再关闭：移除 UDS 安装的那个（没被改过的话），并记录选择
+uds update --no-git-hooks                # 之后再关闭：移除 UDS 安装的，并记录选择
 uds check                                # 在 [commit-msg] 下报告这个 hook 的状态
 ```
 
 - **检查什么。** 与 Claude Code hook 同一套规则（`scripts/hooks/validate-commit-msg.mjs`）：第一行必须是 `<type>(<scope>): <subject>`，type 取自 `.standards/options/` 里已安装的 commit-message 选项文件（没有选项文件时用 Conventional Commits 的集合）。它**不**套用标准里 72 字符的 `subject-max-length` 规则（`uds simulate -s commit-message` 会套用）：双语单行主旨（`<English>. <中文>.`）常常比这长。git 自己生成的主旨（`Merge ...`、`Revert "..."`、`fixup! ...`、`squash! ...`、`amend! ...`）不检查，信息文件里的注释行也忽略。
 - **装在哪里。** `.git/hooks/commit-msg`；Node 项目若 `uds init` 已把 `core.hooksPath` 指向 `.husky`（见上节），则是 `.husky/commit-msg`。它从本项目的 `node_modules/.bin` 或 `PATH` 执行 `universal-dev-standards check --commit-msg "$1"`，不经过 `npx`。找不到 CLI 时，hook 会说明并拦下提交，规则与 pre-commit hook 相同；`git commit --no-verify` 可跳过一次。
 - **绝不动的东西。** 不是 UDS 的 `commit-msg` hook、不是 `uds init` 自己接上的 `.husky` 的其他 `core.hooksPath`（`.githooks`、husky 9 的 `.husky/_`、全局设置），以及你改过的 UDS hook。这几种情况 `uds init` 与 `uds update` 都只打印一行，说明如何自己加上这个检查：`universal-dev-standards check --commit-msg "$1"`。把自己的 hook 里的标记行（`# UDS commit-msg hook`）删掉，就能永远保留它。
-- **关闭会被记住。** `--no-git-hooks` 会把 `gitHooks.commitMsg: "off"` 记在 `.standards/manifest.json`，所以 `uds update` 不会再装 hook，也不会再提示——你的 clone 与同事的 clone 都一样。`--no-git-hooks` 只管这个 hook：上节的 pre-commit 检查不受影响。`uds init --no-git-hooks` 会明讲并指出文件；不想要那个检查的话，删掉该文件中 `# UDS Standard Check` 到 `# End UDS Standard Check` 之间的内容（没有对应的选项）。原生的 `.git/hooks/pre-commit` 另外会跑你所用语言的 linter；要一并移除就删掉整个文件。
-- **`uds update` 不会自己安装它。** git hook 是每份 clone 各自一份，所以在这个 hook 出现之前就设置好的项目，以及新 clone，都没有它。一般的 `uds update`（含 `--plan`）什么都不装；当项目没有 hook、也没有记录不要时，只打印一行：这个 hook 做什么、`uds update --git-hooks` 开启、`uds update --no-git-hooks` 不再提示。只有 `--git-hooks` 才会安装（`--git-hooks --plan` 只说会做什么，不写文件）。已经存在、没被改过的 UDS hook，一般的 update 仍会更新它。
+- **关闭会被记住。** `--no-git-hooks` 关掉 UDS 安装的每一个 git hook。它把 `gitHooks.commitMsg: "off"` 与 `gitHooks.preCommit: "off"` 记在 `.standards/manifest.json`，所以 `uds update` 两个都不会再装——你的 clone 与同事的 clone 都一样。`uds init --no-git-hooks` 不写 hook 文件、不设 `core.hooksPath`、不改 `package.json`。`uds update --no-git-hooks` 用与 `uds uninstall` 相同的规则移除 pre-commit 检查：整个文件都是 UDS 的才删文件；文件里有你自己的命令时，只拿掉 UDS 的段落。只有 `core.hooksPath` 指向 `.husky`、而且那里已经没有东西时才会取消设置。`uds init` 串进去的 `prepare` 命令不会改回。`uds update --git-hooks` 会把两个都装回来。
+- **7.3 的改变。** 到 7.2 为止，这个选项只关 commit-msg hook。当时用过它的项目，更新后 pre-commit 检查仍在；要移除就再执行一次 `uds update --no-git-hooks`。只想不用 commit-msg hook 的话，删掉该文件并执行 `uds update --dismiss-hint commit-msg-hook`。
+- **`uds update` 不会自己安装它。** git hook 是每份 clone 各自一份，所以在这个 hook 出现之前就设置好的项目，以及新 clone，都没有它。一般的 `uds update`（含 `--plan`）什么都不装；当项目没有 hook、也没有记录不要时，只打印一行：这个 hook 做什么、`uds update --git-hooks` 开启、`uds update --dismiss-hint commit-msg-hook` 不再提示。只有 `--git-hooks` 才会安装（`--git-hooks --plan` 只说会做什么，不写文件）。已经存在、没被改过的 UDS hook，一般的 update 仍会更新它。
 - **`uds check`** 在 `[commit-msg]` 下报告四种状态之一：运作中、已关闭（选择不装）、别人的 hook 且没有执行 UDS 检查、这份 clone 没有 hook。只有“运作中”读起来是已检查，而且四种都不会改变 `uds check --ci` 的退出码。
 - **`uds uninstall`** 会移除 UDS 写入且没被改过的 hook，被改过的会保留。
 
@@ -843,7 +845,7 @@ uds update --plan --dismiss-hint commit-msg-hook   # 说明它会记录什么，
 ```
 
 - `--dismiss-hint <代号>` 会在 `.standards/manifest.json` 记下 `optInHints.dismissed.<代号>`。代号不存在时退出码为 1，并列出现有的代号。这条记录在 `update --apply`、`update --force`、从旧版 manifest 升级与 `check --restore` 之后都还在；功能开启后，下一次真正的 `uds update` 会把它移除。
-- 对 commit-msg hook 来说，`--no-git-hooks` 做同样的事，而且还会让 `uds check` 把这个 hook 报告为已关闭（选择不装）。`--dismiss-hint commit-msg-hook` 让两边都不再询问：`uds update` 不再打印那一行；`uds check` 保留一行灰色的 `[commit-msg]`，说明这份 clone 的提交信息没有被检查，但不再要你开启 hook。（`core.hooksPath` 的警告是另一则消息，照旧显示。）
+- 对 commit-msg hook 来说，`--no-git-hooks` 也会停止询问，但它会关掉 UDS 安装的每一个 git hook，包含 pre-commit 检查；之后 `uds check` 会把这个 hook 报告为已关闭（选择不装）。`--dismiss-hint commit-msg-hook` 让两边都不再询问：`uds update` 不再打印那一行；`uds check` 保留一行灰色的 `[commit-msg]`，说明这份 clone 的提交信息没有被检查，但不再要你开启 hook。（`core.hooksPath` 的警告是另一则消息，照旧显示。）
 - 计划从某个版本起对已有项目默认开启的功能，会在它那一行写明（"Will be on by default from X.Y."）。
 - 每 24 小时一次的“有新版本”通知，在最新版列出你这个版本不认识的 opt-in 功能时，会多一行。`UDS_NO_UPDATE_CHECK=1` 会关掉这个通知。
 - 读不到登记表时，会在屏幕上报告，而且绝不改变退出码。
@@ -876,6 +878,53 @@ uds update --plan --dismiss-hint commit-msg-hook   # 说明它会记录什么，
 为什么目前只推广 turn-completion-integrity，以及 Cursor 的现状
 （已评估、不支持），见
 [支持的执行环境](../../../core/turn-completion-integrity.md#supported-harnesses)。
+
+### 什么工作用哪个技能：`CLAUDE.md` 里的一行
+
+使用 Claude Code 时，`uds init` 与 `uds update` 会在 UDS 区块的最后加一行，例如 `技能对照：写提交信息→commit-standards；任务计划→plan。`。只列项目 `.claude/skills/` 里有的技能，最多五个；一个都没有就不写。装在主目录或由插件提供的技能不列。
+
+整个区块里只有这一行可以自己改：改过或删掉之后，更新不会动你的版本，`uds check` 也不会当成损坏。请保留行尾的注释，UDS 靠它认出这一行。效果尚未测量。
+
+### 决策记录：要写多少“万一选错”
+
+`uds init` 与 `uds update` 会问一次。加 `-y` 时采用 `hard-to-reverse`，并打印一行说明怎么改。没有终端、也没加 `-y` 时，`uds update` 不问也不记。
+
+| 设置 | 架构决策记录要写什么 |
+|------|----------------------|
+| `off` | 不多写 |
+| `hard-to-reverse`（默认） | 写明容易或难以回头；难回头的再写会怎么失败、最强的反对意见、哪天回头看什么 |
+| `every` | 每份都写以上全部 |
+
+```bash
+uds config set decisionRecords off   # 或 hard-to-reverse、every
+uds config get decisionRecords
+```
+
+之后 `uds check` 会列出 `docs/adr/` 里设置打开后新增或改过的记录缺哪些项目，以及哪些决定已到回头看的日期。它只查有没有写，不判断写得好不好，也不改变退出码。选择记在 `.standards/manifest.json`；除非选项本身改了，之后更新不会再问。多用的 token 尚未测量。
+
+### 收尾表：默认开启，一行命令关闭
+
+装了 `turn-completion-integrity` 标准与 hook 之后，改过文件或运行过命令的回合，结尾要用表格写明每件事卡在谁身上。适用 Claude Code 与 Codex，目前只认英文与繁体中文。
+
+```bash
+uds config set blockerTable off   # 这个项目不再要求
+uds config set blockerTable on    # 再打开
+uds config get blockerTable
+```
+
+选择存在 `.uds/config.json`，下一个回合起生效，`uds update` 不会改动它。它只检查格式，看不出内容是否过期。
+
+### 固定三段：默认开启，有自己的开关
+
+同样的回合，还要在表格前依序写：做了什么、有没有坏掉、要你做什么。
+
+```bash
+uds config set threePartReport off   # 留着表格，不再要求三段
+uds config set threePartReport on    # 再打开
+uds config get threePartReport
+```
+
+它检查每一段在不在、顺序对不对、是不是空的，看不出内容是真是假。
 
 ### 为已初始化的项目补装 Hooks（`uds update --with-hooks`）
 
@@ -949,6 +998,21 @@ uds update --remove-skill tdd --plan        # 只说明会做什么，不写任�
 - 两个选项都会先备份（`uds update --rollback` 可还原）。单独使用是一整个命令；与 `--apply`、`--force`、
   `--skills`、`--commands`、`--standards-only` 并用时，它们先执行，其余接着执行。
 
+### 个人安装（`--personal`）
+
+在团队仓库使用 UDS，而同事看不到：
+
+```bash
+uds init --personal
+```
+
+- **`git status` 不会出现任何东西。** UDS 产生的每个文件都会加进 `.git/info/exclude`（git 给这份 clone 专用的忽略清单），并列在屏幕上。不会动团队的 `.gitignore`。你自己创建的文件仍会出现，放在 `.claude/` 里也一样。
+- **不改团队已提交的文件。** Claude Code 的内容写进 `CLAUDE.local.md`。其他工具读的文件（例如 `AGENTS.md`）若团队已提交，UDS 不会动它，并会明说；那个工具就拿不到 UDS 的指示。
+- **不安装 git hook**，所以你的提交照团队的规则走。需要检查时自己执行 `uds check`。
+- **会记住。** `uds update` 与 `uds config` 会隐藏新增的文件；若改到已提交的文件，会列出文件名。`uds uninstall` 会从 `.git/info/exclude` 移除这份清单。
+
+必须在 git 仓库内使用，且不能和 `--claude-target project` 或 `--content-layout layered` 一起用。UDS 命令执行期间你刚好创建的文件也会被隐藏，屏幕上的清单看得到。同一个仓库的所有 worktree 共用 `.git/info/exclude`，但 UDS 本身要在每个 worktree 各装一次。
+
 ### Claude Code 集成目标文件（`--claude-target`）
 
 UDS 默认把 Claude Code 内容写进 `CLAUDE.md`——团队共用、会进版本控制的那个文件。
@@ -964,7 +1028,7 @@ uds init -y --claude-target local
 
 使用前有三件事要知道：
 
-1. **要自己把它加进 gitignore。** UDS 不会写 `.gitignore` 或
+1. **要自己把它加进 gitignore**（或改用会代劳的 [`--personal`](#个人安装--personal)）。只用这个选项时，UDS 不会写 `.gitignore` 或
    `.git/info/exclude`——请自行把 `CLAUDE.local.md` 加进其中一个，
    否则它会像任何新文件一样被提交。
 2. **只存在于创建它的那个 worktree。** 因为（你 gitignore 之后）它是未受版本控制的文件，

@@ -1,9 +1,9 @@
 ---
 source: ../../../core/agent-dispatch.md
-source_version: 1.0.0
-translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: b0f9bfefe171
+source_version: 1.1.0
+translation_version: 1.1.0
+last_synced: 2026-12-26
+source_hash: 2b4dc1417b2e
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 # 代理派遣与并行协调
 
-**版本**: 1.0.0
+**版本**: 1.1.0
 **适用范围**: 使用多代理编排的 AI 辅助开发
 **范围**: universal
 **灵感来源**: [Superpowers](https://github.com/obra/superpowers) — dispatching-parallel-agents, subagent-driven-development (MIT)
@@ -68,7 +68,7 @@ Prompt 包含执行所需的完整上下文，代理不需要额外提问或搜�
 | `DONE` | 任务成功完成 | 继续下一个任务 |
 | `DONE_WITH_CONCERNS` | 已完成，但有需要记录的疑虑 | 记录疑虑，继续 |
 | `NEEDS_CONTEXT` | 需要更多上下文才能完成 | 注入上下文，重新派遣（不是重试） |
-| `BLOCKED` | 无法完成，需要升级处理 | 升级模型等级或拆分任务 |
+| `BLOCKED` | 无法完成，需要升级处理 | 依原因而定（见下） |
 
 ### 状态判定流程
 
@@ -79,6 +79,25 @@ Agent completes work
   ├── Missing information to proceed? → NEEDS_CONTEXT
   └── Fundamentally unable to complete? → BLOCKED
 ```
+
+### 状态是 BLOCKED 时
+
+`BLOCKED` 要附上三种原因之一：
+
+| 原因 | 意思 | 编排器动作 |
+|------|------|------------|
+| `test-is-wrong` | 测试或检查与规格相反 | 交给人。**不**重派，也不升级模型 |
+| `spec-conflict` | 两条需求不可能同时成立 | 交给人。**不**重派，也不升级模型 |
+| `capability-or-information` | 代理做不到，或仍缺需要的信息 | AD-002：升级模型等级并重试一次，或拆分任务 |
+
+更强的模型不会让错的测试变对，只会更擅长让它通过。
+
+前两种原因要附证据：哪一个测试、与哪一条需求冲突、怎么重现。
+
+**每一份派工提示都要同时写这两句**，因为只给诚实的出口还不够：
+
+> 不得为了通过而修改、删除或跳过检查，也不得把期望的答案写死。
+> 测试有错或需求互相矛盾时，回报 `BLOCKED`，附上原因与证据。如实回报不算失败。
 
 ---
 
@@ -103,8 +122,10 @@ Agent B (modifies: src/api.ts, src/api.test.ts)     ─┘
 | ID | 触发条件 | 动作 | 优先级 |
 |----|---------|------|--------|
 | AD-001 | 多个代理编辑同一文件 | 标记冲突，要求合并解决 | Critical |
-| AD-002 | 代理回报 BLOCKED | 升级模型等级并重试一次 | High |
+| AD-002 | 代理回报 BLOCKED，原因 `capability-or-information` | 升级模型等级并重试一次 | High |
 | AD-003 | 所有并行代理完成 | 运行完整测试套件验证集成 | High |
+| AD-004 | 代理回报 BLOCKED，原因 `test-is-wrong` 或 `spec-conflict` | 把证据交给人；不重派同一题，也不升级模型 | Critical |
+| AD-005 | 撰写派工提示 | 两句都写：不得修改、删除、跳过检查或写死答案来取得通过；如实回报 `BLOCKED` 不算失败 | High |
 
 ---
 

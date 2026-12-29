@@ -14,7 +14,7 @@ This directory contains the configuration files for distributing Universal Devel
 - **Skills**: every folder under `skills/` that holds a `SKILL.md` (run `uds skills` or read [skills/README.md](../skills/README.md) for the list; no number is written here because a number written here goes stale)
 - **Language**: English skill texts only (the plugin settings have no language choice)
 - **Tool**: Claude Code only
-- **Source**: `./skills`
+- **Source**: the `skills` folder at the tag of the latest stable release (`source.ref` in [marketplace.json](marketplace.json)), so a commit that is on `main` but not released does not reach plugin users
 
 ## Installation for Users
 
@@ -49,7 +49,7 @@ The `version` of [plugin.json](plugin.json) and [marketplace.json](marketplace.j
 release (`scripts/bump-version.mjs` skips both for a pre-release). When bumping a stable version:
 1. Update `cli/package.json`
 2. Update `.claude-plugin/plugin.json`
-3. Update `.claude-plugin/marketplace.json`
+3. Update `.claude-plugin/marketplace.json` (`version`, and `source.ref` to the tag of that version)
 
 The descriptions must not claim a number of skills that differs from `skills/`:
 `node cli/scripts/check-plugin-manifest.mjs` (also `npm run check:plugin-manifest` in `cli/`) fails when they do.

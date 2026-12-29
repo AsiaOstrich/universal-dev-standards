@@ -3,6 +3,7 @@ import { readFileSync, existsSync, readdirSync } from 'fs';
 import { join, relative } from 'path';
 import { UDS_MARKERS } from '../core/constants.js';
 import { isProvenanceEstablished } from '../core/manifest.js';
+import { withoutSkillMap } from './skill-map.js';
 import { locateMarkerBlock, AmbiguousMarkerError } from './marker-locator.js';
 
 // GitHub issue #155. `git config core.autocrlf true` (the common
@@ -376,8 +377,10 @@ export function computeIntegrationBlockHash(filePath) {
 
     const blockHash = createHash('sha256').update(blockContent).digest('hex');
     const fullHash = createHash('sha256').update(content).digest('hex');
+    const rest = withoutSkillMap(blockContent);
 
     return {
+      ...(rest !== null && { withoutSkillMap: `sha256:${createHash('sha256').update(rest).digest('hex')}` }),
       blockHash: `sha256:${blockHash}`,
       blockSize: Buffer.byteLength(blockContent, 'utf-8'),
       fullHash: `sha256:${fullHash}`,
@@ -448,6 +451,12 @@ export function compareIntegrationBlockHash(filePath, storedInfo) {
   const current = computeIntegrationBlockHash(filePath);
   if (!current) {
     return 'no_markers';
+  }
+
+  // The line about skills is the adopter's to edit or delete; the rest of the block is compared without it.
+  if (storedInfo.withoutSkillMap && current.blockHash !== storedInfo.blockHash) { // wire:check-allows-edited-skill-map
+    const rest = current.withoutSkillMap ?? current.blockHash;
+    return rest === storedInfo.withoutSkillMap ? 'unchanged' : 'modified';
   }
 
   // Compare block hash and size

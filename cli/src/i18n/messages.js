@@ -87,6 +87,52 @@ export const messages = {
     },
 
     // dev-platform #310: an enforcement hook a standard declares, and whether it is wired in this project
+    decisionRecords: {
+      askTitle: 'Architecture decision records: how much should each one say about being wrong?',
+      levels: {
+        off: 'Off: nothing extra is written or checked',
+        'hard-to-reverse': 'Hard-to-reverse decisions only: add how it could fail, the strongest objection, and what to check when (extra tokens: not measured yet)',
+        every: 'Every decision: the same three, for all of them (extra tokens: not measured yet)'
+      },
+      defaulted: 'Decision records: hard-to-reverse decisions also state how they could fail, the strongest objection, and when to look back. Extra tokens: not measured yet. Change it: uds config set decisionRecords off|hard-to-reverse|every',
+      nowSet: 'Decision records are now set to:',
+      badValue: 'decisionRecords must be off, hard-to-reverse or every. Nothing was changed.',
+      notInitialized: 'This project has no .standards/manifest.json. Run uds init first. Nothing was changed.',
+      unreadable: '.standards/manifest.json cannot be read ({why}). Nothing was changed.',
+      notRecorded: 'not chosen yet (uds update asks)',
+      head: '[decision-records] {count} new or changed record(s) in docs/adr: {open} thing(s) to look at. This checks only that the items are written, not how good they are.',
+      missing: '{file}: not written: {items}',
+      badDate: '{file}: "Review on" is not a date: {value} (write YYYY-MM-DD)',
+      confirm: '{file}: please confirm. It says easy to reverse, and it mentions "{word}".',
+      due: '{file}: due for a look back since {on}. Expected result: {expected}',
+      noVerdict: '{file}: the actual result is written, the verdict is not.',
+      howToReview: 'Write "Actual result", then "Verdict": As expected, Wrong call, or Right call, bad luck.',
+      couldNotLook: '⚠ [decision-records] NOT checked: docs/adr cannot be read ({why})',
+      comma: ', ',
+      items: {
+        reversibility: 'Reversibility (Easy or Hard)',
+        cause: 'Most likely cause of failure',
+        leadsTo: 'What that leads to',
+        objection: 'Strongest objection',
+        whyStill: 'Why we still choose this',
+        assumptions: 'Assumptions',
+        expected: 'Expected result',
+        reviewOn: 'Review on'
+      }
+    },
+    endingReport: {
+      hint: 'Three-part report: on. A turn that changed files or ran commands must say what was done, whether anything is broken and what you need to do (Claude Code, Codex; English and Traditional Chinese). Turn it off: uds config set threePartReport off',
+      turnedOn: 'Three-part report: on. It works from the next turn. This needs the turn-completion hook (uds update --with-hooks).',
+      turnedOff: 'Three-part report: off. The ending table is a separate choice (blockerTable) and did not change.',
+      badValue: 'threePartReport must be on or off. Nothing was changed.'
+    },
+    endingTable: {
+      hint: 'Ending table: on. A turn that changed files or ran commands must end with a table of who each item waits on (Claude Code, Codex; English and Traditional Chinese). Turn it off: uds config set blockerTable off',
+      turnedOn: 'Ending table: on. It works from the next turn. This needs the turn-completion hook (uds update --with-hooks).',
+      turnedOff: 'Ending table: off. The check for a next step that was stated and not taken stays on.',
+      badValue: 'blockerTable must be on or off. Nothing was changed.',
+      unreadable: '.uds/config.json cannot be read ({why}). Nothing was changed.'
+    },
     hookWiring: {
       entryLine: '{event}{matcher} -> {script}   (standard: {standard}, severity: {severity})',
       shortLine: '{tool}: {event}{matcher} -> {script}, severity: {severity}',
@@ -774,6 +820,15 @@ export const messages = {
 
     // Command output messages
     commands: {
+      personal: {
+        needsGit: '--personal hides files through git, and this folder is not in a git repository. Nothing was installed.',
+        conflict: '--personal writes CLAUDE.local.md only, so it cannot be combined with --claude-target project or --content-layout layered. Nothing was installed.',
+        leftAlone: 'Left alone because the team has committed them: {files}. The tools that read only these files get no UDS instructions.',
+        hidden: '✓ Personal install: git no longer lists the {count} files UDS just created. Added to {file}:',
+        removed: 'Removed the UDS list from {file}.',
+        trackedChanged: '⚠ This command changed files your team has committed. Check them with `git diff` before you commit:',
+        failed: '✗ Could not update the list of personal files in git: {error}'
+      },
       // XSPEC-500: the capability tier a skill is composed for (fast / standard / capable)
       capabilityTier: {
         tierDescriptions: {
@@ -808,8 +863,13 @@ export const messages = {
       common: {
         // git commit-msg hook (decision 659甲, board #225): what `uds init` / `uds update` / `uds check` say about it
         commitMsgHookInstalled: '✓ Installed the git commit-msg hook ({file}): a malformed commit message is refused, whichever AI tool (or none) made the commit. Turn it off with --no-git-hooks.',
-        preCommitStillInstalled: '--no-git-hooks turns off the commit-msg hook only: the pre-commit check is installed in {file}. To turn it off, delete the lines from "# UDS Standard Check" to "# End UDS Standard Check" in that file (there is no option for this).',
-        preCommitLintStays: 'That file also runs your language\'s linter (Python, Go, Rust); delete the whole file to remove that too.',
+        preCommitDisabled: 'pre-commit check: off (this project opted out). Turn it on again with `uds update --git-hooks`.',
+        preCommitRemoved: '✓ Removed the UDS pre-commit check ({file}).',
+        preCommitWouldRemove: 'Would remove the UDS pre-commit check ({file}).',
+        preCommitWouldInstall: 'Would put the UDS pre-commit check back.',
+        preCommitKeptDisabled: '⚠ git hooks are off, but {file} still runs the UDS check in lines UDS did not write, so they were left alone.',
+        hooksPathUnset: '✓ Unset git core.hooksPath: it pointed at .husky, where no hook is left.',
+        hooksPathWouldUnset: 'Would unset git core.hooksPath: it points at .husky, where no hook would be left.',
         commitMsgHookUpdated: '✓ Updated the git commit-msg hook ({file}) to this UDS version.',
         commitMsgHookCurrent: '✓ git commit-msg hook already in place ({file})',
         commitMsgHookWouldInstall: 'Would install the git commit-msg hook ({file}).',
@@ -827,7 +887,7 @@ export const messages = {
         commitMsgStatusActive: '✓ [commit-msg] git hook active ({file}): a malformed commit message is refused.',
         commitMsgStatusDisabled: '· [commit-msg] git hook is off: this project opted out (--no-git-hooks). Turn it on with `uds update --git-hooks`.',
         commitMsgStatusYielded: '⚠ [commit-msg] {file} is not UDS\'s and does not run the UDS check, so UDS does not check commit messages here. Add this line to it: universal-dev-standards check --commit-msg "$1"',
-        commitMsgStatusNotInstalled: '⚠ [commit-msg] this clone has no git commit-msg hook (git hooks are per-clone), so commit messages are NOT checked. Turn it on with `uds update --git-hooks` (what it does: refuses a commit whose message is not <type>(<scope>): <subject>), or record that this project does not want it with `uds update --no-git-hooks`.',
+        commitMsgStatusNotInstalled: '⚠ [commit-msg] this clone has no git commit-msg hook (git hooks are per-clone), so commit messages are NOT checked. Turn it on with `uds update --git-hooks` (what it does: refuses a commit whose message is not <type>(<scope>): <subject>), or stop this reminder with `uds update --dismiss-hint commit-msg-hook`.',
         commitMsgStatusNotInstalledDismissed: '· [commit-msg] this clone has no git commit-msg hook, so commit messages are NOT checked (you asked not to be reminded).',
         commitMsgStatusNotInstalledHooksPath: '⚠ [commit-msg] git core.hooksPath is "{path}" and no commit-msg hook there runs the UDS check, so commit messages are NOT checked. Add this line to a commit-msg hook there: universal-dev-standards check --commit-msg "$1"',
         localePackMissingTitle: 'The {locale} skill texts are not in this copy of UDS, so the skills were installed in English.',
@@ -957,6 +1017,45 @@ export const messages = {
         pureRename: 'pure rename of {oldPath} (content unchanged)',
         policyExemption: 'policy exemption "{pattern}": {reason}',
         udsOwn: 'ℹ [test-change] not counted: {count} script(s) that UDS installed and nobody has changed since.'
+      },
+
+      loosenedChecks: {
+        head: '[loosened-checks] this change makes {count} check(s) looser; {open} without an approval by someone other than the author.',
+        headLocal: '[loosened-checks] this commit makes {count} check(s) looser. A reminder only: the commit is not blocked.',
+        none: '[loosened-checks] no check was made looser in {count} changed file(s), compared with {base}.',
+        noBase: '⚠ [loosened-checks] NOT compared: the base commit {base} is not in this clone. Fetch the full history (GitHub Actions: actions/checkout with "fetch-depth: 0").',
+        couldNotLook: '⚠ [loosened-checks] NOT compared: {error}',
+        notGitHub: 'approvals can be read on GitHub pull requests only',
+        badRequests: '⚠ [loosened-checks] {file} cannot be read ({error}); no request in it counts.',
+        notLooked: '⚠ [loosened-checks] {count} changed test file(s) were NOT looked into (another language, test data, or a file UDS could not read):',
+        andMore: '... and {count} more',
+        before: 'before',
+        after: 'after',
+        nothing: '(nothing)',
+        kinds: {
+          'test-file-deleted': 'test file deleted',
+          'test-deleted': 'test deleted',
+          'test-skipped': 'test no longer runs as it did',
+          'test-only': 'only this one runs, the rest are left out',
+          'expectation-changed': 'expected value changed',
+          'assertion-deleted': 'assertion deleted',
+          'snapshot-changed': 'snapshot changed',
+          'threshold-lowered': 'threshold lowered',
+          'config-changed': 'test settings changed',
+          'command-changed': 'the command that runs the checks changed'
+        },
+        statusNoRequest: '→ not approved: no request on record',
+        statusLocal: '→ request on record; the approval is read in the pull request',
+        statusUnknown: '→ cannot confirm the approval: {error}',
+        statusApproved: '→ approved by {by}',
+        why_none: '→ not approved: request on record, no approving review yet',
+        why_author: '→ not approved: the approving review is by an author of this change',
+        why_stale: '→ not approved: the approving review is for an earlier commit; it needs a new one',
+        why_standing: '→ not approved: the approving review is by someone who is not a member or collaborator',
+        why_bot: '→ not approved: the approving review is by a bot',
+        howToRequest: 'Was the check itself wrong? Add this to {file} and fill in "spec" with the requirement it rests on. Otherwise put the check back.',
+        whoApproves: 'An approval counts only as a review on the pull request, by someone other than the author. "Approved" written in a file does not.',
+        makeBlock: 'To fail the run instead of warning: set "loosenedChecks": { "mode": "block" } in {file}.'
       },
 
       skills: {
@@ -1200,8 +1299,8 @@ export const messages = {
         latestStable: 'Latest stable',
         runNpmUpdate: 'Run: npm update -g universal-dev-standards  (or: yarn global upgrade / pnpm update -g)',
         // Final status
-        projectCompliant: '✓ Project is compliant with standards',
-        projectCompliantCommitMsgLeftAlone: '✓ Standards files are intact, but UDS does not check commit messages in this clone (see [commit-msg] above)',
+        projectCompliant: '✓ Standards files are intact. UDS does not check whether an AI has read or followed them',
+        projectCompliantCommitMsgLeftAlone: '✓ Standards files are intact, but UDS does not check commit messages in this clone (see [commit-msg] above). It also does not check whether an AI has read or followed the standards',
         issuesDetected: '⚠ Some issues detected. Review above for details.',
         skillsIntegrityFix: '  Skill files listed above are missing or were changed: run `uds update --apply --skills` to reinstall them.',
         // XSPEC-462 R2: project skills and the UDS plugin are both installed. Information only.
@@ -1795,6 +1894,52 @@ export const messages = {
     },
 
     // dev-platform #310：標準宣告的強制掛鉤，以及它在這個專案有沒有接上
+    decisionRecords: {
+      askTitle: '架構決策紀錄：每份要寫多少「萬一選錯」的內容？',
+      levels: {
+        off: '關：不多寫，也不檢查',
+        'hard-to-reverse': '只用在難回頭的決定：加寫會怎麼失敗、最強的反對意見、哪天回頭看什麼（多用的 token：尚未量測）',
+        every: '每個決定都做：全部都寫這三件事（多用的 token：尚未量測）'
+      },
+      defaulted: '決策紀錄：難回頭的決定要加寫會怎麼失敗、最強的反對意見、哪天回頭看。多用的 token：尚未量測。更改：uds config set decisionRecords off|hard-to-reverse|every',
+      nowSet: '決策紀錄已設為：',
+      badValue: 'decisionRecords 只能是 off、hard-to-reverse 或 every。沒有做任何改動。',
+      notInitialized: '這個專案沒有 .standards/manifest.json，請先執行 uds init。沒有做任何改動。',
+      unreadable: '讀不懂 .standards/manifest.json（{why}）。沒有做任何改動。',
+      notRecorded: '還沒選過（uds update 會問）',
+      head: '[decision-records] docs/adr 有 {count} 份新增或改過的紀錄：{open} 處要看。這裡只查有沒有寫，不判斷寫得好不好。',
+      missing: '{file}：沒寫：{items}',
+      badDate: '{file}：「回頭看的日期」不是日期：{value}（請寫 YYYY-MM-DD）',
+      confirm: '{file}：請確認。它標成容易回頭，內容卻提到「{word}」。',
+      due: '{file}：{on} 起該回頭看了。當初的預期結果：{expected}',
+      noVerdict: '{file}：寫了實際結果，還沒寫判斷檢討。',
+      howToReview: '請寫「實際結果」，再寫「判斷檢討」：符合預期、判斷錯了，或判斷沒錯、運氣不好。',
+      couldNotLook: '⚠ [decision-records] 沒有檢查：讀不到 docs/adr（{why}）',
+      comma: '、',
+      items: {
+        reversibility: '能不能回頭（容易或難）',
+        cause: '最可能的失敗原因',
+        leadsTo: '接著會引起什麼',
+        objection: '最強的反對意見',
+        whyStill: '為什麼仍然這樣選',
+        assumptions: '靠哪些假設',
+        expected: '預期結果',
+        reviewOn: '回頭看的日期'
+      }
+    },
+    endingReport: {
+      hint: '固定三段：已開啟。改過檔或跑過指令的回合，結尾要寫做了什麼、有沒有壞掉、要你做什麼（Claude Code、Codex；英文與繁體中文）。關閉：uds config set threePartReport off',
+      turnedOn: '固定三段：已開啟，下一個回合生效。需要已安裝回合結束掛鉤（uds update --with-hooks）。',
+      turnedOff: '固定三段：已關閉。收尾表是另一個設定（blockerTable），沒有改動。',
+      badValue: 'threePartReport 只能是 on 或 off。沒有做任何改動。'
+    },
+    endingTable: {
+      hint: '收尾表：已開啟。改過檔或跑過指令的回合，結尾要用表格寫明每件事卡在誰身上（Claude Code、Codex；英文與繁體中文）。關閉：uds config set blockerTable off',
+      turnedOn: '收尾表：已開啟，下一個回合起生效。需要裝有回合結束掛鉤（uds update --with-hooks）。',
+      turnedOff: '收尾表：已關閉。「說了下一步卻沒做」的檢查不受影響。',
+      badValue: 'blockerTable 只能是 on 或 off。沒有做任何改動。',
+      unreadable: '讀不懂 .uds/config.json（{why}）。沒有做任何改動。'
+    },
     hookWiring: {
       entryLine: '{event}{matcher} -> {script}   （標準：{standard}，severity：{severity}）',
       shortLine: '{tool}：{event}{matcher} -> {script}，severity：{severity}',
@@ -2482,6 +2627,15 @@ export const messages = {
 
     // Command output messages
     commands: {
+      personal: {
+        needsGit: '--personal 要透過 git 隱藏檔案，但這個資料夾不在 git 儲存庫裡。沒有安裝任何東西。',
+        conflict: '--personal 只寫 CLAUDE.local.md，不能和 --claude-target project 或 --content-layout layered 一起用。沒有安裝任何東西。',
+        leftAlone: '團隊已提交這些檔案，所以沒有動：{files}。只讀這些檔案的工具不會拿到 UDS 的指示。',
+        hidden: '✓ 個人安裝：UDS 剛產生的 {count} 個檔案不會出現在 git 狀態裡。已加入 {file}：',
+        removed: '已從 {file} 移除 UDS 的清單。',
+        trackedChanged: '⚠ 這個指令改到了團隊已提交的檔案，提交前請用 `git diff` 看過：',
+        failed: '✗ 無法更新 git 裡的個人檔案清單：{error}'
+      },
       // XSPEC-500：skill 依哪一個能力層組合（fast／standard／capable）
       capabilityTier: {
         tierDescriptions: {
@@ -2516,8 +2670,13 @@ export const messages = {
       common: {
         // git commit-msg hook（決策 659甲，看板 #225）：`uds init` / `uds update` / `uds check` 對它的說明
         commitMsgHookInstalled: '✓ 已安裝 git commit-msg hook（{file}）：不論用哪個 AI 工具（或沒用）提交，格式不合的提交訊息都會被擋下。可用 --no-git-hooks 關閉。',
-        preCommitStillInstalled: '--no-git-hooks 只關掉 commit-msg 掛鉤：pre-commit 檢查仍裝在 {file}。不想要的話，刪掉該檔中「# UDS Standard Check」到「# End UDS Standard Check」之間的內容（沒有對應的選項）。',
-        preCommitLintStays: '該檔案另外會跑你所用語言的 linter（Python、Go、Rust）；要一併移除就刪掉整個檔案。',
+        preCommitDisabled: 'pre-commit 檢查：已關閉（這個專案選擇不裝）。要重新開啟請執行 `uds update --git-hooks`。',
+        preCommitRemoved: '✓ 已移除 UDS 的 pre-commit 檢查（{file}）。',
+        preCommitWouldRemove: '將會移除 UDS 的 pre-commit 檢查（{file}）。',
+        preCommitWouldInstall: '將會裝回 UDS 的 pre-commit 檢查。',
+        preCommitKeptDisabled: '⚠ git hook 已關閉，但 {file} 裡仍有不是 UDS 寫入的內容會執行 UDS 檢查，所以沒有動它。',
+        hooksPathUnset: '✓ 已取消 git core.hooksPath：它指向 .husky，而那裡已經沒有 hook。',
+        hooksPathWouldUnset: '將會取消 git core.hooksPath：它指向 .husky，而那裡不會再有 hook。',
         commitMsgHookUpdated: '✓ 已把 git commit-msg hook（{file}）更新為這個 UDS 版本。',
         commitMsgHookCurrent: '✓ git commit-msg hook 已就位（{file}）',
         commitMsgHookWouldInstall: '將會安裝 git commit-msg hook（{file}）。',
@@ -2535,7 +2694,7 @@ export const messages = {
         commitMsgStatusActive: '✓ [commit-msg] git hook 運作中（{file}）：格式不合的提交訊息會被擋下。',
         commitMsgStatusDisabled: '· [commit-msg] git hook 已關閉：這個專案選擇不裝（--no-git-hooks）。要重新開啟請執行 `uds update --git-hooks`。',
         commitMsgStatusYielded: '⚠ [commit-msg] {file} 不是 UDS 的，也沒有執行 UDS 檢查，所以這裡 UDS 不檢查提交訊息。請自行在裡面加上這一行：universal-dev-standards check --commit-msg "$1"',
-        commitMsgStatusNotInstalled: '⚠ [commit-msg] 這份 clone 沒有 git commit-msg hook（git hook 是每份 clone 各自一份），所以提交訊息沒有被檢查。開啟請執行 `uds update --git-hooks`（作用：提交訊息不是 <type>(<scope>): <subject> 就擋下提交），或執行 `uds update --no-git-hooks` 記錄這個專案不要它。',
+        commitMsgStatusNotInstalled: '⚠ [commit-msg] 這份 clone 沒有 git commit-msg hook（git hook 是每份 clone 各自一份），所以提交訊息沒有被檢查。開啟請執行 `uds update --git-hooks`（作用：提交訊息不是 <type>(<scope>): <subject> 就擋下提交），或執行 `uds update --dismiss-hint commit-msg-hook` 不再提醒。',
         commitMsgStatusNotInstalledDismissed: '· [commit-msg] 這份 clone 沒有 git commit-msg hook，提交訊息沒有被檢查（你已選擇不再提示）。',
         commitMsgStatusNotInstalledHooksPath: '⚠ [commit-msg] git core.hooksPath 是「{path}」，而那裡沒有任何 commit-msg hook 執行 UDS 檢查，所以提交訊息沒有被檢查。請自行在那裡的 commit-msg hook 加上這一行：universal-dev-standards check --commit-msg "$1"',
         localePackMissingTitle: '這份 UDS 裡沒有 {locale} 的技能文字，所以技能裝的是英文版。',
@@ -2665,6 +2824,45 @@ export const messages = {
         pureRename: '純改名，來自 {oldPath}（內容未變）',
         policyExemption: '政策豁免 "{pattern}"：{reason}',
         udsOwn: 'ℹ [test-change] 不列入：{count} 個由 UDS 安裝、之後沒有人改過的指令稿。'
+      },
+
+      loosenedChecks: {
+        head: '[loosened-checks] 這次變更放寬了 {count} 處檢查；其中 {open} 處沒有作者以外的人核准。',
+        headLocal: '[loosened-checks] 這個提交放寬了 {count} 處檢查。僅為提醒，不會擋下提交。',
+        none: '[loosened-checks] 和 {base} 比較，{count} 個變更的檔案裡沒有檢查被放寬。',
+        noBase: '⚠ [loosened-checks] 沒有比對：這份 clone 裡沒有基底提交 {base}。請抓完整歷史（GitHub Actions：actions/checkout 設 "fetch-depth: 0"）。',
+        couldNotLook: '⚠ [loosened-checks] 沒有比對：{error}',
+        notGitHub: '目前只讀得到 GitHub PR 的核准',
+        badRequests: '⚠ [loosened-checks] 無法讀取 {file}（{error}）；裡面的申請都不算數。',
+        notLooked: '⚠ [loosened-checks] 有 {count} 個變更的測試檔沒有看（其他語言、測試資料，或 UDS 讀不懂的檔案）：',
+        andMore: '... 另外還有 {count} 個',
+        before: '改前',
+        after: '改後',
+        nothing: '（無）',
+        kinds: {
+          'test-file-deleted': '測試檔被刪除',
+          'test-deleted': '測試被刪除',
+          'test-skipped': '測試不再照原本的方式執行',
+          'test-only': '只跑這一支，其他的都略過',
+          'expectation-changed': '期望值被改',
+          'assertion-deleted': '斷言被刪除',
+          'snapshot-changed': '快照被改',
+          'threshold-lowered': '門檻被調低',
+          'config-changed': '測試設定被改',
+          'command-changed': '執行檢查的指令被改'
+        },
+        statusNoRequest: '→ 未核准：沒有申請紀錄',
+        statusLocal: '→ 已有申請紀錄；核准要在 PR 上讀',
+        statusUnknown: '→ 無法確認是否核准：{error}',
+        statusApproved: '→ 已由 {by} 核准',
+        why_none: '→ 未核准：有申請紀錄，還沒有核准的審查',
+        why_author: '→ 未核准：核准的人是這次變更的作者',
+        why_stale: '→ 未核准：審查核准的是較早的提交，要重新核准',
+        why_standing: '→ 未核准：核准的人不是專案成員或協作者',
+        why_bot: '→ 未核准：核准的是機器人',
+        howToRequest: '是檢查本身寫錯嗎？把下面這段加進 {file}，在 "spec" 填依據的需求。不是的話，把檢查改回來。',
+        whoApproves: '只有 PR 上由作者以外的人送出的審查核准才算數。寫在檔案裡的「已核准」不算。',
+        makeBlock: '要讓它改為不通過：在 {file} 設定 "loosenedChecks": { "mode": "block" }。'
       },
 
       skills: {
@@ -2908,8 +3106,8 @@ export const messages = {
         latestStable: '最新穩定版',
         runNpmUpdate: '執行：npm update -g universal-dev-standards（或 yarn global upgrade / pnpm update -g）',
         // Final status
-        projectCompliant: '✓ 專案符合標準',
-        projectCompliantCommitMsgLeftAlone: '✓ 標準檔案完整，但這份 clone 的提交訊息不由 UDS 檢查（見上方 [commit-msg]）',
+        projectCompliant: '✓ 標準檔案完整。UDS 不檢查 AI 是否讀過或照做',
+        projectCompliantCommitMsgLeftAlone: '✓ 標準檔案完整，但這份 clone 的提交訊息不由 UDS 檢查（見上方 [commit-msg]）。UDS 也不檢查 AI 是否讀過或照做',
         issuesDetected: '⚠ 偵測到一些問題。請檢視上方詳情。',
         skillsIntegrityFix: '  上方列出的技能檔遺失或被改過：執行 `uds update --apply --skills` 重新安裝。',
         // XSPEC-462 R2：專案層與 UDS 外掛都裝了。純資訊。
@@ -3495,6 +3693,52 @@ export const messages = {
     },
 
     // dev-platform #310：标准声明的强制钩子，以及它在这个项目有没有接上
+    decisionRecords: {
+      askTitle: '架构决策记录：每份要写多少“万一选错”的内容？',
+      levels: {
+        off: '关：不多写，也不检查',
+        'hard-to-reverse': '只用在难回头的决定：加写会怎么失败、最强的反对意见、哪天回头看什么（多用的 token：尚未测量）',
+        every: '每个决定都做：全部都写这三件事（多用的 token：尚未测量）'
+      },
+      defaulted: '决策记录：难回头的决定要加写会怎么失败、最强的反对意见、哪天回头看。多用的 token：尚未测量。更改：uds config set decisionRecords off|hard-to-reverse|every',
+      nowSet: '决策记录已设为：',
+      badValue: 'decisionRecords 只能是 off、hard-to-reverse 或 every。没有做任何改动。',
+      notInitialized: '这个项目没有 .standards/manifest.json，请先运行 uds init。没有做任何改动。',
+      unreadable: '读不懂 .standards/manifest.json（{why}）。没有做任何改动。',
+      notRecorded: '还没选过（uds update 会问）',
+      head: '[decision-records] docs/adr 有 {count} 份新增或改过的记录：{open} 处要看。这里只查有没有写，不判断写得好不好。',
+      missing: '{file}：没写：{items}',
+      badDate: '{file}：“回头看的日期”不是日期：{value}（请写 YYYY-MM-DD）',
+      confirm: '{file}：请确认。它标成容易回头，内容却提到“{word}”。',
+      due: '{file}：{on} 起该回头看了。当初的预期结果：{expected}',
+      noVerdict: '{file}：写了实际结果，还没写判断检讨。',
+      howToReview: '请写“实际结果”，再写“判断检讨”：符合预期、判断错了，或判断没错、运气不好。',
+      couldNotLook: '⚠ [decision-records] 没有检查：读不到 docs/adr（{why}）',
+      comma: '、',
+      items: {
+        reversibility: '能不能回头（容易或难）',
+        cause: '最可能的失败原因',
+        leadsTo: '接着会引起什么',
+        objection: '最强的反对意见',
+        whyStill: '为什么仍然这样选',
+        assumptions: '靠哪些假设',
+        expected: '预期结果',
+        reviewOn: '回头看的日期'
+      }
+    },
+    endingReport: {
+      hint: '固定三段：已开启。改过文件或运行过命令的回合，结尾要写做了什么、有没有坏掉、要你做什么（Claude Code、Codex；英文与繁体中文）。关闭：uds config set threePartReport off',
+      turnedOn: '固定三段：已开启，下一个回合生效。需要已安装回合结束 hook（uds update --with-hooks）。',
+      turnedOff: '固定三段：已关闭。收尾表是另一个设置（blockerTable），没有改动。',
+      badValue: 'threePartReport 只能是 on 或 off。没有做任何改动。'
+    },
+    endingTable: {
+      hint: '收尾表：已开启。改过文件或运行过命令的回合，结尾要用表格写明每件事卡在谁身上（Claude Code、Codex；英文与繁体中文）。关闭：uds config set blockerTable off',
+      turnedOn: '收尾表：已开启，下一个回合起生效。需要装有回合结束 hook（uds update --with-hooks）。',
+      turnedOff: '收尾表：已关闭。“说了下一步却没做”的检查不受影响。',
+      badValue: 'blockerTable 只能是 on 或 off。没有做任何改动。',
+      unreadable: '读不懂 .uds/config.json（{why}）。没有做任何改动。'
+    },
     hookWiring: {
       entryLine: '{event}{matcher} -> {script}   （标准：{standard}，severity：{severity}）',
       shortLine: '{tool}：{event}{matcher} -> {script}，severity：{severity}',
@@ -4113,6 +4357,15 @@ export const messages = {
 
     // Command output messages
     commands: {
+      personal: {
+        needsGit: '--personal 要通过 git 隐藏文件，但这个文件夹不在 git 仓库里。没有安装任何东西。',
+        conflict: '--personal 只写 CLAUDE.local.md，不能和 --claude-target project 或 --content-layout layered 一起用。没有安装任何东西。',
+        leftAlone: '团队已提交这些文件，所以没有动：{files}。只读这些文件的工具不会拿到 UDS 的指示。',
+        hidden: '✓ 个人安装：UDS 刚产生的 {count} 个文件不会出现在 git 状态里。已加入 {file}：',
+        removed: '已从 {file} 移除 UDS 的清单。',
+        trackedChanged: '⚠ 这个命令改到了团队已提交的文件，提交前请用 `git diff` 看过：',
+        failed: '✗ 无法更新 git 里的个人文件清单：{error}'
+      },
       // XSPEC-500：skill 按哪一个能力层组合（fast／standard／capable）
       capabilityTier: {
         tierDescriptions: {
@@ -4147,8 +4400,13 @@ export const messages = {
       common: {
         // git commit-msg hook（决策 659甲，看板 #225）：`uds init` / `uds update` / `uds check` 对它的说明
         commitMsgHookInstalled: '✓ 已安装 git commit-msg hook（{file}）：无论用哪个 AI 工具（或没用）提交，格式不合的提交信息都会被拦下。可用 --no-git-hooks 关闭。',
-        preCommitStillInstalled: '--no-git-hooks 只关掉 commit-msg 挂钩：pre-commit 检查仍装在 {file}。不想要的话，删掉该文件中「# UDS Standard Check」到「# End UDS Standard Check」之间的内容（没有对应的选项）。',
-        preCommitLintStays: '该文件另外会跑你所用语言的 linter（Python、Go、Rust）；要一并移除就删掉整个文件。',
+        preCommitDisabled: 'pre-commit 检查：已关闭（这个项目选择不装）。要重新开启请执行 `uds update --git-hooks`。',
+        preCommitRemoved: '✓ 已移除 UDS 的 pre-commit 检查（{file}）。',
+        preCommitWouldRemove: '将会移除 UDS 的 pre-commit 检查（{file}）。',
+        preCommitWouldInstall: '将会装回 UDS 的 pre-commit 检查。',
+        preCommitKeptDisabled: '⚠ git hook 已关闭，但 {file} 里仍有不是 UDS 写入的内容会执行 UDS 检查，所以没有动它。',
+        hooksPathUnset: '✓ 已取消 git core.hooksPath：它指向 .husky，而那里已经没有 hook。',
+        hooksPathWouldUnset: '将会取消 git core.hooksPath：它指向 .husky，而那里不会再有 hook。',
         commitMsgHookUpdated: '✓ 已把 git commit-msg hook（{file}）更新为这个 UDS 版本。',
         commitMsgHookCurrent: '✓ git commit-msg hook 已就位（{file}）',
         commitMsgHookWouldInstall: '将会安装 git commit-msg hook（{file}）。',
@@ -4166,7 +4424,7 @@ export const messages = {
         commitMsgStatusActive: '✓ [commit-msg] git hook 运作中（{file}）：格式不合的提交信息会被拦下。',
         commitMsgStatusDisabled: '· [commit-msg] git hook 已关闭：这个项目选择不装（--no-git-hooks）。要重新开启请执行 `uds update --git-hooks`。',
         commitMsgStatusYielded: '⚠ [commit-msg] {file} 不是 UDS 的，也没有执行 UDS 检查，所以这里 UDS 不检查提交信息。请自行在里面加上这一行：universal-dev-standards check --commit-msg "$1"',
-        commitMsgStatusNotInstalled: '⚠ [commit-msg] 这份 clone 没有 git commit-msg hook（git hook 是每份 clone 各自一份），所以提交信息没有被检查。开启请执行 `uds update --git-hooks`（作用：提交信息不是 <type>(<scope>): <subject> 就拦下提交），或执行 `uds update --no-git-hooks` 记录这个项目不要它。',
+        commitMsgStatusNotInstalled: '⚠ [commit-msg] 这份 clone 没有 git commit-msg hook（git hook 是每份 clone 各自一份），所以提交信息没有被检查。开启请执行 `uds update --git-hooks`（作用：提交信息不是 <type>(<scope>): <subject> 就拦下提交），或执行 `uds update --dismiss-hint commit-msg-hook` 不再提醒。',
         commitMsgStatusNotInstalledDismissed: '· [commit-msg] 这份 clone 没有 git commit-msg hook，提交信息没有被检查（你已选择不再提示）。',
         commitMsgStatusNotInstalledHooksPath: '⚠ [commit-msg] git core.hooksPath 是“{path}”，而那里没有任何 commit-msg hook 执行 UDS 检查，所以提交信息没有被检查。请自行在那里的 commit-msg hook 加上这一行：universal-dev-standards check --commit-msg "$1"',
         localePackMissingTitle: '这份 UDS 里没有 {locale} 的技能文本，所以技能装的是英文版。',
@@ -4397,6 +4655,45 @@ export const messages = {
         pureRename: '纯改名，来自 {oldPath}（内容未变）',
         policyExemption: '策略豁免 "{pattern}"：{reason}',
         udsOwn: 'ℹ [test-change] 不列入：{count} 个由 UDS 安装、之后没有人改过的脚本。'
+      },
+
+      loosenedChecks: {
+        head: '[loosened-checks] 这次变更放宽了 {count} 处检查；其中 {open} 处没有作者以外的人批准。',
+        headLocal: '[loosened-checks] 这个提交放宽了 {count} 处检查。仅为提醒，不会拦下提交。',
+        none: '[loosened-checks] 与 {base} 比较，{count} 个变更的文件里没有检查被放宽。',
+        noBase: '⚠ [loosened-checks] 没有比对：这份 clone 里没有基准提交 {base}。请获取完整历史（GitHub Actions：actions/checkout 设 "fetch-depth: 0"）。',
+        couldNotLook: '⚠ [loosened-checks] 没有比对：{error}',
+        notGitHub: '目前只能读取 GitHub PR 的批准',
+        badRequests: '⚠ [loosened-checks] 无法读取 {file}（{error}）；里面的申请都不算数。',
+        notLooked: '⚠ [loosened-checks] 有 {count} 个变更的测试文件没有看（其他语言、测试数据，或 UDS 读不懂的文件）：',
+        andMore: '... 另外还有 {count} 个',
+        before: '改前',
+        after: '改后',
+        nothing: '（无）',
+        kinds: {
+          'test-file-deleted': '测试文件被删除',
+          'test-deleted': '测试被删除',
+          'test-skipped': '测试不再按原来的方式运行',
+          'test-only': '只运行这一个，其他的都跳过',
+          'expectation-changed': '期望值被改',
+          'assertion-deleted': '断言被删除',
+          'snapshot-changed': '快照被改',
+          'threshold-lowered': '阈值被调低',
+          'config-changed': '测试配置被改',
+          'command-changed': '运行检查的命令被改'
+        },
+        statusNoRequest: '→ 未批准：没有申请记录',
+        statusLocal: '→ 已有申请记录；批准要在 PR 上读',
+        statusUnknown: '→ 无法确认是否批准：{error}',
+        statusApproved: '→ 已由 {by} 批准',
+        why_none: '→ 未批准：有申请记录，还没有批准的审查',
+        why_author: '→ 未批准：批准的人是这次变更的作者',
+        why_stale: '→ 未批准：审查批准的是较早的提交，要重新批准',
+        why_standing: '→ 未批准：批准的人不是项目成员或协作者',
+        why_bot: '→ 未批准：批准的是机器人',
+        howToRequest: '是检查本身写错吗？把下面这段加进 {file}，在 "spec" 填依据的需求。不是的话，把检查改回来。',
+        whoApproves: '只有 PR 上由作者以外的人提交的审查批准才算数。写在文件里的“已批准”不算。',
+        makeBlock: '要让它改为不通过：在 {file} 设置 "loosenedChecks": { "mode": "block" }。'
       },
 
       skills: {
@@ -4640,8 +4937,8 @@ export const messages = {
         latestStable: '最新稳定版',
         runNpmUpdate: '执行：npm update -g universal-dev-standards（或 yarn global upgrade / pnpm update -g）',
         // Final status
-        projectCompliant: '✓ 项目符合标准',
-        projectCompliantCommitMsgLeftAlone: '✓ 标准文件完整，但这份 clone 的提交信息不由 UDS 检查（见上方 [commit-msg]）',
+        projectCompliant: '✓ 标准文件完整。UDS 不检查 AI 是否读过或照做',
+        projectCompliantCommitMsgLeftAlone: '✓ 标准文件完整，但这份 clone 的提交信息不由 UDS 检查（见上方 [commit-msg]）。UDS 也不检查 AI 是否读过或照做',
         issuesDetected: '⚠ 检测到一些问题。详情请查看上文。',
         skillsIntegrityFix: '  上方列出的技能文件缺失或被改过：运行 `uds update --apply --skills` 重新安装。',
         // XSPEC-462 R2：项目层与 UDS 插件都装了。纯信息。

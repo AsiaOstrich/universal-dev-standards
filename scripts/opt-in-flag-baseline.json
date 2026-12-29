@@ -16,6 +16,7 @@
     "--mode",
     "--no-agents-md",
     "--output-lang",
+    "--personal",
     "--skills-location",
     "--test-levels",
     "--with-hooks",

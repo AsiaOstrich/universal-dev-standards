@@ -1,9 +1,9 @@
 ---
 source: ../../../../skills/adr-assistant/SKILL.md
 source_version: 1.0.0
-source_hash: a5c79c6a04fe
+source_hash: 8889db2c36f2
 translation_version: 1.1.0
-last_synced: 2026-08-17
+last_synced: 2026-12-26
 status: current
 translation_status: current
 description: |
@@ -50,6 +50,8 @@ CAPTURE ──► ANALYZE ──► DECIDE ──► RECORD ──► LINK
 
 选择最佳方案并阐述理由。
 
+写明**容易或难以回头**。先读 `.standards/manifest.json` 的 `decisionRecords.level`（`off`、`hard-to-reverse`、`every`；没有就照 `hard-to-reverse`）。难以回头或设为 `every` 时，加写“万一选错”一节；`off` 时两者都不写。
+
 ### 阶段 4：RECORD | 记录 ADR
 
 依照标准模板生成 ADR 文件。
@@ -95,12 +97,21 @@ Proposed ──► Accepted ──► Deprecated
 - Date: YYYY-MM-DD
 - Deciders: [参与决策者]
 - Technical Story: [SPEC-ID 或 Issue]
+- **能不能回头**: [容易 | 难]
 
 ## Context（背景）
 ## Decision Drivers（决策驱动因素）
 ## Considered Options（考虑的选项）
 ## Decision Outcome（决策结果）
 ### Consequences（后果：Good / Bad / Neutral）
+## If This Is Wrong（万一选错；难以回头才写）
+- **最可能的失败原因**: [半年后失败了，为什么？]
+- **接着会引起什么**: [...]
+- **最强的反对意见**: [...]
+- **为什么仍然这样选**: [...]
+- **靠哪些假设**: [...]
+- **预期结果**: [...]
+- **回头看的日期**: YYYY-MM-DD
 ## Links（相关链接）
 ```
 
@@ -122,7 +133,7 @@ docs/adr/
 | `/adr list` | 列出所有 ADR 及状态 |
 | `/adr search [关键字]` | 依关键字搜索 ADR |
 | `/adr supersede [ADR-NNN]` | 取代现有 ADR |
-| `/adr review` | 审查过期的 ADR |
+| `/adr review` | 审查过期或到了回头看日期的 ADR |
 
 ## 与其他技能的集成
 
@@ -141,6 +152,7 @@ docs/adr/
 | ☐ 选项 | 至少考虑 2 个选项 |
 | ☐ 驱动因素 | 决策驱动因素明确列出 |
 | ☐ 后果 | 包含正面与负面结果 |
+| ☐ 能不能回头 | 已写明；难回头的填了“万一选错” |
 | ☐ 链接 | 相关工件已引用 |
 
 ## 下一步引导
@@ -173,6 +185,11 @@ docs/adr/
 2. 引导创建新 ADR
 3. 将旧 ADR 状态更新为 `Superseded by ADR-NNN`
 4. 在新 ADR 中加入 `Supersedes ADR-NNN`
+
+当用户调用 `/adr review` 时：
+1. 列出已到“回头看的日期”、还没写“实际结果”的 ADR
+2. 逐份比较实际发生的事与当时写的预期结果，不改写预期结果
+3. 加上 `- **实际结果**: ...` 与 `- **判断检讨**: 符合预期 | 判断错了 | 判断没错、运气不好`
 
 ## 参考
 

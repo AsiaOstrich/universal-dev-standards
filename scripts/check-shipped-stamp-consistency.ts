@@ -42,6 +42,16 @@
  * standard written directly in YAML with no source Markdown is a known,
  * legitimate shape in this repo, not a defect this check is about.
  *
+ * ── The published repository has one commit for many ─────────────────────────
+ * Changes are made in a development repository (it tracks a top-level
+ * `internal/` folder) and reach the published one as a single commit. There
+ * every changed source gets the day of that commit, which is later than the
+ * day it was stamped with, so equal dates cannot be asked for. What is asked
+ * instead, for a source and only where there is no `internal/`: the commit that
+ * last changed the source also moved the shipped stamp forward, to a day not
+ * later than its own. A source changed without a new stamp still fails. The
+ * development repository, where the real days are known, keeps the exact rule.
+ *
  * ── Self-test on the main path ─────────────────────────────────────────────
  * A comparator that always says "consistent" and a comparator that works
  * are indistinguishable from a clean report alone. `selfTestComparator()`
@@ -221,6 +231,26 @@ function getGitLastModifiedDate(relPath: string): string | null {
   }
 }
 
+const git = (...argv: string[]): string | null => {
+  try {
+    return execFileSync('git', argv, { cwd: ROOT_DIR, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return null;
+  }
+};
+
+const readStamp = (content: string): string | null => content.match(/^\s*updated:\s*"?(\S+?)"?\s*$/m)?.[1] ?? null;
+
+/** Did the commit that last changed `source` also move the stamp of `file` forward to `shipped`? See "one commit for many" above. */
+function stampedInTheSameCommit(file: string, source: string, shipped: string, committed: string): boolean {
+  const commit = git('log', '-1', '--format=%H', '--', source);
+  // without the commit before it (a shallow clone) there is nothing to compare with, and that is not a pass
+  if (!commit || !git('rev-parse', '--verify', '--quiet', `${commit}^`)) return false;
+  const before = readStamp(git('show', `${commit}^:${file}`) ?? '');
+  const after = readStamp(git('show', `${commit}:${file}`) ?? '');
+  return after === shipped && (before === null || before < shipped) && shipped <= committed;
+}
+
 interface ScanResult {
   totalWalked: number;
   withSourceLine: number;
@@ -229,6 +259,7 @@ interface ScanResult {
   notPathShaped: number;
   sourceFileMissing: number; // path-shaped, but file does not exist — the exit-2 case
   comparable: number;
+  stampedBeforePublication: number; // the dates differ, and the published commit carries both changes
   findings: Finding[];
   missingSourcePaths: string[];
 }
@@ -249,9 +280,12 @@ function scan(): ScanResult {
     notPathShaped: 0,
     sourceFileMissing: 0,
     comparable: 0,
+    stampedBeforePublication: 0,
     findings: [],
     missingSourcePaths: [],
   };
+
+  const published = git('ls-files', '--', 'internal') === '';
 
   for (const name of entries) {
     const fullPath = join(SCAN_DIR, name);
@@ -284,14 +318,16 @@ function scan(): ScanResult {
 
     result.comparable++;
 
-    const updatedMatch = content.match(/^\s*updated:\s*"?(\S+?)"?\s*$/m);
     // Only trust it if it looks like a date; otherwise treat as malformed
     // rather than silently coercing to null (compareStamp distinguishes them).
-    const rawUpdated = updatedMatch ? updatedMatch[1] : null;
-    const shippedUpdated = rawUpdated;
+    const shippedUpdated = readStamp(content);
     const actualUpdated = getGitLastModifiedDate(sourceValue);
 
     const verdict = compareStamp(shippedUpdated, actualUpdated);
+    if (!verdict.ok && verdict.kind === 'DATE_MISMATCH' && published && stampedInTheSameCommit(relFile, sourceValue, shippedUpdated!, actualUpdated!)) {
+      result.stampedBeforePublication++;
+      continue;
+    }
     if (!verdict.ok) {
       result.findings.push({
         file: relFile,
@@ -389,6 +425,7 @@ function main(): void {
           notPathShaped: r.notPathShaped,
           sourceFileMissing: r.sourceFileMissing,
           comparable: r.comparable,
+          stampedBeforePublication: r.stampedBeforePublication,
           totalFindings: r.findings.length,
           newFindings: newFindings.length,
           baselined: baselinedFindings.length,
@@ -420,6 +457,9 @@ function main(): void {
       `that exists on disk (${r.notPathShaped} named something else, e.g. an XSPEC id — not a defect, just ` +
       `not comparable here).${NC}`,
   );
+  if (r.stampedBeforePublication > 0) {
+    console.log(`${DIM}  ${r.stampedBeforePublication} of them carry an earlier day than the published commit, which brought source and stamp together.${NC}`);
+  }
   console.log('');
 
   if (r.findings.length === 0) {

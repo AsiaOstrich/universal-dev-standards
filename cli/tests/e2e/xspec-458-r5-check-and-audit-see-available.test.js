@@ -44,7 +44,7 @@ it('uds check prints 1 upstream standard(s) not installed and points at uds upda
 
     // The verdict and the exit code are the twin's.
     expect(real.code, `exit code ${flags.join(' ')}`).toBe(twin.code);
-    const verdict = (out) => out.split('\n').filter((l) => /compliant|Issues detected|issues detected/i.test(l));
+    const verdict = (out) => out.split('\n').filter((l) => /files are intact|Issues detected|issues detected/i.test(l));
     expect(verdict(real.stdout).length, 'control: the check printed a verdict').toBeGreaterThan(0);
     expect(verdict(real.stdout)).toEqual(verdict(twin.stdout));
     // Everything else is the same too: the only added text is that line (the twin prints its "none" line).
@@ -63,7 +63,7 @@ it('uds check --ci still ends compliant with exit code 0 for a project whose onl
   removeStandIn(dir);
   const run = await h.runCli(['check', '--ci', '--offline'], dir);
   expect(run.stdout, 'control: the line is there').toMatch(/1 upstream standard\(s\) not installed/);
-  expect(run.stdout).toContain('Project is compliant with standards');
+  expect(run.stdout).toContain('Standards files are intact. UDS does not check whether');
   expect(run.code, run.stdout + run.stderr).toBe(0);
 });
 

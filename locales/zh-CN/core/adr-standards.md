@@ -1,9 +1,9 @@
 ---
 source: ../../../core/adr-standards.md
-source_version: 1.1.0
-translation_version: 1.1.0
-last_synced: 2026-10-11
-source_hash: 6e0cbef13075
+source_version: 1.2.0
+translation_version: 1.2.0
+last_synced: 2026-12-26
+source_hash: 1b636841c82e
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **语言**: [English](../../../core/adr-standards.md) | [繁體中文](../../zh-TW/core/adr-standards.md) | 简体中文
 
-**版本**: 1.1.0
+**版本**: 1.2.0
 **适用范围**: 所有进行架构决策的软件项目
 **范畴**: universal
 **行业标准**: ISO/IEC/IEEE 42010（架构描述）、TOGAF ADR
@@ -49,6 +49,7 @@ status: current
 - **Date**: YYYY-MM-DD
 - **Deciders**: [参与决策者]
 - **Technical Story**: [相关 SPEC-ID、Issue 或 PR]
+- **能不能回头**: [容易 | 难] - [要回头得做什么]
 
 ## Context
 
@@ -84,6 +85,18 @@ status: current
 **Neutral:**
 - [既非正面也非负面的副作用]
 
+## If This Is Wrong（万一选错）
+
+[难回头的决定才写；容易回头的整节省略。]
+
+- **最可能的失败原因**: [假设半年后失败了，最可能是为什么]
+- **接着会引起什么**: [因此接着出什么问题]
+- **最强的反对意见**: [反对这个选择的最好理由]
+- **为什么仍然这样选**: [对那个反对意见的回答]
+- **靠哪些假设**: [什么必须一直成立]
+- **预期结果**: [看得到、能拿来比较的结果]
+- **回头看的日期**: YYYY-MM-DD
+
 ## Links
 
 - [相关 ADR、SPEC、PR 或外部参考]
@@ -103,6 +116,36 @@ status: current
 读 ADR 的人于是认为什么都没做，而读 SPEC 的 AC 覆盖率工具**根本看不到 ADR 里那一份**。
 
 > 本条是关于 **AC 在哪里维护**的边界规则，不涉及 AC 的写法或标注惯例。AC 本身的格式见 [spec-driven-development](spec-driven-development.md)；AC 到验证的可追溯性见 [acceptance-criteria-traceability](acceptance-criteria-traceability.md)。
+
+---
+
+## 难以回头的决定
+
+明天就能收回的决定，快点做最好。收不回来的决定，值得在做之前写下它可能错在哪里。
+
+1. **每份 ADR 都写能不能回头**：`容易`或`难`。难是指做了之后很难或无法退回：数据迁移、删除、公开接口改名、默认行为改变、换验证方式、对外发布。这和 documentation-writing-standards 的“难以回头”、code-review-checklist 的单向门是同一条线。
+2. **难回头的还要填“万一选错”**：最可能怎么失败、接着会引起什么；最强的反对意见、为什么仍然这样选；靠哪些假设、预期结果、哪天回头看。
+3. **容易回头的省略那一节。**
+4. **到了回头看的那天，加写两行**，并和当时写的预期结果比较：
+
+```markdown
+- **实际结果**: [发生了什么]
+- **判断检讨**: [符合预期 | 判断错了 | 判断没错、运气不好]
+```
+
+结果不好，不代表当初的决定不好。“判断错了”是指当时已知的事就指向另一边；“判断没错、运气不好”是指并没有。不要回头改写预期结果来配合。
+
+### 写多少由项目决定
+
+| 设置 | 要写什么 |
+|------|----------|
+| `off` | 不多写 |
+| `hard-to-reverse`（默认） | 每份 ADR 照第 1 条，难回头的再加第 2 条 |
+| `every` | 每份 ADR 都照第 1、2 条 |
+
+设置值是 `.standards/manifest.json` 的 `decisionRecords.level`，用 `uds config set decisionRecords <设置>` 更改；那里没有记录时，照 `hard-to-reverse`。`uds check` 会指出设置打开之后新增或改过的 ADR 缺哪些项目，以及哪些已到回头看的日期。它只查有没有写，不判断写得好不好。多用的 token 尚未测量。
+
+**不建议**：加权评分表。权重也由作者自己给时，总分看起来精确，却能让任何选项胜出。
 
 ---
 
@@ -201,6 +244,7 @@ docs/adr/
 - [ ] **Consequences** 同时包含正面与负面结果
 - [ ] **Status** 设置正确
 - [ ] 附上相关产物的 **Links**
+- [ ] 写了**能不能回头**，难回头的填了“万一选错”
 - [ ] 文件存放在 `docs/adr/` 且命名正确
 - [ ] **没有把验收标准复制进 ADR**——改为链接到维护它们的 SPEC
 - [ ] 每个**延后项目**都带有其出口的识别码（[deferred-item-exit](../../../core/deferred-item-exit.md)）

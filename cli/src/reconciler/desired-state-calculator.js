@@ -7,6 +7,7 @@
  * describing every file that should exist in the project.
  */
 
+import { nextSkillMap } from '../utils/skill-map.js';
 import { join, basename } from 'path';
 import { getAllStandards, getStandardSource, findOption, getOptionSource } from '../utils/registry.js';
 import { getInstalledFormats } from '../core/installed-formats.js';
@@ -95,7 +96,7 @@ export function calculateDesiredState(projectPath, manifest) {
   calculateExtensions(state, manifest);
 
   // 3. Integration files (CLAUDE.md, .cursorrules, etc.)
-  calculateIntegrations(state, manifest);
+  calculateIntegrations(state, manifest, projectPath);
 
   // 4. Skills
   calculateSkills(state, projectPath, manifest);
@@ -299,12 +300,14 @@ function calculateExtensions(state, manifest) {
  * @param {Object} manifest
  * @param {string} toolName
  * @param {string} format
+ * @param {string} projectPath
  * @returns {string|null}
  */
-function computeExpectedIntegrationBlockHash(manifest, toolName, format) {
+function computeExpectedIntegrationBlockHash(manifest, toolName, format, projectPath) {
   try {
     const config = { ...buildToolIntegrationConfig(manifest, toolName), format: manifest.format || 'ai' };
-    const generated = generateIntegrationContent({ ...config, tool: toolName });
+    const skillMap = nextSkillMap(toolName, resolveIntegrationTargetFile(toolName, manifest), config.language, projectPath); // wire:plan-expects-skill-map
+    const generated = generateIntegrationContent({ ...config, tool: toolName, skillMap });
     const { content: blockContent } = extractMarkedContent(generated, format);
     if (!blockContent) return null;
     return `sha256:${createHash('sha256').update(blockContent).digest('hex')}`;
@@ -398,7 +401,7 @@ function integrationEntriesOf(manifest) {
  * Calculate expected integration files.
  * For integrations we track the UDS marker block, not the entire file.
  */
-function calculateIntegrations(state, manifest) {
+function calculateIntegrations(state, manifest, projectPath) {
   const seenTools = new Set();
   for (const entry of integrationEntriesOf(manifest)) {
     // Accept both shapes. `manifest.integrations` is normalised to tool keys by
@@ -461,7 +464,7 @@ function calculateIntegrations(state, manifest) {
       // even immediately after `--apply`. Actually generating the content
       // ahead of time (the same generation `--apply` itself runs) gives a
       // real hash to compare against the actual file's block hash.
-      hash: computeExpectedIntegrationBlockHash(manifest, toolName, toolConfig.format),
+      hash: computeExpectedIntegrationBlockHash(manifest, toolName, toolConfig.format, projectPath),
       size: null,
       category: 'integration',
       sourcePath: null,  // Generated, not copied from source

@@ -283,7 +283,9 @@ export function commitMsgHookStatus(projectPath, manifest) {
 export function recordGitHooksChoice(projectPath, off, manifest = null) {
   const apply = (m) => {
     const next = { ...(m[GIT_HOOKS_KEY] || {}) };
-    if (off) next.commitMsg = 'off'; else delete next.commitMsg;
+    for (const hook of ['commitMsg', 'preCommit']) {
+      if (off) next[hook] = 'off'; else delete next[hook];
+    }
     if (Object.keys(next).length > 0) m[GIT_HOOKS_KEY] = next; else delete m[GIT_HOOKS_KEY];
   };
   if (manifest) apply(manifest);

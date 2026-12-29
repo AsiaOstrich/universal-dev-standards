@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/adr-standards.md)
 
-**Version**: 1.1.0
+**Version**: 1.2.0
 **Applicability**: All software projects making architectural decisions
 **Scope**: universal
 **Industry Standards**: ISO/IEC/IEEE 42010 (Architecture Description), TOGAF ADR
@@ -40,6 +40,7 @@ Architecture Decision Records capture the context, options, and rationale behind
 - **Date**: YYYY-MM-DD
 - **Deciders**: [People involved in the decision]
 - **Technical Story**: [Related SPEC-ID, Issue, or PR]
+- **Reversibility**: [Easy | Hard] - [what it takes to go back]
 
 ## Context
 
@@ -75,6 +76,18 @@ Chosen option: **[Option N]**, because [justification].
 **Neutral:**
 - [Side effect that is neither good nor bad]
 
+## If This Is Wrong
+
+[For a decision that is hard to reverse. Leave the section out of an easy one.]
+
+- **Most likely cause of failure**: [imagine it is six months later and this failed]
+- **What that leads to**: [what goes wrong next because of it]
+- **Strongest objection**: [the best case against this choice]
+- **Why we still choose this**: [the answer to that objection]
+- **Assumptions**: [what has to stay true]
+- **Expected result**: [something you can look at and compare]
+- **Review on**: YYYY-MM-DD
+
 ## Links
 
 - [Related ADRs, SPECs, PRs, or external references]
@@ -99,6 +112,36 @@ A copied AC list has two owners and only one of them is ever updated. The measur
 
 > This is a boundary rule about **where an AC is maintained**, not about how ACs are written or labelled. For the AC format itself see [spec-driven-development](spec-driven-development.md); for AC-to-verification traceability see [acceptance-criteria-traceability](acceptance-criteria-traceability.md).
 > 本條是關於 **AC 在哪裡維護**的邊界規則，不涉及 AC 的寫法或標註慣例。
+
+---
+
+## Decisions That Are Hard to Reverse
+
+A decision you can take back tomorrow is best made quickly. One you cannot take back is worth writing down how it could be wrong, before it is made.
+
+1. **Every ADR states its reversibility**: `Easy` or `Hard`. Hard means that going back afterwards is difficult or impossible: a data migration, a deletion, a renamed public interface, a changed default behavior, a different way to authenticate, a release to the public. It is the same line as "hard to reverse" in [documentation-writing-standards](documentation-writing-standards.md) and the one-way door in [code-review-checklist](code-review-checklist.md).
+2. **A hard one also fills in "If This Is Wrong"**: how it is most likely to fail and what that leads to; the strongest objection and why the choice stands; the assumptions, the expected result and the day to look back.
+3. **An easy one leaves that section out.**
+4. **On the review day, add two lines** to the section, and compare with the expected result as it was written then:
+
+```markdown
+- **Actual result**: [what happened]
+- **Verdict**: [As expected | Wrong call | Right call, bad luck]
+```
+
+A bad result does not prove a bad decision. "Wrong call" means that what was known then already pointed the other way; "Right call, bad luck" means that it did not. Do not rewrite the expected result to fit.
+
+### How much to write is the project's choice
+
+| Setting | What is written |
+|---------|-----------------|
+| `off` | Nothing extra |
+| `hard-to-reverse` (default) | Rule 1 for every ADR, rule 2 for the hard ones |
+| `every` | Rules 1 and 2 for every ADR |
+
+The setting is `decisionRecords.level` in `.standards/manifest.json`; `uds config set decisionRecords <setting>` changes it. When nothing is recorded there, use `hard-to-reverse`. `uds check` names the items that are missing from ADRs added or changed since the setting was turned on, and the ones whose review day has come. It checks that they are written, not how good they are. The extra tokens have not been measured.
+
+**Not recommended**: a weighted score table. When the author also sets the weights, the total looks exact and can be made to favor any option.
 
 ---
 
@@ -197,6 +240,7 @@ Before accepting an ADR, verify:
 - [ ] **Consequences** include both positive and negative outcomes
 - [ ] **Status** is set correctly
 - [ ] **Links** to related artifacts are included
+- [ ] **Reversibility** is stated, and a hard one fills in "If This Is Wrong"
 - [ ] File is stored in `docs/adr/` with correct naming
 - [ ] **No acceptance criteria are copied into the ADR** — they are linked to the SPEC that maintains them
 - [ ] Every **deferred item** carries the identifier of its exit ([deferred-item-exit](deferred-item-exit.md))

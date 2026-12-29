@@ -122,6 +122,24 @@ describe('check-dangerous-cmd as a Claude Code PreToolUse hook', () => {
     });
   });
 
+  describe('a payload it cannot read is blocked, not let through', () => {
+    const UNREADABLE = {
+      'JSON cut off after the command': '{"tool_name":"Bash","tool_input":{"command":"rm -rf /"}',
+      'JSON cut off inside the command': '{"tool_name":"Bash","tool_input":{"command":"rm -rf /',
+      'the command is a list': '{"tool_name":"Bash","tool_input":{"command":["rm","-rf","/"]}}',
+      'tool_input is a string': '{"tool_name":"Bash","tool_input":"rm -rf /"}',
+      'the payload is a list': '[{"tool_input":{"command":"rm -rf /"}}]',
+      'the payload is null': 'null'
+    };
+    for (const [name, stdin] of Object.entries(UNREADABLE)) {
+      it(`${name}  ->  exit 2, stderr says the input could not be read`, () => {
+        const r = run({ stdin });
+        expect(r.status).toBe(BLOCKS);
+        expect(r.stderr).toContain('rule: unreadable-hook-input');
+      });
+    }
+  });
+
   describe('input that is not a Claude Code payload', () => {
     it('empty stdin allows', () => {
       expect(run({ stdin: '' }).status).toBe(ALLOWS);

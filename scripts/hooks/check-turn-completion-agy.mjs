@@ -123,6 +123,7 @@ async function main() {
         sessionId: data.conversationId,
         assistantText: assistant,
         userText: user,
+        // No `acted`: no real session with tool calls has been read on this tool, so R13 is not asked for here.
       });
       if (verdict.fire) out = { decision: 'continue', reason: verdict.reason };
     }

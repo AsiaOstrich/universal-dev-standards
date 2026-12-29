@@ -1,9 +1,9 @@
 ---
 source: ../../../core/adr-standards.md
-source_version: 1.1.0
-translation_version: 1.1.0
-last_synced: 2026-10-11
-source_hash: 6e0cbef13075
+source_version: 1.2.0
+translation_version: 1.2.0
+last_synced: 2026-12-26
+source_hash: 1b636841c82e
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/adr-standards.md) | 繁體中文
 
-**版本**: 1.1.0
+**版本**: 1.2.0
 **適用範圍**: 所有進行架構決策的軟體專案
 **範疇**: universal
 **產業標準**: ISO/IEC/IEEE 42010（架構描述）、TOGAF ADR
@@ -49,6 +49,7 @@ status: current
 - **Date**: YYYY-MM-DD
 - **Deciders**: [參與決策者]
 - **Technical Story**: [相關 SPEC-ID、Issue 或 PR]
+- **能不能回頭**: [容易 | 難] - [要回頭得做什麼]
 
 ## Context（背景）
 
@@ -84,6 +85,18 @@ status: current
 **Neutral:**
 - [非好非壞的副作用]
 
+## If This Is Wrong（萬一選錯）
+
+[難回頭的決定才寫；容易回頭的整節省略。]
+
+- **最可能的失敗原因**: [假設半年後失敗了，最可能是為什麼]
+- **接著會引起什麼**: [因此接著出什麼問題]
+- **最強的反對意見**: [反對這個選擇的最好理由]
+- **為什麼仍然這樣選**: [對那個反對意見的回答]
+- **靠哪些假設**: [什麼必須一直成立]
+- **預期結果**: [看得到、能拿來比較的結果]
+- **回頭看的日期**: YYYY-MM-DD
+
 ## Links（相關連結）
 
 - [相關 ADR、SPEC、PR 或外部參考]
@@ -105,6 +118,36 @@ status: current
 > 本條是關於 **AC 在哪裡維護**的邊界規則，不涉及 AC 的寫法或標註慣例。
 > AC 格式見 [spec-driven-development](spec-driven-development.md)；
 > AC 對驗證項的可追溯性見 [acceptance-criteria-traceability](acceptance-criteria-traceability.md)。
+
+---
+
+## 難以回頭的決定
+
+明天就能收回的決定，快點做最好。收不回來的決定，值得在做之前寫下它可能錯在哪裡。
+
+1. **每份 ADR 都寫能不能回頭**：`容易`或`難`。難是指做了之後很難或無法退回：資料遷移、刪除、公開介面改名、預設行為改變、換驗證方式、對外發布。這和 [documentation-writing-standards](documentation-writing-standards.md) 的「難以回頭」、[code-review-checklist](code-review-checklist.md) 的單向門是同一條線。
+2. **難回頭的還要填「萬一選錯」**：最可能怎麼失敗、接著會引起什麼；最強的反對意見、為什麼仍然這樣選；靠哪些假設、預期結果、哪天回頭看。
+3. **容易回頭的省略那一節。**
+4. **到了回頭看的那天，加寫兩行**，並和當時寫的預期結果比較：
+
+```markdown
+- **實際結果**: [發生了什麼]
+- **判斷檢討**: [符合預期 | 判斷錯了 | 判斷沒錯、運氣不好]
+```
+
+結果不好，不代表當初的決定不好。「判斷錯了」是指當時已知的事就指向另一邊；「判斷沒錯、運氣不好」是指並沒有。不要回頭改寫預期結果來配合。
+
+### 寫多少由專案決定
+
+| 設定 | 要寫什麼 |
+|------|----------|
+| `off` | 不多寫 |
+| `hard-to-reverse`（預設） | 每份 ADR 照第 1 條，難回頭的再加第 2 條 |
+| `every` | 每份 ADR 都照第 1、2 條 |
+
+設定值是 `.standards/manifest.json` 的 `decisionRecords.level`，用 `uds config set decisionRecords <設定>` 更改；那裡沒有記錄時，照 `hard-to-reverse`。`uds check` 會指出設定打開之後新增或改過的 ADR 缺哪些項目，以及哪些已到回頭看的日期。它只查有沒有寫，不判斷寫得好不好。多用的 token 尚未量測。
+
+**不建議**：加權評分表。權重也由作者自己給時，總分看起來精確，卻能讓任何選項勝出。
 
 ---
 
@@ -203,6 +246,7 @@ docs/adr/
 - [ ] **後果**包含正面和負面結果
 - [ ] **狀態**設定正確
 - [ ] **連結**到相關工件
+- [ ] 寫了**能不能回頭**，難回頭的填了「萬一選錯」
 - [ ] 檔案存放在 `docs/adr/` 且命名正確
 - [ ] **沒有任何驗收標準被複製進 ADR** — 一律連結到維護它們的那份 SPEC
 - [ ] 每一個**延後項目**都載明其出口的識別字（[deferred-item-exit](deferred-item-exit.md)）

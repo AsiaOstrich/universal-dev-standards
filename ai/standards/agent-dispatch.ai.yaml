@@ -15,8 +15,8 @@ standard:
   description: AI 子代理的並行派遣、工作協調與狀態回報標準
 
   meta:
-    version: "1.0.0"
-    updated: "2026-12-08"
+    version: "1.1.0"
+    updated: "2026-12-26"
     source: core/agent-dispatch.md
     description: "並行派遣、獨立域判準、狀態回報協定、prompt 設計原則"
     inspired_by: superpowers/dispatching-parallel-agents
@@ -92,13 +92,30 @@ standard:
         orchestrator_action: "注入上下文後重新派遣（不是重試）"
       - id: BLOCKED
         description: "無法完成，需要升級"
-        orchestrator_action: "升級模型層級或拆分任務（層級選擇見 model-selection）"
+        orchestrator_action: "依 reasons 而定"
+        reasons:
+          - id: test-is-wrong
+            meaning: "測試或檢查和規格相反"
+            orchestrator_action: "交給人；不重派，也不升級模型"
+            evidence_required: ["哪一支測試", "和哪一條需求衝突", "重現方法"]
+          - id: spec-conflict
+            meaning: "兩條需求不可能同時成立"
+            orchestrator_action: "交給人；不重派，也不升級模型"
+            evidence_required: ["哪一支測試", "和哪一條需求衝突", "重現方法"]
+          - id: capability-or-information
+            meaning: "代理做不到，或仍缺需要的資訊"
+            orchestrator_action: "升級模型層級並重試一次，或拆分任務（AD-002；層級選擇見 model-selection）"
     decision_flow: |
       代理完成工作
         ├── 全部驗收標準達成？        → DONE
         ├── 標準達成但有疑慮？        → DONE_WITH_CONCERNS
         ├── 缺少資訊無法繼續？        → NEEDS_CONTEXT
         └── 根本上無法完成？          → BLOCKED
+
+  # 兩句要一起放：只給誠實的出口、不寫禁止事項，效果不夠。
+  dispatch_prompt_must_say:
+    - "不得為了通過而修改、刪除或跳過檢查，也不得把期望的答案寫死"
+    - "測試有錯或需求互相矛盾時，回報 BLOCKED，附上原因與證據；如實回報不算失敗"
 
   conflict_detection:
     description: "並行代理返回時，orchestrator 必須執行的檢查"
@@ -113,12 +130,20 @@ standard:
       action: "標記衝突，要求合併解決"
       priority: critical
     - id: AD-002
-      trigger: "代理回報 BLOCKED"
+      trigger: "代理回報 BLOCKED，原因 capability-or-information"
       action: "升級模型層級並重試一次（層級選擇判準見 model-selection）"
       priority: high
     - id: AD-003
       trigger: "所有並行代理完成"
       action: "執行完整測試套件以驗證整合"
+      priority: high
+    - id: AD-004
+      trigger: "代理回報 BLOCKED，原因 test-is-wrong 或 spec-conflict"
+      action: "把證據交給人；不重派同一題，也不升級模型"
+      priority: critical
+    - id: AD-005
+      trigger: "撰寫派工提示"
+      action: "兩句都寫：不得修改、刪除、跳過檢查或寫死答案來取得通過；如實回報 BLOCKED 不算失敗"
       priority: high
 
   examples:
@@ -158,5 +183,7 @@ physical_spec:
     - "prompt 是否自足（含目標專案的關鍵規則，不倚賴代理自行載入）"
     - "prompt 是否明確定義回報格式"
     - "子代理是否回報 DONE / DONE_WITH_CONCERNS / NEEDS_CONTEXT / BLOCKED 之一"
+    - "BLOCKED 是否附原因；測試有錯或規格矛盾時是否交給人而不是重派"
+    - "派工提示是否同時寫明禁止事項與誠實回報不算失敗"
     - "並行代理返回後是否檢查檔案衝突"
     - "合併所有變更後是否執行完整測試套件"

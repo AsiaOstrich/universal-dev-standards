@@ -129,7 +129,7 @@ const workflow = () => load(readFileSync(join(REPO, '.github', 'workflows', 'ci.
 
 it('ci.yml is valid YAML and its e2e job runs on all three systems for a push and for a pull request (XSPEC-486 R5), without cancelling the other systems when one is red (XSPEC-469 R4)', () => {
   const ci = workflow();
-  expect(ci.on.push.branches).toEqual(['main']);
+  expect(ci.on.push.branches).toEqual(['main', 'pretest/**']);
   expect(ci.on.pull_request.branches).toEqual(['main']);
   const e2e = ci.jobs.e2e;
 

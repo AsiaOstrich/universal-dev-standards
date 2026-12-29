@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/turn-completion-integrity.md)
 
-**Version**: 1.5.1
+**Version**: 1.7.0
 **Applicability**: Any harness where an agent ends a turn and hands control back to a human
 **Scope**: universal
 **Industry Standards**: none claimed — derived from observed failures, see Evidence
@@ -118,13 +118,69 @@ break it:
 | Requirement | Why |
 |---|---|
 | Two or more list items | One item with an attribution is a sentence, not an itemization |
-| A blocker attribution anywhere in the message, not per item | Real writing puts it in the preamble — *"the rest are all on you, itemized:"* — and requiring it per item missed the first real message it was tested against |
+| A blocker attribution in the item, or in the line that introduces the list | Real writing puts it in the preamble — *"the rest are all on you, itemized:"* — and requiring it per item missed the first real message it was tested against |
 | No vague-completion phrase | *"the rest are done"* is the summary R2 rejects; a list that disposes of the remainder that way is a summary wearing a list's clothes |
 
 🔴 **Exclude the check's own scaffolding from the attribution search.** The
 heading *"what you need to decide"* contains the word *"you"*, so a list of work
 already finished satisfied the attribution test by way of the heading above it.
 The detector read its own structure — the same failure as R11, one layer down.
+
+---
+
+## The ending says whose turn it is
+
+An agent that stops without saying who is up next leaves the human to work it out.
+
+**R13.** A turn that changed files or ran commands MUST end with one line that says a
+table of blockers follows, then this table, then one line saying whether there is other
+open work that is not listed:
+
+| Item | Waiting on | Next step |
+|---|---|---|
+| Deploy | **You** | Give the key |
+| Renewal | The vendor | They reply |
+
+- Rows that wait on the human come first, with "Waiting on" in bold.
+- Check the current state of each item before listing it. The check sees the shape
+  only; it cannot see that a row is out of date or names the wrong person.
+- When nothing is left, write *"Nothing is left to do and nothing is waiting."* instead
+  of an empty table.
+- Point to a work list only if the project has one.
+- The table is asked for only where the harness shows that the turn did work. A plain
+  question and answer is never asked for it (R4). Where that cannot be read, the table
+  is not asked for:
+
+| Harness | How "did work" is read | Asked for |
+|---|---|---|
+| Claude Code | `tool_use` of a tool that edits files or runs commands, after the human's last message (read from a real session, 2026-12-26) | Yes |
+| Codex | a `custom_tool_call` record after the human's last message; no other tool record has been seen in a real session | Yes, for that record only |
+| Gemini CLI | no real session has been read | No |
+| Antigravity CLI | only a turn without tool calls has been read | No |
+
+- Column names and length limits belong to the locale pack. English and Traditional
+  Chinese ship; a reply in another language is not blocked (R8).
+- It is on by default and is the project's choice: `uds config set blockerTable off`
+  (or `on`), stored as `blockerTable` in `.uds/config.json`, read at every turn end and
+  not changed by `uds update`. Turning it off leaves R1 on.
+- While it is on, the ending R2 and R12 describe must be this table. While it is off, an
+  itemized list is enough.
+
+**R14.** In a turn R13 applies to, the final message MUST also have these three parts, in
+this order, before the table:
+
+| Part | Says |
+|---|---|
+| What was done | One sentence for each thing; a file name or a number is not the subject |
+| Is anything broken | What is broken and what it affects, or no; "not verified" for what was not checked |
+| What you need to do | How many things and how urgent, or nothing; a decision comes with options, the cost of each and a recommendation |
+
+- The check sees that each part is there, in order and not empty. It accepts a short
+  closed list of headings per locale pack. It cannot see whether a part is true, or
+  whether an option states its cost.
+- It has its own choice, on by default: `uds config set threePartReport off` (or `on`).
+  Neither choice changes the other.
+- When the parts and the table are both missing, the turn is blocked once, with both named.
 
 ---
 
@@ -294,6 +350,8 @@ only because a corpus existed; the two that shipped were the ones no case covere
 
 ## Checklist
 
+- [ ] A turn that did work ends with the table of R13, the human's rows first, and the project can turn it off
+- [ ] The three parts of R14 come before that table, and the project can turn them off separately
 - [ ] The check runs at turn end, not as an instruction to the agent
 - [ ] Every failure path exits without blocking
 - [ ] A cooldown and a rolling-window cap are both present

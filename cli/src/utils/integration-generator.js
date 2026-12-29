@@ -1,11 +1,12 @@
+import { nextSkillMap, placeSkillMap } from './skill-map.js';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { agentsMdOff, ROOT_AGENTS_MD } from './agents-md-choice.js';
 import { dirname, join, basename } from 'path';
 import { getLanguageRules } from '../prompts/integrations.js';
-import { computeIntegrationBlockHash } from './hasher.js';
+import { compareIntegrationBlockHash, computeIntegrationBlockHash } from './hasher.js';
 import { UDS_MARKERS, SUPPORTED_AI_TOOLS, LEGACY_TOOL_MAPPINGS } from '../core/constants.js';
 import { locateMarkerBlock } from './marker-locator.js';
-import { resolveSelectedOptionSources, resolveStandardFilename, getAllStandards } from './registry.js';
+import { resolveSelectedOptionSources, resolveStandardFilename, resolveStandardId, getAllStandards } from './registry.js';
 import { getAgentConfig } from '../config/ai-agent-paths.js';
 import { STANDARD_ID_MAPPING } from './conversion-rules.js';
 
@@ -116,23 +117,34 @@ function getToolFormat(tool) {
 }
 
 /**
- * Mapping from standard filename to task description
+ * Mapping from standard id to task description.
+ *
+ * Keyed by registry id, never by filename. It used to be keyed by filename, with
+ * nine keys ending in `.md` and five in `.ai.yaml`. An install only ever has one
+ * of the two, so every format lost part of the table without a message: the
+ * default format (`ai`) lost nine rows, among them anti-hallucination and
+ * checkin-standards. The unit test was green because it passed the `.md` name.
+ *
+ * Every standard in the always-on domain of context-aware-loading must have a
+ * MUST row here; tests/unit/standards/always-on-rules-in-block.test.js fails if not.
  */
-const STANDARD_TASK_MAPPING = {
-  'anti-hallucination.md': { task: 'AI collaboration', when: 'Always', priority: 'MUST' },
-  'commit-message.ai.yaml': { task: 'Writing commits', when: 'Every commit', priority: 'MUST' },
-  'checkin-standards.md': { task: 'Committing code', when: 'Every commit', priority: 'MUST' },
-  'logging-standards.md': { task: 'Adding logging', when: 'When writing logs', priority: 'SHOULD' },
-  'error-code-standards.md': { task: 'Error handling', when: 'When defining errors', priority: 'SHOULD' },
-  'testing.ai.yaml': { task: 'Writing tests', when: 'When creating tests', priority: 'SHOULD' },
-  'versioning.md': { task: 'Version bumping', when: 'When releasing', priority: 'SHOULD' },
-  'changelog-standards.md': { task: 'Updating changelog', when: 'Before releases', priority: 'SHOULD' },
-  'code-review-checklist.md': { task: 'Code review', when: 'During PR review', priority: 'SHOULD' },
-  'spec-driven-development.md': { task: 'Feature development', when: 'When SDD tool present', priority: 'SHOULD' },
-  'test-completeness-dimensions.md': { task: 'Test coverage', when: 'When evaluating tests', priority: 'SHOULD' },
-  'git-workflow.ai.yaml': { task: 'Git workflow', when: 'Branch/merge decisions', priority: 'SHOULD' },
-  'developer-memory.ai.yaml': { task: 'Developer memory', when: 'Always (protocol)', priority: 'SHOULD' },
-  'project-context-memory.ai.yaml': { task: 'Project context', when: 'Planning & Coding', priority: 'MUST' }
+export const STANDARD_TASK_MAPPING = {
+  'anti-hallucination': { task: 'AI collaboration', when: 'Always', priority: 'MUST' },
+  'ai-response-navigation': { task: 'Answering the user', when: 'Every response', priority: 'MUST' },
+  'commit-message': { task: 'Writing commits', when: 'Every commit', priority: 'MUST' },
+  'checkin-standards': { task: 'Committing code', when: 'Every commit', priority: 'MUST' },
+  'project-context-memory': { task: 'Project context', when: 'Planning & Coding', priority: 'MUST' },
+  'developer-memory': { task: 'Developer memory', when: 'Always (protocol)', priority: 'MUST' },
+  'context-aware-loading': { task: 'Choosing which standards to read', when: 'Session start', priority: 'MUST' },
+  'logging-standards': { task: 'Adding logging', when: 'When writing logs', priority: 'SHOULD' },
+  'error-code-standards': { task: 'Error handling', when: 'When defining errors', priority: 'SHOULD' },
+  'testing': { task: 'Writing tests', when: 'When creating tests', priority: 'SHOULD' },
+  'versioning': { task: 'Version bumping', when: 'When releasing', priority: 'SHOULD' },
+  'changelog': { task: 'Updating changelog', when: 'Before releases', priority: 'SHOULD' },
+  'code-review': { task: 'Code review', when: 'During PR review', priority: 'SHOULD' },
+  'spec-driven-development': { task: 'Feature development', when: 'When SDD tool present', priority: 'SHOULD' },
+  'test-completeness-dimensions': { task: 'Test coverage', when: 'When evaluating tests', priority: 'SHOULD' },
+  'git-workflow': { task: 'Git workflow', when: 'Branch/merge decisions', priority: 'SHOULD' }
   // 'workflow-enforcement.ai.yaml' was removed in 6.0.0 (MIGRATION-v6 §2) along
   // with seven other machine-readable standards whose runtime moved to the
   // adoption layer. Its entry here pointed a task mapping at
@@ -3032,7 +3044,9 @@ export function generateIntegrationContent(config) {
     // filenames actually on disk; without it the block prints IDs as paths.
     standardsFormat = 'ai',
     // Output language option for dynamic commit standards generation
-    outputLanguage = 'english'
+    outputLanguage = 'english',
+    // The line that says which skill is for which work (see skill-map.js); '' for none
+    skillMap = ''
   } = config;
 
   const sections = [];
@@ -3094,7 +3108,15 @@ export function generateIntegrationContent(config) {
       standardsContent = generateIndexDisclosure(format, language) + '\n\n' + standardsContent;
 
       if (contentMode === 'minimal') {
-        // Minimal mode: simple reference list
+        // Minimal mode: the rules for every session, then a simple reference list
+        const everySession = generateComplianceInstructions(
+          installedStandards,
+          contentMode,
+          format,
+          language,
+          standardsFormat
+        );
+        if (everySession) standardsContent += everySession + '\n';
         standardsContent += generateMinimalStandardsReference(
           installedStandards,
           format,
@@ -3121,6 +3143,8 @@ export function generateIntegrationContent(config) {
         standardsContent += complianceInstructions + '\n\n' + standardsIndex;
       }
     }
+
+    if (skillMap) standardsContent = `${standardsContent.trimEnd()}\n\n${skillMap}`;
 
     // Wrap with markers for future updates
     const markedContent = wrapWithMarkers(standardsContent, format);
@@ -3242,7 +3266,8 @@ export function writeIntegrationFile(tool, config, projectPath) {
   }
 
   try {
-    let content = generateIntegrationContent({ ...config, tool });
+    const skillMap = nextSkillMap(tool, fileName, config.language, projectPath); // wire:block-carries-skill-map
+    let content = generateIntegrationContent({ ...config, tool, skillMap });
 
     // Whether this call CREATES the file (as opposed to merging into one that was
     // already there). Only a file UDS created from nothing can later be proven
@@ -3299,6 +3324,30 @@ export function writeIntegrationFile(tool, config, projectPath) {
 }
 
 /**
+ * Bring the skill line in Claude Code's file in step after skills were added or removed, touching nothing else.
+ * @param {string} projectPath
+ * @param {Object} manifest - as just written to disk; the block's record in it is renewed
+ * @returns {boolean} whether the file changed
+ */
+export function refreshSkillMap(projectPath, manifest) {
+  const tool = 'claude-code';
+  if (!(manifest.aiTools || []).includes(tool)) return false;
+  const rel = resolveIntegrationTargetFile(tool, manifest);
+  const path = join(projectPath, rel);
+  if (!existsSync(path)) return false;
+  const before = readFileSync(path, 'utf-8');
+  const line = nextSkillMap(tool, rel, resolveIntegrationLanguage(manifest), projectPath);
+  const after = placeSkillMap(before, line, UDS_MARKERS.markdown.end);
+  if (after === before) return false;
+  // Damage elsewhere in the block must still be reported afterwards, so its record is only renewed when it was sound.
+  const stored = manifest.integrationBlockHashes?.[rel];
+  const sound = stored && compareIntegrationBlockHash(path, stored) === 'unchanged';
+  writeFileSync(path, after);
+  if (sound) Object.assign(stored, computeIntegrationBlockHash(path));
+  return true;
+}
+
+/**
  * Check if integration file exists
  * @param {string} tool - Tool name
  * @param {string} projectPath - Project root path
@@ -3313,7 +3362,11 @@ export function integrationFileExists(tool, projectPath, manifestLike) {
 }
 
 /**
- * Generate compliance instructions section based on installed standards
+ * Generate compliance instructions section based on installed standards.
+ *
+ * `minimal` keeps only the MUST table. It used to return nothing, and `minimal` is
+ * what `uds init` picks for Claude Code, so the rules for every session were one
+ * unmarked line each in a list of seventy files.
  * @param {string[]} installedStandards - List of installed standard file paths
  * @param {string} mode - Content mode: 'full', 'index', or 'minimal'
  * @param {string} format - Output format: 'markdown' or 'plaintext'
@@ -3327,7 +3380,7 @@ export function generateComplianceInstructions(
   language = 'zh-tw',
   standardsFormat = 'ai',
 ) {
-  if (mode === 'minimal' || !installedStandards || installedStandards.length === 0) {
+  if (!installedStandards || installedStandards.length === 0) {
     return '';
   }
 
@@ -3336,16 +3389,16 @@ export function generateComplianceInstructions(
 
   // Categorize standards by priority.
   //
-  // Keyed by installed filename, so a registry ID has to be resolved first —
-  // `basename()` on an ID returns the ID, which matches nothing in the table,
-  // and the standard silently gets no task mapping. No error, no shorter
-  // output anyone would notice: just a standard the agent is never told when
-  // to apply.
+  // An installed entry can be an id, a path or a bare filename, in either format.
+  // All of them are resolved to the registry id, which is what the table is keyed by.
+  const seen = new Set();
   for (const standardPath of installedStandards) {
     const filename = resolveStandardFilename(standardPath, standardsFormat);
     if (!filename) continue;
-    const mapping = STANDARD_TASK_MAPPING[filename];
-    if (mapping) {
+    const id = resolveStandardId(standardPath);
+    const mapping = id ? STANDARD_TASK_MAPPING[id] : undefined;
+    if (mapping && !seen.has(id)) {
+      seen.add(id);
       const entry = {
         task: mapping.task,
         standard: `.standards/${filename}`,
@@ -3354,7 +3407,7 @@ export function generateComplianceInstructions(
       };
       if (mapping.priority === 'MUST') {
         mustFollow.push(entry);
-      } else {
+      } else if (mode !== 'minimal') {
         shouldFollow.push(entry);
       }
     }
@@ -3558,6 +3611,7 @@ export function buildToolIntegrationConfig(manifest, tool) {
     // block reported "(70 core, 0 options)" and the minimal block listed option
     // files under the wrong heading with a path that does not exist on disk.
     installedStandards: withSelectedOptions(manifest),
+    standardsFormat: manifest.format || 'ai',
     contentMode: resolved.contentMode,
     level: resolved.level,
     outputLanguage: selected,
@@ -3954,6 +4008,11 @@ export function generateAgentsMdSummary(config = {}) {
   // phrasing for a third producer of the same idea.
   blockLines.push(generateIndexDisclosure('markdown', language));
   blockLines.push('');
+  // The same MUST table the per-tool files carry. A tool that reads only AGENTS.md
+  // has no other place to learn which files apply in every session.
+  const everySession = generateComplianceInstructions(
+    installedStandards, 'minimal', 'markdown', language, standardsFormat === 'human' ? 'human' : 'ai');
+  if (everySession) blockLines.push(everySession);
   blockLines.push('## Installed Standards');
   blockLines.push('');
 

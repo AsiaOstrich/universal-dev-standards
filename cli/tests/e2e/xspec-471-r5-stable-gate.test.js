@@ -26,7 +26,7 @@
 
 import { it, expect, afterAll, vi } from 'vitest';
 import { spawnSync } from 'child_process';
-import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'fs';
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { REPO, scratch } from '../utils/xspec-469.js';
 import {
@@ -294,15 +294,20 @@ it('a full bump to a stable version goes through with the gate in place and the 
   expect(o.code, o.out.slice(-2500)).toBe(0);
   expect(readJson(join(root, 'cli', 'package.json')).version).toBe(TARGET);
   expect(readJson(join(root, '.claude-plugin', 'plugin.json')).version, 'a stable release updates the marketplace files').toBe(TARGET);
+  const listing = readJson(join(root, '.claude-plugin', 'marketplace.json')).plugins[0];
+  expect([listing.version, listing.source.ref], 'and the tag a plugin install reads').toEqual([TARGET, `v${TARGET}`]);
 }, 300000);
 
 it('a full bump to a preview version still works on a tree a stable bump would refuse (XSPEC-471 R5)', (ctx) => {
   if (process.platform === 'win32') ctx.skip();
   const root = fullTree();
+  const listing = () => readFileSync(join(root, '.claude-plugin', 'marketplace.json'), 'utf-8');
+  const before = listing();
   const o = run(root, '9.9.0-beta.4');
   expect(o.ran).toBe(false);
   expect(o.code, o.out.slice(-2500)).toBe(0);
   expect(readJson(join(root, 'cli', 'package.json')).version).toBe('9.9.0-beta.4');
+  expect(listing(), 'a preview never reaches plugin users').toBe(before);
 }, 300000);
 
 it('check-stable-gate.mjs gives the verdict of the bump without bumping: 0 when it would pass, 1 and the same reasons when it would refuse, 2 for a preview version (XSPEC-471 R5)', () => {

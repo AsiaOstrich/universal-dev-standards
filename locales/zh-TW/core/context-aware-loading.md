@@ -1,9 +1,9 @@
 ---
 source: ../../../core/context-aware-loading.md
-source_version: 1.0.0
-translation_version: 1.0.0
-last_synced: 2026-10-16
-source_hash: 04a5a81536a1
+source_version: 1.1.0
+translation_version: 1.1.0
+last_synced: 2026-12-25
+source_hash: cd3dd53d985a
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/context-aware-loading.md) | 繁體中文
 
-**版本**: 1.0.0
+**版本**: 1.1.0
 **適用性**: 所有使用 AI 最佳化標準（.ai.yaml）的專案
 **範圍**: 通用 (Universal)
 
@@ -30,7 +30,7 @@ status: current
 | **領域 (Domain)** | 一組相關標準的命名群組（如 `testing`、`quality`） |
 | **常駐載入 (Always-On)** | 無論任務為何都會在每次工作階段載入的標準 |
 | **按需載入 (On-Demand)** | 僅在任務情境符合其領域觸發條件時載入的標準 |
-| **Manifest 領域** | 領域→標準對應的單一事實來源（`manifest.json`） |
+| **領域對應** | 單一事實來源是 `context-aware-loading.ai.yaml` 的 `domains` 段落 |
 
 ---
 
@@ -47,6 +47,8 @@ status: current
 | `checkin-standards` | 品質關卡適用於所有變更 |
 | `project-context-memory` | 專案決策必須始終被尊重 |
 | `developer-memory` | 過去的洞見應始終可用 |
+| `ai-response-navigation` | 它的規則適用於每一次回覆 |
+| `context-aware-loading` | 決定還要載入哪些標準 |
 
 ### 1.2 按需領域
 
@@ -76,7 +78,7 @@ Session Start
 
 ### 2.2 Manifest 領域設定
 
-專案在 `manifest.json` 中設定領域對應：
+選用。專案也可以把領域對應寫在 `manifest.json`。`uds` 不會寫入這個欄位，只有 3.3 節的選用 hook 會讀它：
 
 ```json
 {
@@ -147,7 +149,7 @@ Session Start
 
 ### 4.1 給標準作者
 
-- 在 `manifest.json` 中的適當領域下註冊新標準
+- 在 `context-aware-loading.ai.yaml` 的 `domains` 段落，把新標準登記到適當的領域下
 - 僅針對確實適用於每次互動的標準選擇 `always-on`
 - 在領域設定中定義具體、可操作的觸發條件（而非模糊的關鍵字）
 - 將每個標準指定給恰好一個領域
@@ -170,6 +172,7 @@ Session Start
 
 | 版本 | 日期 | 變更 |
 |------|------|------|
+| 1.1.0 | 2026-12-25 | 常駐載入加入 `ai-response-navigation` 與本標準；領域對應的來源是本標準，不是 `manifest.json` |
 | 1.0.0 | 2026-03-16 | 初始標準定義 |
 
 ---

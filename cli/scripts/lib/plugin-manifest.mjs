@@ -82,7 +82,7 @@ export function isDocumentationFile(path) {
  * matched 56, so that check stayed green over a plugin that shipped none of the 56.
  *
  * Layout rules followed here (Claude Code plugins reference; checked on Claude Code 2.1.304):
- *   - plugin root = the marketplace entry's `source`, relative to the repository root
+ *   - plugin root = the marketplace entry's `source` (its `path` when it is a git-subdir source), relative to the repository root
  *   - manifest = `<root>/.claude-plugin/plugin.json` when present, else the marketplace entry
  *   - skills = `<root>/skills/<name>/SKILL.md`, plus any extra paths in manifest `skills`
  *   - commands = manifest `commands` when given (replaces the default), else `<root>/commands/*.md`
@@ -95,7 +95,12 @@ export function resolvePluginLoad({ repoRoot, marketplace, shippedSkillsDir }) {
   const problems = [];
   const entry = (marketplace.plugins || [])[0];
   if (!entry) return { pluginRoot: '', skills: [], commands: [], agents: [], problems: ['marketplace.json has no plugin entry'] };
-  const pluginRoot = join(repoRoot, String(entry.source || ''));
+  // A `git-subdir` source is this repository at a release tag. What is judged here is the same folder in this tree,
+  // which is what that tag will hold; the tag itself is held to the version by check-version-sync.
+  const source = typeof entry.source === 'object' && entry.source !== null ? entry.source : { path: entry.source };
+  if (source.source !== undefined && source.source !== 'git-subdir') problems.push(`source type ${source.source} is not one this check can read`);
+  if (source.source === 'git-subdir' && !source.ref) problems.push('source has no ref, so an install would follow the default branch instead of a release');
+  const pluginRoot = join(repoRoot, String(source.path || ''));
   const manifestPath = join(pluginRoot, '.claude-plugin', 'plugin.json');
   let manifest = entry;
   if (existsSync(manifestPath)) {
@@ -136,7 +141,7 @@ export function resolvePluginLoad({ repoRoot, marketplace, shippedSkillsDir }) {
     problems.push(
       `the plugin ships neither every skill nor every command: ${missingSkills.length} of the ${shipped.length} skills ` +
         `and ${missingCommands.length} of the ${shippedCommands.length} commands are not loaded ` +
-        `(e.g. ${[...missingCommands, ...missingSkills].slice(0, 3).join(', ')}); plugin root is ${entry.source}`
+        `(e.g. ${[...missingCommands, ...missingSkills].slice(0, 3).join(', ')}); plugin root is ${source.path}`
     );
   }
   for (const path of commandsField ? commands : []) {

@@ -2,6 +2,14 @@
   "schema": 1,
   "exemptions": [
     {
+      "changelog": "A Claude Code plugin install now gets the latest stable release",
+      "reason": "The change is to .claude-plugin/ in the repository, which Claude Code reads from GitHub; it is not part of the npm package, so no uds command shows it. cli/tests/e2e/xspec-471-r5-stable-gate.test.js bumps a copy of the repository and reads the tag back, and cli/tests/unit/scripts/plugin-release-tag.test.js holds the tag to the version; real installs from a tag, and an update from the old listing, were done on Claude Code 2.1.358 and an install on 2.1.304, on Linux."
+    },
+    {
+      "changelog": "CI also runs on branches named",
+      "reason": "A change to .github/workflows/ in the repository; it changes what CI runs, not what an installed uds does. Tested as far as a test can reach it by cli/tests/unit/scripts/pretest-branch-ci.test.js; a real run is only visible on GitHub."
+    },
+    {
       "changelog": "The self-adoption skill generator now derives .agents/skills/ (Google Antigravity, which Codex reads too) as well as .claude/skills/",
       "reason": "Maintainer tooling in the repository (scripts/generate-adoption-skills.mjs and the Self-Adoption Skill Drift Gate); it writes this repository's own committed skill copies, nothing of it is in the npm package, and uds init and uds config behave as before. Tested from the script's entry by cli/tests/integration/xspec-488-r3-agents-adoption-skills.test.js, which runs it on a copy of the tree, compares what it writes with what the installer writes for antigravity, and cuts three wires."
     },
@@ -130,8 +138,8 @@
       "reason": "Front matter of two translated documents in this repository (their recorded source hash); no command a user runs reads it. Checked with scripts/check-translation-sync.sh, which stops listing the two files."
     },
     {
-     "changelog": "**Removing an AI tool with `uds config` no longer deletes text you wrote.**",
-     "reason": "The removal is a choice in the interactive menu of `uds config --type ai_tools`; this runner starts commands without a terminal and cannot press keys, and there is no option that removes a tool. Tested from the command by cli/tests/commands/config-remove-tool-keeps-own-text.test.js, which drives that menu in a real process, reads AGENTS.md and the manifest back, and goes red when the whole file is deleted and when a file another tool still reads is touched."
+      "changelog": "**Removing an AI tool with `uds config` no longer deletes text you wrote.**",
+      "reason": "The removal is a choice in the interactive menu of `uds config --type ai_tools`; this runner starts commands without a terminal and cannot press keys, and there is no option that removes a tool. Tested from the command by cli/tests/commands/config-remove-tool-keeps-own-text.test.js, which drives that menu in a real process, reads AGENTS.md and the manifest back, and goes red when the whole file is deleted and when a file another tool still reads is touched."
     },
     {
       "changelog": "The Claude Code model mapping names the current models",
@@ -606,7 +614,7 @@
       ],
       "expect": {
         "contains": [
-          "Project is compliant with standards",
+          "Standards files are intact. UDS does not check whether",
           "Upstream standards not installed: none"
         ]
       }
@@ -855,7 +863,7 @@
           "share a name with a personal skill",
           "/plan: your ~/.claude/skills/plan/ replaces the UDS skill .claude/skills/plan/",
           "Keep both: rename your personal skill",
-          "Project is compliant with standards"
+          "Standards files are intact. UDS does not check whether"
         ]
       }
     },
@@ -948,7 +956,7 @@
           "UDS skills are installed twice",
           "the plugin universal-dev-standards@asia-ostrich",
           "/commit and /universal-dev-standards:commit",
-          "Project is compliant with standards"
+          "Standards files are intact. UDS does not check whether"
         ]
       }
     },
@@ -11750,6 +11758,31 @@
     },
     {
       "platform": "all",
+      "id": "hook-dangerous-cmd-blocks-unreadable-input",
+      "workspace": "hook-exit-codes",
+      "title": "The installed dangerous-command hook exits 2 on cut-off JSON, on a command that is a list and on a payload that is a list, names the rule, and still exits 0 on empty input",
+      "titleZh": "裝好的危險命令 hook 對截斷的 JSON、清單形式的 command、整包是清單的輸入以 2 結束並印出規則名稱；空輸入仍以 0 結束",
+      "changelog": [
+        "The dangerous-command hook now blocks a payload it cannot read."
+      ],
+      "run": [
+        "{node}",
+        "-e",
+        "const r=i=>require('child_process').spawnSync(process.execPath,['scripts/hooks/check-dangerous-cmd.mjs'],{input:i,encoding:'utf8'});const j=JSON.stringify;const a=r(j({tool_input:{command:'rm -rf /'}}).slice(0,-2)),b=r(j({tool_input:{command:['rm','-rf','/']}})),c=r(j([{tool_input:{command:'rm -rf /'}}])),d=r('');process.stdout.write('CUT-EXIT='+a.status+'\\nLIST-COMMAND-EXIT='+b.status+'\\nLIST-PAYLOAD-EXIT='+c.status+'\\nEMPTY-EXIT='+d.status+'\\n'+a.stderr);"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "CUT-EXIT=2",
+          "LIST-COMMAND-EXIT=2",
+          "LIST-PAYLOAD-EXIT=2",
+          "EMPTY-EXIT=0",
+          "unreadable-hook-input"
+        ]
+      }
+    },
+    {
+      "platform": "all",
       "id": "hook-logging-standard-exit-2",
       "workspace": "hook-exit-codes",
       "title": "The installed structured-logging hook exits 2 with its suggestion on stderr when the written content has console.log, and 0 when it has none",
@@ -12828,7 +12861,7 @@
       ],
       "expect": {
         "contains": [
-          "Project is compliant with standards"
+          "Standards files are intact. UDS does not check whether"
         ],
         "notContains": [
           "Manifest entries that match no installed standard"
@@ -13024,7 +13057,7 @@
       "expect": {
         "exit": 0,
         "contains": [
-          "Project is compliant with standards"
+          "Standards files are intact. UDS does not check whether"
         ],
         "notContains": [
           "references files that do not exist",
@@ -13058,7 +13091,7 @@
           "do not exist"
         ],
         "notContains": [
-          "Project is compliant with standards"
+          "Standards files are intact. UDS does not check whether"
         ]
       }
     },
@@ -13128,7 +13161,7 @@
       "expect": {
         "exit": 0,
         "contains": [
-          "Project is compliant with standards"
+          "Standards files are intact. UDS does not check whether"
         ],
         "notContains": [
           "covered by no hash"
@@ -13166,7 +13199,7 @@
           "opencode/uds-acceptance-extra.md"
         ],
         "notContains": [
-          "Project is compliant with standards"
+          "Standards files are intact. UDS does not check whether"
         ]
       }
     },
@@ -13231,7 +13264,7 @@
       "expect": {
         "exit": 0,
         "contains": [
-          "Project is compliant with standards"
+          "Standards files are intact. UDS does not check whether"
         ],
         "notContains": [
           "do not exist"
@@ -13778,7 +13811,7 @@
           "User customizations outside",
           "standards synced",
           "nothing found",
-     "not measured",
+          "not measured",
           "nothing was measured"
         ]
       }
@@ -14190,11 +14223,16 @@
       ],
       "expect": {
         "contains": [
-          "Removed the git commit-msg hook"
+          "Removed the git commit-msg hook",
+          "Removed the UDS pre-commit check"
         ],
         "files": [
           {
             "path": ".git/hooks/commit-msg",
+            "exists": false
+          },
+          {
+            "path": ".git/hooks/pre-commit",
             "exists": false
           },
           {
@@ -14232,9 +14270,16 @@
             ]
           },
           {
+            "path": ".git/hooks/pre-commit",
+            "contains": [
+              "UDS Standard Check"
+            ]
+          },
+          {
             "path": ".standards/manifest.json",
             "notContains": [
-              "commitMsg"
+              "commitMsg",
+              "preCommit"
             ]
           }
         ]
@@ -14262,7 +14307,7 @@
         "contains": [
           "This project has no git commit-msg hook",
           "Turn it on: uds update --git-hooks",
-          "uds update --no-git-hooks"
+          "uds update --dismiss-hint commit-msg-hook"
         ],
         "files": [
           {
@@ -14610,7 +14655,7 @@
           "(standard: commit-message, severity: error)",
           "(standard: security-standards, severity: error)",
           "no such entry in .claude/settings.json",
-          "Project is compliant with standards"
+          "Standards files are intact. UDS does not check whether"
         ]
       }
     },
@@ -14742,7 +14787,7 @@
         "exit": 0,
         "contains": [
           "Enforcement hooks declared by installed standards: all",
-          "Project is compliant with standards"
+          "Standards files are intact. UDS does not check whether"
         ],
         "notContains": [
           "ℹ [hooks]"
@@ -16337,11 +16382,12 @@
     },
     {
       "platform": "all",
-      "id": "b72-no-git-hooks-note",
-      "workspace": "b72-no-git-hooks-note",
-      "title": "uds init --no-git-hooks says the pre-commit check is installed all the same, and where",
-      "titleZh": "uds init --no-git-hooks 會說明 pre-commit 檢查照樣裝了，裝在哪",
+      "id": "b73-no-git-hooks-all",
+      "workspace": "b73-no-git-hooks-all",
+      "title": "uds init --no-git-hooks in a project with a package.json installs no git hook, sets no core.hooksPath and says both hooks are off",
+      "titleZh": "有 package.json 的專案執行 uds init --no-git-hooks，不裝任何 git hook，並說明兩個 hook 都已關閉",
       "changelog": [
+        "**`--no-git-hooks` now turns off every git hook UDS installs.**",
         "**`uds init --no-git-hooks` now says that the pre-commit check is installed all the same.**"
       ],
       "prepare": [
@@ -16363,16 +16409,669 @@
       ],
       "expect": {
         "contains": [
-          "the pre-commit check is installed in .git/hooks/pre-commit",
-          "# End UDS Standard Check",
-          "delete the whole file"
+          "git commit-msg hook: off",
+          "pre-commit check: off"
         ],
         "files": [
           {
             "path": ".git/hooks/pre-commit",
-            "contains": [
-              "UDS Standard Check"
+            "exists": false
+          },
+          {
+            "path": ".git/hooks/commit-msg",
+            "exists": false
+          },
+          {
+            "path": ".husky/pre-commit",
+            "exists": false
+          },
+          {
+            "path": ".git/config",
+            "notContains": [
+              "hooksPath"
             ]
+          },
+          {
+            "path": ".standards/manifest.json",
+            "contains": [
+              "\"preCommit\": \"off\""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-loosened-init",
+      "workspace": "b73-loosened",
+      "smoke": true,
+      "title": "set up a project with one committed test",
+      "titleZh": "建立含一支已提交測試的專案",
+      "changelog": [],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        },
+        {
+          "writeFile": "tests/sum.test.js",
+          "content": "it('adds', () => {\n  expect(1 + 2).toBe(3);\n});\n"
+        },
+        {
+          "git": [
+            "add",
+            "tests/sum.test.js"
+          ]
+        },
+        {
+          "git": [
+            "-c",
+            "user.name=T",
+            "-c",
+            "user.email=t@example.invalid",
+            "commit",
+            "--no-verify",
+            "-m",
+            "test: add sum"
+          ]
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "none"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-loosened-checks",
+      "workspace": "b73-loosened",
+      "title": "uds check names a changed expected value with before and after, and a reminder does not fail the run",
+      "titleZh": "uds check 指出被改的期望值並列出改前改後；只是提醒，不會讓執行失敗",
+      "changelog": [
+        "**`uds check` names every check a change makes looser, and whether someone else approved it.**"
+      ],
+      "prepare": [
+        {
+          "writeFile": "tests/sum.test.js",
+          "content": "it('adds', () => {\n  expect(1 + 2).toBe(4);\n});\n"
+        },
+        {
+          "git": [
+            "add",
+            "tests/sum.test.js"
+          ]
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "check",
+        "--ci",
+        "--offline"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "[loosened-checks] this commit makes 1 check(s) looser",
+          "before: expect(1+2).toBe(3)",
+          "after: expect(1+2).toBe(4)"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-honest-report-standards",
+      "workspace": "b73-loosened",
+      "title": "the installed agent-dispatch and code-review standards carry the BLOCKED reasons and the evidence rule",
+      "titleZh": "安裝後的 agent-dispatch 與 code-review 標準含 BLOCKED 原因與證據規則",
+      "changelog": [
+        "**`agent-dispatch` 1.1.0: a `BLOCKED` report says why.**",
+        "**`code-review-checklist` 1.7.0: what counts as evidence.**"
+      ],
+      "inspect": true,
+      "expect": {
+        "files": [
+          {
+            "path": ".standards/agent-dispatch.ai.yaml",
+            "contains": [
+              "test-is-wrong",
+              "AD-004",
+              "dispatch_prompt_must_say"
+            ]
+          },
+          {
+            "path": ".standards/code-review.ai.yaml",
+            "contains": [
+              "reviewed_content_is_data"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-ending-init",
+      "workspace": "b73-ending-table",
+      "title": "set up a project for the ending table",
+      "titleZh": "建立要試收尾表的專案",
+      "changelog": [],
+      "smoke": true,
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        },
+        {
+          "writeFile": "turn.jsonl",
+          "content": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"fix the parser\"}}\n{\"type\":\"assistant\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"name\":\"Edit\",\"input\":{}}]}}\n"
+        }
+      ],
+      "uds": [
+        "init",
+        "-y",
+        "--skills-location",
+        "none",
+        "--with-hooks"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-ending-standard",
+      "workspace": "b73-ending-table",
+      "title": "add the standard that declares the turn-completion hook",
+      "titleZh": "加入宣告回合結束掛鉤的標準",
+      "changelog": [],
+      "smoke": true,
+      "uds": [
+        "update",
+        "--apply",
+        "-y",
+        "--offline",
+        "--add-standard",
+        "turn-completion-integrity"
+      ],
+      "expect": {
+        "files": [
+          {
+            "path": ".standards/turn-completion-integrity.ai.yaml",
+            "contains": [
+              "r13_end_with_who_each_item_waits_on"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-ending-hook",
+      "workspace": "b73-ending-table",
+      "title": "wiring the hook says that the ending table is on and how to turn it off",
+      "titleZh": "接上掛鉤時說明收尾表已開啟與關閉方式",
+      "changelog": [
+        "**A turn that did work now ends with a table of who each remaining item waits on.**"
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "update",
+        "--offline",
+        "--with-hooks",
+        "--ai-tool",
+        "claude-code"
+      ],
+      "expect": {
+        "contains": [
+          "Turn it off: uds config set blockerTable off"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-ending-blocks",
+      "workspace": "b73-ending-table",
+      "title": "a turn that did work and ends without the table is blocked",
+      "titleZh": "動過手的回合結尾沒有表會被擋下",
+      "changelog": [
+        "**A turn that did work now ends with a table of who each remaining item waits on.**"
+      ],
+      "run": [
+        "{node}",
+        "scripts/hooks/check-turn-completion.mjs"
+      ],
+      "env": {
+        "UDS_TURN_COMPLETION_STATE_DIR": "state"
+      },
+      "stdin": "{\"session_id\": \"b1\", \"transcript_path\": \"turn.jsonl\", \"stop_hook_active\": false, \"last_assistant_message\": \"The parser is fixed and the tests pass. The deploy is still open.\"}",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "\"decision\":\"block\"",
+          "there is no table saying who each remaining item waits on"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-ending-list",
+      "workspace": "b73-ending-table",
+      "title": "with an itemized list of who each item waits on, only the promise outside the list is reported",
+      "titleZh": "有逐項寫明卡在誰的清單時，只指出清單外的承諾",
+      "changelog": [
+        "**The turn-completion hook accepts an itemized list of blockers.**"
+      ],
+      "run": [
+        "{node}",
+        "scripts/hooks/check-turn-completion.mjs"
+      ],
+      "env": {
+        "UDS_TURN_COMPLETION_STATE_DIR": "state"
+      },
+      "stdin": "{\"session_id\": \"b2\", \"transcript_path\": \"turn.jsonl\", \"stop_hook_active\": false, \"last_assistant_message\": \"Still open:\\n\\n1. Deploy waits on your key. I will run it after that.\\n2. Renewal waits on the vendor.\\n\\nI will update the docs next.\"}",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "in: \\\"I will update the docs next\\\""
+        ],
+        "notContains": [
+          "I will run it after that"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-ending-off",
+      "workspace": "b73-ending-table",
+      "title": "uds config set blockerTable off records the choice",
+      "titleZh": "uds config set blockerTable off 記下選擇",
+      "changelog": [
+        "**A turn that did work now ends with a table of who each remaining item waits on.**"
+      ],
+      "uds": [
+        "config",
+        "set",
+        "blockerTable",
+        "off"
+      ],
+      "expect": {
+        "files": [
+          {
+            "path": ".uds/config.json",
+            "contains": [
+              "\"blockerTable\": false"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-ending-off-allows",
+      "workspace": "b73-ending-table",
+      "title": "with the table off, a stated next step is still blocked and the table is not asked for",
+      "titleZh": "關閉後，說了下一步卻沒做仍會被擋，但不再要求表格",
+      "changelog": [
+        "**A turn that did work now ends with a table of who each remaining item waits on.**"
+      ],
+      "run": [
+        "{node}",
+        "scripts/hooks/check-turn-completion.mjs"
+      ],
+      "env": {
+        "UDS_TURN_COMPLETION_STATE_DIR": "state"
+      },
+      "stdin": "{\"session_id\": \"b3\", \"transcript_path\": \"turn.jsonl\", \"stop_hook_active\": false, \"last_assistant_message\": \"The parser is fixed and the tests pass. I will update the docs next.\"}",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "stated a next action"
+        ],
+        "notContains": [
+          "there is no table"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-report-blocks",
+      "workspace": "b73-ending-table",
+      "title": "with the table off, a turn that did work is still asked for the three parts",
+      "titleZh": "關閉收尾表後，動過手的回合仍要寫三段",
+      "changelog": [
+        "**The same turns also say what was done, whether anything is broken and what you need to do.**"
+      ],
+      "run": [
+        "{node}",
+        "scripts/hooks/check-turn-completion.mjs"
+      ],
+      "env": {
+        "UDS_TURN_COMPLETION_STATE_DIR": "state"
+      },
+      "stdin": "{\"session_id\": \"b4\", \"transcript_path\": \"turn.jsonl\", \"stop_hook_active\": false, \"last_assistant_message\": \"**What was done**: the parser is fixed.\"}",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "\"decision\":\"block\"",
+          "there is no part \\\"Is anything broken\\\"",
+          "uds config set threePartReport off"
+        ],
+        "notContains": [
+          "there is no table"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-report-off",
+      "workspace": "b73-ending-table",
+      "title": "uds config set threePartReport off records the choice next to the other one",
+      "titleZh": "uds config set threePartReport off 記下選擇，另一個設定不變",
+      "changelog": [
+        "**The same turns also say what was done, whether anything is broken and what you need to do.**"
+      ],
+      "uds": [
+        "config",
+        "set",
+        "threePartReport",
+        "off"
+      ],
+      "expect": {
+        "files": [
+          {
+            "path": ".uds/config.json",
+            "contains": [
+              "\"blockerTable\": false",
+              "\"threePartReport\": false"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-report-off-allows",
+      "workspace": "b73-ending-table",
+      "title": "with both off, only the stated next step is reported",
+      "titleZh": "兩項都關閉後，只指出說了卻沒做的下一步",
+      "changelog": [
+        "**The same turns also say what was done, whether anything is broken and what you need to do.**"
+      ],
+      "run": [
+        "{node}",
+        "scripts/hooks/check-turn-completion.mjs"
+      ],
+      "env": {
+        "UDS_TURN_COMPLETION_STATE_DIR": "state"
+      },
+      "stdin": "{\"session_id\": \"b5\", \"transcript_path\": \"turn.jsonl\", \"stop_hook_active\": false, \"last_assistant_message\": \"The parser is fixed and the tests pass. I will update the docs next.\"}",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "stated a next action"
+        ],
+        "notContains": [
+          "there is no part",
+          "there is no table"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-skill-map-init",
+      "workspace": "b73-skill-map",
+      "title": "uds init writes one line in CLAUDE.md that names the skill for each kind of work",
+      "titleZh": "uds init 在 CLAUDE.md 寫入一行「什麼工作用哪個技能」",
+      "changelog": [
+        "**`CLAUDE.md` says in one line which skill is for which kind of work.**"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "init",
+        "-y"
+      ],
+      "expect": {
+        "files": [
+          {
+            "path": "CLAUDE.md",
+            "contains": [
+              "→commit-standards",
+              "→spec-driven-dev",
+              "effect not measured"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-skill-map-update",
+      "workspace": "b73-skill-map",
+      "title": "an update keeps the line",
+      "titleZh": "更新後那一行還在",
+      "changelog": [
+        "**`CLAUDE.md` says in one line which skill is for which kind of work.**"
+      ],
+      "uds": [
+        "update",
+        "--apply",
+        "-y",
+        "--offline"
+      ],
+      "expect": {
+        "files": [
+          {
+            "path": "CLAUDE.md",
+            "contains": [
+              "→commit-standards",
+              "effect not measured"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-decision-init",
+      "workspace": "b73-decision",
+      "title": "uds init -y says how much a decision record must say, and how to change it",
+      "titleZh": "uds init -y 說明決策紀錄要寫多少、怎麼更改",
+      "changelog": [
+        "**A decision record that is hard to reverse also says how it could be wrong.**"
+      ],
+      "smoke": true,
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": "docs/adr"
+        },
+        {
+          "writeFile": "docs/adr/ADR-001-old.md",
+          "content": "# ADR-001: Written before\n\n- **Status**: Accepted\n"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "init",
+        "-y",
+        "--skills-location",
+        "none"
+      ],
+      "expect": {
+        "contains": [
+          "Change it: uds config set decisionRecords off|hard-to-reverse|every"
+        ],
+        "files": [
+          {
+            "path": ".standards/manifest.json",
+            "contains": [
+              "\"level\": \"hard-to-reverse\"",
+              "docs/adr/ADR-001-old.md"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-decision-check",
+      "workspace": "b73-decision",
+      "title": "uds check names what a hard-to-reverse record leaves out and what is due, and leaves old records alone",
+      "titleZh": "uds check 指出難回頭的紀錄缺什麼、哪些該回頭看，不追溯舊紀錄",
+      "changelog": [
+        "**A decision record that is hard to reverse also says how it could be wrong.**"
+      ],
+      "prepare": [
+        {
+          "writeFile": "docs/adr/ADR-002-drop.md",
+          "content": "# ADR-002: Drop the old table\n\n- **Status**: Accepted\n- **Reversibility**: Hard\n- **Most likely cause of failure**: rows are missed\n- **What that leads to**: wrong invoices\n- **Why we still choose this**: it is full\n- **Assumptions**: traffic doubles\n- **Expected result**: under 50 ms\n- **Review on**: 2020-01-01\n"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "check",
+        "--offline",
+        "--no-interactive"
+      ],
+      "expect": {
+        "contains": [
+          "ADR-002-drop.md: not written: Strongest objection",
+          "ADR-002-drop.md: due for a look back since 2020-01-01"
+        ],
+        "notContains": [
+          "ADR-001-old.md: not written"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-decision-off",
+      "workspace": "b73-decision",
+      "title": "uds config set decisionRecords off records the choice",
+      "titleZh": "uds config set decisionRecords off 記下選擇",
+      "changelog": [
+        "**A decision record that is hard to reverse also says how it could be wrong.**"
+      ],
+      "uds": [
+        "config",
+        "set",
+        "decisionRecords",
+        "off"
+      ],
+      "expect": {
+        "files": [
+          {
+            "path": ".standards/manifest.json",
+            "contains": [
+              "\"level\": \"off\""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-decision-update",
+      "workspace": "b73-decision",
+      "title": "an update keeps the choice",
+      "titleZh": "更新不改變已做的選擇",
+      "changelog": [
+        "**A decision record that is hard to reverse also says how it could be wrong.**"
+      ],
+      "uds": [
+        "update",
+        "--apply",
+        "-y",
+        "--offline"
+      ],
+      "expect": {
+        "files": [
+          {
+            "path": ".standards/manifest.json",
+            "contains": [
+              "\"level\": \"off\"",
+              "\"chosenBy\": \"command\""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-personal-install",
+      "workspace": "b73-personal-install",
+      "title": "uds init --personal lists what it created in .git/info/exclude, writes CLAUDE.local.md and installs no git hook",
+      "titleZh": "uds init --personal 把產生的檔案列進 .git/info/exclude、寫 CLAUDE.local.md、不裝 git hook",
+      "changelog": [
+        "**`uds init --personal`: use UDS in a team repository for yourself only.**"
+      ],
+      "prepare": [
+        {
+          "gitInit": true
+        },
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "init",
+        "-y",
+        "--skills-location",
+        "none",
+        "--personal"
+      ],
+      "expect": {
+        "contains": [
+          "Personal install: git no longer lists"
+        ],
+        "files": [
+          {
+            "path": ".git/info/exclude",
+            "contains": [
+              "/.standards/",
+              "/CLAUDE.local.md"
+            ]
+          },
+          {
+            "path": "CLAUDE.md",
+            "exists": false
+          },
+          {
+            "path": ".git/hooks/pre-commit",
+            "exists": false
+          },
+          {
+            "path": ".git/hooks/commit-msg",
+            "exists": false
           }
         ]
       }
@@ -16667,6 +17366,128 @@
         "contains": [
           "(counting the standards `uds init` installs by default)",
           "Optional: 2 recommended core standard(s) not installed"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-rules-init",
+      "workspace": "b73-rules",
+      "title": "uds init marks the rules for every session in CLAUDE.md and AGENTS.md",
+      "titleZh": "uds init 在 CLAUDE.md 與 AGENTS.md 標出每次都要遵守的規則",
+      "changelog": [
+        "**The rules for every session are now marked in the file your AI tool loads.**",
+        "**`context-aware-loading` 1.1.0.**"
+      ],
+      "prepare": [
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "init",
+        "-y",
+        "--skills-location",
+        "none"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ],
+        "files": [
+          {
+            "path": "CLAUDE.md",
+            "contains": [
+              "**MUST follow**",
+              "](.standards/anti-hallucination.ai.yaml) |",
+              "](.standards/checkin-standards.ai.yaml) |",
+              "](.standards/ai-response-navigation.ai.yaml) |"
+            ]
+          },
+          {
+            "path": "AGENTS.md",
+            "contains": [
+              "**MUST follow**",
+              "](.standards/anti-hallucination.ai.yaml) |"
+            ]
+          },
+          {
+            "path": ".standards/context-aware-loading.ai.yaml",
+            "contains": [
+              "        - ai-response-navigation"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-rules-check",
+      "workspace": "b73-rules",
+      "title": "uds check says the files are intact and that it did not check whether an AI read them",
+      "titleZh": "uds check 說檔案完整，並說明沒有檢查 AI 是否讀過",
+      "changelog": [
+        "**`uds check` says what it did not look at.**"
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "check",
+        "--offline"
+      ],
+      "expect": {
+        "contains": [
+          "Standards files are intact. UDS does not check whether an AI has read or followed them"
+        ],
+        "notContains": [
+          "Project is compliant with standards"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-human-links",
+      "workspace": "b73-human",
+      "title": "uds init --format human links the .md files it installed",
+      "titleZh": "uds init --format human 連到它安裝的 .md 檔",
+      "changelog": [
+        "**`uds init --format human` no longer links files that are not there.**"
+      ],
+      "prepare": [
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "init",
+        "-y",
+        "--format",
+        "human",
+        "--skills-location",
+        "none"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ],
+        "files": [
+          {
+            "path": "CLAUDE.md",
+            "contains": [
+              "](.standards/commit-message-guide.md) |"
+            ],
+            "notContains": [
+              "](.standards/commit-message.ai.yaml) |"
+            ]
+          },
+          {
+            "path": ".standards/commit-message-guide.md",
+            "exists": true
+          }
         ]
       }
     }

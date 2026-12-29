@@ -1,9 +1,9 @@
 ---
 source: ../../../core/model-selection.md
-source_version: 2.1.0
-translation_version: 2.1.0
-last_synced: 2026-08-11
-source_hash: d6ac391510b6
+source_version: 2.1.1
+translation_version: 2.1.1
+last_synced: 2026-12-26
+source_hash: 976dcced0016
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/model-selection.md) | 繁體中文
 
-**版本**: 2.1.0
+**版本**: 2.1.1
 **適用性**: 使用多模型分級的 AI 輔助開發
 **範圍**: 通用 (Universal)
 **靈感來源**: [Superpowers](https://github.com/obra/superpowers) — subagent-driven-development (MIT)
@@ -259,6 +259,8 @@ Effort 是**單次派工的參數**，不是模型屬性。同一個模型在 `l
 | MS-009 | prompt 是完整寫出的步驟清單 | 偏好字面遵循型；不要升到高天花板層 | Medium |
 | MS-010 | `pin_date` 或 `measured.at` 距今超過 90 天 | 發出 WARN 並排入重測佇列（不阻擋發版） | Medium |
 
+MS-001 到 MS-003 只適用於原因是 `capability-or-information` 的 `BLOCKED`。測試有錯或需求矛盾要交給人（[agent-dispatch](agent-dispatch.md) AD-004）：換更強的模型解決不了。
+
 ---
 
 ## LLM 能力管理（XSPEC-027）
@@ -437,6 +439,7 @@ Effort 是**單次派工的參數**，不是模型屬性。同一個模型在 `l
 
 | 版本 | 日期 | 變更 |
 |------|------|------|
+| 2.1.1 | 2026-12-26 | 釐清：MS-001 到 MS-003 只適用於能力或資訊不足的 `BLOCKED` |
 | 2.1.0 | 2026-08-11 | **二軸重構（XSPEC-362）**。模型軸判準由檔案數改為「推理天花板需求 × 規格明確度」（R1）。新增正交的 effort 軸，含與廠商無關的級距與「深度不足 vs 天花板不足」失敗診斷（R2）。新增反向排除規則：硬邊界，以及安全分類器拒絕作為靜默失效（R3）。`capability_dimensions` 子維度拆為 `declared` / `measured`（R7b）；`routing_rules` 擴為四態，分離 `UNKNOWN` 與 `UNSUPPORTED`（R7a）；三條獨立重測觸發（R7c）。`capability_registry` examples 改為佔位符，新增 90 天逾期 WARN（R4）。移除章節版本；明訂 `.ai.yaml` 的 `meta.version` 對應全檔版本（R6a）。新增規則 MS-005–MS-010、CAP-006–CAP-008。 |
 | 2.0.0 | 2026-04-13 | 新增 LLM 能力管理章節（XSPEC-027 Phase 1）：`capability_dimensions`、`capability_registry`、`routing_rules`。*本列於 2.1.0 回溯補登——此變更當時從未進入版本歷史。* |
 | 1.0.1 | 2026-06-10 | 新增「與下一步建議整合」節（R6 交叉引用；與廠商無關原則） |

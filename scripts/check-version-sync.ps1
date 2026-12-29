@@ -168,6 +168,16 @@ if (Test-Path $MarketplaceJson) {
             $errors++
         }
     }
+    # The tag a plugin install reads must be the tag of the version the listing names, pre-release and stable alike.
+    # Strict mode stops the script at a property that is not there, so ask whether it is there first.
+    $refProperty = $marketplaceContent.plugins[0].source.PSObject.Properties['ref']
+    $marketplaceRef = if ($refProperty) { $refProperty.Value } else { '(none)' }
+    if ($marketplaceRef -eq "v$marketplaceVersion") {
+        Write-Host "[OK]     marketplace.json release tag: $marketplaceRef" -ForegroundColor Green
+    } else {
+        Write-Host "[MISMATCH] marketplace.json release tag: $marketplaceRef (expected: v$marketplaceVersion)" -ForegroundColor Red
+        $errors++
+    }
 } else {
     Write-Host "[SKIP]  marketplace.json not found" -ForegroundColor Yellow
 }

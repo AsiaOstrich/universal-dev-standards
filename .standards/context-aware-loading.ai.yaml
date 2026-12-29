@@ -6,14 +6,14 @@ standard:
   name: Context-Aware Standard Loading
   description: Protocol for AI tools to selectively load standards based on task context, reducing token usage and improving focus
   guidelines:
-    - "Always load 'always-on' standards: anti-hallucination, commit-message, checkin-standards, project-context-memory, developer-memory"
+    - "Always load 'always-on' standards: anti-hallucination, commit-message, checkin-standards, project-context-memory, developer-memory, ai-response-navigation, context-aware-loading"
     - "Load 'on-demand' standards only when task context matches their domain triggers"
     - "When in doubt, load the standard — false positives are better than missing context"
-    - "manifest.json domains is the single source of truth for domain→standard mappings"
+    - "The `domains` section of this standard is the single source of truth for domain→standard mappings. `domains` in manifest.json is optional: `uds` never writes it, and only the optional hook scripts/hooks/inject-standards.mjs reads it"
 
   meta:
-    version: "1.0.0"
-    updated: "2026-12-08"
+    version: "1.1.0"
+    updated: "2026-12-25"
     source: core/context-aware-loading.md
     description: Protocol for AI tools to selectively load standards based on task context
 
@@ -27,6 +27,7 @@ standard:
         - project-context-memory
         - developer-memory
         - context-aware-loading
+        - ai-response-navigation
 
     testing:
       description: Standards for writing and managing tests

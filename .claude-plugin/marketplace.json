@@ -9,7 +9,12 @@
   "plugins": [
     {
       "name": "universal-dev-standards",
-      "source": "./skills",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/AsiaOstrich/universal-dev-standards.git",
+        "path": "skills",
+        "ref": "v7.2.0"
+      },
       "description": "Skills for development standards: commit messages, code review, testing, documentation, git workflow, release management, and more. Language-agnostic and framework-agnostic.",
       "version": "7.2.0",
       "license": "CC BY 4.0",

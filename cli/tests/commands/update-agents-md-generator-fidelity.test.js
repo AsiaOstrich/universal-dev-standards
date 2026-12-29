@@ -148,7 +148,8 @@ describe('reconciler and plain `uds update` agree on which AGENTS.md generator o
     // phrase is unique to generateAgentsMdSummary's own rendering of the
     // standards list.
     expect(settled).toContain('All standards are in `.standards/`. Installed standards:');
-    expect(settled).not.toMatch(/Standards (Reference|Compliance Instructions)/);
+    // The MUST table is in both; the SHOULD table and the reference heading are only in the per-tool one.
+    expect(settled).not.toMatch(/Standards Reference|SHOULD follow/);
 
     const consoleLogSpy = vi.spyOn(console, 'log');
     consoleLogSpy.mockClear();

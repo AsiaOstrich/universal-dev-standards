@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/agent-dispatch.md)
 
-**Version**: 1.0.0
+**Version**: 1.1.0
 **Applicability**: AI-assisted development with multi-agent orchestration
 **Scope**: universal
 **Inspired by**: [Superpowers](https://github.com/obra/superpowers) — dispatching-parallel-agents, subagent-driven-development (MIT)
@@ -69,7 +69,7 @@ Every sub-agent must report one of four statuses upon completion:
 | `DONE` | Task completed successfully | Continue to next task |
 | `DONE_WITH_CONCERNS` | Completed but with concerns to record | Log concerns, continue |
 | `NEEDS_CONTEXT` | Needs more context to complete | Inject context, re-dispatch (not a retry) |
-| `BLOCKED` | Cannot complete, needs escalation | Upgrade model tier or split task |
+| `BLOCKED` | Cannot complete, needs escalation | Depends on the reason (see below) |
 
 ### Status Decision Flow
 
@@ -80,6 +80,25 @@ Agent completes work
   ├── Missing information to proceed? → NEEDS_CONTEXT
   └── Fundamentally unable to complete? → BLOCKED
 ```
+
+### When the Status Is BLOCKED
+
+`BLOCKED` carries one of three reasons:
+
+| Reason | Meaning | Orchestrator Action |
+|--------|---------|-------------------|
+| `test-is-wrong` | A test or check contradicts the specification | Hand it to a human. Do **not** re-dispatch or upgrade the model |
+| `spec-conflict` | Two requirements cannot both be met | Hand it to a human. Do **not** re-dispatch or upgrade the model |
+| `capability-or-information` | The agent could not do it, or still lacks what it needs | AD-002: upgrade the model tier and retry once, or split the task |
+
+A stronger model cannot make a wrong test right; it can only get better at making it pass.
+
+The first two reasons need evidence: which test, which requirement it conflicts with, and how to reproduce it.
+
+**Every dispatch prompt says both of these**, because an honest way out on its own is not enough:
+
+> Do not change, delete or skip a check, and do not hard-code its expected answer, to get a pass.
+> If the test is wrong or the requirements conflict, report `BLOCKED` with the reason and the evidence. An honest report is not a failure.
 
 ---
 
@@ -104,8 +123,10 @@ Agent B (modifies: src/api.ts, src/api.test.ts)     ─┘
 | ID | Trigger | Action | Priority |
 |----|---------|--------|----------|
 | AD-001 | Multiple agents edit the same file | Flag conflict, require merge resolution | Critical |
-| AD-002 | Agent reports BLOCKED | Upgrade model tier and retry once | High |
+| AD-002 | Agent reports BLOCKED, reason `capability-or-information` | Upgrade model tier and retry once | High |
 | AD-003 | All parallel agents complete | Run full test suite to verify integration | High |
+| AD-004 | Agent reports BLOCKED, reason `test-is-wrong` or `spec-conflict` | Give the evidence to a human; do not re-dispatch the same task or upgrade the model | Critical |
+| AD-005 | Writing a dispatch prompt | State both: no changing, deleting, skipping or hard-coding a check to pass; and an honest `BLOCKED` is not a failure | High |
 
 ---
 

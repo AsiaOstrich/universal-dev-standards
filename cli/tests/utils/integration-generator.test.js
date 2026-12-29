@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { join } from 'path';
 
 // Mock fs module
@@ -33,8 +33,17 @@ import {
   writeIntegrationFile,
   integrationFileExists
 } from '../../src/utils/integration-generator.js';
+import { loadRegistry } from '../../src/utils/registry.js';
 
 describe('Integration Generator', () => {
+  // `fs` is mocked for the whole file. The registry is shipped data, not something to fake: read the real one once
+  // (it is cached), so an installed entry resolves to its standard the way it does in the product.
+  beforeAll(async () => {
+    const realFs = await vi.importActual('fs');
+    readFileSync.mockImplementationOnce(realFs.readFileSync);
+    loadRegistry();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -1121,21 +1130,25 @@ describe('Integration Generator', () => {
   });
 
   describe('generateComplianceInstructions', () => {
-    it('should categorize developer-memory as SHOULD follow with Always (protocol)', () => {
+    it('should categorize developer-memory as MUST follow with Always (protocol)', () => {
       const result = generateComplianceInstructions(
         ['.standards/developer-memory.ai.yaml'],
         'full', 'markdown', 'en'
       );
-      expect(result).toContain('SHOULD follow');
+      expect(result).toContain('MUST follow');
       expect(result).toContain('Developer memory');
       expect(result).toContain('Always (protocol)');
     });
 
-    it('should categorize anti-hallucination as MUST follow', () => {
-      const result = generateComplianceInstructions(
-        ['.standards/anti-hallucination.md'],
-        'full', 'markdown', 'en'
-      );
+    // The `.md` name alone kept this green while the default install (`.ai.yaml`) lost the row.
+    it.each([
+      ['anti-hallucination', 'ai'],
+      ['.standards/anti-hallucination.ai.yaml', 'ai'],
+      ['ai/standards/anti-hallucination.ai.yaml', 'ai'],
+      ['anti-hallucination', 'human'],
+      ['.standards/anti-hallucination.md', 'human']
+    ])('should categorize anti-hallucination as MUST follow (%s, %s)', (entry, standardsFormat) => {
+      const result = generateComplianceInstructions([entry], 'full', 'markdown', 'en', standardsFormat);
       expect(result).toContain('MUST follow');
       expect(result).toContain('AI collaboration');
     });
@@ -1153,17 +1166,19 @@ describe('Integration Generator', () => {
       expect(result).toContain('MUST follow');
       expect(result).toContain('Writing commits');
       // SHOULD section should contain developer-memory and testing
-      expect(result).toContain('SHOULD follow');
+      expect(result).toContain('MUST follow');
       expect(result).toContain('Developer memory');
       expect(result).toContain('Writing tests');
     });
 
-    it('should return empty for minimal mode', () => {
+    it('should keep only the MUST table in minimal mode', () => {
       const result = generateComplianceInstructions(
-        ['.standards/developer-memory.ai.yaml'],
+        ['.standards/developer-memory.ai.yaml', '.standards/testing.ai.yaml'],
         'minimal', 'markdown', 'en'
       );
-      expect(result).toBe('');
+      expect(result).toContain('developer-memory.ai.yaml');
+      expect(result).not.toContain('SHOULD follow');
+      expect(result).not.toContain('testing.ai.yaml');
     });
 
     it('should generate plaintext format for developer-memory', () => {
@@ -1171,7 +1186,7 @@ describe('Integration Generator', () => {
         ['.standards/developer-memory.ai.yaml'],
         'full', 'plaintext', 'en'
       );
-      expect(result).toContain('SHOULD follow');
+      expect(result).toContain('MUST follow');
       expect(result).toContain('Developer memory');
       expect(result).not.toContain('|'); // no markdown tables
     });
@@ -1193,7 +1208,7 @@ describe('Integration Generator', () => {
       });
       expect(result).toContain('developer-memory.ai.yaml');
       expect(result).toContain('Developer memory');
-      expect(result).toContain('SHOULD follow');
+      expect(result).toContain('MUST follow');
     });
 
     it('should include developer-memory in markdown integration with Always (protocol) marker', () => {
@@ -1214,7 +1229,7 @@ describe('Integration Generator', () => {
       });
       expect(result).toContain('MUST follow');
       expect(result).toContain('Writing commits');
-      expect(result).toContain('SHOULD follow');
+      expect(result).toContain('MUST follow');
       expect(result).toContain('Developer memory');
       expect(result).toContain('Always (protocol)');
     });

@@ -755,7 +755,7 @@ describe('Check Command', () => {
 
         expect(process.exitCode).toBe(1);
         const output = consoleLogs.join('\n');
-        expect(output).not.toContain('Project is compliant with standards');
+        expect(output).not.toContain('Standards files are intact. UDS does not check whether');
       });
 
       it('GIVEN all integration blocks intact WHEN `uds check --ci` THEN behavior is unchanged (exit code 0)', async () => {
@@ -780,7 +780,7 @@ describe('Check Command', () => {
 
         expect(process.exitCode).toBe(0);
         const output = consoleLogs.join('\n');
-        expect(output).toContain('Project is compliant with standards');
+        expect(output).toContain('Standards files are intact. UDS does not check whether');
       });
     });
 
@@ -827,7 +827,7 @@ describe('Check Command', () => {
         expect(process.exitCode).toBe(1);
         const output = consoleLogs.join('\n');
         expect(output).toContain('.standards/gone.ai.yaml');
-        expect(output).not.toContain('Project is compliant with standards');
+        expect(output).not.toContain('Standards files are intact. UDS does not check whether');
       });
 
       it('GIVEN every referenced .standards file exists WHEN `uds check --ci` THEN exit code is 0', async () => {
@@ -845,7 +845,7 @@ describe('Check Command', () => {
         await checkCommand({ noInteractive: true, ci: true });
 
         expect(process.exitCode).toBe(0);
-        expect(consoleLogs.join('\n')).toContain('Project is compliant with standards');
+        expect(consoleLogs.join('\n')).toContain('Standards files are intact. UDS does not check whether');
       });
 
       it('GIVEN an installed command file that no hash covers WHEN `uds check --ci` THEN exit code is 1', async () => {
@@ -865,7 +865,7 @@ describe('Check Command', () => {
         expect(process.exitCode).toBe(1);
         const output = consoleLogs.join('\n');
         expect(output).toContain('opencode/api-design.md');
-        expect(output).not.toContain('Project is compliant with standards');
+        expect(output).not.toContain('Standards files are intact. UDS does not check whether');
       });
 
       it('GIVEN every installed command file is covered by a hash WHEN `uds check --ci` THEN exit code is 0', async () => {

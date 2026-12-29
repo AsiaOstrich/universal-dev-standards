@@ -56,7 +56,7 @@ import { decide, isSelfEcho, runSelfTest, printLanguages } from './turn-completi
  * `ev.payload`, not `ev.message` and not `ev` itself. The two fallback shapes
  * below were this file's original best-effort guesses (Claude-Code-style
  * nested `message`, and a flat record); neither matches what Codex actually
- * writes, so `bestEffortLastUserMessage` always returned '' and R9 (exempting
+ * writes, so this file always returned '' and R9 (exempting
  * a human-directed stop) never fired on Codex. They stay as fallbacks in case
  * a different Codex version or record type uses one of them, but `ev.payload`
  * is tried first since it is the confirmed real shape.
@@ -75,19 +75,26 @@ function extractMessage(ev) {
 }
 
 /**
+ * The human's last message, and whether the agent called a tool after it (R13).
+ *
+ * `custom_tool_call` is the one tool record seen in a real rollout (see above), so it is the only one that counts. A turn
+ * whose tool calls are stored under another type is not asked for the ending table: a miss, never a false block.
+ *
  * Best-effort extraction of the human's last message from a Codex transcript.
  * Tolerant of several plausible JSONL shapes; any failure returns '', which
  * is the same as "cannot tell" (R5) — it does not stop last_assistant_message
  * from still being checked.
  */
-function bestEffortLastUserMessage(transcriptPath) {
-  if (typeof transcriptPath !== 'string' || !transcriptPath) return '';
+function readTranscript(transcriptPath) {
+  if (typeof transcriptPath !== 'string' || !transcriptPath) return { user: '' };
   try {
     let user = '';
+    let acted = false;
     for (const line of readFileSync(transcriptPath, 'utf8').split('\n')) {
       if (!line.trim()) continue;
       let ev;
       try { ev = JSON.parse(line); } catch { continue; }
+      if (ev && ev.payload && ev.payload.type === 'custom_tool_call') acted = true;
       const msg = extractMessage(ev);
       if (!msg || msg.role !== 'user') continue;
       const c = msg.content;
@@ -96,11 +103,11 @@ function bestEffortLastUserMessage(transcriptPath) {
         : Array.isArray(c)
           ? c.filter((p) => p && (p.type === 'text' || p.type === 'input_text' || typeof p.text === 'string')).map((p) => p.text || '').join('\n')
           : '';
-      if (text && text.trim() && !isSelfEcho(text)) user = text;
+      if (text && text.trim() && !isSelfEcho(text)) { user = text; acted = false; }
     }
-    return user;
+    return { user, acted };
   } catch {
-    return '';
+    return { user: '' };
   }
 }
 
@@ -111,11 +118,12 @@ async function main() {
     const data = JSON.parse(raw);
     if (data && typeof data === 'object' && data.stop_hook_active !== true) {
       const assistantText = typeof data.last_assistant_message === 'string' ? data.last_assistant_message : '';
-      const userText = bestEffortLastUserMessage(data.transcript_path);
+      const { user, acted } = readTranscript(data.transcript_path);
       const verdict = await decide({
         sessionId: data.session_id,
         assistantText,
-        userText,
+        userText: user,
+        acted, // wire:codex-passes-acted
       });
       if (verdict.fire) out = { decision: 'block', reason: verdict.reason };
     }

@@ -68,7 +68,11 @@
 #      count sentence (index-mode blocks carry the count with no per-file
 #      list at all; the universal summary carries the list with no count
 #      sentence — the same normalization is a no-op against whichever one a
-#      given block doesn't have).
+#      given block doesn't have). Since 7.3 (UDS-SPEC-001 R1) an upgrade also
+#      adds rows to the "MUST follow" / "SHOULD follow" table. Those rows are
+#      not ignored: rule_table_problems() checks them on their own terms
+#      (no row lost, no dead link, every always-on standard present), and
+#      only then are they left out of the line-by-line comparison.
 #   3. The "this is just an index" disclosure must be present (whichever
 #      language the project's display_language calls for).
 #   4. For CLAUDE.md specifically: the FIRST commit-message-language heading
@@ -355,6 +359,92 @@ normalize_block() {
     | sort
 }
 
+# The rows of the "MUST follow" / "SHOULD follow" table, exactly as the generator
+# writes them: the link text and the link target must name the same file.
+# A BASIC regular expression, for `sed` without -E: macOS's sed takes `\1` inside
+# an extended pattern as a plain "1", matches no row, and reports every row missing.
+RULE_ROW='^| [^|][^|]* | \[\([^]][^]]*\)\](\.standards\/\1) | [^|][^|]* |$'
+
+# Leave the rule table out of a normalized block, reading stdin.
+# $1 = the block BEFORE the upgrade. If that one had a table, only its rows are
+# left out, so a changed heading or language still shows. If it had none (the
+# AGENTS.md summary before 7.3), the new table's fixed lines are left out too.
+without_rule_table() {
+  if grep -q '^\*\*MUST follow\*\*' "$1"; then
+    sed -e "/$RULE_ROW/d"
+  else
+    sed -e "/$RULE_ROW/d" | sed -E \
+      -e '/^## Standards Compliance Instructions$/d' \
+      -e '/^\*\*MUST follow\*\* \([^)]*\):$/d' \
+      -e '/^\| Task \| Standard \| When \|$/d' \
+      -e '/^\|------\|----------\|------\|$/d'
+  fi
+}
+
+# The line UDS writes last in Claude Code's block: which skill is for which work.
+# Fixed wording, letter for letter; only the pairs vary. Anything else stays in the
+# comparison and is reported as a changed block. Basic regular expression, see RULE_ROW.
+SKILL_LINE_ZH='^技能對照：.*。 <!-- uds:skill-map [0-9a-f]\{8\} (效果未量測；這一行可以自己改或刪) -->$'
+SKILL_LINE_EN='^Which skill for which work: .*\. <!-- uds:skill-map [0-9a-f]\{8\} (effect not measured; you may edit or delete this line) -->$'
+
+without_skill_line() {
+  sed -e "/$SKILL_LINE_ZH/d" -e "/$SKILL_LINE_EN/d"
+}
+
+# skill_line_problems AFTER_BLOCK PROJECT_DIR — one problem per line.
+skill_line_problems() {
+  local after="$1" dir="$2" count id
+  count="$(grep -c -e "$SKILL_LINE_ZH" -e "$SKILL_LINE_EN" "$after" || true)"
+  if [ -f "$dir/.claude/skills/commit-standards/SKILL.md" ]; then
+    [ "$count" = 1 ] || echo "expected one line that says which skill is for which work, found $count"
+  else
+    [ "$count" = 0 ] || echo "the line about skills is there, but the project has no such skills"
+  fi
+  while IFS= read -r id; do
+    [ -n "$id" ] || continue
+    [ -f "$dir/.claude/skills/$id/SKILL.md" ] || echo "the line about skills names $id, which is not installed"
+  done < <(grep -e "$SKILL_LINE_ZH" -e "$SKILL_LINE_EN" "$after" | sed 's/→/\
+/g' | sed -n 's/^\([a-z][a-z-]*\).*/\1/p')
+}
+
+# The files the rule table links, one per line. $2 = "must" for the MUST rows only.
+rule_table_files() {
+  awk -v only="${2:-all}" '
+    /^\*\*MUST follow\*\*/ { must=1 }
+    /^\*\*SHOULD follow\*\*/ || /^## Installed/ { must=0 }
+    only=="all" || must { print }
+  ' "$1" | sed -n "s/$RULE_ROW/\1/p" | sort -u
+}
+
+# The always-on list of context-aware-loading, read from the standard itself.
+always_on_ids() {
+  awk '
+    /^  *always-on:/ { on=1; next }
+    on && /^  *standards:/ { list=1; next }
+    on && list && /^ *- / { sub(/^ *- */, ""); gsub(/["'"'"']/, ""); print; next }
+    on && list { exit }
+  ' "$ROOT_DIR/ai/standards/context-aware-loading.ai.yaml"
+}
+
+# rule_table_problems BEFORE_BLOCK AFTER_BLOCK PROJECT_DIR — one problem per line.
+rule_table_problems() {
+  local before="$1" after="$2" dir="$3" file id
+  [ -n "$(always_on_ids)" ] || echo "could not read the always-on list from context-aware-loading.ai.yaml, so its rows were not checked"
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    rule_table_files "$after" | grep -qxF "$file" || echo "the row for $file was there before the upgrade and is gone"
+  done < <(rule_table_files "$before")
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    [ -f "$dir/.standards/$file" ] || echo "a row links .standards/$file, which does not exist"
+  done < <(rule_table_files "$after")
+  while IFS= read -r id; do
+    file="$id.ai.yaml"
+    [ -f "$dir/.standards/$file" ] || continue
+    rule_table_files "$after" must | grep -qxF "$file" || echo "$file applies in every session and has no MUST row"
+  done < <(always_on_ids)
+}
+
 # The exact commit-message-language heading line the CLAUDE.md regression
 # rewrote into a different language. Prints the first match, or nothing.
 heading_line() {
@@ -424,11 +514,24 @@ check_file() {
     fi
 
     # 2. Inside the markers, normalized: no differences beyond the list/count.
-    normalize_block < "$work/before.block" > "$work/before.block.norm"
-    normalize_block < "$work/$variant.block" > "$work/$variant.block.norm"
+    normalize_block < "$work/before.block" | without_rule_table "$work/before.block" | without_skill_line > "$work/before.block.norm"
+    normalize_block < "$work/$variant.block" | without_rule_table "$work/before.block" | without_skill_line > "$work/$variant.block.norm"
     if ! diff -q "$work/before.block.norm" "$work/$variant.block.norm" >/dev/null 2>&1; then
       report_finding "$name/$variant: $relpath — UDS block changed beyond the standards list/count (raw diff below)"
       report_diff "raw block diff ($relpath)" "$work/before.block" "$work/$variant.block"
+    fi
+
+    # 2b. The rule table: nothing lost, no dead link, every always-on standard there.
+    local problem
+    while IFS= read -r problem; do
+      [ -n "$problem" ] && report_finding "$name/$variant: $relpath — $problem"
+    done < <(rule_table_problems "$work/before.block" "$work/$variant.block" "$vdir")
+
+    # 2c. CLAUDE.md only: the line about skills is there once and names installed skills.
+    if [ "$is_claude" = true ]; then
+      while IFS= read -r problem; do
+        [ -n "$problem" ] && report_finding "$name/$variant: $relpath — $problem"
+      done < <(skill_line_problems "$work/$variant.block" "$vdir")
     fi
 
     # 3. The index disclosure must be present.

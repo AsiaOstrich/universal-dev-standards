@@ -3,8 +3,8 @@
 
 id: turn-completion-integrity
 meta:
-  version: "1.5.1"
-  updated: "2026-12-08"
+  version: "1.7.0"
+  updated: "2026-12-26"
   source: core/turn-completion-integrity.md
   description: An agent must not end a turn having stated a next action it did not take; enforced at turn end, not by instruction
   related:
@@ -78,10 +78,35 @@ rules:
     rule: The check must recognise an itemized blocker list and must not block it
     requires:
       - two or more list items — one item with an attribution is a sentence, not an itemization
-      - a blocker attribution anywhere in the message, not per item (real writing puts it in the preamble)
+      - a blocker attribution in the item, or in the line that introduces the list (real writing puts it there)
       - no vague-completion phrase ("the rest are done" is the summary R2 rejects)
       - the attribution search must exclude the check's own headings, or a heading containing "you" satisfies it
     rationale: Blocking the one ending the standard asks for gets the check uninstalled faster than missing a violation
+
+  r13_end_with_who_each_item_waits_on:
+    summary: A turn that changed files or ran commands ends with a table of who each remaining item waits on
+    rule: "One line that introduces it, then the table Item | Waiting on | Next step (繁體中文：項目 | 卡在誰 | 下一動), then one line saying whether other open work is not listed"
+    do:
+      - Check the current state of each item before listing it
+      - Put rows that wait on the human first, with "Waiting on" in bold
+      - 'When nothing is left, write "Nothing is left to do and nothing is waiting." (繁體中文：沒有待辦，也沒有卡住的項目。)'
+    do_not:
+      - Ask for it in a turn that only answered a question
+      - Point to a work list the project does not have
+    asked_for_on: [claude-code, codex]
+    not_asked_for_on: "gemini-cli, antigravity-cli: whether the turn did work cannot be read there"
+    choice: "On by default. uds config set blockerTable off (or on); stored in .uds/config.json, kept by uds update. R1 stays on either way"
+    limit: The check sees the shape only, not whether a row is out of date or wrong
+
+  r14_three_parts_before_the_table:
+    summary: The same turns say what was done, whether anything is broken and what the human needs to do
+    rule: "Three parts in this order, before the R13 table: What was done | Is anything broken | What you need to do (繁體中文：做了什麼 | 有沒有壞掉 | 要你做什麼)"
+    do:
+      - One sentence for each thing done, without a file name or a number as the subject
+      - Say what is broken and what it affects, or no; write "not verified" (沒驗證) for what was not checked
+      - Say how many things the human needs to do and how urgent, or nothing; give a decision options, the cost of each and a recommendation
+    choice: "On by default. uds config set threePartReport off (or on); separate from blockerTable"
+    limit: The check sees that each part is there, in order and not empty, not whether it is true
 
   r8_declare_unsupported_languages:
     summary: Say when the check is inactive

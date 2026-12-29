@@ -34,6 +34,7 @@ import { setLanguage, setLanguageExplicit, t } from '../src/i18n/messages.js';
 import { resolveLanguage } from '../src/i18n/resolve-language.js';
 import { maybeCheckForUpdates, formatUpdateNotice, shouldCheckUpdateForCommand } from '../src/utils/update-checker.js';
 import { readManifest, isInitialized } from '../src/utils/copier.js';
+import { isPersonalInstall, trackPersonalInstall, PERSONAL_COMMANDS } from '../src/utils/personal-install.js';
 import { guardConsole } from '../src/utils/safe-console.js';
 
 const require = createRequire(import.meta.url);
@@ -98,6 +99,10 @@ program
     const manifest = isInitialized(projectPath) ? readManifest(projectPath) : null;
     setLanguage(resolveLanguage({ project: manifest?.options?.display_language })); // wire:ui-language-uses-shared-chain
   })
+  .hook('preAction', (_program, actionCommand) => {
+    const projectPath = process.cwd();
+    if (PERSONAL_COMMANDS.includes(actionCommand.name()) && isPersonalInstall(projectPath)) trackPersonalInstall(projectPath); // wire:personal-follows-later-commands
+  })
   .hook('postAction', async (thisCommand, actionCommand) => {
     const cmd = thisCommand.name();
     if (!shouldCheckUpdateForCommand(cmd)) return;
@@ -137,9 +142,10 @@ program
   .option('--agents-md', 'Generate AGENTS.md universal summary')
   .option('--no-agents-md', 'Do not create or change the root AGENTS.md, now or in later updates (Codex and OpenCode read that file, so they get no UDS instructions)')
   .option('--with-hooks', 'Install enforcement hooks declared by the installed standards')
-  .option('--no-git-hooks', 'Do not install the git commit-msg hook (installed by default: it refuses a malformed commit message for every AI tool; an existing hook or core.hooksPath is left alone). It does not turn off the pre-commit check, which init installs all the same: to remove that one, delete its UDS Standard Check block from the pre-commit file')
+  .option('--no-git-hooks', 'Do not install any git hook: neither the commit-msg hook (refuses a malformed commit message for every AI tool) nor the pre-commit check, and leave core.hooksPath and package.json alone. Both are installed by default. The choice is recorded, so later updates do not install them')
   .option('--content-layout <layout>', 'Content layout (flat, layered) [default: flat]')
   .option('--claude-target <target>', 'Claude Code integration target: project (default, writes CLAUDE.md) or local (writes CLAUDE.local.md — not committed to git; gitignore it yourself)')
+  .option('--personal', 'Use UDS in a team repository for yourself only: hide every file UDS creates through .git/info/exclude, write CLAUDE.local.md instead of CLAUDE.md, install no git hook, and leave files the team has committed alone. Recorded, so later updates do the same')
   .option('-y, --yes', 'Use defaults, skip interactive prompts')
   .option('-E, --experimental', 'Enable experimental features (methodology)')
   .option('--force', 'Bypass UDS source-repo self-adoption guard (DEC-044 / XSPEC-071)')
@@ -245,8 +251,8 @@ program
   .option('--locale <locale>', 'Override locale for skills install (zh-tw, zh-cn, en). Without it: .uds/install.yaml, UDS_LOCALE env, the language the project recorded, then ~/.udsrc ui.language (update never switches a project that recorded a language, and does not read LANG)')
   .option('--with-hooks', 'Install the enforcement hooks that are missing from this already-initialized project (only the hooks of standards this project has installed; re-detects tools; hooks already there and your own hooks are not touched or removed; a hook script that is an unmodified copy from an older UDS is replaced, an edited one is kept; with --plan, writes nothing; --force also overwrites edited hook scripts; every script it rewrites is copied to .uds-backups/ first, and `uds update --rollback` puts it back)')
   .option('--ai-tool <tools>', 'With --with-hooks: comma-separated tools to install hooks for (claude-code, codex, gemini-cli, antigravity) instead of detecting them')
-  .option('--git-hooks', 'Turn the git commit-msg hook back on for this project (clears the --no-git-hooks choice) and install it')
-  .option('--no-git-hooks', 'Turn the git commit-msg hook off for this project: removes the one UDS installed (if untouched) and records the choice so later updates do not install it again')
+  .option('--git-hooks', 'Turn the git hooks back on for this project (clears the --no-git-hooks choice): installs the commit-msg hook, and the pre-commit check if --no-git-hooks had turned it off')
+  .option('--no-git-hooks', 'Turn every git hook UDS installed off for this project: removes the commit-msg hook (if untouched) and the pre-commit check (your own lines in that file stay), unsets core.hooksPath when .husky is left empty, and records the choice so later updates do not install them again')
   .option('--dismiss-hint <code>', 'Stop `uds update` and `uds check` from asking you to turn on one opt-in feature this project has not turned on (the code is the one the line names); recorded in .standards/manifest.json, cleared when the feature is turned on; with --plan, writes nothing. For commit-msg-hook, `uds check` still says in one line that commit messages are not checked')
   .action(updateCommand);
 

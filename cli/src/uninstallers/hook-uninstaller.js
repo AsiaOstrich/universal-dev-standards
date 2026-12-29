@@ -359,23 +359,14 @@ function nothingButShebang(lines) {
 }
 
 /**
- * Remove UDS-related lines from .husky/pre-commit, the native
- * .git/hooks/pre-commit fallback, and the enforcement-hook entries UDS wrote
- * into .claude/settings.json, .codex/hooks.json, .gemini/settings.json and
- * .agents/hooks.json; and the hook scripts copied into scripts/hooks/.
- *
- * Whole-file deletion (a hook file, a script) needs proof — see proveUnchanged.
- * A hook file that is not provably wholly UDS's still has its UDS lines removed
- * (each is a line UDS wrote, and the rest of the file is untouched) and the
- * remainder is reported as kept, with the reason.
+ * Remove the UDS pre-commit check from .husky/pre-commit and .git/hooks/pre-commit.
+ * Shared by `uds uninstall` and `--no-git-hooks`, so the two cannot disagree on what is UDS's to delete.
  *
  * @param {string} projectPath - Project root path
- * @param {Object} options - { dryRun: boolean, manifest: object|null }
- *   `manifest` must be read BEFORE `.standards/` is removed; it carries the install records.
- * @returns {Object} { removed: string[], skipped: string[], errors: string[], deletedPaths: string[] }
+ * @param {{dryRun?: boolean, manifest?: object|null}} options
+ * @returns {{removed: string[], skipped: string[], errors: string[], deletedPaths: string[]}}
  */
-export function uninstallHook(projectPath, options = {}) {
-  const { dryRun = false, manifest = null } = options;
+export function uninstallPreCommit(projectPath, { dryRun = false, manifest = null } = {}) {
   const result = { removed: [], skipped: [], errors: [], deletedPaths: [] };
   const hookPath = join(projectPath, '.husky', 'pre-commit');
 
@@ -457,6 +448,29 @@ export function uninstallHook(projectPath, options = {}) {
       result.errors.push(`.git/hooks/pre-commit — ${error.message}`);
     }
   }
+
+  return result;
+}
+
+/**
+ * Remove UDS-related lines from .husky/pre-commit, the native
+ * .git/hooks/pre-commit fallback, and the enforcement-hook entries UDS wrote
+ * into .claude/settings.json, .codex/hooks.json, .gemini/settings.json and
+ * .agents/hooks.json; and the hook scripts copied into scripts/hooks/.
+ *
+ * Whole-file deletion (a hook file, a script) needs proof — see proveUnchanged.
+ * A hook file that is not provably wholly UDS's still has its UDS lines removed
+ * (each is a line UDS wrote, and the rest of the file is untouched) and the
+ * remainder is reported as kept, with the reason.
+ *
+ * @param {string} projectPath - Project root path
+ * @param {Object} options - { dryRun: boolean, manifest: object|null }
+ *   `manifest` must be read BEFORE `.standards/` is removed; it carries the install records.
+ * @returns {Object} { removed: string[], skipped: string[], errors: string[], deletedPaths: string[] }
+ */
+export function uninstallHook(projectPath, options = {}) {
+  const { dryRun = false, manifest = null } = options;
+  const result = uninstallPreCommit(projectPath, { dryRun, manifest });
 
   // The git commit-msg hook `uds init` / `uds update` install (decision 659甲). The whole file is UDS's, so it goes only
   // when it is provably untouched: an install record that still matches, or the exact text UDS writes. One that carries

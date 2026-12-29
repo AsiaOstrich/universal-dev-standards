@@ -215,6 +215,8 @@ function Get-LinksOutsideCodeBlocks {
     return $links
 }
 
+# The top-level internal/ folder holds maintainer working notes that are not published; it is not checked.
+$internalDir = (Join-Path $RootDir "internal") + [System.IO.Path]::DirectorySeparatorChar
 $mdFiles = Get-ChildItem -Path $RootDir -Filter "*.md" -Recurse -File |
     Where-Object {
         $_.FullName -notmatch "node_modules" -and
@@ -224,6 +226,7 @@ $mdFiles = Get-ChildItem -Path $RootDir -Filter "*.md" -Recurse -File |
         $_.FullName -notmatch "[\\/]\.gemini[\\/]" -and
         $_.FullName -notmatch "[\\/]docs[\\/]archive[\\/]" -and
         $_.FullName -notmatch "[\\/]tests[\\/]bats[\\/]" -and
+        -not $_.FullName.StartsWith($internalDir) -and
         $_.Name -notmatch "template" -and
         $_.Name -notmatch "TEMPLATE"
     }

@@ -21,6 +21,7 @@ import {
   writeAgentsMdSummary,
   resolveContentModeForTool,
   generateIntegrationContent,
+  refreshSkillMap,
   extractMarkedContent,
   buildToolIntegrationConfig,
   resolveIntegrationLanguage
@@ -53,6 +54,10 @@ import {
 } from '../utils/skills-installer.js';
 import { displayLanguageToLocale, isLocalizedLocale, detectLocaleFromStandards } from '../utils/locale.js';
 import { readInstallYaml } from '../utils/config-manager.js';
+import { promptDecisionLevel } from '../prompts/decision-records.js';
+import { nextSkillMap } from '../utils/skill-map.js';
+import { DECISION_KEY, decideDecisionLevel, recordDecisionChoice } from '../utils/decision-records-choice.js';
+import { isPromptClosed } from '../utils/prompt-closed.js';
 import { capabilityTierOfManifest, CAPABILITY_TIERS } from '../utils/capability-layers.js';
 import { resolveCapabilityTier } from '../utils/capability-tier-source.js';
 import { skillsAffectedByTierChange, printCapabilityTierPlan, describeTierSource, describeTierNotes } from '../utils/capability-tier-plan.js';
@@ -68,11 +73,14 @@ import { printSkillNameCollisionWarning } from '../utils/skill-name-collision.js
 import { OPTIONAL_SKILLS, readSkillChoices, resolveSkillName, skillDisplayName } from '../utils/skill-selection.js';
 import { printOptionalSkillsSection, fileBasedSkillInstallations } from '../utils/optional-skills-report.js';
 import { detectAITools } from '../utils/detector.js';
+import { printEndingHints } from '../utils/ending-table.js';
 import { HOOK_CAPABLE_TOOLS, CLAUDE_HOOK_TRUST_BOUNDARY_NOTICE, resolveHookTools, installMissingHooks, diffHookScripts, replaceStaleHookScripts } from '../installers/hooks-installer.js';
-import { persistRecorder, mergeRecorderInto, newRecorder } from '../core/install-records.js';
+import { persistRecorder, mergeRecorderInto, newRecorder, RECORDS_KEY } from '../core/install-records.js';
 import { installGateScripts, gateStandardInstalled, GATE_SCRIPTS } from '../utils/gate-scripts.js';
 import { migrateLegacyHuskyHook, migrateHuskyBlockWithoutCi, migrateOlderNativeHook } from '../utils/legacy-hook-migration.js';
 import { ensureCommitMsgHook, recordGitHooksChoice, reportCommitMsgHook } from '../utils/commit-msg-hook.js';
+import { preCommitDisabled, turnOffPreCommit, reportPreCommitOff } from '../utils/pre-commit-choice.js';
+import { setupHuskyHook } from './init.js';
 import { printHookEntries, printAddStandardHookHint, installedStandardIds } from '../utils/hook-wiring-report.js';
 import {
   promptSkillsInstallLocation,
@@ -605,6 +613,7 @@ export async function updateCommand(options) {
   // --no-git-hooks is never narrowed by a scope flag: it is a request about this one thing. Without a flag the project's
   // recorded choice decides, so a project that turned the hook off is not given it back by an update.
   if (!options.rollback && (hookMigrationApplies || options.gitHooks !== undefined)) {
+    if (options.gitHooks === true) await restorePreCommit(projectPath, manifest, options); // before commit-msg: it may set core.hooksPath
     applyCommitMsgHook(projectPath, manifest, options);
   }
 
@@ -614,6 +623,12 @@ export async function updateCommand(options) {
   // for a feature that is on by now is taken away (a real update only).
   if (!options.rollback && hookMigrationApplies) {
     reportOptInHints(projectPath, manifest, options); // wire:update-prints-opt-in-hints
+  }
+
+  // How much a decision record must say: asked once, before anything is updated. `--plan` writes nothing, so it does not ask.
+  let decisionChoice = null;
+  if (!options.rollback && !options.plan && hookMigrationApplies) {
+    decisionChoice = await applyDecisionLevel(projectPath, manifest, options, { appliesLater: !!options.apply || !!options.force || downgrading }); // wire:update-decides-decision-level
   }
 
   if (options.from && !options.rollback) {
@@ -654,11 +669,10 @@ export async function updateCommand(options) {
   // the newer UDS wrote and records this version, whatever the version markers say. A scope keeps its own path below.
   const applyDowngrade = downgrading && !scopedToSkills && !scopedToCommands && !options.standardsOnly; // wire:allow-downgrade-applies
   if (options.apply || options.force || applyDowngrade) {
-    if (!scopedToSkills && !scopedToCommands) {
-      await handleReconcile(projectPath, options, { force: !!options.force, addStandards, tierChoice });
-      return;
-    }
     await handleReconcile(projectPath, options, { force: !!options.force, addStandards, tierChoice });
+    // After the run has taken its backup: written before, `--rollback` could not give the manifest back as it was.
+    if (decisionChoice) recordDecisionChoice(projectPath, decisionChoice); // wire:apply-records-decision-level
+    if (!scopedToSkills && !scopedToCommands) return;
     // A single scope exits the process on completion; two are chained and exit once.
     await runScopes(projectPath, manifest, options, { skills: scopedToSkills, commands: scopedToCommands });
     return;
@@ -2184,6 +2198,22 @@ function dismissOptInHint(projectPath, manifest, code, options) {
 }
 
 /**
+ * `--git-hooks` in a project whose `--no-git-hooks` also turned the pre-commit check off: put that check back.
+ * A project that never recorded that is not given one: there the option means the commit-msg hook, as before.
+ */
+async function restorePreCommit(projectPath, manifest, options) {
+  if (!preCommitDisabled(manifest)) return;
+  if (options.plan) {
+    console.log(chalk.cyan(`  ${t().commands.common.preCommitWouldInstall}`));
+    return;
+  }
+  await setupHuskyHook(projectPath); // wire:update-git-hooks-restores-pre-commit
+  // It recorded its files on disk; the manifest in memory is written later and must carry the same records.
+  const raw = JSON.parse(readFileSync(join(projectPath, '.standards', 'manifest.json'), 'utf-8'));
+  if (raw[RECORDS_KEY]) manifest[RECORDS_KEY] = raw[RECORDS_KEY];
+}
+
+/**
  * Update, leave alone or remove the git commit-msg hook, and say which. `--no-git-hooks` records the opt-out
  * in the manifest (and removes UDS's own untouched hook); `--git-hooks` clears it and installs. With neither flag a
  * hook that is not there is NOT installed (decision 680乙: `uds init` installs it, `uds update` only says how to get it,
@@ -2213,6 +2243,10 @@ export function applyCommitMsgHook(projectPath, manifest, options, { allowInTest
   const steady = ['current', 'no-git', 'disabled', 'not-installed'].includes(result.state);
   if (!steady || options.gitHooks !== undefined) {
     reportCommitMsgHook(result, t().commands.common, projectPath);
+    if (wantOff) { // wire:update-no-git-hooks-removes-pre-commit
+      const alsoGone = result.state === 'would-remove' ? [relative(projectPath, result.file).split('\\').join('/')] : [];
+      reportPreCommitOff(turnOffPreCommit(projectPath, { manifest, plan, alsoGone }), t().commands.common, { plan, colour: chalk });
+    }
     console.log();
   }
 }
@@ -2305,6 +2339,7 @@ export async function updateHooksOnly(projectPath, manifest, options = {}) {
   // Scripts are judged apart from the hook config: a config that is already there says nothing about
   // whether the script beside it is current (6.14.1-beta.1 shipped a security fix to exactly such a script).
   const { stale, overwritten } = printHookScriptReport(scripts, {
+    projectPath,
     plan: !!options.plan,
     force: !!options.force,
     forceCommand: 'uds update --with-hooks --force'
@@ -2319,6 +2354,7 @@ export async function updateHooksOnly(projectPath, manifest, options = {}) {
       console.log(chalk.yellow(`    ${line}`)); // wire:update-hooks-trust-boundary-notice
     }
   }
+  if (results.some((r) => r.outcome === 'installed')) printEndingHints(projectPath);
   if (results.some((r) => r.tool === 'antigravity' && r.outcome === 'installed')) {
     console.log(chalk.yellow('    ⚠ Verified against a real agy session for a single turn without tool calls in `agy -p` mode only; multi-turn, tool-call turns and interactive mode are not yet verified.'));
   }
@@ -2391,6 +2427,7 @@ export function regenerateIntegrations(projectPath, manifest) {
     const summaryConfig = {
       // Raw — writeAgentsMdSummary resolves via the registry now.
       installedStandards: manifest.standards || [],
+      standardsFormat: manifest.format || 'ai',
       language: manifest.options?.display_language || 'en',
       outputLanguage: manifest.options?.output_language || manifest.options?.commit_language || 'english',
       standardOptions: manifest.options || {}
@@ -2463,6 +2500,25 @@ async function confirmOrFail({ message, defaultValue = true, options }) {
   }
 }
 
+/**
+ * Ask for the decision-record level when nobody has chosen it, or when the options changed since; `-y` takes the default and
+ * says so. `--apply` and `--force` record the answer themselves, after their backup. With no terminal and no `-y` nothing is asked and nothing is written: a pipe that stays open would hang the run.
+ */
+async function applyDecisionLevel(projectPath, manifest, options, { appliesLater }) {
+  const ask = process.stdin.isTTY ? promptDecisionLevel : null;
+  try {
+    const choice = await decideDecisionLevel(projectPath, manifest, { yes: !!options.yes, ask });
+    if (!choice) return null;
+    console.log();
+    manifest[DECISION_KEY] = choice; // the plain update writes this object back
+    if (!appliesLater) recordDecisionChoice(projectPath, choice);
+    return choice;
+  } catch (error) {
+    if (!isPromptClosed(error)) throw error;
+    return null;
+  }
+}
+
 async function updateIntegrationsOnly(projectPath, manifest, options = {}) {
   const msg = t().commands.update;
 
@@ -2513,6 +2569,7 @@ async function updateIntegrationsOnly(projectPath, manifest, options = {}) {
         standardsFormat: manifest.format || 'ai',
         contentMode: resolvedMode.contentMode,
         level: resolvedMode.level,
+        skillMap: nextSkillMap(tool, targetFile, resolveIntegrationLanguage(manifest), projectPath),
         outputLanguage: manifest.options?.output_language || manifest.options?.commit_language || 'english'
       });
       const full = join(projectPath, targetFile);
@@ -3094,7 +3151,8 @@ async function applySkillChoices(projectPath, manifest, options, addNames, remov
   }
 
   // ── apply ──────────────────────────────────────────────────────────
-  const backup = installations.length > 0 ? takeStepBackup(projectPath, 'skills', installations, 'skills') : { ok: true, none: true };
+  const skillMapFile = [resolveIntegrationTargetFile('claude-code', manifest)].filter(Boolean);
+  const backup = installations.length > 0 ? takeStepBackup(projectPath, 'skills', installations, 'skills', skillMapFile) : { ok: true, none: true };
   if (!backup.ok) {
     process.exitCode = 1;
     return { carryOn: false };
@@ -3179,6 +3237,7 @@ async function applySkillChoices(projectPath, manifest, options, addNames, remov
   fresh.skills = manifest.skills;
   fresh.skillHashes = manifest.skillHashes;
   writeManifest(fresh, projectPath);
+  if (refreshSkillMap(projectPath, fresh)) writeManifest(fresh, projectPath); // wire:skill-choice-updates-skill-map
   if (!backup.none) finishStepBackup(projectPath, backup);
   console.log();
   printOptionalSkillsSection(manifest, projectPath);
@@ -4073,9 +4132,9 @@ async function promptNewFeatureInstallation(missingSkills, outdatedSkills, missi
  * Take the rollback point for a Skills/Commands step (XSPEC-454 R1).
  * Prints what it did; `ok: false` means the caller must not write anything.
  */
-function takeStepBackup(projectPath, label, installations, kind) {
+function takeStepBackup(projectPath, label, installations, kind, alsoWrites = []) {
   const { paths, outside } = stepWritePaths(projectPath, installations, kind);
-  const backup = createStepBackup(projectPath, { label, paths, notBackedUp: outside });
+  const backup = createStepBackup(projectPath, { label, paths: [...paths, ...alsoWrites], notBackedUp: outside });
   if (backup.errors.length > 0) {
     console.log(chalk.red(`Could not take a backup before updating ${label}; nothing was changed.`));
     for (const err of backup.errors) console.log(chalk.red(`  ${err}`));
@@ -4121,9 +4180,9 @@ const fmtHookList = (list) => `${list.slice(0, 5).join(', ')}${list.length > 5 ?
  * command that touches them. Returns the three lists it printed.
  *
  * @param {{ stale?: Array<{path:string, since:string}>, kept: string[], replaced?: string[], overwritten?: string[] }} scripts
- * @param {{ plan?: boolean, force?: boolean, forceCommand: string }} ctx
+ * @param {{ plan?: boolean, force?: boolean, forceCommand: string, projectPath: string }} ctx
  */
-function printHookScriptReport(scripts, { plan = false, force = false, forceCommand }) {
+function printHookScriptReport(scripts, { plan = false, force = false, forceCommand, projectPath }) {
   // A plan reports what is measured; a real run reports only what the installer says it WROTE
   // (`replaced`), never what it measured — so a refresh that did nothing cannot print "replaced".
   const sinceOf = new Map((scripts.stale ?? []).map((x) => [x.path, x.since]));
@@ -4134,6 +4193,8 @@ function printHookScriptReport(scripts, { plan = false, force = false, forceComm
     else console.log(chalk.green(`  ✓ replaced ${stale.length} out-of-date hook script(s) in scripts/hooks/: ${named}`));
   }
   const overwritten = plan ? (force ? scripts.kept : []) : (scripts.overwritten ?? []);
+  // UDS-SPEC-004 R5: the engine that asks for the ending table arrives with this replacement, so this is when to say so.
+  if ([...stale, ...overwritten].includes('turn-completion/engine.mjs')) printEndingHints(projectPath); // wire:update-says-ending-table
   if (overwritten.length) {
     if (plan) console.log(chalk.cyan(`  + --force would overwrite ${overwritten.length} edited hook script(s): ${fmtHookList(overwritten)}`));
     else console.log(chalk.yellow(`  ! --force: overwrote ${overwritten.length} edited hook script(s) with the shipped version: ${fmtHookList(overwritten)}`));
@@ -4151,7 +4212,7 @@ function printHookScriptReport(scripts, { plan = false, force = false, forceComm
 function reportHookScriptsForPlan(projectPath) {
   const scripts = diffHookScriptsQuietly(projectPath);
   if (!scripts.stale.length && !scripts.kept.length) return;
-  printHookScriptReport(scripts, { plan: true, forceCommand: 'uds update --with-hooks --force' });
+  printHookScriptReport(scripts, { projectPath, plan: true, forceCommand: 'uds update --with-hooks --force' });
   console.log();
 }
 
@@ -4232,7 +4293,7 @@ function runHookScriptStep(projectPath) {
     // Record what was written in the manifest first, then finalize: the backup notes the manifest it left behind.
     persistRecorder(projectPath, artifacts);
     if (guarded.backupId) finalizeBackup(projectPath, guarded.backupId);
-    const printed = printHookScriptReport(scripts, { forceCommand: 'uds update --with-hooks --force' });
+    const printed = printHookScriptReport(scripts, { projectPath, forceCommand: 'uds update --with-hooks --force' });
     if (guarded.backupId) {
       printBackupLocation(guarded.backupId);
       printBackupCleanup(guarded.cleanup);

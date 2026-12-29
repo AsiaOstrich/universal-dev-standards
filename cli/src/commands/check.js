@@ -53,6 +53,9 @@ import { checkPreCommitHookWiring } from '../utils/git-hooks.js';
 import { runCommitMsgCheck, commitMsgHookStatus } from '../utils/commit-msg-hook.js';
 import { printHookWiringCheck } from '../utils/hook-wiring-report.js';
 import { runTestChangeCheck } from '../utils/test-change-check.js';
+import { runLoosenedChecks } from '../utils/loosened-checks.js';
+import { printDecisionRecords } from '../utils/decision-records.js';
+import { decisionChoiceOf } from '../utils/decision-records-choice.js';
 import { runTestQualityGates } from '../utils/gate-scripts.js';
 import { pruneForeignSkillHashes, skillIssuesOf } from '../utils/skill-hash-ownership.js';
 import { pruneForeignCommandHashes, projectCommandHashes, commandIssuesOf } from '../utils/command-hash-ownership.js';
@@ -676,6 +679,10 @@ export async function checkCommand(options = {}) {
   // themselves, but the run still ended "compliant" because the verdict below never read what they said.
   const testChange = runTestChangeCheck(projectPath);
   const testGates = runTestQualityGates(projectPath);
+  // Every check this change deletes, skips or weakens, and whether someone other than the author approved it.
+  const loosened = await runLoosenedChecks(projectPath, { offline: !!options.offline }); // wire:check-names-loosened-checks
+  // What a new or changed decision record leaves out, and which decisions are due for a look back. Information only.
+  printDecisionRecords(projectPath, decisionChoiceOf(manifest)); // wire:check-reads-decision-records
 
   // Workflow status
   displayWorkflowStatus(projectPath);
@@ -694,6 +701,7 @@ export async function checkCommand(options = {}) {
                   referenceStatus.broken === 0 &&
                   !testChange.blocked &&
                   !testGates.blocked &&
+                  !loosened.blocked &&
                   integrationBlockStatus.modified.length === 0 &&
                   integrationBlockStatus.missing.length === 0 &&
                   integrationBlockStatus.noMarkers.length === 0 &&
@@ -720,6 +728,7 @@ export async function checkCommand(options = {}) {
       },
       testChangeBlocked: !!testChange.blocked,
       testGatesBlocked: !!testGates.blocked,
+      loosenedChecks: loosened,
       hooks: { wired: hookWiring.wired, notWired: hookWiring.unwired.map(({ tool, standard, event, matcher, scriptPath, severity, configured, scriptPresent }) => ({ tool, standard, event, matcher, script: scriptPath, severity, configured, scriptPresent })) }
     });
     if (stampReport) options._report.verificationStamps = stampReport;
@@ -1049,7 +1058,8 @@ export async function restoreSingleFile(projectPath, manifest, relativePath, msg
   if (genConfig?.tool) {
     const result = writeIntegrationFile(genConfig.tool, {
       ...genConfig,
-      installedStandards: genConfig.installedStandards || manifest.standards || []
+      installedStandards: genConfig.installedStandards || manifest.standards || [],
+      standardsFormat: manifest.format || 'ai'
     }, projectPath);
     if (result.skipped) { // wire:no-agents-md-restore
       console.log(chalk.gray(`  ○ ${relativePath}: ${msg.restoreLeftAlone}`));

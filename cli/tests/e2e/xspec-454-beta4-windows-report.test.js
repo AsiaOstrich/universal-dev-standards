@@ -335,7 +335,7 @@ it('uds update --rollback undoes --apply, --apply --skills and --apply --command
   // Precondition: the aged project is one `uds check` calls clean, and the three steps have real work.
   const clean = await runCli(['check', '--offline', '--ci'], dir);
   expect(clean.code, clean.stdout + clean.stderr).toBe(0);
-  expect(clean.stdout).toMatch(/Project is compliant/);
+  expect(clean.stdout).toMatch(/Standards files are intact\. UDS does not check whether/);
   const before = snapshotTree(dir);
 
   // The reproduction the tester followed.
@@ -374,7 +374,7 @@ it('uds update --rollback undoes --apply, --apply --skills and --apply --command
 
   const after = await runCli(['check', '--offline', '--ci'], dir);
   expect(after.code, after.stdout).toBe(0);
-  expect(after.stdout).toMatch(/Project is compliant/);
+  expect(after.stdout).toMatch(/Standards files are intact\. UDS does not check whether/);
   expect(after.stdout).not.toMatch(/\((modified|missing)\)/);
 }, 600000);
 
@@ -434,7 +434,7 @@ it('uds check --ci passes for an existing project whose manifest lists phantom s
   // 1. check: the phantoms are not listed and do not fail the verdict.
   const first = await runCli(['check', '--offline', '--ci'], dir);
   expect(first.code, first.stdout).toBe(0);
-  expect(first.stdout).toMatch(/Project is compliant/);
+  expect(first.stdout).toMatch(/Standards files are intact\. UDS does not check whether/);
   expect(first.stdout).not.toMatch(/project\/(agents|workflows|_shared)\//);
   expect(first.stdout).not.toMatch(/my-own-skill/);
   expect(first.stdout, 'it says what it ignored').toMatch(/\d+ skill record\(s\) ignored/);
@@ -452,7 +452,7 @@ it('uds check --ci passes for an existing project whose manifest lists phantom s
   // 3. and afterwards check is still green (it does not suddenly fail after the upgrade).
   const second = await runCli(['check', '--offline', '--ci'], dir);
   expect(second.code, second.stdout).toBe(0);
-  expect(second.stdout).toMatch(/Project is compliant/);
+  expect(second.stdout).toMatch(/Standards files are intact\. UDS does not check whether/);
   expect(second.stdout).not.toMatch(/ignored/);
 }, 600000);
 
@@ -461,7 +461,7 @@ it('uds check --ci names a deleted skill file and an edited one, does not say th
 
   const baseline = await runCli(['check', '--offline', '--ci'], dir);
   expect(baseline.code, baseline.stdout).toBe(0);
-  expect(baseline.stdout).toMatch(/Project is compliant/);
+  expect(baseline.stdout).toMatch(/Standards files are intact\. UDS does not check whether/);
 
   rmSync(join(dir, '.claude', 'skills', 'commit-standards', 'SKILL.md'));
   const edited = join(dir, '.agents', 'skills', 'testing-guide', 'SKILL.md');
@@ -471,14 +471,14 @@ it('uds check --ci names a deleted skill file and an edited one, does not say th
   expect(bad.code, bad.stdout).toBe(1);
   expect(bad.stdout).toMatch(/claude-code\/project\/commit-standards\/SKILL\.md \(missing\)/);
   expect(bad.stdout).toMatch(/codex\/project\/testing-guide\/SKILL\.md \(modified\)/);
-  expect(bad.stdout).not.toMatch(/Project is compliant/);
+  expect(bad.stdout).not.toMatch(/Standards files are intact\. UDS does not check whether/);
   expect(bad.stdout).toMatch(/Some issues detected/);
   expect(bad.stdout).toMatch(/uds update --apply --skills/);
 
   // Without --ci the exit code stays 0 (that is how `check` treats every other kind of finding), but the
   // words must not claim compliance.
   const plain = await runCli(['check', '--offline'], dir);
-  expect(plain.stdout).not.toMatch(/Project is compliant/);
+  expect(plain.stdout).not.toMatch(/Standards files are intact\. UDS does not check whether/);
   expect(plain.stdout).toMatch(/commit-standards\/SKILL\.md \(missing\)/);
 
   // The way back that the message points at.
@@ -486,7 +486,7 @@ it('uds check --ci names a deleted skill file and an edited one, does not say th
   expect(fix.code, fix.stdout + fix.stderr).toBe(0);
   const good = await runCli(['check', '--offline', '--ci'], dir);
   expect(good.code, good.stdout).toBe(0);
-  expect(good.stdout).toMatch(/Project is compliant/);
+  expect(good.stdout).toMatch(/Standards files are intact\. UDS does not check whether/);
 }, 600000);
 
 it('uds init records only the skills it installed: the adopter\'s own skill folder and a stray agents/ folder in the skills folder are not tracked, so editing them cannot fail check (XSPEC-454 R2)', async () => {
@@ -511,7 +511,7 @@ it('uds init records only the skills it installed: the adopter\'s own skill fold
   rmSync(join(dir, '.claude', 'skills', 'agents'), { recursive: true, force: true });
   const check = await runCli(['check', '--offline', '--ci'], dir);
   expect(check.code, check.stdout).toBe(0);
-  expect(check.stdout).toMatch(/Project is compliant/);
+  expect(check.stdout).toMatch(/Standards files are intact\. UDS does not check whether/);
 }, 300000);
 
 it('uds check --ci ignores command records it cannot vouch for (a retired command, commands installed at user level), and uds update then drops the retired one (XSPEC-454 R2)', async () => {
@@ -531,7 +531,7 @@ it('uds check --ci ignores command records it cannot vouch for (a retired comman
 
   const first = await runCli(['check', '--offline', '--ci'], dir);
   expect(first.code, first.stdout).toBe(0);
-  expect(first.stdout).toMatch(/Project is compliant/);
+  expect(first.stdout).toMatch(/Standards files are intact\. UDS does not check whether/);
   expect(first.stdout).not.toMatch(/retired-command|gemini-cli\/commit\.toml/);
   expect(first.stdout, 'it says what it set aside').toMatch(/1 command record\(s\) ignored: they describe commands UDS does not ship/);
   expect(first.stdout).toMatch(/1 command record\(s\) ignored: those commands are installed at user level/);
@@ -544,7 +544,7 @@ it('uds check --ci ignores command records it cannot vouch for (a retired comman
 
   const second = await runCli(['check', '--offline', '--ci'], dir);
   expect(second.code, second.stdout).toBe(0);
-  expect(second.stdout).toMatch(/Project is compliant/);
+  expect(second.stdout).toMatch(/Standards files are intact\. UDS does not check whether/);
   expect(second.stdout).not.toMatch(/does not ship/);
 }, 600000);
 
@@ -553,7 +553,7 @@ it('uds check --ci names a deleted command file and an edited one, does not say 
 
   const baseline = await runCli(['check', '--offline', '--ci'], dir);
   expect(baseline.code, baseline.stdout).toBe(0);
-  expect(baseline.stdout).toMatch(/Project is compliant/);
+  expect(baseline.stdout).toMatch(/Standards files are intact\. UDS does not check whether/);
 
   rmSync(join(dir, '.opencode', 'command', 'commit.md'));
   const edited = join(dir, '.opencode', 'command', 'tdd.md');
@@ -563,18 +563,18 @@ it('uds check --ci names a deleted command file and an edited one, does not say 
   expect(bad.code, bad.stdout).toBe(1);
   expect(bad.stdout).toMatch(/opencode\/commit\.md \(missing\)/);
   expect(bad.stdout).toMatch(/opencode\/tdd\.md \(modified\)/);
-  expect(bad.stdout).not.toMatch(/Project is compliant/);
+  expect(bad.stdout).not.toMatch(/Standards files are intact\. UDS does not check whether/);
   expect(bad.stdout).toMatch(/Some issues detected/);
   expect(bad.stdout).toMatch(/uds update --apply --commands/);
 
   const plain = await runCli(['check', '--offline'], dir);
-  expect(plain.stdout).not.toMatch(/Project is compliant/);
+  expect(plain.stdout).not.toMatch(/Standards files are intact\. UDS does not check whether/);
 
   const fix = await runCli(['update', '--apply', '--yes', '--commands', '--offline'], dir);
   expect(fix.code, fix.stdout + fix.stderr).toBe(0);
   const good = await runCli(['check', '--offline', '--ci'], dir);
   expect(good.code, good.stdout).toBe(0);
-  expect(good.stdout).toMatch(/Project is compliant/);
+  expect(good.stdout).toMatch(/Standards files are intact\. UDS does not check whether/);
 }, 600000);
 
 // ─────────────────────────── R3 ───────────────────────────

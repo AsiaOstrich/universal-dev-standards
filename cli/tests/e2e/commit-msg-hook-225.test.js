@@ -216,13 +216,13 @@ it('`uds init --no-git-hooks` installs no commit-msg hook and records the choice
   if (!posix) ctx.skip(WHY_SKIP);
   const { dir } = await project({ initArgs: ['--no-git-hooks'] });
   expect(existsSync(join(dir, HOOK)), 'no hook was written').toBe(false);
-  expect(manifestOf(dir).gitHooks, 'the choice is in the manifest, where every clone and every later update reads it').toEqual({ commitMsg: 'off' });
+  expect(manifestOf(dir).gitHooks, 'the choice is in the manifest, where every clone and every later update reads it').toEqual({ commitMsg: 'off', preCommit: 'off' });
   expect(commit(dir, BAD).code, 'so a malformed message is committed').toBe(0);
 
   const update = await h.runCli(['update', '--apply', '--yes', '--offline'], dir, { env: { VITEST: '' } });
   expect(update.code, out(update)).toBe(0);
   expect(existsSync(join(dir, HOOK)), 'update did not put back what the project turned off').toBe(false);
-  expect(manifestOf(dir).gitHooks, 'and the choice is still recorded').toEqual({ commitMsg: 'off' });
+  expect(manifestOf(dir).gitHooks, 'and the choice is still recorded').toEqual({ commitMsg: 'off', preCommit: 'off' });
   expect(out(update), 'a project that opted out is not asked again').not.toContain(HINT);
 
   // The run above had nothing to change, so the manifest may not have been written at all. These two make update
@@ -234,7 +234,7 @@ it('`uds init --no-git-hooks` installs no commit-msg hook and records the choice
   expect(readFileSync(standard, 'utf-8'), 'fixture: update did rewrite files, so it rewrote the manifest too').not.toContain('edited by hand');
   const forced = await h.runCli(['update', '--force', '--yes', '--offline'], dir, { env: { VITEST: '' } });
   expect(forced.code, out(forced)).toBe(0);
-  expect(manifestOf(dir).gitHooks, 'the choice survived the manifest being rewritten').toEqual({ commitMsg: 'off' });
+  expect(manifestOf(dir).gitHooks, 'the choice survived the manifest being rewritten').toEqual({ commitMsg: 'off', preCommit: 'off' });
   expect(existsSync(join(dir, HOOK)), 'and no hook came back').toBe(false);
   expect(commit(dir, BAD).code, 'so a malformed message is still committed').toBe(0);
 }, 400000);
@@ -254,7 +254,7 @@ it('`uds update` does not install the hook into a project that has none, and say
     expect(existsSync(join(dir, HOOK)), `${args[1]} installed nothing`).toBe(false);
     expect(out(run), 'the hint says what the hook does').toContain(`${HINT}. UDS can install one that refuses a commit whose message is not in the form <type>(<scope>): <subject>`);
     expect(out(run), 'how to turn it on').toContain('Turn it on: uds update --git-hooks');
-    expect(out(run), 'and how to stop being asked').toContain('uds update --no-git-hooks');
+    expect(out(run), 'and how to stop being asked').toContain('uds update --dismiss-hint commit-msg-hook');
   }
   expect(commit(dir, BAD).code, 'still no hook: a malformed message still goes through').toBe(0);
   expect(manifestOf(dir).gitHooks, 'the hint records nothing').toBeUndefined();
@@ -285,7 +285,7 @@ it('`uds update --no-git-hooks` removes the hook UDS installed and keeps it off;
   const off = await h.runCli(['update', '--no-git-hooks', '--yes', '--offline'], dir, { env: { VITEST: '' } });
   expect(off.code, out(off)).toBe(0);
   expect(existsSync(join(dir, HOOK)), 'UDS removed its own, untouched hook').toBe(false);
-  expect(manifestOf(dir).gitHooks).toEqual({ commitMsg: 'off' });
+  expect(manifestOf(dir).gitHooks).toEqual({ commitMsg: 'off', preCommit: 'off' });
   expect(commit(dir, BAD).code).toBe(0);
 
   const plain = await h.runCli(['update', '--apply', '--yes', '--offline'], dir, { env: { VITEST: '' } });
@@ -328,7 +328,7 @@ it('`uds check` reports the hook as active, off, someone else\'s, or missing, an
   const y = await check(other.dir);
   expect(out(y), 'someone else\'s hook is named as not running the UDS check').toContain('does not run the UDS check');
   expect(out(y)).not.toContain('git hook active');
-  expect(out(y), 'and the verdict does not say the project is compliant while UDS is not checking commit messages').not.toContain('Project is compliant with standards');
+  expect(out(y), 'and the verdict does not say the project is compliant while UDS is not checking commit messages').not.toContain('Standards files are intact. UDS does not check whether');
   expect(out(y)).toContain('UDS does not check commit messages in this clone');
   expect(y.code, out(y), 'the exit code is the verdict of the standards files, which are intact').toBe(0);
 
@@ -340,7 +340,7 @@ it('`uds check` reports the hook as active, off, someone else\'s, or missing, an
   });
   const e = await check(elsewhere.dir);
   expect(out(e), 'a core.hooksPath that UDS stepped aside for is named').toContain('core.hooksPath is ".githooks"');
-  expect(out(e)).not.toContain('Project is compliant with standards');
+  expect(out(e)).not.toContain('Standards files are intact. UDS does not check whether');
   expect(e.code, out(e)).toBe(0);
 
   const missing = await project();

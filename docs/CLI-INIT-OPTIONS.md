@@ -773,17 +773,18 @@ uds init --experimental
 | AGENTS.md | `--agents-md` | Generate AGENTS.md universal summary (default: yes if no codex/opencode) |
 | No AGENTS.md | `--no-agents-md` | Do not create or change the root `AGENTS.md`, at init or in later updates; Codex and OpenCode read that file, so they get no UDS instructions |
 | Enforcement Hooks | `--with-hooks` | Install the enforcement hooks declared by the installed standards (commit-message, security, logging, the skill-use record, and turn-completion when that standard is installed) |
-| No git hooks | `--no-git-hooks` | Do not install the git commit-msg hook (installed by default; see [Commit Message Check](#commit-message-check-git-commit-msg-hook)) |
+| No git hooks | `--no-git-hooks` | Do not install any git hook: neither the [pre-commit check](#pre-commit-standards-check-git-hook-wiring) nor the [commit-msg hook](#commit-message-check-git-commit-msg-hook) (both are installed by default) |
 | Content Layout | `--content-layout` | Content layout (`flat`, `layered`) - default: `flat` |
 | Claude Code target | `--claude-target` | Where the Claude Code integration content is written: `project` (`CLAUDE.md`, default) or `local` (`CLAUDE.local.md`) |
+| Personal install | `--personal` | Use UDS in a team repository for yourself only; see [Personal install](#personal-install---personal) |
 | UI Language | `--ui-lang` | UI language for prompts (`en`, `zh-tw`, `auto`) - default: `auto` |
 | Mode (deprecated) | `-m, --mode` | Installation mode (skills, full) - use `--skills-location` instead |
 | Force overwrite | `-f, --force` | Overwrite existing configuration (used by `uds ai-context init`) |
 
 ### Pre-commit Standards Check (git hook wiring)
 
-`uds init` always sets up a `uds check` call on `git commit` — this is not a
-flag, it runs unless the project is not a git repository. It writes into
+`uds init` sets up a `uds check` call on `git commit`, unless the project is not
+a git repository or you pass `--no-git-hooks`. It writes into
 `.husky/pre-commit` for a Node.js project (detected by `package.json`) or
 `.git/hooks/pre-commit` otherwise, and then makes sure git will actually run
 it by setting `git config --local core.hooksPath .husky` (or leaving the
@@ -814,20 +815,21 @@ does not affect `uds check --ci`'s exit code.
 
 ### Commit Message Check (git commit-msg hook)
 
-`uds init` also installs git's own `commit-msg` hook, so a malformed commit message is refused whichever AI tool (or none) made the commit. Before this, only Claude Code got that check, and only with `--with-hooks` (a PreToolUse hook on its Bash tool). It is on by default; `--no-git-hooks` turns it off:
+`uds init` also installs git's own `commit-msg` hook, so a malformed commit message is refused whichever AI tool (or none) made the commit. Before this, only Claude Code got that check, and only with `--with-hooks` (a PreToolUse hook on its Bash tool). It is on by default; `--no-git-hooks` turns it off, together with the pre-commit check:
 
 ```bash
-uds init --no-git-hooks                  # do not install it, and record that choice for this project
+uds init --no-git-hooks                  # install no git hook, and record that choice for this project
 uds update --git-hooks                   # install it into a project that has none (a plain update never does)
-uds update --no-git-hooks                # turn it off later: removes the one UDS installed (if untouched), records the choice
+uds update --no-git-hooks                # turn them off later: removes what UDS installed, records the choice
 uds check                                # reports the hook's state under [commit-msg]
 ```
 
 - **What it judges.** The same rule as the Claude Code hook (`scripts/hooks/validate-commit-msg.mjs`): the first line must be `<type>(<scope>): <subject>`, with a type from the commit-message option files installed in `.standards/options/` (the Conventional Commits set when there are none). It does not apply the standard's 72-character `subject-max-length` rule, which `uds simulate -s commit-message` does: a bilingual one-line subject (`<English>. <中文>.`) is routinely longer. Subjects git writes itself (`Merge ...`, `Revert "..."`, `fixup! ...`, `squash! ...`, `amend! ...`) are not judged, and comment lines in the message file are ignored.
 - **Where it goes.** `.git/hooks/commit-msg`, or `.husky/commit-msg` when `uds init` pointed `core.hooksPath` at `.husky` for a Node project (see above). It runs `universal-dev-standards check --commit-msg "$1"` from this project's `node_modules/.bin` or from `PATH`, never through `npx`. When the CLI cannot be found the hook says so and stops the commit, the same rule as the pre-commit hook; `git commit --no-verify` skips it once.
 - **What it never touches.** A `commit-msg` hook that is not UDS's, a `core.hooksPath` other than the `.husky` that `uds init` wired itself (`.githooks`, husky 9's `.husky/_`, a global one), and a UDS hook you edited. In each case `uds init` and `uds update` print one line saying how to add the check by hand: `universal-dev-standards check --commit-msg "$1"`. Delete the marker line (`# UDS commit-msg hook`) from a hook of yours to keep it for good.
-- **Turning it off sticks.** `--no-git-hooks` records `gitHooks.commitMsg: "off"` in `.standards/manifest.json`, so `uds update` neither installs the hook nor asks about it again, on your clone or a teammate's. `--no-git-hooks` stops here: the pre-commit check above is not affected by it. `uds init --no-git-hooks` says so and names the file; to turn that check off, delete the lines from `# UDS Standard Check` to `# End UDS Standard Check` there (there is no option for it). The native `.git/hooks/pre-commit` also runs your language's linter; delete the whole file to remove that too.
-- **`uds update` does not install it on its own.** Git hooks are per-clone, so a project set up before this hook existed, and a fresh clone, have none. A plain `uds update` (and `--plan`) installs nothing and, when there is no hook and no recorded opt-out, prints one line: what the hook does, `uds update --git-hooks` to turn it on, `uds update --no-git-hooks` to stop being asked. Only `--git-hooks` installs it (`--git-hooks --plan` says what it would do and writes nothing). A UDS hook that is already there and untouched is still brought up to date by a plain update.
+- **Turning them off sticks.** `--no-git-hooks` turns off every git hook UDS installs. It records `gitHooks.commitMsg: "off"` and `gitHooks.preCommit: "off"` in `.standards/manifest.json`, so `uds update` installs neither again, on your clone or a teammate's. `uds init --no-git-hooks` writes no hook file, sets no `core.hooksPath` and does not change `package.json`. `uds update --no-git-hooks` removes the pre-commit check by the same rule as `uds uninstall`: a file that is wholly UDS's is deleted, and in a file with your own commands only the UDS block goes. It unsets `core.hooksPath` only when it points at `.husky` and nothing is left there. A `prepare` script that `uds init` chained is not changed back. `uds update --git-hooks` puts both back.
+- **Changed in 7.3.** Up to 7.2 the option turned off the commit-msg hook only. A project that used it then keeps its pre-commit check after an update; run `uds update --no-git-hooks` once more to remove it. To go without the commit-msg hook only, delete that file and run `uds update --dismiss-hint commit-msg-hook`.
+- **`uds update` does not install it on its own.** Git hooks are per-clone, so a project set up before this hook existed, and a fresh clone, have none. A plain `uds update` (and `--plan`) installs nothing and, when there is no hook and no recorded opt-out, prints one line: what the hook does, `uds update --git-hooks` to turn it on, `uds update --dismiss-hint commit-msg-hook` to stop being asked. Only `--git-hooks` installs it (`--git-hooks --plan` says what it would do and writes nothing). A UDS hook that is already there and untouched is still brought up to date by a plain update.
 - **`uds check`** reports one of four states under `[commit-msg]`: active, off (opted out), someone else's hook that does not run the UDS check, or no hook in this clone. Only "active" reads as checked, and none of them changes the exit code of `uds check --ci`.
 - **`uds uninstall`** removes the hook UDS wrote when it is untouched, and keeps an edited one.
 
@@ -841,7 +843,7 @@ uds update --plan --dismiss-hint commit-msg-hook   # says what it would record, 
 ```
 
 - `--dismiss-hint <code>` records `optInHints.dismissed.<code>` in `.standards/manifest.json`. An unknown code exits 1 and lists the codes there are. The record survives `update --apply`, `update --force`, an upgrade from an older manifest and `check --restore`; the next real `uds update` removes it once the feature is on.
-- For the commit-msg hook, `--no-git-hooks` does the same job and also makes `uds check` report the hook as off (opted out). `--dismiss-hint commit-msg-hook` stops the asking in both: `uds update` no longer prints the line, and `uds check` keeps one grey `[commit-msg]` line that says commit messages are not checked in this clone, without asking you to turn the hook on. (A `core.hooksPath` warning is a different message and stays.)
+- For the commit-msg hook, `--no-git-hooks` also stops the asking, but it turns off every git hook UDS installs, the pre-commit check included; `uds check` then reports the hook as off (opted out). `--dismiss-hint commit-msg-hook` stops the asking in both: `uds update` no longer prints the line, and `uds check` keeps one grey `[commit-msg]` line that says commit messages are not checked in this clone, without asking you to turn the hook on. (A `core.hooksPath` warning is a different message and stays.)
 - A feature that will be on by default for existing projects from some version says so in its line ("Will be on by default from X.Y.").
 - The 24-hour "new version available" notice adds a line when the newest release lists opt-in features that your version does not know. `UDS_NO_UPDATE_CHECK=1` turns the notice off.
 - A registry that cannot be read is reported on screen and never changes an exit code.
@@ -878,6 +880,53 @@ has the git `commit-msg` hook above, which does not depend on a tool); see
 [Supported harnesses](../core/turn-completion-integrity.md#supported-harnesses)
 for why turn-completion-integrity is the one extended so far, and for Cursor's
 status (evaluated, not supported).
+
+### Which skill for which work: one line in `CLAUDE.md`
+
+For Claude Code, `uds init` and `uds update` add one line at the end of the UDS block, such as `Which skill for which work: commit message→commit-standards; task plan→plan.` It names only skills that are in the project's `.claude/skills/`, five at most, and nothing is written when there is none. Skills in your home folder or from the plugin are not named.
+
+It is the one line in that block that is yours to change: once you edit or delete it, updates leave your version alone and `uds check` does not report it. Keep the comment at the end of the line, which is how UDS recognises it. Its effect has not been measured.
+
+### Decision records: how much to write about being wrong
+
+`uds init` and `uds update` ask this once. With `-y` it is `hard-to-reverse`, and one line says how to change it. With no terminal and no `-y`, `uds update` asks nothing and records nothing.
+
+| Setting | What an architecture decision record states |
+|---------|---------------------------------------------|
+| `off` | Nothing extra |
+| `hard-to-reverse` (default) | Whether it is easy or hard to reverse; a hard one also states how it could fail, the strongest objection, and what to look back at and when |
+| `every` | All of that, in every record |
+
+```bash
+uds config set decisionRecords off   # or hard-to-reverse, every
+uds config get decisionRecords
+```
+
+`uds check` then lists the items missing from records in `docs/adr/` that were added or changed since the setting was turned on, and the decisions whose review day has come. It checks that the items are written, not how good they are, and it does not change the exit code. The choice is kept in `.standards/manifest.json`; a later update does not ask again unless the options themselves change. The extra tokens have not been measured.
+
+### The ending table: on by default, off with one command
+
+Once the `turn-completion-integrity` standard and its hook are installed, a turn that changed files or ran commands must end with a table of who each remaining item waits on. It is asked for on Claude Code and Codex, in English and Traditional Chinese.
+
+```bash
+uds config set blockerTable off   # stop asking for it in this project
+uds config set blockerTable on    # ask again
+uds config get blockerTable
+```
+
+The choice is kept in `.uds/config.json`, works from the next turn, and is never changed by `uds update`. It checks the shape only: it cannot see that a row is out of date.
+
+### The three-part report: on by default, its own switch
+
+The same turns must also say, before the table and in this order: what was done, whether anything is broken, what you need to do.
+
+```bash
+uds config set threePartReport off   # keep the table, stop asking for the three parts
+uds config set threePartReport on    # ask again
+uds config get threePartReport
+```
+
+It checks that each part is there, in order and not empty. It cannot see whether what a part says is true.
 
 ### Adding Hooks to an Already-Initialized Project (`uds update --with-hooks`)
 
@@ -970,6 +1019,21 @@ uds update --remove-skill tdd --plan        # say what would happen; writes noth
 - Both flags take a backup first (`uds update --rollback` undoes them). Alone they are a whole command; with
   `--apply`, `--force`, `--skills`, `--commands` or `--standards-only` they run first and the rest follows.
 
+### Personal install (`--personal`)
+
+Use UDS in a team repository without your teammates seeing it:
+
+```bash
+uds init --personal
+```
+
+- **Nothing shows up in `git status`.** Every file UDS creates is added to `.git/info/exclude`, git's own ignore list for this clone, and listed on screen. The team's `.gitignore` is not touched. Files you create yourself still show, also inside `.claude/`.
+- **Files the team has committed are not changed.** Claude Code content goes to `CLAUDE.local.md`. If the team has committed a file another tool reads, such as `AGENTS.md`, UDS leaves it alone and says so; that tool then gets no UDS instructions.
+- **No git hook is installed**, so your commits follow the team's rules. Run `uds check` yourself when you want the check.
+- **It is remembered.** `uds update` and `uds config` hide what they add, and name any committed file they changed. `uds uninstall` takes the list out of `.git/info/exclude`.
+
+It needs a git repository, and cannot be combined with `--claude-target project` or `--content-layout layered`. A file you create while a UDS command is still running is hidden too; the list on screen shows it. All worktrees of a repository share `.git/info/exclude`, but UDS itself has to be installed in each one.
+
 ### Claude Code Integration Target (`--claude-target`)
 
 By default, UDS writes its Claude Code content into `CLAUDE.md` — the file the
@@ -986,7 +1050,8 @@ uds init -y --claude-target local
 
 Three things to know before you use it:
 
-1. **You must gitignore it yourself.** UDS does not write to `.gitignore` or
+1. **You must gitignore it yourself** (or use [`--personal`](#personal-install---personal),
+   which does it for you). With this option alone UDS does not write to `.gitignore` or
    `.git/info/exclude` — add `CLAUDE.local.md` to one of them, or it will be
    committed like any other new file.
 2. **It only exists in the worktree that creates it.** Because it is

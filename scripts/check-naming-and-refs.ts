@@ -151,6 +151,12 @@ function buildExcludedRoots(): Map<string, string> {
       }
     }
   }
+  // The top-level `internal/` folder holds maintainer working notes that are not
+  // published; its links are not part of this check. Only the top level: a nested
+  // `docs/internal/` is still scanned.
+  if (ALL_TRACKED_TOP_DIRS.includes('internal')) {
+    excluded.set('internal', 'maintainer working notes, not part of the published tree');
+  }
   // Anything `.gitignore` covers. Redundant in the common case (a fully
   // gitignored directory has no tracked files, so it never even reaches
   // ALL_TRACKED_TOP_DIRS) but kept as an explicit, printed check rather than

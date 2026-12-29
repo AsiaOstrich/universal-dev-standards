@@ -177,7 +177,7 @@ it('uds check on a project that has the standard but not its hook: an informatio
   const dir = await projectWithTurnStandard();
   const check = await h.runCli(['check', '--ci', '--offline'], dir);
   expect(check.code, out(check)).toBe(0);
-  expect(check.stdout).toContain('Project is compliant with standards');
+  expect(check.stdout).toContain('Standards files are intact. UDS does not check whether');
   expect(check.stdout).toMatch(/ℹ \[hooks\] \d+ installed standard\(s\) declare an enforcement hook that is not wired/);
   const line = check.stdout.split('\n').find((l) => l.includes(`standard: ${TURN_STANDARD}`) && l.includes('claude-code'));
   expect(line, 'the line for the Claude Code hook').toBeTruthy();
@@ -236,7 +236,7 @@ it('a project made by uds init (registry ids in the manifest) is judged on its o
   const dir = await h.newProject('hook-wiring-init');
   const before = await h.runCli(['check', '--ci', '--offline'], dir);
   expect(before.code, out(before)).toBe(0);
-  expect(before.stdout).toContain('Project is compliant with standards');
+  expect(before.stdout).toContain('Standards files are intact. UDS does not check whether');
   const lines = before.stdout.split('\n').filter((l) => l.includes('claude-code:') && l.includes('no such entry in .claude/settings.json'));
   for (const standard of ['commit-message', 'logging', 'security-standards']) {
     expect(lines.some((l) => l.includes(`standard: ${standard},`)), `a line for ${standard}`).toBe(true);

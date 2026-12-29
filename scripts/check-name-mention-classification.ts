@@ -178,12 +178,18 @@ function main(): number {
     ].map((p) => path.relative(args.root, p)),
   );
   let probeExcluded = 0;
+  let internalExcluded = 0;
   const hits: Hit[] = [];
   const controlFiles = new Set<string>();
   let binarySkipped = 0;
   const unreadable: string[] = [];
   let totalOccurrences = 0;
   for (const file of fileList) {
+    // Maintainer working notes under the top-level internal/ folder are not published.
+    if (file.startsWith('internal/')) {
+      internalExcluded++;
+      continue;
+    }
     if (probeFiles.has(file)) {
       probeExcluded++;
       continue;
@@ -223,6 +229,7 @@ function main(): number {
   console.log(`excluded — untracked   : ${untrackedCount} 個檔（規則＝不在 git ls-files 母體內）`);
   console.log(`excluded — binary      : ${binarySkipped} 個檔（規則＝內容含 NUL byte）`);
   console.log(`excluded — unreadable  : ${unreadable.length} 個檔（規則＝readFileSync 失敗，如 submodule/目錄項）${unreadable.length ? ' → ' + unreadable.join(', ') : ''}`);
+  console.log(`excluded — internal/   : ${internalExcluded} 個檔（規則＝最上層 internal/ 是不發布的維護用筆記）`);
   console.log(`excluded — probe       : ${probeExcluded} 個檔（量測器自身：本腳本＋分類 TSV）。這個排除把問題從`);
   console.log(`                         「全庫所有提及」改成「量測器以外的所有提及」——量測器與名稱同進退，不屬改名成本`);
   console.log(`NOT excluded           : locales/ 鏡像（受版控＝出貨面，一律在母體內）`);

@@ -6,7 +6,8 @@
     },
     "check-dangerous-cmd.mjs": {
       "b18d6eb63c073679ce599821ebd0d95b7f276ca8fbcf60dc2d961e5b053ad053": "v6.9.0",
-      "0813a859c5b26cb7d13fab5d9dec9212c9fb946aeb9d2d0595b817fd21e08ae8": "v6.14.1-beta.1"
+      "0813a859c5b26cb7d13fab5d9dec9212c9fb946aeb9d2d0595b817fd21e08ae8": "v6.14.1-beta.1",
+      "341da4b7ded549c0f21889d1d35a52b79fb964cddd3d8d8c85cc466b1817a12a": "unreleased"
     },
     "check-logging-standard.js": {
       "435b7d937da791499924ef64f6de601e90a442b3a1e10783925cfafe5de4b7ab": "v5.1.0-beta.5"
@@ -18,19 +19,23 @@
       "75dbd5f855eae4f2d00138a6acc4f86e037c3a068c79a3daeaf12b27315daffa": "unreleased"
     },
     "check-turn-completion-agy.mjs": {
-      "082e1e7493d00be881c6ec15155883494bbc1aa24f99845ec25a2daf48e82579": "v6.14.0-beta.1"
+      "082e1e7493d00be881c6ec15155883494bbc1aa24f99845ec25a2daf48e82579": "v6.14.0-beta.1",
+      "942782011734c328c77c9d41fbd262a62cbc19904f72718366909ed1a9ab8815": "unreleased"
     },
     "check-turn-completion-codex.mjs": {
       "ec6ba6bb181304b925b76b65a11c37380a24c787c8954a66692522bfc1d5e6db": "v6.13.0-beta.1",
-      "503657443b6d069d77ac9a57e170ee75289d7ee763833847f1d523013dadba0f": "v6.13.0-beta.2"
+      "503657443b6d069d77ac9a57e170ee75289d7ee763833847f1d523013dadba0f": "v6.13.0-beta.2",
+      "470d4d59cb9d05be7388bd912859e0c93971958c938d451dffa4f46021f1954d": "unreleased"
     },
     "check-turn-completion-gemini.mjs": {
-      "6dd7455613516966ed233b9c2000ec25394dfc7bacb3d307bc0c4418539f11d8": "v6.13.0-beta.1"
+      "6dd7455613516966ed233b9c2000ec25394dfc7bacb3d307bc0c4418539f11d8": "v6.13.0-beta.1",
+      "156de3cd0eaa3f3dadb7eab1c65c0b2dd5109eeb49b17d4560a5afb061698c1d": "unreleased"
     },
     "check-turn-completion.mjs": {
       "05cb5afdf104a32049c45e663a95e5294889a14421aff1a7ff3b45fd6451e355": "v6.9.0",
       "acb8a858a1266342c6b5e6c81870ea545024774b9f2548a153ce7f9eca77918c": "v6.13.0-beta.1",
-      "789a530867920d14432da95da2db64753eee730785711fd85668dd3758694933": "v6.13.0-beta.5"
+      "789a530867920d14432da95da2db64753eee730785711fd85668dd3758694933": "v6.13.0-beta.5",
+      "fcbc5a602c14454b28397231d67e37c94b7129f8a255f09f44d7664cf3d657fe": "unreleased"
     },
     "inject-standards.js": {
       "1403a37dd8de000a56efc2ee7365d2961ad2d996c661c8fcdffc12fcb0344f93": "v5.0.0-rc.6",
@@ -54,23 +59,33 @@
       "83e98ad30e0611d06e4e3dfeccd5d4e83707d9b63dc12a2f7f7c5c73aa907937": "unreleased"
     },
     "turn-completion/detect.mjs": {
-      "40e084f6863165b8e200abf18381ffe15dc33d7d5de68b3d7d0761c32890159b": "v6.9.0"
+      "40e084f6863165b8e200abf18381ffe15dc33d7d5de68b3d7d0761c32890159b": "v6.9.0",
+      "736a1c9ea424da8a1d1052dd90c82ba9e8abbf483d0f8d445fa068c5b60b2baa": "unreleased",
+      "33f69f9fb2bd31f4ecab8c7cf1cdf871b3b915d32b13386ae7ed51ef60513fe8": "unreleased"
     },
     "turn-completion/engine.mjs": {
       "ab8c6a5ca864b4b38d347f8bd5d5b476a125c98371c16712a8db757078a7bbd8": "v6.13.0-beta.1",
-      "1ad9aa9faa9f81c0fd2eae5c426d226fc1cac5d872245f875ae847ac1b16e33d": "v6.13.0-beta.4"
+      "1ad9aa9faa9f81c0fd2eae5c426d226fc1cac5d872245f875ae847ac1b16e33d": "v6.13.0-beta.4",
+      "2cb70097fbb8ae0639c79c9d9fbe86944486279f1b0d4fcc19490d654f632639": "unreleased",
+      "b063bdb49da663fb81e4a1008f6bd2d9d4c20d495886ed81da4c9eb3b80b7081": "unreleased"
     },
     "turn-completion/locales/en.mjs": {
       "be2baa01821958d4207c57a43b162740e808f482112ceebff54867d6adec6552": "v6.9.0",
       "00534557520151bc2406a3dbba7361884318005a9cbf4c7cdccd590dfcfe177b": "v6.13.0-beta.1",
       "12c4cb76ee77f8a9c3aa41518469baeb386f0dfaf3cf30de30c7bb8fe9549d56": "v6.13.0-beta.2",
-      "eb2a730340189d9fdeccc7b387cd2347ace46ab7f277d93370f1243636df8e00": "v6.14.0-beta.2"
+      "eb2a730340189d9fdeccc7b387cd2347ace46ab7f277d93370f1243636df8e00": "v6.14.0-beta.2",
+      "70787b4b9702f1856236ac95b140ff1f49df46517f9f9b7fcf70c5afefade206": "unreleased",
+      "4df5b6c5c129aba9ddb0368a07d593440bd6593820357aa9147ae4c458132651": "unreleased",
+      "298754727ce4740f247ab3dc1ae3894ff32a46d720fc26bb008a6e938a60b53e": "unreleased",
+      "820f2e5e1d9179d9e41214db20b8825656f00e842e6b04a8b9c954a30d37d1a9": "unreleased"
     },
     "turn-completion/locales/zh-TW.mjs": {
       "f5a7025642b62b12f7adbe75fa76b88b0d539b7cb88978b7aca03d5aad036609": "v6.9.0",
       "9d93e7c9a1e61163e718bbc041b8f0956890fec78c7dce8da024a1d9b107d4ea": "v6.13.0-beta.1",
       "712c6a59fadc70c1309513eba8cab6dad3447caebb1e9f696c261f3a686fce54": "v6.13.0-beta.2",
-      "b7e756a475403accf6b96f1a534d9334c38ced082b328ee751f52a1a22ed95b4": "v6.14.0-beta.2"
+      "b7e756a475403accf6b96f1a534d9334c38ced082b328ee751f52a1a22ed95b4": "v6.14.0-beta.2",
+      "5494414ed6d47640a4653f2328f7f3c8e8f03a83a179351bb365a8d0877610b8": "unreleased",
+      "38b09ecf21ff6f8d825b2b344298698d5623ceb417b7d886d798df1253041327": "unreleased"
     },
     "validate-commit-msg.js": {
       "e90182ee437da8f6f0420b341b06b8e546873a98ed09ecffd18ad6ac35fcef0e": "v5.1.0-beta.5"

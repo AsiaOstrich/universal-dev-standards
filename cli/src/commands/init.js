@@ -1,4 +1,5 @@
 import chalk from 'chalk';
+import { printEndingHints } from '../utils/ending-table.js';
 import { createSpinner } from '../utils/spinner.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from 'fs';
 import { join } from 'path';
@@ -12,6 +13,8 @@ import { resolveLanguage } from '../i18n/resolve-language.js';
 import { getAllStandards } from '../utils/registry.js';
 import { detectAll } from '../utils/detector.js';
 import { promptConfirm } from '../prompts/init.js';
+import { promptDecisionLevel } from '../prompts/decision-records.js';
+import { decideDecisionLevel } from '../utils/decision-records-choice.js';
 import { promptCapabilityTier } from '../prompts/capability-tier.js';
 import { resolveCapabilityTier } from '../utils/capability-tier-source.js';
 import { describeTierSource, describeTierNotes } from '../utils/capability-tier-plan.js';
@@ -42,6 +45,8 @@ import { newRecorder, mkdirTracked, recordFile, persistRecorder, RECORD_KINDS } 
 import { wireGitHooksPath, getLocalHooksPathConfig, stripLegacyHuskyShLine, ensureShebang, hookRunsUdsCheck, buildPreCommitBlock, buildNativePreCommitHook } from '../utils/git-hooks.js';
 import { migrateLegacyHuskyHook } from '../utils/legacy-hook-migration.js';
 import { ensureCommitMsgHook, recordGitHooksChoice, reportCommitMsgHook } from '../utils/commit-msg-hook.js';
+import { turnOffPreCommit, reportPreCommitOff } from '../utils/pre-commit-choice.js';
+import { insideGitWorkTree, leaveTrackedFilesAlone, trackPersonalInstall } from '../utils/personal-install.js';
 import { installGateScripts } from '../utils/gate-scripts.js';
 import { formatGroupedErrors } from '../utils/group-errors.js';
 
@@ -150,6 +155,18 @@ export async function initCommand(options) {
     return;
   }
 
+  if (options.personal) {
+    const refusal = !insideGitWorkTree(projectPath) ? t().commands.personal.needsGit
+      : (options.claudeTarget === 'project' || options.contentLayout === 'layered') ? t().commands.personal.conflict : null;
+    if (refusal) {
+      console.error(chalk.red(`  ${refusal}`));
+      process.exitCode = 1;
+      return;
+    }
+    // Claude Code's own personal file, and no git hook: commits here follow the team's rules, not UDS's.
+    options = { ...options, claudeTarget: 'local', gitHooks: false }; // wire:init-personal-options
+  }
+
   // STEP 2: Detect project characteristics
   const spinner = createSpinner(msg.detectingProject).start();
   const detected = detectAll(projectPath);
@@ -184,12 +201,19 @@ export async function initCommand(options) {
   // anything is written, so an unknown tier stops the run with nothing to roll back.
   if (!(await decideCapabilityTier(config, options, projectPath))) return; // wire:init-decides-tier
 
+  config.decisionRecords = await decideDecisionLevel(projectPath, null, { yes: !!options.yes, ask: promptDecisionLevel }); // wire:init-decides-decision-level
+
   // What the project looks like decides whether release-readiness-gate is installed (XSPEC-498 R7). Passed to the
   // installer through the config, so both the interactive and the non-interactive path carry it. Said on screen
   // either way: a standard that is not installed has to tell the adopter how to get it.
   config.userFlow = detected.userFlow; // wire:init-passes-detected-user-flow
   // `--no-agents-md`: the root AGENTS.md is neither created nor rewritten, by init or by any later command.
   config.agentsMdOff = options.agentsMd === false;
+  if (options.personal) {
+    config.personal = true;
+    const left = leaveTrackedFilesAlone(projectPath, config); // wire:init-personal-leaves-tracked-files
+    if (left.length > 0) console.log(chalk.yellow(`  ${t().commands.personal.leftAlone.replace('{files}', left.join(', '))}`));
+  }
   if (config.agentsMdOff && (config.aiTools || []).some((tool) => tool === 'codex' || tool === 'opencode')) {
     console.log(chalk.yellow(`  ${msg.agentsMdLeftAlone}`));
   }
@@ -210,6 +234,8 @@ export async function initCommand(options) {
       return;
     }
   }
+
+  if (options.personal) trackPersonalInstall(projectPath); // wire:init-personal-hides-files
 
   // ===== Execute Installation (transactional — T11 / XSPEC-292 §9.2) =====
   console.log();
@@ -469,6 +495,7 @@ export async function initCommand(options) {
         console.log(chalk.yellow(`  ⚠ Antigravity CLI hook not installed — ${agyResult.reason}`));
       }
     }
+    printEndingHints(projectPath); // wire:init-says-ending-table
   }
 
   // 4.7. Record the integration files UDS created from nothing, and the hook
@@ -545,7 +572,7 @@ export async function initCommand(options) {
   }
 
   // 5. Setup Pre-commit Hook
-  await setupHuskyHook(projectPath);
+  if (options.gitHooks !== false) await setupHuskyHook(projectPath); // wire:init-no-git-hooks-skips-pre-commit
 
   // 6. Setup the git commit-msg hook (decision 659甲). After step 5, because that step may point `core.hooksPath`
   // at `.husky`, and the hook has to go where git will look.
@@ -573,23 +600,8 @@ export function setupCommitMsgHook(projectPath, options, { common, allowInTest =
   if (off) recordGitHooksChoice(projectPath, true);
   persistRecorder(projectPath, recorder);
   reportCommitMsgHook(result, common, projectPath);
-  if (off) reportPreCommitStillInstalled(projectPath, common); // wire:init-says-pre-commit-is-still-there
+  if (off) reportPreCommitOff(turnOffPreCommit(projectPath, { manifest }), common, { colour: chalk });
   console.log();
-}
-
-/**
- * `--no-git-hooks` turns off the commit-msg hook only; the pre-commit check was installed just before. Say so, name the
- * file and say how to remove it (there is no option for that). Silent when no pre-commit file runs the UDS check.
- */
-function reportPreCommitStillInstalled(projectPath, common) {
-  const file = ['.husky/pre-commit', '.git/hooks/pre-commit'].find((rel) => {
-    const path = join(projectPath, rel);
-    return existsSync(path) && hookRunsUdsCheck(readFileSync(path, 'utf-8'));
-  });
-  if (!file) return;
-  console.log(chalk.yellow(`  ${common.preCommitStillInstalled.replace('{file}', file)}`));
-  // The native hook UDS writes does more than the UDS check: it runs the language's linter as well.
-  if (readFileSync(join(projectPath, file), 'utf-8').includes('# Lint, when the language')) console.log(chalk.yellow(`  ${common.preCommitLintStays}`));
 }
 
 /** The manifest as JSON on disk (install records, the opt-out), or null. Not through readManifest: that migrates on read. */

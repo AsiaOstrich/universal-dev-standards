@@ -50,7 +50,7 @@
       "diffOption": "uds check --diff"
     },
     "finalStatus": {
-      "compliant": "Project is compliant",
+      "compliant": "Standards files are intact. UDS does not check whether",
       "issuesDetected": "issues detected"
     }
   }

@@ -14,6 +14,8 @@
  *      Only `tool_input.command` is inspected, never the other fields.
  *   2. A raw command line on stdin when stdin is not a JSON object.
  *   3. A command line as argv[2].
+ * Input that looks like a payload (it starts with `{` or `[`, or is `null`) and cannot be read as one is
+ * blocked: a check that cannot see the command must not say it is safe. Empty stdin is allowed.
  *
  * Usage: echo '{"tool_input":{"command":"rm -rf /"}}' | node check-dangerous-cmd.mjs
  *    or: node check-dangerous-cmd.mjs "rm -rf /"
@@ -156,18 +158,32 @@ export function isDangerousCommand(cmd) {
   return findDangerousRule(cmd) !== null;
 }
 
+/** The hook input looks like a payload, and the command in it cannot be read. */
+export class UnreadableInput extends Error {}
+
 /**
  * The command to check, from stdin text. A Claude Code payload yields only
  * `tool_input.command` (null when it has none); anything else is a raw command line.
  * @param {string} raw
  * @returns {string|null}
+ * @throws {UnreadableInput} when it looks like a payload and the command cannot be read from it
  */
 export function commandFromInput(raw) {
   let payload;
-  try { payload = JSON.parse(raw); } catch { return raw; }
-  if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return raw;
-  const command = payload.tool_input?.command;
-  return typeof command === 'string' ? command : null;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    if (/^\s*[{[]/.test(raw)) throw new UnreadableInput('it is not valid JSON');
+    return raw;
+  }
+  if (payload === null || Array.isArray(payload)) throw new UnreadableInput('it is not a JSON object');
+  if (typeof payload !== 'object') return raw;
+  const input = payload.tool_input;
+  if (input === undefined || input === null) return null;
+  if (typeof input !== 'object' || Array.isArray(input)) throw new UnreadableInput('tool_input is not an object');
+  if (input.command === undefined) return null;
+  if (typeof input.command !== 'string') throw new UnreadableInput('tool_input.command is not text');
+  return input.command;
 }
 
 function verdict(cmd) {
@@ -189,7 +205,15 @@ if (process.argv[1] && process.argv[1].endsWith('check-dangerous-cmd.mjs')) {
     process.stdin.on('end', () => {
       const raw = data.trim();
       if (!raw) process.exit(0);
-      verdict(commandFromInput(raw));
+      let command;
+      try {
+        command = commandFromInput(raw);
+      } catch (error) {
+        if (!(error instanceof UnreadableInput)) throw error;
+        console.error(`Blocked by UDS security standard (rule: unreadable-hook-input): the hook input could not be read (${error.message}), so the command was not checked.`);
+        process.exit(BLOCK_EXIT_CODE);
+      }
+      verdict(command);
     });
   }
 }

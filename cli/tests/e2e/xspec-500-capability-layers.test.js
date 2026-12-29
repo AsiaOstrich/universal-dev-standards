@@ -241,7 +241,7 @@ describe('XSPEC-500 R3: update --plan lists a change of tier, --apply applies it
     // and what `uds check` compares against is what was written
     const check = run(['check'], dir);
     expect(check.text).toContain('All skill files intact');
-    expect(check.text).toContain('Project is compliant with standards');
+    expect(check.text).toContain('Standards files are intact. UDS does not check whether');
   });
 
   it('update --apply records a change of tier even when no skill text changes', () => {

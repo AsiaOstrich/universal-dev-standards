@@ -89,7 +89,7 @@ describe('XSPEC-357 R8 matrix cell 4, part one: `uds check --ci` detects a broke
       const result = await check(dir);
 
       expect(result.exitCode, `${result.stdout}\n${result.stderr}`).toBe(0);
-      expect(result.stdout).toContain('Project is compliant with standards');
+      expect(result.stdout).toContain('Standards files are intact. UDS does not check whether');
     }, 120000);
 
     it('an installed standard was edited by hand: exits 1 and names the file', async () => {
@@ -101,7 +101,7 @@ describe('XSPEC-357 R8 matrix cell 4, part one: `uds check --ci` detects a broke
 
       expect(result.exitCode, result.stdout).toBe(1);
       expect(result.stdout, 'the report names the edited file and says it was modified').toMatch(/commit-message\.ai\.yaml \(modified\)/);
-      expect(result.stdout).not.toContain('Project is compliant with standards');
+      expect(result.stdout).not.toContain('Standards files are intact. UDS does not check whether');
     }, 120000);
 
     it(`the UDS block was deleted from ${file}: exits 1 and names the file`, async () => {

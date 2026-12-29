@@ -14,7 +14,7 @@
  *   node scripts/generate-usage-docs.mjs              # Generate all
  *   node scripts/generate-usage-docs.mjs --lang en    # English only
  *   node scripts/generate-usage-docs.mjs --cheatsheet # Cheatsheet only
- *   node scripts/generate-usage-docs.mjs --check      # Check if update needed
+ *   node scripts/generate-usage-docs.mjs --check      # Check if update needed; exit 1 when it is
  */
 
 import { execFileSync } from 'child_process';
@@ -41,6 +41,11 @@ const COLORS = {
 
 function log(message, color = '') {
   console.log(`${color}${message}${COLORS.reset}`);
+}
+
+/** The text without what changes on its own: the day it was generated, and the line endings git chose. */
+function comparable(text) {
+  return text.replace(/\r\n/g, '\n').replace(/(Last updated: )\d{4}-\d{2}-\d{2}/, '$1DATE');
 }
 
 function logSection(title) {
@@ -1199,8 +1204,9 @@ Examples:
         const existing = fs.existsSync(refPath)
           ? fs.readFileSync(refPath, 'utf-8')
           : '';
-        if (existing !== refContent) {
+        if (comparable(existing) !== comparable(refContent)) {
           log(`  ⚠ ${lang}/FEATURE-REFERENCE.md needs update`, COLORS.yellow);
+          process.exitCode = 1; // wire:usage-docs-check-exit-reference
         } else {
           log(`  ✓ ${lang}/FEATURE-REFERENCE.md is up to date`, COLORS.green);
         }
@@ -1221,8 +1227,9 @@ Examples:
         const existing = fs.existsSync(cheatPath)
           ? fs.readFileSync(cheatPath, 'utf-8')
           : '';
-        if (existing !== cheatContent) {
+        if (comparable(existing) !== comparable(cheatContent)) {
           log(`  ⚠ ${lang}/CHEATSHEET.md needs update`, COLORS.yellow);
+          process.exitCode = 1; // wire:usage-docs-check-exit-cheatsheet
         } else {
           log(`  ✓ ${lang}/CHEATSHEET.md is up to date`, COLORS.green);
         }

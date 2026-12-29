@@ -197,7 +197,7 @@ Install just the AI skills into Claude Code or another agent that supports [Agen
 npx skills add AsiaOstrich/universal-dev-standards            # pick skills interactively
 npx skills add AsiaOstrich/universal-dev-standards --skill commit -a claude-code
 ```
-This installs skills only; standards files (`.standards/`) and `uds check` still need the CLI above.
+This gives you the latest development version from `main`, which can hold changes that are not released yet; for released versions use the CLI above. It installs skills only; standards files (`.standards/`) and `uds check` still need the CLI above.
 
 ---
 

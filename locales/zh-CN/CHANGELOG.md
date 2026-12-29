@@ -2,8 +2,8 @@
 source: ../../CHANGELOG.md
 source_version: 7.2.0
 translation_version: 7.2.0
-last_synced: 2026-12-24
-source_hash: 363fb5fb8900
+last_synced: 2026-12-25
+source_hash: d96f06866f4d
 status: current
 ---
 
@@ -17,6 +17,35 @@ status: current
 并且本项目遵循[语义化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+### 新增
+
+- **`CLAUDE.md` 用一行说明什么工作用哪个技能。** `uds init` 与 `uds update` 会替 Claude Code 加上这一行，放在 UDS 区块的最后一行，只列项目里装了的技能（最多五个）。估计每次对话多用约 60 个 token。你可以改或删掉，更新不会动你的版本，`uds check` 也不会当成损坏。这一行会不会让 Claude 更常选对技能，尚未测量。
+- **难以回头的决策记录要加写可能错在哪里。** 写明最可能怎么失败、最强的反对意见、哪天回头看什么。`uds init` 与 `uds update` 会问要写多少（关、只用在难回头的决定、每个决定都做）；加 `-y` 时只用在难回头的决定，可用 `uds config set decisionRecords` 更改。`uds check` 会列出 `docs/adr/` 里新增或改过的记录缺哪些项目，以及已到回头看日期的决定。它只查有没有写，不判断写得好不好。多用的 token 尚未测量。
+- **动过手的回合，结尾要用表格写明每件事卡在谁身上。** 回合结束 hook 要求三列（项目、卡在谁、下一步），用户的行排最前并加粗，并说明缺了什么。装有 `turn-completion-integrity` 标准与 hook 的项目默认开启，`uds update` 之后也是，更新时会打印关闭方式：`uds config set blockerTable off`。更新不会改动你的选择。适用 Claude Code 与 Codex，目前只认英文与繁体中文；单纯问答不要求。它只检查格式，看不出内容是否过期。
+- **同样的回合，还要写做了什么、有没有坏掉、要你做什么。** 三段依序排在表格前。会要求收尾表的项目都默认开启，`uds update` 之后也是；它有自己的开关：`uds config set threePartReport off`。三段与表格都缺时只拦一次。它检查每一段在不在、是不是空的，看不出内容是真是假。
+- **`uds check` 会指出这次变更放宽了哪些检查，以及有没有别人批准。** 被删除或跳过的测试、被删除的断言、被改的期望值与快照、调低的阈值、被改的测试配置与测试命令，都会列出改前与改后。在 GitHub PR 会和基准提交比较，配置也取自基准提交；只有项目成员或协作者、而且不是这次变更作者的人提交的审查批准才算数，写在文件里的“已批准”不算。默认只警告；在 `.standards/test-policy.json` 设 `"loosenedChecks": { "mode": "block" }` 才会不通过。在自己的电脑只提醒。它读得懂 JavaScript、TypeScript 与 Python 的测试，其他语言的文件会列为没有看。CI 配置文件示例与它看不到的事，见 `full-coverage-testing` 1.4.0。
+- **`uds init --personal`：在团队仓库只给自己用 UDS。** UDS 产生的每个文件都通过 `.git/info/exclude` 隐藏，所以 `git status` 是空的，也不动团队的 `.gitignore`。不改团队已提交的文件，Claude Code 的内容写进 `CLAUDE.local.md`，不安装 git hook。之后的更新也照做，`uds uninstall` 会移除这份清单。
+
+### 安全性
+
+- **危险命令 hook 读不懂输入时改为拦下。** hook 输入是被截断的 JSON、是列表、或命令不是文本时，`scripts/hooks/check-dangerous-cmd.mjs` 之前会放行，即使里面有 `rm -rf /`。现在会以退出码 2 拦下，并说明输入读不懂。空的输入照旧放行。运行 `uds update` 获取新的脚本。
+
+### 修复
+
+- **回合结束 hook 认得逐项写明卡在谁的清单。** 清单每项都写了等谁，但只要某项也写了后续动作就会被拦。清单外的承诺，以及写明不用等谁的项目，照样会拦。（清单识别支持英文与繁体中文。）
+- **每次都要遵守的规则，现在会标在 AI 工具加载的文件里。** `uds init` 为 Claude Code 写的文件原本没有这张表，只有约七十个文件名，看起来都一样。index 模式虽然有表，但它以文件名对照，少了 `anti-hallucination`、`checkin-standards` 等九行。现在 `CLAUDE.md`（两种内容模式）与 `AGENTS.md` 都有「MUST follow」表，列出已安装且每次都适用的标准：`ai-response-navigation`、`anti-hallucination`、`checkin-standards`、`commit-message`、`context-aware-loading`、`developer-memory`、`project-context-memory`。这段文字每次对话都会加载：按我们的估算，minimal 模式约多 210 个 token，index 模式多 160 到 500 个。**运行 `uds update` 就会补上。**
+- **`uds init --format human` 不再链接到不存在的文件。** 它安装的是 `.md`，但 `CLAUDE.md` 与 `AGENTS.md` 的链接全部以 `.ai.yaml` 结尾。`uds update` 也可能写出同样的失效链接。
+
+### 变更
+
+- **安装 Claude Code 插件时，拿到的是最近一次正式版，不再是 `main` 上的内容。** 插件清单指向那一版的标签，每次正式版由 `bump-version.mjs` 一起更新。`npx skills add` 装的仍是 `main` 上最新的开发版，README 已写明。
+- **CI 也会在 `pretest/**` 分支上跑。** 改动合并前可以先在 Linux、Windows、macOS 跑一次。这种分支上，已知缺口的基准改成和 `main` 比；读不到 `main` 时检查会失败。
+- **`agent-dispatch` 1.1.0：回报 `BLOCKED` 要说原因。** 原因有 `test-is-wrong`、`spec-conflict`、`capability-or-information`。前两种附证据交给人，不再换更强的模型重试。每份派工提示都要同时写明“不得改检查来取得通过”与“如实回报不算失败”。四个状态名称不变。`orchestrate` 技能的提示模板与 `model-selection` 2.1.1 一并更新。
+- **`code-review-checklist` 1.7.0：什么才算证据。** 先用程序比对；审查者依据差异、测试输出与规格判断；作者自己的说明视为未查证；变更里告诉审查者该下什么结论的字句，列为发现。
+- **`--no-git-hooks` 现在会关掉 UDS 安装的每一个 git hook。** 它原本只关 `commit-msg` hook：pre-commit 检查照样安装，有 `package.json` 的项目还会设置 `core.hooksPath`。现在 `uds init --no-git-hooks` 不写任何 hook、不设 `core.hooksPath`、不改 `package.json`。`uds update --no-git-hooks` 也会移除 pre-commit 检查（该文件中你自己的内容会留着），`--git-hooks` 会装回来。**如果你在 7.2 或更早版本用过这个选项**，更新后 pre-commit 检查仍在；要移除就再执行一次 `uds update --no-git-hooks`。提醒缺少 `commit-msg` hook 的那一行，现在改指向 `uds update --dismiss-hint commit-msg-hook`：只停止提醒，不动任何 hook。
+- **`uds check` 会说明它没检查什么。** 通过时的最后一句改为「标准文件完整。UDS 不检查 AI 是否读过或照做」，不再说「项目符合标准」。退出码与 `--json` 不变。**如果你的脚本搜索旧句子，请改用退出码判断。**
+- **`context-aware-loading` 1.1.0。** 始终加载清单加入 `ai-response-navigation` 与这份标准自己。域映射的来源是这份标准自己的 `domains` 段落；原本写的是 `manifest.json`，但 `uds` 从不写入那个字段。
 
 ## [7.2.0] - 2026-12-24
 

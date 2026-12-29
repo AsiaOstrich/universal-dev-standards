@@ -1,8 +1,9 @@
 name: CI
 
+# `pretest/**`: a change is pushed to a temporary branch of that name to run on all three systems before it is merged.
 on:
   push:
-    branches: [main]
+    branches: [main, 'pretest/**']
   pull_request:
     branches: [main]
 
@@ -100,6 +101,11 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
+        run: npm ci
+
+      # check-usage-docs-sync.sh compares the documents with what the generator writes, and the generator loads the CLI.
+      - name: Install the CLI's dependencies
+        working-directory: cli
         run: npm ci
 
       - name: Run all script tests
@@ -767,9 +773,18 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
           BEFORE_SHA: ${{ github.event.before }}
+          REF: ${{ github.ref }}
         run: |
-          if [ "$EVENT_NAME" = "pull_request" ]; then BASE="origin/$BASE_REF"; else BASE="$BEFORE_SHA"; fi
+          # A pretest branch is new, so it has no earlier commit of its own (`before` is all zeros): compare with main,
+          # and fail when main cannot be read, because a comparison that did not happen must not look like a pass.
+          if [ "$EVENT_NAME" = "pull_request" ]; then BASE="origin/$BASE_REF"
+          elif [[ "$REF" == refs/heads/pretest/* ]]; then BASE="origin/main"
+          else BASE="$BEFORE_SHA"; fi
           if [ -z "$BASE" ] || ! git rev-parse --verify --quiet "${BASE}^{commit}" > /dev/null; then
+            if [[ "$REF" == refs/heads/pretest/* ]]; then
+              echo "::error::Cannot read $BASE, so the baseline was not compared."
+              exit 1
+            fi
             echo "::notice::No earlier commit to compare the baseline with ('$BASE'); this run did not check that the baseline only shrinks."
             exit 0
           fi

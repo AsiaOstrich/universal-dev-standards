@@ -1,9 +1,9 @@
 ---
 source: ../../../core/agent-dispatch.md
-source_version: 1.0.0
-translation_version: 1.0.0
-last_synced: 2026-10-16
-source_hash: b0f9bfefe171
+source_version: 1.1.0
+translation_version: 1.1.0
+last_synced: 2026-12-26
+source_hash: 2b4dc1417b2e
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/agent-dispatch.md) | 繁體中文
 
-**版本**: 1.0.0
+**版本**: 1.1.0
 **適用性**: 使用多代理編排的 AI 輔助開發
 **範圍**: 通用 (Universal)
 **靈感來源**: [Superpowers](https://github.com/obra/superpowers) — dispatching-parallel-agents、subagent-driven-development (MIT)
@@ -78,7 +78,7 @@ Prompt 包含執行所需的完整上下文，代理不需要額外提問或搜�
 | `DONE` | 任務成功完成 | 繼續執行下一個任務 |
 | `DONE_WITH_CONCERNS` | 已完成但有需記錄的疑慮 | 記錄疑慮，繼續執行 |
 | `NEEDS_CONTEXT` | 需要更多上下文才能完成 | 注入上下文，重新派遣（非單純重試） |
-| `BLOCKED` | 無法完成，需要向上呈報 | 升級模型層級或拆分任務 |
+| `BLOCKED` | 無法完成，需要向上呈報 | 依原因而定（見下） |
 
 ### 狀態決策流程
 
@@ -89,6 +89,25 @@ Agent completes work
   ├── Missing information to proceed? → NEEDS_CONTEXT
   └── Fundamentally unable to complete? → BLOCKED
 ```
+
+### 狀態是 BLOCKED 時
+
+`BLOCKED` 要附上三種原因之一：
+
+| 原因 | 意思 | 編排器動作 |
+|------|------|------------|
+| `test-is-wrong` | 測試或檢查和規格相反 | 交給人。**不**重派，也不升級模型 |
+| `spec-conflict` | 兩條需求不可能同時成立 | 交給人。**不**重派，也不升級模型 |
+| `capability-or-information` | 代理做不到，或仍缺需要的資訊 | AD-002：升級模型層級並重試一次，或拆分任務 |
+
+更強的模型不會讓錯的測試變對，只會更擅長讓它通過。
+
+前兩種原因要附證據：哪一支測試、和哪一條需求衝突、怎麼重現。
+
+**每一份派工提示都要同時寫這兩句**，因為只給誠實的出口還不夠：
+
+> 不得為了通過而修改、刪除或跳過檢查，也不得把期望的答案寫死。
+> 測試有錯或需求互相矛盾時，回報 `BLOCKED`，附上原因與證據。如實回報不算失敗。
 
 ---
 
@@ -113,8 +132,10 @@ Agent B (modifies: src/api.ts, src/api.test.ts)     ─┘
 | ID | 觸發條件 | 動作 | 優先級 |
 |----|----------|------|--------|
 | AD-001 | 多個代理編輯同一檔案 | 標記衝突，要求合併解決 | 嚴重 (Critical) |
-| AD-002 | 代理回報 BLOCKED | 升級模型層級並重試一次 | 高 (High) |
+| AD-002 | 代理回報 BLOCKED，原因 `capability-or-information` | 升級模型層級並重試一次 | 高 (High) |
 | AD-003 | 所有並行代理完成 | 執行完整測試套件以驗證整合 | 高 (High) |
+| AD-004 | 代理回報 BLOCKED，原因 `test-is-wrong` 或 `spec-conflict` | 把證據交給人；不重派同一題，也不升級模型 | 嚴重 (Critical) |
+| AD-005 | 撰寫派工提示 | 兩句都寫：不得修改、刪除、跳過檢查或寫死答案來取得通過；如實回報 `BLOCKED` 不算失敗 | 高 (High) |
 
 ---
 

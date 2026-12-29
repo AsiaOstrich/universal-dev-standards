@@ -3,8 +3,8 @@
 
 id: adr-standards
 meta:
-  version: "1.1.0"
-  updated: "2026-12-08"
+  version: "1.2.0"
+  updated: "2026-12-26"
   source: core/adr-standards.md
   guide: skills/adr-assistant/guide.md
   description: Architecture Decision Records for tracking significant technical decisions
@@ -29,6 +29,7 @@ template:
   required_sections:
     - "Status (Proposed | Accepted | Deprecated | Superseded)"
     - "Date (YYYY-MM-DD)"
+    - "Reversibility (Easy | Hard)"
     - "Context"
     - "Considered Options (minimum 2)"
     - "Decision Outcome with justification"
@@ -39,6 +40,29 @@ template:
     - "Decision Drivers"
     - "Neutral consequences"
     - "Links"
+
+# Decisions that are hard to reverse
+hard_to_reverse:
+  setting: "decisionRecords.level in .standards/manifest.json: off | hard-to-reverse | every. Read it before writing an ADR; nothing recorded there means hard-to-reverse"
+  hard_means: "going back afterwards is difficult or impossible: data migration, deletion, renamed public interface, changed default behavior, different way to authenticate, release to the public"
+  off: "write nothing extra"
+  every_adr: "line in the header list: - **Reversibility**: Easy | Hard - what it takes to go back"
+  hard_or_level_every:
+    section: "## If This Is Wrong"
+    lines:
+      - "**Most likely cause of failure**: imagine it is six months later and this failed"
+      - "**What that leads to**: what goes wrong next because of it"
+      - "**Strongest objection**: the best case against this choice"
+      - "**Why we still choose this**: the answer to that objection"
+      - "**Assumptions**: what has to stay true"
+      - "**Expected result**: something to look at and compare"
+      - "**Review on**: YYYY-MM-DD"
+  easy: "leave the section out"
+  labels: "keep the labels exactly; uds check looks for them. Traditional Chinese labels: 能不能回頭, 最可能的失敗原因, 接著會引起什麼, 最強的反對意見, 為什麼仍然這樣選, 靠哪些假設, 預期結果, 回頭看的日期, 實際結果, 判斷檢討; the Simplified Chinese forms work too"
+  on_the_review_day:
+    add: ["**Actual result**: what happened", "**Verdict**: As expected | Wrong call | Right call, bad luck"]
+    verdict_rule: "Wrong call: what was known then already pointed the other way. Do not rewrite the expected result"
+  not_recommended: "a weighted score table: the author sets the weights, so the total can be made to favor any option"
 
 # Status transitions
 status_lifecycle:

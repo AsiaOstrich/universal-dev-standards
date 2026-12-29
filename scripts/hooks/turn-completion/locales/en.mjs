@@ -164,6 +164,12 @@ export const label = 'English';
  * marked `false` must let the turn end.
  */
 export const corpus = [
+  [false, 'itemized list: who each item waits on, with what follows',
+    'Still open:\n\n1. Deploy waits on your key. I will run it after that.\n2. Renewal waits on the vendor.'],
+  [true, 'a commitment outside the list still blocks',
+    'Still open:\n\n1. Deploy waits on your key.\n2. Renewal waits on the vendor.\n\nI will finish the docs next.'],
+  [true, 'an item that waits on nothing still blocks',
+    'Still open:\n\n1. Deploy waits on your key.\n2. The docs wait on nothing, I will finish them next.'],
   [true, 'plain commitment', 'I will update the remaining two files.'],
   [true, 'contraction + filler', "I'll go ahead and rewrite the detector."],
   [true, 'going to', "Next I'm going to run the test suite."],
@@ -254,3 +260,107 @@ export const stopCorpus = [
 // notes): reverting STOP_REQUEST's `I(?:'m| am)` back to the dead-code
 // `I'?m`-only form turns the "bare 'heading out'" case above false, which
 // fails `--self-test`.
+
+/** How an itemized blocker list reads in English (R12). */
+export const list = {
+  waits: /\b(waits?|waiting|blocked|depends?) (on|for|by|until)\b|\bneeds? your\b/i,
+  nobody: /\b(waits?|waiting|blocked|depends?) (on|for|by) (nothing|no one|nobody)\b/i,
+  vague: /\b(the )?(rest|others?|remaining|main parts?|most of it)\b[^.\n]{0,20}\b(done|finished|complete|fine)\b/i,
+  scaffolding: /what you need to decide/gi,
+};
+
+const EN_TABLE = `Here is who each remaining item waits on:
+
+| Item | Waiting on | Next step |
+|---|---|---|
+| <what is left> | **You** | <what they do> |
+| <what is left> | <who or what> | <what happens next> |
+
+No other open work. (Or: more is in <the project's work list>.)
+
+If nothing is left, write this instead of a table:
+Nothing is left to do and nothing is waiting.`;
+
+/** Common words, and the words a short English work report is made of ("Added the line.", "All tests pass."). */
+const ENGLISH = /\b(the|and|is|was|are|with|not|now|have|has|this|that|to|for|it|you|your|all|done|added|updated|fixed|removed|renamed|changed|created|deleted|moved|committed|pushed|merged|tests?|pass|passes|passed)\b/gi;
+/** Common words of languages that share some of those ("is" and "was" are Dutch too). None of them is an English word on its own in a report. */
+const OTHER = /(?<![\p{L}'’])(de|het|een|ik|heb|en|nu|aan|van|la|le|les|des|du|est|et|dans|une?|el|los|las|del|der|das|und|ist|ich|nicht|il|di|che|og|er|på|jeg|och|är|para|que)(?![\p{L}'’])/giu;
+
+/**
+ * Is this reply written in English? Two different English words, and more of them than of another language's. Quoted text,
+ * code and file names are left out first: they say nothing about the language around them.
+ */
+function isEnglish(text) {
+  if (/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]{8}/.test(text)) return false;
+  const prose = text.replace(/`[^`\n]*`|«[^»\n]*»|“[^”\n]*”|„[^“”\n]*[“”]|"[^"\n]*"/g, ' ').replace(/\S+\.[a-z]\w*/gi, ' ');
+  const different = (re) => new Set((prose.match(re) || []).map((w) => w.toLowerCase())).size;
+  const english = different(ENGLISH);
+  return english >= 2 && english > different(OTHER);
+}
+
+/** The ending table (R13). `limits` are characters per column. */
+export const table = {
+  columns: ['Item', 'Waiting on', 'Next step'],
+  whoColumn: /waiting on|waits on|blocked (by|on)|owner/i,
+  you: /\b(you|the user)\b(?!'s)/i,
+  limits: [100, 50, 120],
+  others: /\b(not listed|unlisted|other (open )?(work|items?|to-?dos?)|nothing else|more is in|backlog|work list|to-?do list)\b/i,
+  nothingLeft: /nothing is left to do and nothing is waiting/i,
+  template: EN_TABLE,
+  speaks: isEnglish,
+  corpus: [
+    [true, 'no table', 'The parser is fixed and the tests pass. The deploy is still open.'],
+    [true, 'no table, one short sentence', 'I added the line to note.txt.'],
+    ...['Done. Updated note.txt.', 'Added the line.', 'Fixed the typo in README.md.', 'All tests pass.'].map((s) => [true, `no table: ${s}`, s]),
+    [false, 'Dutch, which shares "is" and "was"', 'De test was rood en is nu groen.'],
+    [false, 'Dutch, a longer one', 'Ik heb de regel is toegevoegd aan note.txt, het was leeg.'],
+    [false, 'French that quotes English', 'J\'ai corrigé le bouton « Add to cart for you » dans index.html.'],
+    [false, 'Spanish that quotes English', 'He cambiado el texto "Thanks for signing up to it" en index.html.'],
+    [false, 'one short sentence in French', 'J\'ai ajouté la ligne dans note.txt pour vous.'],
+    [false, 'nothing left, said so', 'The parser is fixed and the tests pass. Nothing is left to do and nothing is waiting.'],
+    [false, 'correct table',
+      'The parser is fixed.\n\n| Item | Waiting on | Next step |\n|---|---|---|\n| Deploy | **You** | Give the key |\n| Renewal | The vendor | They reply |\n\nNo other open work.'],
+    [true, 'the user is not first',
+      '| Item | Waiting on | Next step |\n|---|---|---|\n| Renewal | The vendor | They reply |\n| Deploy | **You** | Give the key |\n\nNo other open work.'],
+    [true, 'the user is not bold',
+      '| Item | Waiting on | Next step |\n|---|---|---|\n| Deploy | You | Give the key |\n\nNo other open work.'],
+    [true, 'wrong columns',
+      'This is the state and what is left.\n\n| Task | Owner | Status |\n|---|---|---|\n| Deploy | You | open |\n\nNo other open work.'],
+    [true, 'nobody named',
+      '| Item | Waiting on | Next step |\n|---|---|---|\n| Deploy | - | Run it |\n\nNo other open work.'],
+    [true, 'no line after the table',
+      '| Item | Waiting on | Next step |\n|---|---|---|\n| Deploy | **You** | Give the key |'],
+    [true, 'a cell that is too long',
+      `| Item | Waiting on | Next step |\n|---|---|---|\n| Deploy | **You** | ${'x'.repeat(121)} |\n\nNo other open work.`],
+    [true, 'the table is only an example in a code block',
+      'The parser is fixed and this is the shape:\n```\n| Item | Waiting on | Next step |\n|---|---|---|\n| Deploy | **You** | Give the key |\n```\nNo other open work.'],
+    [false, 'a language with no pack', 'Le correctif est en place et les tests passent. Le déploiement attend la clé.'],
+  ],
+};
+
+/** The three parts (R14). The first heading of each is the one the block message names; the others are accepted. */
+export const report = {
+  parts: [
+    { headings: ['What was done', 'What I did', 'What changed'] },
+    { headings: ['Is anything broken', 'Anything broken', 'What is broken'] },
+    { headings: ['What you need to do', 'What I need from you', 'What you need to decide'] },
+  ],
+  template: `**What was done**
+- <one thing, one sentence; not a file name or a number as the subject>
+
+**Is anything broken**
+- <no / what is broken and what it affects; write "not verified" for what was not checked>
+
+**What you need to do**
+- <nothing / how many things and how urgent; for a decision: options, cost of each, a recommendation>`,
+  corpus: [
+    [true, 'none of the three', 'The parser is fixed and the tests pass.'],
+    [false, 'all three', '**What was done**\n- The parser is fixed.\n\n**Is anything broken**\n- No.\n\n**What you need to do**\n- Nothing.'],
+    [false, 'headings with text on the same line', '## What I did\nFixed it.\nAnything broken? **No**\n**Anything broken?** No.\n**What I need from you:** nothing.'],
+    [true, 'one part missing', '**What was done**: fixed.\n**What you need to do**: nothing.'],
+    [true, 'wrong order', '**What was done**: fixed.\n**What you need to do**: nothing.\n**Is anything broken**: no.'],
+    [true, 'an empty part', '**What was done**: fixed.\n**Is anything broken**:\n\n**What you need to do**: nothing.'],
+    [true, 'the words inside a sentence are not headings', 'What was done is the parser. I asked is anything broken here, and what you need to do is wait.'],
+    [false, 'a language with no pack', 'Le correctif est en place et les tests passent.'],
+  ],
+};

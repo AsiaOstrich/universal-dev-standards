@@ -259,7 +259,9 @@ files_checked=0
 # Collect all file:link pairs first, then validate (faster than per-line processing)
 LINK_PAIRS_FILE=$(mktemp)
 
-# Find all markdown files, excluding node_modules, .git, and template files
+# Find all markdown files, excluding node_modules, .git, and template files.
+# The top-level internal/ folder holds maintainer working notes that are not published; it is not checked.
+# Anchored to $ROOT_DIR so that a nested folder such as docs/internal/ is still checked.
 find "$ROOT_DIR" -name "*.md" -type f \
     ! -path "*/node_modules/*" \
     ! -path "*/.git/*" \
@@ -269,7 +271,8 @@ find "$ROOT_DIR" -name "*.md" -type f \
     ! -path "*/.agents/*" \
     ! -path "*/.gemini/*" \
     ! -path "*/docs/archive/*" \
-    ! -path "*/tests/bats/*" 2>/dev/null | \
+    ! -path "*/tests/bats/*" \
+    ! -path "$ROOT_DIR/internal/*" 2>/dev/null | \
 while IFS= read -r md_file; do
     [[ -z "$md_file" ]] && continue
 
@@ -303,6 +306,7 @@ files_checked=$(find "$ROOT_DIR" -name "*.md" -type f \
     ! -path "*/.gemini/*" \
     ! -path "*/docs/archive/*" \
     ! -path "*/tests/bats/*" \
+    ! -path "$ROOT_DIR/internal/*" \
     ! -path "*template*" ! -path "*TEMPLATE*" 2>/dev/null | wc -l | tr -d ' ')
 
 # Validate collected links

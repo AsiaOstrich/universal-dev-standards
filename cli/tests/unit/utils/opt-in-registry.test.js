@@ -33,7 +33,7 @@ describe('the registry that ships with the CLI', () => {
     expect(first.code).toBe('commit-msg-hook');
     expect(first.newProjectDefault).toBe('on');
     expect(first.enableCommand).toBe('uds update --git-hooks');
-    expect(first.dismissCommand).toBe('uds update --no-git-hooks');
+    expect(first.dismissCommand).toBe('uds update --dismiss-hint commit-msg-hook');
   });
 
   it('every UI language the CLI has is a language the registry is written in', () => {
@@ -82,7 +82,7 @@ describe('the line of one row', () => {
   const row = shipped().features[0];
   it('is the old hint of #225, word for word (en)', () => {
     setLanguage('en');
-    expect(formatOptInHintLine(row, 'en', t().optInHints)).toBe('ℹ This project has no git commit-msg hook. UDS can install one that refuses a commit whose message is not in the form <type>(<scope>): <subject>, whichever AI tool made it. Turn it on: uds update --git-hooks. Do not ask again: uds update --no-git-hooks (records the choice in the manifest).');
+    expect(formatOptInHintLine(row, 'en', t().optInHints)).toBe('ℹ This project has no git commit-msg hook. UDS can install one that refuses a commit whose message is not in the form <type>(<scope>): <subject>, whichever AI tool made it. Turn it on: uds update --git-hooks. Do not ask again: uds update --dismiss-hint commit-msg-hook (records the choice in the manifest).');
   });
   it('adds "will be on by default from X.Y" only to a row that announces one', () => {
     const announced = { ...row, defaultOnForExistingFrom: '8.2' };

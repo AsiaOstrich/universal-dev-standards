@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/context-aware-loading.md)
 
-**Version**: 1.0.0
+**Version**: 1.1.0
 **Applicability**: All projects using AI-optimized standards (.ai.yaml)
 **Scope**: universal
 
@@ -21,7 +21,7 @@ This standard defines a protocol for AI tools to selectively load development st
 | **Domain** | A named group of related standards (e.g., `testing`, `quality`) |
 | **Always-On** | Standards loaded in every session regardless of task |
 | **On-Demand** | Standards loaded only when the task context matches their domain triggers |
-| **Manifest Domains** | The single source of truth for domain→standard mappings (`manifest.json`) |
+| **Domain Mappings** | The single source of truth is the `domains` section of `context-aware-loading.ai.yaml` |
 
 ---
 
@@ -38,6 +38,8 @@ These standards are fundamental to every AI interaction and must always be loade
 | `checkin-standards` | Quality gates apply to all changes |
 | `project-context-memory` | Project decisions must always be respected |
 | `developer-memory` | Past insights should always be available |
+| `ai-response-navigation` | Its rules apply to every response |
+| `context-aware-loading` | Decides which other standards to load |
 
 ### 1.2 On-Demand Domains
 
@@ -67,7 +69,7 @@ Session Start
 
 ### 2.2 Manifest Domains Configuration
 
-Projects configure domain mappings in `manifest.json`:
+Optional. A project can also write domain mappings in `manifest.json`. `uds` never writes this field, and only the optional hook in section 3.3 reads it:
 
 ```json
 {
@@ -138,7 +140,7 @@ For Claude Code users, a `UserPromptSubmit` hook can automatically inject releva
 
 ### 4.1 For Standard Authors
 
-- Register new standards in `manifest.json` under the appropriate domain
+- Register new standards in the `domains` section of `context-aware-loading.ai.yaml` under the appropriate domain
 - Choose `always-on` only for standards that genuinely apply to every interaction
 - Define specific, actionable triggers in the domain configuration (not vague keywords)
 - Assign each standard to exactly one domain
@@ -161,6 +163,7 @@ For Claude Code users, a `UserPromptSubmit` hook can automatically inject releva
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.1.0 | 2026-12-25 | Always-on now lists `ai-response-navigation` and this standard; the source of the domain mappings is this standard, not `manifest.json` |
 | 1.0.0 | 2026-03-16 | Initial standard definition |
 
 ---

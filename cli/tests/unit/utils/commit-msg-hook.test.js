@@ -107,8 +107,8 @@ describe('the opt-out record', () => {
       const inMemory = { ...original };
       expect(recordGitHooksChoice(dir, true, inMemory)).toBe(true);
       const on = JSON.parse(readFileSync(join(dir, '.standards', 'manifest.json'), 'utf-8'));
-      expect(on).toEqual({ ...original, gitHooks: { commitMsg: 'off' } });
-      expect(inMemory.gitHooks).toEqual({ commitMsg: 'off' });
+      expect(on).toEqual({ ...original, gitHooks: { commitMsg: 'off', preCommit: 'off' } });
+      expect(inMemory.gitHooks).toEqual({ commitMsg: 'off', preCommit: 'off' });
       recordGitHooksChoice(dir, false, inMemory);
       expect(JSON.parse(readFileSync(join(dir, '.standards', 'manifest.json'), 'utf-8'))).toEqual(original);
       expect(inMemory.gitHooks).toBeUndefined();

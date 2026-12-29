@@ -1,7 +1,7 @@
 # UDS 功能参考手册
 
 > Universal Development Standards - 完整功能文档
-> Auto-generated | Last updated: 2026-12-23
+> Auto-generated | Last updated: 2026-12-26
 
 **Language**: [English](../../../docs/reference/FEATURE-REFERENCE.md) | [繁體中文](../../zh-TW/docs/FEATURE-REFERENCE.md) | 简体中文
 
@@ -54,9 +54,10 @@
 | `--agents-md` | Generate AGENTS.md universal summary |
 | `--no-agents-md` | Do not create or change the root AGENTS.md, now or in later updates (Codex and OpenCode read that file, so they get no UDS instructions) |
 | `--with-hooks` | Install enforcement hooks declared by the installed standards |
-| `--no-git-hooks` | Do not install the git commit-msg hook (installed by default: it refuses a malformed commit message for every AI tool; an existing hook or core.hooksPath is left alone). It does not turn off the pre-commit check, which init installs all the same: to remove that one, delete its UDS Standard Check block from the pre-commit file |
+| `--no-git-hooks` | Do not install any git hook: neither the commit-msg hook (refuses a malformed commit message for every AI tool) nor the pre-commit check, and leave core.hooksPath and package.json alone. Both are installed by default. The choice is recorded, so later updates do not install them |
 | `--content-layout` | Content layout (flat, layered) [default: flat] |
 | `--claude-target` | Claude Code integration target: project (default, writes CLAUDE.md) or local (writes CLAUDE.local.md — not committed to git; gitignore it yourself) |
+| `--personal` | Use UDS in a team repository for yourself only: hide every file UDS creates through .git/info/exclude, write CLAUDE.local.md instead of CLAUDE.md, install no git hook, and leave files the team has committed alone. Recorded, so later updates do the same |
 | `-y, --yes` | Use defaults, skip interactive prompts |
 | `-E, --experimental` | Enable experimental features (methodology) |
 | `--force` | Bypass UDS source-repo self-adoption guard (DEC-044 / XSPEC-071) |
@@ -172,8 +173,8 @@
 | `--locale` | Override locale for skills install (zh-tw, zh-cn, en). Without it: .uds/install.yaml, UDS_LOCALE env, the language the project recorded, then ~/.udsrc ui.language (update never switches a project that recorded a language, and does not read LANG) |
 | `--with-hooks` | Install the enforcement hooks that are missing from this already-initialized project (only the hooks of standards this project has installed; re-detects tools; hooks already there and your own hooks are not touched or removed; a hook script that is an unmodified copy from an older UDS is replaced, an edited one is kept; with --plan, writes nothing; --force also overwrites edited hook scripts; every script it rewrites is copied to .uds-backups/ first, and `uds update --rollback` puts it back) |
 | `--ai-tool` | With --with-hooks: comma-separated tools to install hooks for (claude-code, codex, gemini-cli, antigravity) instead of detecting them |
-| `--git-hooks` | Turn the git commit-msg hook back on for this project (clears the --no-git-hooks choice) and install it |
-| `--no-git-hooks` | Turn the git commit-msg hook off for this project: removes the one UDS installed (if untouched) and records the choice so later updates do not install it again |
+| `--git-hooks` | Turn the git hooks back on for this project (clears the --no-git-hooks choice): installs the commit-msg hook, and the pre-commit check if --no-git-hooks had turned it off |
+| `--no-git-hooks` | Turn every git hook UDS installed off for this project: removes the commit-msg hook (if untouched) and the pre-commit check (your own lines in that file stay), unsets core.hooksPath when .husky is left empty, and records the choice so later updates do not install them again |
 | `--dismiss-hint` | Stop `uds update` and `uds check` from asking you to turn on one opt-in feature this project has not turned on (the code is the one the line names); recorded in .standards/manifest.json, cleared when the feature is turned on; with --plan, writes nothing. For commit-msg-hook, `uds check` still says in one line that commit messages are not checked |
 
 ### `uds skills`
@@ -486,11 +487,11 @@
 | `acceptance-criteria-traceability` | 1.2.0 |  |
 | `acceptance-test-driven-development` | 1.1.0 |  |
 | `accessibility-standards` | 1.1.0 | This standard defines comprehensive guidelines for creating accessible software  |
-| `adr-standards` | 1.1.0 | Architecture Decision Records capture the context, options, and rationale behind |
+| `adr-standards` | 1.2.0 | Architecture Decision Records capture the context, options, and rationale behind |
 | `adversarial-test` | - |  |
 | `agent-behavior-discipline` | 1.0.0 | This standard defines four behavioral disciplines for AI agents that elevate per |
 | `agent-communication-protocol` | 1.0.0 | Define a unified communication protocol for AI agents across the AsiaOstrich pro |
-| `agent-dispatch` | 1.0.0 | Define standards for dispatching AI sub-agents in parallel, coordinating their w |
+| `agent-dispatch` | 1.1.0 | Define standards for dispatching AI sub-agents in parallel, coordinating their w |
 | `ai-agreement-standards` | 1.0.0 | This standard formalizes the interaction between Human (Acquirer) and AI (Suppli |
 | `ai-command-behavior` | 1.0.0 | This standard defines a structure for specifying AI Agent runtime behavior in co |
 | `ai-friendly-architecture` | 1.0.0 | This standard defines architecture and documentation practices that maximize the |
@@ -514,12 +515,12 @@
 | `checkin-standards` | 1.8.0 | This standard defines quality gates that MUST be passed before committing code t |
 | `circuit-breaker` | - |  |
 | `class-level-fix` | 1.1.0 | A defect is almost never alone. It is one member of a set — one flag in a dispat |
-| `code-review-checklist` | 1.6.0 | This standard provides a comprehensive checklist for reviewing code changes, ens |
+| `code-review-checklist` | 1.7.0 | This standard provides a comprehensive checklist for reviewing code changes, ens |
 | `commit-message-guide` | 1.4.0 | Standardized commit messages improve code review efficiency, facilitate automate |
 | `container-image-standards` | 1.0.0 | **Status**: Active | **Updated**: 2026-06-17 |  |
 | `container-security` | - |  |
 | `containerization-standards` | 1.0.0 |  |
-| `context-aware-loading` | 1.0.0 | This standard defines a protocol for AI tools to selectively load development st |
+| `context-aware-loading` | 1.1.0 | This standard defines a protocol for AI tools to selectively load development st |
 | `contract-testing-standards` | 1.0.0 | Contract testing verifies that a provider (API server) and its consumers (client |
 | `cost-budget-test` | - |  |
 | `cross-flow-regression` | 1.0.1 | This standard defines cross-flow regression testing — verifying that changes to  |
@@ -565,7 +566,7 @@
 | `logging-standards` | 1.4.0 |  |
 | `mock-boundary` | 1.3.0 | This document defines rules for what can and cannot be mocked in tests. Its goal |
 | `model-provenance` | 1.0.0 | **Status**: Active | **Updated**: 2026-06-17 |  |
-| `model-selection` | 2.1.0 | Define how to choose **which model** and **how deeply it should think** — two in |
+| `model-selection` | 2.1.1 | Define how to choose **which model** and **how deeply it should think** — two in |
 | `multi-environment-e2e-testing` | 1.0.0 | **Status**: Active | **Updated**: 2026-05-13 |  |
 | `mutation-testing` | 1.1.0 | Mutation testing evaluates test suite effectiveness by injecting artificial bugs |
 | `no-cicd-deployment` | - |  |
@@ -628,7 +629,7 @@
 | `timeout-standards` | - |  |
 | `token-budget` | - |  |
 | `translation-lifecycle-standards` | 1.0.2 | Translation lifecycle standards: MISSING vs OUTDATED distinction, semver-aware s |
-| `turn-completion-integrity` | 1.5.1 | An agent writes *"I'll do X next"* and then ends the turn without doing X. |
+| `turn-completion-integrity` | 1.7.0 | An agent writes *"I'll do X next"* and then ends the turn without doing X. |
 | `user-journey-testing` | - |  |
 | `user-story-mapping` | 1.0.0 | **Status**: Active | **Updated**: 2026-06-17 |  |
 | `verification-evidence` | 1.4.0 | Establish an "Iron Law" that no task can be claimed as complete without verifica |
@@ -687,7 +688,7 @@
 | `check-translation-sync.ps1` | Check Translation Sync |
 | `check-translation-sync.sh` | Translation Sync Checker |
 | `check-upgrade-fidelity.sh` | Upgrade Fidelity Checker |
-| `check-usage-docs-sync.ps1` | Check if usage documentation needs to be regenerated |
+| `check-usage-docs-sync.ps1` | Check that the generated usage documentation says what its sources say now |
 | `check-usage-docs-sync.sh` | check-usage-docs-sync.sh |
 | `check-version-sync.ps1` | Check Version Sync |
 | `check-version-sync.sh` | Version Sync Checker |

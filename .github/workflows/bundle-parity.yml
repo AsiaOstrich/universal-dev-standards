@@ -17,15 +17,10 @@ on:
       - 'cli/scripts/check-bundle-parity.mjs'
       - 'cli/scripts/bundle-exclude.json'
       - '.github/workflows/bundle-parity.yml'
+  # No path filter on a push: a second push to a pretest branch is compared with the first one, so a filter could
+  # leave this check out of the results, and a missing check looks like nothing went wrong.
   push:
-    branches: [main]
-    paths:
-      - '.standards/**'
-      - 'extensions/**'
-      - 'cli/bundled/**'
-      - 'cli/scripts/prepack.mjs'
-      - 'cli/scripts/check-bundle-parity.mjs'
-      - 'cli/scripts/bundle-exclude.json'
+    branches: [main, 'pretest/**']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

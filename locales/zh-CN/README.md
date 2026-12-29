@@ -3,7 +3,7 @@ source: ../../README.md
 source_version: 6.0.0
 translation_version: 6.0.0
 last_synced: 2026-10-16
-source_hash: a1751191c3fb
+source_hash: f4f55147e4e1
 status: current
 ---
 
@@ -200,7 +200,7 @@ uds uninstall   # 从项目移除标准
 npx skills add AsiaOstrich/universal-dev-standards            # 交互挑选技能
 npx skills add AsiaOstrich/universal-dev-standards --skill commit -a claude-code
 ```
-这只会装技能；标准文件（`.standards/`）与 `uds check` 仍需要上方的 CLI。
+这样拿到的是 `main` 上最新的开发版，可能有还没发布的改动；要用已发布的版本，请用上方的 CLI。这只会装技能；标准文件（`.standards/`）与 `uds check` 仍需要上方的 CLI。
 
 ---
 

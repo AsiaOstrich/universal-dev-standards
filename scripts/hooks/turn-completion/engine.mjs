@@ -15,9 +15,11 @@ import { readFileSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { detectCommitment, userAskedToStop } from './detect.mjs';
+// A namespace import on purpose: `uds update` keeps a detect.mjs the adopter edited, and a missing named export would stop
+// this whole module from loading, which looks exactly like a hook with nothing to say.
+import * as detect from './detect.mjs';
 
-export const VERSION = '1.2.0';
+export const VERSION = '1.4.0';
 
 const COOLDOWN_SEC = 120;
 // A cap counted per session with no reset is an off switch on a delay: it
@@ -35,6 +37,23 @@ function stateDir() {
 }
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+
+/**
+ * Is an ending rule asked for in this project? `blockerTable` is the table (R13), `threePartReport` the three parts (R14).
+ * Each is on unless `.uds/config.json` says `false` for it, and neither changes the other.
+ *
+ * Read on every call, so a change works from the next turn. The project is found from where this file is installed
+ * (`<project>/scripts/hooks/turn-completion/`), not from the working directory, which one harness sets to `.agents/`.
+ * A file that cannot be read, or a value that is neither true nor false, counts as off: when unsure, let the turn end.
+ */
+export function endingRuleOn(key, configFile = join(HERE, '..', '..', '..', '.uds', 'config.json')) {
+  let raw;
+  try { raw = readFileSync(configFile, 'utf8'); } catch (e) { return e.code === 'ENOENT'; }
+  try {
+    const value = JSON.parse(raw)[key];
+    return value === undefined || value === true;
+  } catch { return false; }
+}
 
 /** Locales this hook ships. The self-test fails if any of them will not load. */
 export const SHIPPED_LOCALES = ['en', 'zh-TW'];
@@ -90,22 +109,41 @@ function readState(path) {
   try { return JSON.parse(readFileSync(path, 'utf8')); } catch { return {}; }
 }
 
-export function reason(packId, sentence) {
-  return [
-    'Your last message stated a next action, and then the turn ended without taking it.',
-    '',
-    `Detected by the ${packId} pack, in: "${sentence}"`,
-    '',
-    'UDS standard turn-completion-integrity (R1): a stated next action is not optional.',
-    '',
-    'Do one of these now:',
-    '  (a) take the action you just said you would take;',
-    '  (b) if it is actually blocked, say what blocks it and what you need, then do',
-    '      the next item that is not blocked;',
-    '  (c) if everything is done or blocked, list every remaining item WITH the',
-    '      person or input it waits on. That itemized list is the only shape of',
-    '      ending that R2 accepts — "the main parts are done" is not one.',
-  ].join('\n');
+/** @param {Array<{ rule: 'blockerTable'|'threePartReport', problems: string[], template: string }>} [endings] */
+export function reason(packId, sentence, endings = []) {
+  const parts = [];
+  if (sentence !== null) {
+    parts.push([
+      'Your last message stated a next action, and then the turn ended without taking it.',
+      '',
+      `Detected by the ${packId} pack, in: "${sentence}"`,
+      '',
+      'Do one of these now:',
+      '  (a) take the action you just said you would take;',
+      '  (b) if it is actually blocked, say what blocks it and what you need, then do',
+      '      the next item that is not blocked;',
+      '  (c) if everything is done or blocked, list every remaining item WITH the',
+      '      person or input it waits on. That itemized list is the only shape of',
+      '      ending that R2 accepts — "the main parts are done" is not one.',
+    ].join('\n'));
+  }
+  if (endings.length > 0) {
+    const asks = {
+      threePartReport: 'three parts: what was done, whether anything is broken, what the user needs to do (R14)',
+      blockerTable: 'a table of who each remaining item waits on (R13)',
+    };
+    parts.push([
+      `This turn changed files or ran commands, so it must end with ${endings.map((e) => asks[e.rule]).join(', then ')}.`,
+      ...endings.flatMap((e) => e.problems.slice(0, 5)).map((p) => `  - ${p}`),
+      '',
+      'Check the current state of each item first, then write the ending again in this shape:',
+      '',
+      endings.map((e) => e.template).join('\n\n'),
+      '',
+      `To turn this off for the project, the user can run: ${endings.map((e) => `uds config set ${e.rule} off`).join(' ; ')}`,
+    ].join('\n'));
+  }
+  return [...parts, 'UDS standard turn-completion-integrity (R1): a stated next action is not optional.'].join('\n\n');
 }
 
 /**
@@ -118,10 +156,13 @@ export function reason(packId, sentence) {
  * @param {string} input.userText - the human's most recent message. The
  *   caller is responsible for excluding this hook's own SELF_ECHO from it
  *   where that tool's transcript can carry it (see isSelfEcho/stripSelfEcho).
+ * @param {boolean} [input.acted] - this turn changed files or ran commands. Leave it out when the harness gives no
+ *   evidence either way: no ending is then asked for (R13, R14).
+ * @param {string} [input.endingText] - the text the ending is judged on, when the caller cut assistantText down
  * @returns {Promise<{ fire: boolean, reason?: string, packId?: string, sentence?: string }>}
  */
-export async function decide({ sessionId, assistantText, userText }) {
-  if (!assistantText || !assistantText.trim()) return { fire: false };
+export async function decide({ sessionId, assistantText, userText, acted, endingText = assistantText }) {
+  if (!endingText || !endingText.trim()) return { fire: false };
 
   const statePath = join(stateDir(), `${String(sessionId || 'unknown')}.json`);
   const st = readState(statePath);
@@ -137,10 +178,19 @@ export async function decide({ sessionId, assistantText, userText }) {
 
   // The human asked for the turn to end. That is a legitimate ending, and the
   // agent's own words cannot distinguish it from an abandoned commitment.
-  if (userAskedToStop(userText, packs)) return { fire: false };
+  if (detect.userAskedToStop(userText, packs)) return { fire: false };
 
-  const hit = detectCommitment(assistantText, packs);
-  if (!hit.fired) return { fire: false };
+  const hit = detect.detectCommitment(assistantText || '', packs);
+  const endings = [];
+  if (acted === true) {
+    const tableOn = endingRuleOn('blockerTable'); // wire:ending-table-reads-the-choice
+    const reportOn = endingRuleOn('threePartReport'); // wire:three-parts-read-the-choice
+    const report = reportOn ? detect.reportProblem?.(endingText, packs, { tableOn }) : null; // wire:engine-checks-three-parts
+    const table = tableOn ? detect.endingProblem?.(endingText, packs) : null; // wire:engine-checks-ending-table
+    if (report) endings.push({ rule: 'threePartReport', ...report });
+    if (table) endings.push({ rule: 'blockerTable', ...table });
+  }
+  if (!hit.fired && endings.length === 0) return { fire: false };
 
   stamps.push(now);
   try {
@@ -150,7 +200,7 @@ export async function decide({ sessionId, assistantText, userText }) {
     /* state is an optimisation; failing to write it must not change the verdict */
   }
 
-  return { fire: true, reason: reason(hit.packId, hit.sentence), packId: hit.packId, sentence: hit.sentence };
+  return { fire: true, reason: reason(hit.packId, hit.sentence, endings), packId: hit.packId ?? endings[0].packId, sentence: hit.sentence };
 }
 
 /**
@@ -173,14 +223,28 @@ export async function runSelfTest(label = 'turn-completion') {
     for (const [want, caseLabel, text] of pack.corpus) {
       // Run against ALL packs, which is the shipped configuration. A pack that
       // is correct alone and wrong beside another is not correct.
-      const got = detectCommitment(text, packs).fired;
+      const got = detect.detectCommitment(text, packs).fired;
       const good = got === want;
       ok &&= good;
       console.log(`  ${good ? 'OK ' : 'x  '} [${pack.id}] ${want ? 'must block' : 'must pass'} — ${caseLabel}`
         + (good ? '' : `   (got: ${got ? 'block' : 'pass'})`));
     }
+    for (const [want, caseLabel, text] of pack.table?.corpus || []) {
+      const got = detect.endingProblem(text, packs) !== null;
+      const good = got === want;
+      ok &&= good;
+      console.log(`  ${good ? 'OK ' : 'x  '} [${pack.id}] ending ${want ? 'must block' : 'must pass'} — ${caseLabel}`
+        + (good ? '' : `   (got: ${got ? 'block' : 'pass'})`));
+    }
+    for (const [want, caseLabel, text] of pack.report?.corpus || []) {
+      const got = detect.reportProblem(text, packs) !== null;
+      const good = got === want;
+      ok &&= good;
+      console.log(`  ${good ? 'OK ' : 'x  '} [${pack.id}] three parts ${want ? 'must block' : 'must pass'} — ${caseLabel}`
+        + (good ? '' : `   (got: ${got ? 'block' : 'pass'})`));
+    }
     for (const [want, caseLabel, text] of pack.stopCorpus || []) {
-      const got = userAskedToStop(text, packs);
+      const got = detect.userAskedToStop(text, packs);
       const good = got === want;
       ok &&= good;
       console.log(`  ${good ? 'OK ' : 'x  '} [${pack.id}] user ${want ? 'IS' : 'is NOT'} asking to stop — ${caseLabel}`
@@ -189,7 +253,7 @@ export async function runSelfTest(label = 'turn-completion') {
   }
   // The block message must contain the marker, or a transcript-reading adapter
   // cannot tell its own output from the human's next instruction.
-  const selfRecognised = reason('en', 'x').includes(SELF_ECHO);
+  const selfRecognised = [reason('en', 'x'), reason('en', null, [{ rule: 'blockerTable', problems: ['x'], template: 'x' }])].every(isSelfEcho);
   ok &&= selfRecognised;
   console.log(`  ${selfRecognised ? 'OK ' : 'x  '} block message carries the self-echo marker`);
 

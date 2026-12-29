@@ -27,7 +27,7 @@ afterAll(() => { h.cleanup(); off.cleanup(); });
 
 const WARNING_START = /^⚠ UDS skills are installed twice/;
 const hasWarning = (stdout) => /UDS skills are installed twice/.test(stdout);
-const verdictLines = (out) => out.split('\n').filter((l) => /compliant|Issues detected|issues detected/i.test(l));
+const verdictLines = (out) => out.split('\n').filter((l) => /files are intact|Issues detected|issues detected/i.test(l));
 
 /** Output with the warning block (its title line and the indented lines after it) taken out, project path made constant. */
 function withoutWarning(stdout, dir) {
@@ -72,7 +72,7 @@ it('uds check warns that the project skills (all the skills UDS ships) and the p
 
     // The verdict is the twin's, and it is the good one: a warning that turned a clean project red would be a different feature.
     expect(verdictLines(real.stdout).length, 'control: the check printed a verdict').toBeGreaterThan(0);
-    expect(real.stdout).toContain('Project is compliant with standards');
+    expect(real.stdout).toContain('Standards files are intact. UDS does not check whether');
     expect(real.code, `${label}: ${real.stdout}${real.stderr}`).toBe(0);
     expect(real.code).toBe(twin.code);
     expect(verdictLines(real.stdout)).toEqual(verdictLines(twin.stdout));

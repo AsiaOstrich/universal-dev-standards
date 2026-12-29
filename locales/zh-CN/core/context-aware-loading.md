@@ -1,9 +1,9 @@
 ---
 source: ../../../core/context-aware-loading.md
-source_version: 1.0.0
-translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: 04a5a81536a1
+source_version: 1.1.0
+translation_version: 1.1.0
+last_synced: 2026-12-25
+source_hash: cd3dd53d985a
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 # 情境感知标准加载
 
-**版本**: 1.0.0
+**版本**: 1.1.0
 **适用范围**: 所有使用 AI 优化标准（.ai.yaml）的项目
 **范围**: universal
 
@@ -30,7 +30,7 @@ status: current
 | **域** | 一组命名的相关标准（如 `testing`、`quality`） |
 | **始终加载** | 无论任务如何，每个会话都加载的标准 |
 | **按需加载** | 仅在任务情境匹配其域触发器时加载的标准 |
-| **清单域** | 域→标准映射的唯一真实来源（`manifest.json`） |
+| **域映射** | 唯一真实来源是 `context-aware-loading.ai.yaml` 的 `domains` 段落 |
 
 ---
 
@@ -47,6 +47,8 @@ status: current
 | `checkin-standards` | 品质关卡适用于所有变更 |
 | `project-context-memory` | 项目决策必须始终被尊重 |
 | `developer-memory` | 过去的见解应始终可用 |
+| `ai-response-navigation` | 它的规则适用于每一次回复 |
+| `context-aware-loading` | 决定还要加载哪些标准 |
 
 ### 1.2 按需加载域
 
@@ -76,7 +78,7 @@ Session Start
 
 ### 2.2 清单域配置
 
-项目在 `manifest.json` 中配置域映射：
+可选。项目也可以把域映射写在 `manifest.json`。`uds` 不会写入这个字段，只有 3.3 节的可选 hook 会读它：
 
 ```json
 {
@@ -147,7 +149,7 @@ Session Start
 
 ### 4.1 给标准作者
 
-- 在 `manifest.json` 中将新标准注册到适当的域下
+- 在 `context-aware-loading.ai.yaml` 的 `domains` 段落，把新标准注册到适当的域下
 - 仅对真正适用于每次交互的标准选择 `always-on`
 - 在域配置中定义具体、可执行的触发器（而非模糊的关键字）
 - 每个标准只分配到一个域
@@ -170,6 +172,7 @@ Session Start
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| 1.1.0 | 2026-12-25 | 始终加载加入 `ai-response-navigation` 与本标准；域映射的来源是本标准，不是 `manifest.json` |
 | 1.0.0 | 2026-03-16 | 初始标准定义 |
 
 ---

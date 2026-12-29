@@ -8,8 +8,8 @@ standard:
   description: AI 模型選擇策略（模型軸 × effort 軸）
 
   meta:
-    version: "2.1.0"
-    updated: "2026-12-08"
+    version: "2.1.1"
+    updated: "2026-12-26"
     source: core/model-selection.md
     description: "模型軸（天花板 × 規格明確度）× effort 軸（思考深度）+ 反向排除 + 多模型池能力管理（XSPEC-027, XSPEC-362）"
     inspired_by: superpowers/subagent-driven-development
@@ -179,6 +179,7 @@ standard:
         目標結構「已定」的大型重構不自動屬於 capable——依判準 2 它是明確規格，
         高天花板模型的產出可能比字面遵循型更差。使它升到 capable 的是「目標結構未定」。
 
+  # MS-001～MS-003 只適用於原因是 capability-or-information 的 BLOCKED；測試有錯或規格矛盾交給人（agent-dispatch AD-004）
   rules:
     - id: MS-001
       trigger: "BLOCKED 且當前為 fast，effort 已用盡"

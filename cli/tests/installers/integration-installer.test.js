@@ -581,6 +581,19 @@ describe('integration-installer', () => {
       vi.restoreAllMocks();
     });
 
+    it.each([['human', 'human'], [undefined, 'ai']])('should_pass_the_installed_format_%s_to_both_generators', async (format, expected) => {
+      const config = { integrations: ['cursor'], installedStandards: ['commit-message'], generateAgentsMd: true, format };
+      toolFilePath.mockReturnValue('.cursorrules');
+      writeIntegrationFile.mockReturnValue({ success: true, path: '.cursorrules' });
+      writeAgentsMdSummary.mockReturnValue({ success: true, path: 'AGENTS.md', blockHashInfo: null });
+
+      await installIntegrations(config, mockProjectPath);
+      await generateUniversalAgentsMd(config, { integrations: [] }, mockProjectPath);
+
+      expect(writeIntegrationFile.mock.calls[0][1].standardsFormat).toBe(expected);
+      expect(writeAgentsMdSummary.mock.calls[0][0].standardsFormat).toBe(expected);
+    });
+
     it('should_default_installedStandards_to_empty_when_not_provided', async () => {
       // Arrange - Config without installedStandards (the old bug scenario)
       const config = {

@@ -1,6 +1,6 @@
 # UDS 速查表
 
-> Quick reference for all UDS features | Last updated: 2026-12-23
+> Quick reference for all UDS features | Last updated: 2026-12-26
 
 **Language**: [English](../../../docs/user/CHEATSHEET.md) | 繁體中文 | [简体中文](../../zh-CN/docs/CHEATSHEET.md)
 
@@ -382,7 +382,7 @@
 | `check-translation-sync.ps1` | Check Translation Sync |
 | `check-translation-sync.sh` | Translation Sync Checker |
 | `check-upgrade-fidelity.sh` | Upgrade Fidelity Checker |
-| `check-usage-docs-sync.ps1` | Check if usage documentation needs to be regenerat |
+| `check-usage-docs-sync.ps1` | Check that the generated usage documentation says  |
 | `check-usage-docs-sync.sh` | check-usage-docs-sync.sh |
 | `check-version-sync.ps1` | Check Version Sync |
 | `check-version-sync.sh` | Version Sync Checker |

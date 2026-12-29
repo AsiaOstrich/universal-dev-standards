@@ -1,4 +1,6 @@
 import chalk from 'chalk';
+import { ENDING_KEYS, setEndingChoice, showEndingChoice } from '../utils/ending-table.js';
+import { DECISION_KEY, setDecisionLevel, showDecisionLevel } from '../utils/decision-records-choice.js';
 import { select, confirm as inquirerConfirm } from '@inquirer/prompts';
 import { createSpinner } from '../utils/spinner.js';
 import { unlinkSync, existsSync, writeFileSync, mkdirSync } from 'fs';
@@ -152,6 +154,8 @@ export async function configCommand(action, key, value, options) {
       console.error(chalk.red('Error: Key is required for get command'));
       return;
     }
+    if (ENDING_KEYS.includes(key)) return showEndingChoice(process.cwd(), key);
+    if (key === DECISION_KEY) return showDecisionLevel(process.cwd());
     const val = config.get(key);
     console.log(val !== undefined ? val : chalk.gray('undefined'));
     return;
@@ -163,6 +167,9 @@ export async function configCommand(action, key, value, options) {
       console.error(chalk.red('Error: Key and value are required for set command'));
       return;
     }
+
+    if (ENDING_KEYS.includes(key)) return setEndingChoice(process.cwd(), key, value); // wire:config-sets-ending-table
+    if (key === DECISION_KEY) return setDecisionLevel(process.cwd(), value); // wire:config-sets-decision-level
 
     // Type inference
     let typedValue = value;

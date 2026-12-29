@@ -56,6 +56,7 @@ async function main() {
         sessionId: data.session_id,
         assistantText,
         userText,
+        // No `acted`: no real session with tool calls has been read on this tool, so R13 is not asked for here.
       });
       if (verdict.fire) out = { decision: 'deny', reason: verdict.reason };
     }
