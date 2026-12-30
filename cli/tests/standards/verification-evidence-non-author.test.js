@@ -34,7 +34,7 @@ it('verification-evidence requires claims to be judged by a non-author', () => {
   // ── the AI-facing standard (the file DEC-104-L1 names) ──
   const doc = load(read('ai', 'standards', 'verification-evidence.ai.yaml'));
   const ai = doc.standard;
-  expect(ai.meta.version).toBe('1.4.0');
+  expect(ai.meta.version).toBe('1.5.0');
 
   const group = ai.non_author_adjudication;
   expect(group, 'non_author_adjudication section is missing').toBeTruthy();
@@ -84,12 +84,14 @@ it('verification-evidence requires claims to be judged by a non-author', () => {
   ].map(r => r.id);
   expect(oldIds).toEqual([
     'VE-001', 'VE-002', 'VE-003', 'VE-004', 'VE-005', 'VE-006',
-    'VE-007', 'VE-008', 'VE-009', 'VE-010', 'VE-011', 'VE-012'
+    'VE-007', 'VE-008', 'VE-009', 'VE-010', 'VE-011',
+    'VE-021', 'VE-022', // added in 1.5.0; the numbers before them did not move
+    'VE-012'
   ]);
 
   // ── the human-facing standard ──
   const core = read('core', 'verification-evidence.md');
-  expect(core).toMatch(/^\*\*Version\*\*: 1\.4\.0$/m);
+  expect(core).toMatch(/^\*\*Version\*\*: 1\.5\.0$/m);
   expect(core).toMatch(/^## Non-Author Adjudication$/m);
   for (const [id] of NEW_RULES) {
     expect(core, `core table row for ${id}`).toMatch(new RegExp(`^\\| ${id} \\|`, 'm'));
@@ -112,9 +114,9 @@ it('verification-evidence requires claims to be judged by a non-author', () => {
   );
   for (const locale of ['zh-TW', 'zh-CN']) {
     const text = read('locales', locale, 'core', 'verification-evidence.md');
-    expect(text, `${locale} source_version`).toMatch(/^source_version: 1\.4\.0$/m);
+    expect(text, `${locale} source_version`).toMatch(/^source_version: 1\.5\.0$/m);
     expect(text, `${locale} status`).toMatch(/^status: current$/m);
-    expect(text, `${locale} version line`).toMatch(/^\*\*版本\*\*: 1\.4\.0$/m);
+    expect(text, `${locale} version line`).toMatch(/^\*\*版本\*\*: 1\.5\.0$/m);
     for (const [id] of NEW_RULES) {
       expect(text, `${locale} table row for ${id}`).toMatch(new RegExp(`^\\| ${id} \\|`, 'm'));
     }

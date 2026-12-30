@@ -12,8 +12,8 @@ standard:
     - "Be constructive and explain 'why'"
 
   meta:
-    version: "2.4.0"
-    updated: "2026-12-26"
+    version: "2.5.0"
+    updated: "2026-12-29"
     source: core/code-review-checklist.md
     description: Systematic checklist for reviewing code quality and security
 
@@ -73,6 +73,8 @@ standard:
       - item: Public APIs are documented
       - item: Complex logic has comments
       - item: README updated if needed
+      - item: Remove a comment only when it adds nothing the code does not already say; if unsure, keep it
+      - item: A comment that tells the history of a change is marked to move to the commit message or the specification
 
   comment_prefixes:
     emoji:

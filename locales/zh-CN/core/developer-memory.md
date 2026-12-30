@@ -1,9 +1,9 @@
 ---
 source: ../../../core/developer-memory.md
-source_version: 1.2.1
-translation_version: 1.2.1
+source_version: 1.3.0
+translation_version: 1.3.0
 last_synced: 2026-10-11
-source_hash: 4f480ae3038e
+source_hash: c6f1d8b53e7e
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > [English](../../../core/developer-memory.md) | **简体中文**
 
-**版本**: 1.2.1
+**版本**: 1.3.0
 **适用范围**: 所有使用 AI 助手的软件项目
 **范围**: 通用 (Universal)
 **所属规格**: XSPEC-291（developer-memory 没有专属的功能 XSPEC；由 XSPEC-291 负责）
@@ -186,6 +186,24 @@ ID 全局唯一。序号每年重置。
 | 项目名称、内部 URL | 框架/库名称 |
 | 团队成员名称 | 语言/版本信息 |
 | 专有业务逻辑 | 通用业务逻辑模式 |
+
+#### 凭证
+
+- 绝不保存凭证，连当作出错例子也不行。只写它是哪一种、放在哪里。
+- 有些命令的目的就是打印凭证：列出环境变量、读凭证文件、取得 token。这种输出**什么都不存**：不存任何一行、任何一个值，也不存含有值的摘要。记忆可以写这个命令的名称和用途。
+
+Claude Code 可以用 `uds update --with-hooks` 接上可选的检查 `scripts/hooks/guard-memory-secrets.mjs`。它在工具写完记忆文件（`.memory/`、`.project-context/`、`~/.claude/projects/<项目>/memory/`、`.claude/agent-memory/`、`MEMORY.md`）之后运行，把文件里认得出的凭证换成 `[REDACTED:<种类>]`。它也会记住已知会打印凭证的命令输出（只存本次会话的加盐哈希），之后写进记忆时一并遮蔽。
+
+这个检查管不到的：
+
+- 由 MCP 服务器保存的记忆，以及会话记录本身；
+- 没有固定格式的凭证，以及它不认得的命令输出；
+- 用读文件工具读取的凭证文件，或直接复制到记忆文件的凭证文件（这时只遮蔽有固定格式的）；
+- 换句话说或拆开的值；
+- 写入之后、检查之前的短暂时间；
+- Claude Code 以外的工具。
+
+它也可能遮到只是看起来像凭证的文本，这时会说明改了哪一行。Claude Code 自己写的记忆会不会触发这个检查还没确认：官方文档没有写明是哪个工具写那些文件。
 
 ### 3.2 查询 (Query)
 
@@ -661,6 +679,7 @@ fi
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| 1.3.0 | 2026-12-29 | 新增：§3.1 的凭证规则（绝不保存；打印凭证的命令，输出什么都不存），以及可选的 Claude Code 钩子，遮蔽记忆文件里的凭证 |
 | 1.2.1 | 2026-10-07 | 新增：边界一节——个人、跨项目、可识别的信息以及项目之间的协调不属于记忆条目（XSPEC-460 R5；修订版，无行为变更） |
 | 1.2.0 | 2026-09-25 | 新增：审查（§3.4）中的 `code-reference` 过时检查——引用已移动/缺失的文件路径或符号的记忆会在浮现前被标记；复用 Knowledge Graph Memory 的降级/引擎双模式，而非另创第三种；`unresolvable` 不得被解读为 present 或 missing；范围仅限文件路径与符号名称（`file:line` 明确不在范围内，DEC-115 OQ-1）；§11 新增非规范性的 Claude Code 采用示例（DEC-115-L1） |
 | 1.1.1 | 2026-06-18 | 新增：指向 XSPEC-291 的 `Owning Spec` 标头（修订版，无行为变更；XSPEC-291 §11 处置） |

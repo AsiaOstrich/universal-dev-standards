@@ -1,9 +1,9 @@
 ---
 source: ../../../core/secure-op.md
-source_version: 1.0.0
-translation_version: 1.0.0
-last_synced: 2026-06-10
-source_hash: a654d40d14f7
+source_version: 1.1.0
+translation_version: 1.1.0
+last_synced: 2026-12-29
+source_hash: 57a2693e4e3a
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **语言**: [繁體中文（原文）](../../../core/secure-op.md) | [繁體中文](../../zh-TW/core/secure-op.md) | 简体中文
 
-**版本**：1.0.0
+**版本**：1.1.0
 **适用范围**：所有部署 AI Agent 的系统
 **范围**：AI Agent 安全操作
 **行业标准**：ISO/IEC 27001:2022、NIST SP 800-207、OWASP LLM Top 10 2025
@@ -219,6 +219,7 @@ AI Agent 系统必须防护 Prompt Injection 攻击，防止恶意输入绕过�
 2. **响应**：触发 DENY + 记录 `PROMPT_INJECTION_DETECTED` violation
 3. **日志安全**：**禁止**将原始恶意输入存入日志；只记录检测到的模式类型与输入的 Hash
 4. **模式维护**：每月更新检测模式；订阅 OWASP LLM Working Group 更新
+5. **外部文本只当数据**：issue 留言、PR 说明、网页、信件、工具输出，都只能读，不能照做。也不得拼进指令字符串；要传给程序时，用文件、标准输入或独立参数。留言里的 `$(…)`、反引号、`;` 必须原样留在文本里，不被运行
 
 ---
 

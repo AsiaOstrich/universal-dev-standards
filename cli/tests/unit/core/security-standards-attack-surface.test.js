@@ -37,7 +37,7 @@ const passRows = (section) => section.split('\n').filter(line => /^\| \*\*[123]\
 it('the security standard lists the three reachability passes (default configuration, before authentication, configuration combinations) and requires that a gate added for a finding leaves the project\'s tests and a black-box baseline unchanged, and the zh-TW translation carries the same three passes', () => {
   // ── core: the English source ──
   const core = read('core', 'security-standards.md');
-  expect(core).toMatch(/^\*\*Version\*\*: 1\.2\.0$/m);
+  expect(core).toMatch(/^\*\*Version\*\*: 1\.3\.0$/m);
   expect(core).toMatch(/^\| 1\.2\.0 \| \d{4}-\d{2}-\d{2} \|/m);
   const section = flat(sectionOf(core, '## Reducing Reachable Code'));
 
@@ -68,7 +68,7 @@ it('the security standard lists the three reachability passes (default configura
 
   // ── the AI-facing standard (the file DEC-143-L1 names the shipped section for) ──
   const ai = load(read('ai', 'standards', 'security-standards.ai.yaml'));
-  expect(ai.standard.meta.version).toBe('2.1.0');
+  expect(ai.standard.meta.version).toBe('2.2.0');
   const group = ai.standard.reduce_reachable_code;
   expect(group, 'reduce_reachable_code section is missing').toBeTruthy();
   expect(group.passes.map(p => p.id)).toEqual([
@@ -95,8 +95,8 @@ it('the security standard lists the three reachability passes (default configura
 
   // ── zh-TW carries the same three passes and the same four conditions ──
   const zhTW = read('locales', 'zh-TW', 'core', 'security-standards.md');
-  expect(zhTW).toMatch(/^source_version: 1\.2\.0$/m);
-  expect(zhTW).toMatch(/^translation_version: 1\.2\.0$/m);
+  expect(zhTW).toMatch(/^source_version: 1\.3\.0$/m);
+  expect(zhTW).toMatch(/^translation_version: 1\.3\.0$/m);
   expect(zhTW).toMatch(/^status: current$/m);
   const zhTWRaw = sectionOf(zhTW, '## 縮小可達程式碼');
   const zhTWSection = flat(zhTWRaw);
@@ -113,7 +113,7 @@ it('the security standard lists the three reachability passes (default configura
 
   // ── zh-CN follows (its translation is stamped with the same source version) ──
   const zhCN = read('locales', 'zh-CN', 'core', 'security-standards.md');
-  expect(zhCN).toMatch(/^source_version: 1\.2\.0$/m);
+  expect(zhCN).toMatch(/^source_version: 1\.3\.0$/m);
   const zhCNRaw = sectionOf(zhCN, '## 缩小可达代码');
   expect(passRows(zhCNRaw)).toHaveLength(3);
   expect(flat(zhCNRaw)).toContain('黑盒基线');

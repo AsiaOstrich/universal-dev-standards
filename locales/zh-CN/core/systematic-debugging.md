@@ -1,9 +1,9 @@
 ---
 source: ../../../core/systematic-debugging.md
-source_version: 1.0.0
-translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: b71967e9ee38
+source_version: 1.1.0
+translation_version: 1.1.0
+last_synced: 2026-12-29
+source_hash: caed0c2e604c
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **语言**: [English](../../../core/systematic-debugging.md) | 简体中文
 
-**版本**: 1.0.0
+**版本**: 1.1.0
 **适用范围**: 所有使用 AI 辅助开发的软件项目
 **范围**: universal
 **灵感来源**: [Superpowers](https://github.com/obra/superpowers) — systematic-debugging (MIT)
@@ -81,6 +81,28 @@ status: current
 
 ---
 
+## 修之前先答三个问题
+
+动手改之前，各写一行：
+
+1. **错误说了什么？** 照抄，不要改写。
+2. **根因是什么？** 写出证据。答案是「还不知道」就回到阶段 1。
+3. **要改什么？为什么这样能除掉根因？**
+
+---
+
+## 第二次修不好：先验共同前提
+
+两次修法都失败，通常是因为相信了同一件事。第三次动手之前：
+
+1. 写下两次修法都当成理所当然的事（「请求有进到这个函数」「加载的就是这个文件」）。
+2. 用观察单独验这个前提，不要用另一次修改去验。
+3. 换做法。不要把同一个想法换个写法再试第三次。
+
+「两次」这个数字来自短编程题（HumanEval、MBPP）的报告结果，没有在大型代码库量过。把它当成停下来检查的提醒，不是在你的项目验证过的上限。
+
+---
+
 ## 3-Strike Rule
 
 > 在**连续 3 次修复尝试失败**后，停止猜测，并质疑架构设计。
@@ -102,6 +124,8 @@ status: current
 | SD-001 | 连续 3 次修复失败 | 停止猜测，质疑架构设计 | Critical |
 | SD-002 | 出现"快速修复"、"试试看"、"现在应该可以了"等说法 | 回到阶段 1 根因分析 | High |
 | SD-003 | 多组件交互错误 | 在每个组件边界添加诊断观察 | Medium |
+| SD-004 | 连续 2 次修复失败 | 写下两次修法的共同前提，单独验它，然后换做法 | High |
+| SD-005 | 准备改代码修缺陷 | 先答：错误说了什么、根因是什么、怎么改与为什么 | High |
 
 ---
 

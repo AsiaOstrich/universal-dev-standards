@@ -6,7 +6,7 @@ description: |
   Use when: an AI explanation, spec or code walk-through is too dense to judge, a non-specialist must approve something from it, you want a diagram or an offline explainer page of it.
   Not for: writing new content or adding analysis — this skill only re-forms a text that exists; generating docs from source code — use /docgen; shortening a text for an expert reader — edit it directly.
   Keywords: comprehension ladder, explainer, controlled language, Mermaid, HTML explainer, outline, plain language, understand AI output, 理解階梯, 受控語言, 流程圖, 解說頁, 換形式不換事實.
-allowed-tools: Read, Glob, Grep, Write
+allowed-tools: Read, Glob, Grep, Write, Bash(node *check-explainer.mjs *), Bash(git rev-parse *)
 argument-hint: "[text or file | 原文或檔案] [rungs: 1 | 2 | 3]"
 ---
 
@@ -14,7 +14,7 @@ argument-hint: "[text or file | 原文或檔案] [rungs: 1 | 2 | 3]"
 
 > **Language**: English | [繁體中文](../../locales/zh-TW/skills/comprehension-ladder/SKILL.md) | [简体中文](../../locales/zh-CN/skills/comprehension-ladder/SKILL.md)
 
-**Version**: 1.0.0 | **Last Updated**: 2026-10-05 | **Applicability**: Claude Code Skills
+**Version**: 1.1.0 | **Last Updated**: 2026-12-29 | **Applicability**: Claude Code Skills
 
 Turn one AI output that is hard to follow into forms that are easier to follow. The form changes. The facts do not.
 
@@ -140,11 +140,29 @@ O<number> | kind | text | hedge: <exact hedge words, or none>
 
 Number the items in the order of the source. Never reuse a number. All three rungs use the same ids.
 
+Put one line above the items. It names the items that hold the conclusion of the source:
+
+```text
+Conclusion: O4, O6
+```
+
+The conclusion is what the source concludes, with its hedges. It is not your own judgment. If the source states none, write `Conclusion: none stated`.
+
+**Source is a code file.** Write the pointer as `path:line@commit` or `path:first-last@commit`, for example `src/pay.js:12-14@91f20142aa`. The path starts at the repository root. The commit is the one you read (`git rev-parse --short=10 HEAD`). A line number without a commit points to something else after the next change. Text that is not committed cannot be a source: ask the user to commit it first.
+
 ## Workflow
 
 ### Step 1 — Read the source
 
 Read the whole source. If the source is a file, read the file. Do not start the outline before you finish reading.
+
+If you will cite files, scan each **whole** file for credentials first, not only the lines you cite. `check-explainer.mjs` is in the folder of this skill:
+
+```bash
+node <skill folder>/check-explainer.mjs scan src/pay.js src/cache.js
+```
+
+If it finds one, stop. Build no rung from that file. Tell the user the file, the line and the kind, and never the value. There is no option to go on anyway.
 
 ### Step 2 — Build the outline
 
@@ -172,6 +190,8 @@ Follow [ai-response-navigation](../../core/ai-response-navigation.md) clause 12.
 - One step, one action. Put a procedure in a numbered list.
 - Use few semicolons.
 - Put units on numbers.
+
+The first line is the conclusion, with its hedge and its item ids. The other items follow. If the source states no conclusion, the first line says so.
 
 Keep the item id at the start of each line, so the reader can find the item in the outline.
 
@@ -208,9 +228,10 @@ The page must be one file. It must open offline. It must not load anything from 
 The page holds, in this order:
 
 1. A title and one sentence that says what the source is.
-2. The diagram, if rung 2 was asked for.
-3. One card for each outline item. Each card shows the id, the text, a "not confirmed" badge if the item has a hedge, the Source, and the Not covered note.
-4. The **Left out of this outline** list.
+2. The conclusion, in an element with `id="conclusion"`. `data-items` names its items, and is empty when the source states none. Nothing else comes above it.
+3. The diagram, if rung 2 was asked for.
+4. One card for each outline item, with `class="card"` and the item id as `id`. Each card shows the id, the text, a "not confirmed" badge if the item has a hedge, the Source, and the Not covered note. A pointer to code also carries `data-source` (the pointer) and `data-quote` (the exact text on those lines).
+5. The **Left out of this outline** list.
 
 A minimal skeleton:
 
@@ -230,29 +251,51 @@ A minimal skeleton:
 <body>
 <h1>Explainer</h1>
 <p>One sentence: what the source is.</p>
+<section id="conclusion" data-items="O2">
+  <strong>Conclusion</strong> (O2): the cause might be a cache that holds an old price list.
+</section>
 <section class="card" id="O2">
   <strong>O2</strong> The cause might be a cache that holds an old price list.
   <span class="badge">not confirmed: might</span>
   <p><em>Source:</em> paragraph 1, sentence 2</p>
   <p><em>Not covered:</em> Which cache. The source does not say.</p>
 </section>
+<!-- A pointer to code: <span data-source="src/pay.js:12@91f20142aa" data-quote="if (cache.old)">src/pay.js:12</span> -->
 </body>
 </html>
 ```
 
 ### Step 6 — Check before you deliver
 
-Run all five checks. Fix the rung and run them again if one fails.
+Run all six checks. Fix the rung and run them again if one fails.
 
 1. **Count**: the items in each rung equal the items in the outline, minus the items you listed as not drawn. A source with 5 steps gives 5 steps in every rung. Not 4. Not 6.
 2. **No new item**: every item in a rung has an outline id. Look for an item without one.
 3. **Hedge compare**: for each item with `hedge:` not `none`, the same hedge word is in every rung. The comparison is between the rung and the source. It works in any language.
 4. **Trace**: every item has a Source that points to a place and a Not covered note.
-5. **Offline** (rung 3 only): search the file for `http`, `//`, `<link`, `fetch(` and `XMLHttpRequest`. Each search must find nothing outside the text you quoted from the source.
+5. **Conclusion first**: the first line of rung 1 and the first block of rung 3 are the conclusion.
+6. **The page** (rung 3 only): run the program. Do not judge the page by reading its code.
+
+```bash
+node <skill folder>/check-explainer.mjs page explainer.html --root <repository>
+```
+
+The program compares each code pointer with its commit, scans the page and every cited file for credentials, looks for anything that loads from the network, and opens the page in the Chrome, Edge or Chromium on this computer at 390 and 1280 pixels wide. It reports sideways scrolling, overlap, text that is cut off and cards that do not show.
+
+| Exit code | What to do |
+|-----------|------------|
+| 0 | Everything was checked and is good |
+| 1 | Fix each `PROBLEM` line, then run it again. Do not deliver the page |
+| 2 | Something could not be read. Say what. Do not report success |
+| 3 | The rest is good, but the layout was **not checked** (no browser, or it did not finish). Say so in the report |
+
+If you cannot run the program, say that the page was not checked.
+
+A pass does not prove that an explanation is right. It proves that the quoted words are on the cited lines. The program does not compare a pointer into a text, such as "paragraph 1, sentence 2". It recognises credentials by their known shapes, so it can miss one. It cannot tell whether a page reads well.
 
 ### Step 7 — Report
 
-End with this table. Never deliver a rung without it.
+End with this table. Never deliver a rung without it. For rung 3, add one line under it: the exit code of the program and what was not checked.
 
 | Item | Rung 1 | Rung 2 | Rung 3 | Hedge kept | Source | Not covered |
 |------|--------|--------|--------|------------|--------|-------------|
@@ -280,4 +323,5 @@ This skill is not proven to help. [eval-cases.md](eval-cases.md) holds 5 source 
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.1.0 | 2026-12-29 | The conclusion comes first. A pointer to code names its commit. A cited file is scanned for credentials before a page is made. `check-explainer.mjs` compares the pointers, and opens the page in a real browser. |
 | 1.0.0 | 2026-10-05 | First release. Three rungs built from one outline. Three Required guards. Evaluation cases. Implements dev-platform XSPEC-450 / DEC-125 D4. |

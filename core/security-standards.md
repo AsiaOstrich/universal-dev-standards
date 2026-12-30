@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/security-standards.md)
 
-**Version**: 1.2.0
+**Version**: 1.3.0
 **Applicability**: All software projects
 **Scope**: universal
 **Industry Standards**: OWASP Top 10 (2021), OWASP ASVS v4.0, NIST SP 800-53
@@ -124,6 +124,17 @@ Permissions-Policy: geolocation=(), camera=(), microphone=()
 - [ ] Log authorization failures
 - [ ] Implement rate limiting per user/role
 - [ ] Review permissions periodically
+
+---
+
+## When a Rule File Is Broken
+
+This covers any file that decides what is allowed: access policies, firewall and routing rules, allowlists, hook and gate settings.
+
+- [ ] If the file cannot be read or parsed, do one of two things: **stop and say which file and why**, or **keep using the last version that was valid** and say so
+- [ ] Never fall back to built-in defaults silently. The defaults are usually wider than the rules someone wrote
+- [ ] A missing file and a broken file are different cases; report them differently
+- [ ] Test it: damage the file on purpose and check that access does not become wider
 
 ---
 
@@ -258,6 +269,7 @@ An upload endpoint accepts an uncommon archive format that the default product n
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.3.0 | 2026-12-29 | Added: When a Rule File Is Broken — stop and say so, or keep the last valid version; never fall back to defaults silently |
 | 1.2.0 | 2026-12-04 | Add "Reducing Reachable Code": three reachability passes (default configuration, before authentication, configuration combinations) and four conditions for a finding to count as handled, including that a gate leaves the project's tests and a black-box baseline unchanged |
 | 1.1.0 | 2026-01-29 | Refactored: Split into Rules + Guide, moved explanations to guide |
 | 1.0.0 | 2026-01-29 | Initial release |

@@ -571,11 +571,11 @@ describe('npm run eval:ablation', () => {
     expect(rows().some((x) => x.arm === 'stripped-gotchas')).toBe(false);
   });
 
-  it('npm run eval:ablation --executor claude-code stops before any run and says the real executor is not provided yet', () => {
+  it('npm run eval:ablation --executor claude-code stops before any run when no spending cap is given', () => {
     writeTasks([task('t1')]);
     const r = runAblation(['--run', '--max-runs', '10', '--tasks', tasksFile, '--skill', 'alpha', '--skills-dir', skillsDir, '--models', 'model-a', '--executor', 'claude-code', '--results', resultsFile]);
     expect(r.status).toBe(2);
-    expect(r.stderr).toContain('尚未提供');
+    expect(r.stderr).toContain('--max-budget-usd <usd> (greater than 0) is required');
     expect(existsSync(resultsFile) && readFileSync(resultsFile, 'utf8')).toBeFalsy(); // no row was written
   });
 

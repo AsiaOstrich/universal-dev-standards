@@ -8,8 +8,8 @@ standard:
   description: 驗證證據標準，強化 anti-hallucination
 
   meta:
-    version: "1.4.0"
-    updated: "2026-12-08"
+    version: "1.5.0"
+    updated: "2026-12-29"
     source: core/verification-evidence.md
     description: >
       驗證證據標準 — Iron Law: 無驗證證據不可聲稱完成。
@@ -217,6 +217,15 @@ standard:
       trigger: "證據的執行時間戳早於它所宣稱驗證之產物的最後一次編輯"
       action: >
         標記為過期（stale）——對現狀不成立為證據；要求在編輯後補一次單一次新鮮執行。
+      priority: high
+
+    - id: VE-021
+      trigger: "專案有版本控制，而證據沒寫在哪個 commit 上跑，或那個 commit 不是目前的"
+      action: "視為未驗證，重跑一次；還沒提交的改動也算不同版本"
+      priority: high
+    - id: VE-022
+      trigger: "「功能可以用」的唯一證據是 lint、build 或型別檢查"
+      action: "不足以支撐；要有真的執行到該行為的證據"
       priority: high
 
   # ── v1.3.0 窄涵蓋登記規則（B-01 借鑒）──

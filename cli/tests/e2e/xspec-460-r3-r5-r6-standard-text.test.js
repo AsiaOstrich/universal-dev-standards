@@ -61,14 +61,15 @@ it('open-work-tracking requires cross-project work to be recorded in a version-c
   }
 }, 60000);
 
-it('developer-memory and project-context-memory each carry a short Boundary section in the English text, the .ai.yaml and the translations that exist, at version 1.2.1, and both sync checks exit 0 (XSPEC-460 R5)', (ctx) => {
+it('developer-memory and project-context-memory each carry a short Boundary section in the English text, the .ai.yaml and the translations that exist, since version 1.2.1, and both sync checks exit 0 (XSPEC-460 R5)', (ctx) => {
   // needs a POSIX shell (bash runs scripts/check-*.sh); skipped, and counted as skipped, on Windows
   if (process.platform === 'win32') ctx.skip();
-  for (const id of ['developer-memory', 'project-context-memory']) {
+  // developer-memory moved on to 1.3.0 (credentials out of memory); the section of 1.2.1 is still there
+  for (const [id, version] of [['developer-memory', '1.3.0'], ['project-context-memory', '1.2.1']]) {
     const core = read(`core/${id}.md`);
     const ai = read(`ai/standards/${id}.ai.yaml`);
-    expect(core, id).toMatch(/\*\*Version\*\*: 1\.2\.1/);
-    expect(ai, id).toMatch(/version: "1\.2\.1"/);
+    expect(core, id).toContain(`**Version**: ${version}`);
+    expect(ai, id).toContain(`version: "${version}"`);
     expect(core, id).toMatch(/## Boundary: What This Standard Does Not Hold/);
     expect(core, id).toMatch(/Personal, cross-project, identifiable facts/);
     expect(core, id).toMatch(/\(who owns what, how to reach a particular environment\)/);

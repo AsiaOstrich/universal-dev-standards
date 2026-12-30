@@ -57,6 +57,7 @@ import { runTestChangeCheck } from '../utils/test-change-check.js';
 import { runLoosenedChecks } from '../utils/loosened-checks.js';
 import { layerChoices } from '../utils/layer-choice.js';
 import { runCommentRule } from '../utils/comment-rule.js';
+import { runRuleEnforcement } from '../utils/rule-enforcement.js';
 import { runLayerTwo } from '../utils/layer-two.js';
 import { createCommitOutput, holdBack, isCommitRun } from '../utils/commit-output.js';
 import { printDecisionRecords } from '../utils/decision-records.js';
@@ -67,6 +68,7 @@ import { pruneForeignCommandHashes, projectCommandHashes, commandIssuesOf } from
 import { printAvailableStandardsCheckLine } from '../utils/available-standards-report.js';
 import { printDoubleInstallWarning } from '../utils/skills-install-paths.js';
 import { printSkillNameCollisionWarning } from '../utils/skill-name-collision.js';
+import { printSkillListingNotice } from '../utils/skill-listing.js';
 import { STAMP_FILE, readStamps, staleLine, staleStamps, stampFilePath } from '../utils/skill-verification-stamps.js';
 
 /**
@@ -657,6 +659,9 @@ export async function checkCommand(options = {}) {
   // it. It reads the personal folder every run; it cannot see the enterprise level, so no warning is not proof.
   printSkillNameCollisionWarning(projectPath);
 
+  // More skills than Claude Code describes to the model. Information only, like the two above.
+  printSkillListingNotice(projectPath); // wire:check-names-long-skill-list
+
   // XSPEC-500 R8: one line for each skill verification stamp older than 90 days. Information only (not part of
   // `allGood`): same verdict and exit code with or without it. A project with no stamps file sees nothing.
   const stampReport = printVerificationStampLines(projectPath, options.now); // wire:check-prints-stale-stamps
@@ -703,6 +708,8 @@ export async function checkCommand(options = {}) {
   // Static analysis, when the project turned it on. Warns only: it is not part of `allGood` or the exit code.
   const layer2 = runLayerTwo(projectPath, { on: layerChoices(projectPath)[2] === true, commit: !!commitOutput, mayWrite: !options.ci && !options.json, warn }); // wire:check-runs-layer-2
   const comments = runCommentRule(projectPath, { commit: !!commitOutput, warn }); // wire:check-runs-comment-rule
+  // New rules in AI rule files that do not say how they are enforced. Off unless the project turned it on; on, it blocks.
+  const rules = runRuleEnforcement(projectPath, { commit: !!commitOutput, warn }); // wire:check-runs-rule-enforcement
   // Every check this change deletes, skips or weakens, and whether someone other than the author approved it.
   const loosened = await runLoosenedChecks(projectPath, { offline: !!options.offline, warn }); // wire:check-names-loosened-checks
   // What a new or changed decision record leaves out, and which decisions are due for a look back. Information only.
@@ -727,6 +734,7 @@ export async function checkCommand(options = {}) {
                   !testChange.blocked &&
                   !testGates.blocked &&
                   !loosened.blocked &&
+                  !rules?.blocked && // wire:unenforced-rule-blocks
                   integrationBlockStatus.modified.length === 0 &&
                   integrationBlockStatus.missing.length === 0 &&
                   integrationBlockStatus.noMarkers.length === 0 &&
@@ -758,6 +766,7 @@ export async function checkCommand(options = {}) {
     });
     if (layer2) options._report.layer2 = layer2;
     if (comments) options._report.commentRule = comments;
+    if (rules) options._report.ruleEnforcement = rules;
     if (stampReport) options._report.verificationStamps = stampReport;
   }
   const compliant = commitMsgLeftAlone ? msg.projectCompliantCommitMsgLeftAlone : msg.projectCompliant;

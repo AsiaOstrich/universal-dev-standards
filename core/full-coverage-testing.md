@@ -305,7 +305,10 @@ With nothing staged (a CI run, a manual `uds check`) this check says nothing; th
 
 - a test or a whole test file deleted, an assertion deleted, an expected value or a snapshot changed;
 - a test skipped, made conditional, or marked as the only one to run;
-- a threshold lowered, the test settings changed, or the command that runs the checks changed.
+- a threshold lowered, the test settings changed, or the command that runs the checks changed;
+- a lint rule turned down (error to warn or off, or a new `off`), a longer ignore list, or a strict type option switched off.
+
+It reads the settings and ignore files of ESLint, Prettier, Stylelint and markdownlint, `tsconfig*.json` and `jsconfig*.json`, split files such as `eslint.config.base.mjs` included. Where the direction of a change cannot be told, for example other options for the same rule, it says "settings changed" instead of "looser"; that needs an approval too. Stricter settings and a first settings file are not listed.
 
 New tests, new assertions and a higher threshold need no approval. A test that moved to another file or was renamed with the same content is not listed. It says **what** changed, not whether the change is right: a stricter expected value is listed too.
 
@@ -355,6 +358,7 @@ jobs:
 - An assertion made unreachable by a condition, a changed test data file, or an answer hard-coded in the product code. Hidden tests are for the last one.
 - The CI file that runs it comes from the change itself. Removing this check there is listed only if the check still runs, so protect that file with branch protection or code owners.
 - In a project with one account, the platform cannot tell a person's approval from an AI agent's that uses the same account. **Do not give an agent the right to approve.**
+- Linter and type-check settings: a first `.eslintignore` that already leaves out a large folder, a settings file whose name does not say so, and `eslint-disable` comments in the code.
 
 ### The policy file `.standards/test-policy.json` (optional)
 

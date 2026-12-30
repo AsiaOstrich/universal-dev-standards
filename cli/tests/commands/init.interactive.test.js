@@ -35,6 +35,8 @@ vi.mock('../../src/prompts/decision-records.js', () => ({ promptDecisionLevel: v
 vi.mock('../../src/prompts/capability-tier.js', () => ({
   promptCapabilityTier: vi.fn(() => Promise.resolve('standard'))
 }));
+// The question about new rules is part of the interactive flow too; its answer must not be written into this repo.
+vi.mock('../../src/utils/rule-enforcement.js', () => ({ recordRuleChoice: vi.fn() }));
 vi.mock('../../src/i18n/messages.js');
 vi.mock('../../src/utils/detector.js');
 vi.mock('../../src/utils/registry.js');
@@ -144,6 +146,7 @@ describe('Init Command Interactive', () => {
       return {
         commands: {
           init: new Proxy(initMessages, handler),
+          ruleEnforcement: { question: 'Check new rules?' },
           common: {
             version: 'Version',
             level: 'Level',

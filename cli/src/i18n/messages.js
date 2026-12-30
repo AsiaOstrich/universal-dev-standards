@@ -1078,6 +1078,46 @@ export const messages = {
         packageStays: '{name} (a dev dependency UDS added; it stays, remove it yourself if nothing else uses it)'
       },
 
+      skillListing: {
+        tooLong: 'Claude Code may list some of your {skills} skills by name only: their descriptions take {characters} characters, more than fits next to its own.',
+        whatToDo: [
+          'The model then has less to pick those skills by. You can still run them by typing /name.',
+          'To list all of them in full, add "skillListingBudgetFraction": 0.02 to .claude/settings.json (it uses more of the context in every session), or delete the skill folders you do not need.',
+          'This is an estimate for a context window of 1M tokens; with a smaller one, more is left out. `/doctor` in Claude Code shows the real numbers.'
+        ]
+      },
+
+      ruleEnforcement: {
+        question: 'Block a commit that adds a rule to CLAUDE.md, AGENTS.md or another AI rule file without saying how it is enforced?',
+        badValue: 'ruleEnforcement must be on or off. Nothing was changed.',
+        turnedOn: 'A commit that adds a rule to an AI rule file without saying how it is enforced is now blocked. Turn it off: uds config set ruleEnforcement off',
+        turnedOff: 'New rules in AI rule files are no longer checked.',
+        found: '{count} new rule(s) do not say how they are enforced. The commit is blocked.',
+        clean: 'every new rule in the AI rule files says how it is enforced',
+        stale: '{count} older rule(s) need another look. Warning only, nothing is blocked.',
+        notChecked: 'NOT checked ({why})',
+        noCommitYet: 'there is no earlier commit to compare with',
+        fixFirstCommit: 'nothing to do: rules are checked from the second commit on',
+        fixSettings: 'repair .uds/config.json, then run `uds check`',
+        fixStale: 'look at the rule again: delete it, name the program that checks it, or set a new review date',
+        fix: [
+          'First ask whether the rule can go. If not, can a program stop it? Only then write it down. Add one of:',
+          'Enforcement: program (path/to/check)',
+          'Enforcement: not possible (why; review YYYY-MM-DD)',
+          'Not a rule? Add <!-- not-a-rule --> to it.'
+        ],
+        why: {
+          missing: 'does not say how it is enforced',
+          noPath: 'names no program file',
+          outside: '{path} is not a path inside the project',
+          noFile: '{path} does not exist',
+          noReason: 'does not say why a program cannot check it',
+          noDate: 'has no review date (YYYY-MM-DD)',
+          due: 'its review date {date} has passed',
+          unreadable: 'the enforcement note is neither "program (...)" nor "not possible (...)"'
+        }
+      },
+
       commentRule: {
         badValue: 'commentRule must be on or off. Nothing was changed.',
         turnedOn: '`uds check` now warns about comments a change adds. It never blocks. Turn it off: uds config set commentRule off',
@@ -1161,6 +1201,8 @@ export const messages = {
       loosenedChecks: {
         head: '[loosened-checks] this change makes {count} check(s) looser; {open} without an approval by someone other than the author.',
         headLocal: '[loosened-checks] this commit makes {count} check(s) looser. A reminder only: the commit is not blocked.',
+        headSettings: '[loosened-checks] this change edits {count} linter, formatter or type-check setting(s) in a way UDS cannot call looser or stricter; {open} without an approval by someone other than the author.',
+        headSettingsLocal: '[loosened-checks] this commit edits {count} linter, formatter or type-check setting(s) in a way UDS cannot call looser or stricter. A reminder only: the commit is not blocked.',
         none: '[loosened-checks] no check was made looser in {count} changed file(s), compared with {base}.',
         noBase: '⚠ [loosened-checks] NOT compared: the base commit {base} is not in this clone. Fetch the full history (GitHub Actions: actions/checkout with "fetch-depth: 0").',
         couldNotLook: '⚠ [loosened-checks] NOT compared: {error}',
@@ -1181,7 +1223,11 @@ export const messages = {
           'snapshot-changed': 'snapshot changed',
           'threshold-lowered': 'threshold lowered',
           'config-changed': 'test settings changed',
-          'command-changed': 'the command that runs the checks changed'
+          'command-changed': 'the command that runs the checks changed',
+          'rule-turned-down': 'lint rule turned down',
+          'ignored-more': 'more files left out of the check',
+          'type-check-off': 'type check switched off',
+          'settings-changed': 'settings changed'
         },
         statusNoRequest: '→ not approved: no request on record',
         statusLocal: '→ request on record; the approval is read in the pull request',
@@ -3026,6 +3072,46 @@ export const messages = {
         packageStays: '{name}（UDS 加入的開發相依套件；保留，沒有別的地方用到時請自己移除）'
       },
 
+      skillListing: {
+        tooLong: '你裝了 {skills} 個技能，說明合計 {characters} 個字元，和 Claude Code 自己的技能放不下，部分技能可能只列出名稱。',
+        whatToDo: [
+          '只剩名稱的技能，模型比較難挑中；你自己輸入 /名稱 仍然可以執行。',
+          '要全部完整列出：在 .claude/settings.json 加上 "skillListingBudgetFraction": 0.02（每個工作階段會多用一些上下文），或刪掉用不到的技能資料夾。',
+          '這是以 100 萬 token 的上下文估算；上下文較小時會省略更多。在 Claude Code 執行 `/doctor` 可看實際數字。'
+        ]
+      },
+
+      ruleEnforcement: {
+        question: '提交時，CLAUDE.md、AGENTS.md 等 AI 規則檔新增的規則沒寫「怎麼強制」，要不要擋下？',
+        badValue: 'ruleEnforcement 只能是 on 或 off。沒有任何變更。',
+        turnedOn: 'AI 規則檔新增的規則沒寫怎麼強制，之後提交會被擋下。要關閉：uds config set ruleEnforcement off',
+        turnedOff: '不再檢查 AI 規則檔新增的規則。',
+        found: '有 {count} 條新規則沒寫清楚怎麼強制。這次提交會被擋下。',
+        clean: 'AI 規則檔裡新增的規則都寫了怎麼強制',
+        stale: '有 {count} 條舊規則該再看一次。僅警告，不會擋下任何東西。',
+        notChecked: '沒檢查成（{why}）',
+        noCommitYet: '還沒有更早的提交可以比對',
+        fixFirstCommit: '不用處理：從第二次提交開始檢查',
+        fixSettings: '修好 .uds/config.json，再執行 `uds check`',
+        fixStale: '再看一次這條規則：刪掉、寫明哪支程式在查，或改成新的複查日',
+        fix: [
+          '先想這條能不能刪掉；不能刪，能不能用程式擋；做不到才寫成文字。加上其中一種：',
+          '強制方式：程式（檔案路徑）',
+          '強制方式：做不到（理由；複查日 YYYY-MM-DD）',
+          '不是規則？在那一項加上 <!-- not-a-rule -->'
+        ],
+        why: {
+          missing: '沒寫怎麼強制',
+          noPath: '沒寫是哪個程式檔',
+          outside: '{path} 不是專案裡的路徑',
+          noFile: '{path} 不存在',
+          noReason: '沒寫為什麼不能用程式查',
+          noDate: '沒寫複查日（YYYY-MM-DD）',
+          due: '複查日 {date} 已經過了',
+          unreadable: '強制方式要寫「程式（…）」或「做不到（…）」'
+        }
+      },
+
       commentRule: {
         badValue: 'commentRule 只能是 on 或 off。沒有任何變更。',
         turnedOn: '`uds check` 之後會對新增的註解提出警告，不會擋下提交。要關閉：uds config set commentRule off',
@@ -3109,6 +3195,8 @@ export const messages = {
       loosenedChecks: {
         head: '[loosened-checks] 這次變更放寬了 {count} 處檢查；其中 {open} 處沒有作者以外的人核准。',
         headLocal: '[loosened-checks] 這個提交放寬了 {count} 處檢查。僅為提醒，不會擋下提交。',
+        headSettings: '[loosened-checks] 這次變更有 {count} 處語法、格式或型別檢查的設定改了，看不出是放寬還是收緊；其中 {open} 處沒有作者以外的人核准。',
+        headSettingsLocal: '[loosened-checks] 這個提交有 {count} 處語法、格式或型別檢查的設定改了，看不出是放寬還是收緊。僅為提醒，不會擋下提交。',
         none: '[loosened-checks] 和 {base} 比較，{count} 個變更的檔案裡沒有檢查被放寬。',
         noBase: '⚠ [loosened-checks] 沒有比對：這份 clone 裡沒有基底提交 {base}。請抓完整歷史（GitHub Actions：actions/checkout 設 "fetch-depth: 0"）。',
         couldNotLook: '⚠ [loosened-checks] 沒有比對：{error}',
@@ -3129,7 +3217,11 @@ export const messages = {
           'snapshot-changed': '快照被改',
           'threshold-lowered': '門檻被調低',
           'config-changed': '測試設定被改',
-          'command-changed': '執行檢查的指令被改'
+          'command-changed': '執行檢查的指令被改',
+          'rule-turned-down': '規則被放寬',
+          'ignored-more': '更多檔案不受檢查',
+          'type-check-off': '型別檢查被關掉',
+          'settings-changed': '設定改了'
         },
         statusNoRequest: '→ 未核准：沒有申請紀錄',
         statusLocal: '→ 已有申請紀錄；核准要在 PR 上讀',
@@ -4998,6 +5090,46 @@ export const messages = {
         packageStays: '{name}（UDS 加入的开发依赖包；保留，没有别的地方用到时请自己移除）'
       },
 
+      skillListing: {
+        tooLong: '你装了 {skills} 个技能，说明合计 {characters} 个字符，和 Claude Code 自己的技能放不下，部分技能可能只列出名称。',
+        whatToDo: [
+          '只剩名称的技能，模型比较难挑中；你自己输入 /名称 仍然可以运行。',
+          '要全部完整列出：在 .claude/settings.json 加上 "skillListingBudgetFraction": 0.02（每个会话会多用一些上下文），或删掉用不到的技能文件夹。',
+          '这是以 100 万 token 的上下文估算；上下文较小时会省略更多。在 Claude Code 运行 `/doctor` 可看实际数字。'
+        ]
+      },
+
+      ruleEnforcement: {
+        question: '提交时，CLAUDE.md、AGENTS.md 等 AI 规则文件添加的规则没写“怎么强制”，要不要拦下？',
+        badValue: 'ruleEnforcement 只能是 on 或 off。没有任何变更。',
+        turnedOn: 'AI 规则文件添加的规则没写怎么强制，之后提交会被拦下。要关闭：uds config set ruleEnforcement off',
+        turnedOff: '不再检查 AI 规则文件添加的规则。',
+        found: '有 {count} 条新规则没写清楚怎么强制。这次提交会被拦下。',
+        clean: 'AI 规则文件里添加的规则都写了怎么强制',
+        stale: '有 {count} 条旧规则该再看一次。仅警告，不会拦下任何东西。',
+        notChecked: '没检查成（{why}）',
+        noCommitYet: '还没有更早的提交可以比对',
+        fixFirstCommit: '不用处理：从第二次提交开始检查',
+        fixSettings: '修好 .uds/config.json，再执行 `uds check`',
+        fixStale: '再看一次这条规则：删掉、写明哪个程序在查，或改成新的复查日',
+        fix: [
+          '先想这条能不能删掉；不能删，能不能用程序拦；做不到才写成文字。加上其中一种：',
+          '强制方式：程序（文件路径）',
+          '强制方式：做不到（理由；复查日 YYYY-MM-DD）',
+          '不是规则？在那一项加上 <!-- not-a-rule -->'
+        ],
+        why: {
+          missing: '没写怎么强制',
+          noPath: '没写是哪个程序文件',
+          outside: '{path} 不是项目里的路径',
+          noFile: '{path} 不存在',
+          noReason: '没写为什么不能用程序查',
+          noDate: '没写复查日（YYYY-MM-DD）',
+          due: '复查日 {date} 已经过了',
+          unreadable: '强制方式要写“程序（…）”或“做不到（…）”'
+        }
+      },
+
       commentRule: {
         badValue: 'commentRule 只能是 on 或 off。没有任何变更。',
         turnedOn: '`uds check` 之后会对添加的注释提出警告，不会拦下提交。要关闭：uds config set commentRule off',
@@ -5081,6 +5213,8 @@ export const messages = {
       loosenedChecks: {
         head: '[loosened-checks] 这次变更放宽了 {count} 处检查；其中 {open} 处没有作者以外的人批准。',
         headLocal: '[loosened-checks] 这个提交放宽了 {count} 处检查。仅为提醒，不会拦下提交。',
+        headSettings: '[loosened-checks] 这次变更有 {count} 处语法、格式或类型检查的配置改了，看不出是放宽还是收紧；其中 {open} 处没有作者以外的人批准。',
+        headSettingsLocal: '[loosened-checks] 这个提交有 {count} 处语法、格式或类型检查的配置改了，看不出是放宽还是收紧。仅为提醒，不会拦下提交。',
         none: '[loosened-checks] 与 {base} 比较，{count} 个变更的文件里没有检查被放宽。',
         noBase: '⚠ [loosened-checks] 没有比对：这份 clone 里没有基准提交 {base}。请获取完整历史（GitHub Actions：actions/checkout 设 "fetch-depth: 0"）。',
         couldNotLook: '⚠ [loosened-checks] 没有比对：{error}',
@@ -5101,7 +5235,11 @@ export const messages = {
           'snapshot-changed': '快照被改',
           'threshold-lowered': '阈值被调低',
           'config-changed': '测试配置被改',
-          'command-changed': '运行检查的命令被改'
+          'command-changed': '运行检查的命令被改',
+          'rule-turned-down': '规则被放宽',
+          'ignored-more': '更多文件不受检查',
+          'type-check-off': '类型检查被关掉',
+          'settings-changed': '配置改了'
         },
         statusNoRequest: '→ 未批准：没有申请记录',
         statusLocal: '→ 已有申请记录；批准要在 PR 上读',

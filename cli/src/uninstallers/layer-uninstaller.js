@@ -7,6 +7,7 @@ import { join } from 'path';
 import { RECORDS_KEY, RECORD_KINDS, proveUnchanged } from '../core/install-records.js';
 import { t, fill } from '../i18n/messages.js';
 import { BASELINE } from '../utils/layer-two.js';
+import { RULE_KEY } from '../utils/rule-enforcement.js';
 import { SETTINGS_FILE, readSettings, writeSettings } from '../utils/project-settings.js';
 
 export function uninstallLayers(projectPath, { dryRun = false, manifest = null } = {}) {
@@ -32,12 +33,14 @@ export function uninstallLayers(projectPath, { dryRun = false, manifest = null }
 
   let settings = {};
   try { settings = readSettings(projectPath); } catch { /* not ours to repair */ }
-  if (settings.layers !== undefined) {
-    const { layers: _layers, ...others } = settings;
+  // The choices `uds init` asks for: the layers, and whether a new rule has to say how it is enforced.
+  const ours = ['layers', RULE_KEY].filter((key) => settings[key] !== undefined); // wire:uninstall-removes-init-choices
+  if (ours.length > 0) {
+    const others = Object.fromEntries(Object.entries(settings).filter(([key]) => !ours.includes(key)));
     if (Object.keys(others).length === 0) remove(SETTINGS_FILE);
     else {
       if (!dryRun) writeSettings(projectPath, others);
-      result.removed.push(`${SETTINGS_FILE} (layers)`);
+      result.removed.push(`${SETTINGS_FILE} (${ours.join(', ')})`);
     }
   }
 

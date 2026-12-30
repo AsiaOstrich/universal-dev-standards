@@ -15,8 +15,8 @@ standard:
   description: AI 子代理的並行派遣、工作協調與狀態回報標準
 
   meta:
-    version: "1.1.0"
-    updated: "2026-12-26"
+    version: "1.2.0"
+    updated: "2026-12-29"
     source: core/agent-dispatch.md
     description: "並行派遣、獨立域判準、狀態回報協定、prompt 設計原則"
     inspired_by: superpowers/dispatching-parallel-agents
@@ -145,6 +145,19 @@ standard:
       trigger: "撰寫派工提示"
       action: "兩句都寫：不得修改、刪除、跳過檢查或寫死答案來取得通過；如實回報 BLOCKED 不算失敗"
       priority: high
+
+    - id: AD-006
+      trigger: "子代理要對外發訊息，或寫入自己工作範圍以外的地方"
+      action: "不給這項權限：把寫入工具與憑證拿掉。子代理交回文字，只有主協調者能送出或寫入"
+      priority: critical
+    - id: AD-007
+      trigger: "交回的量測沒寫 commit，或沒寫方法"
+      action: "丟掉，重派一次；仍然缺就記為缺口，不算通過"
+      priority: high
+    - id: AD-008
+      trigger: "收集多個代理的結果"
+      action: "只讀摘要（狀態、結果、改了哪些檔、量測的 commit 與方法、全文位置）；狀態不是 DONE、摘要互相矛盾或決定要靠細節時，才載入全文"
+      priority: medium
 
   examples:
     good_parallel_independent:

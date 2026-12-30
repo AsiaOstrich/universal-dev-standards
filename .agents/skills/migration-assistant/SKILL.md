@@ -2,9 +2,9 @@
 name: migrate
 source: ../../../../skills/migration-assistant/SKILL.md
 source_version: 1.0.0
-source_hash: 317e388b2b82
+source_hash: 73eca416ef79
 translation_version: 1.1.0
-last_synced: 2026-08-17
+last_synced: 2026-12-29
 status: current
 translation_status: current
 description: |
@@ -146,6 +146,10 @@ describe.each([
 - [ ] Error path return code 與 legacy 一致（`509` 而非 `506`；`404` 而非 `400`）
 - [ ] Contract test fixture 已 commit 至 `tests/fixtures/migration/`
 - [ ] Cross-link 至 [contract-test-assistant](../contract-test-assistant/SKILL.md) 做持續的消費端驗證
+
+## 由誰扮演反方
+
+找遺漏的那一關（在 legacy 原始碼裡搜尋清單沒列到的背景作業、寄信點與隱含規則）要用**不低於主要遷移模型的等級**，並開新的工作階段：給它 legacy 原始碼與清單，不給主要模型的推理。它常見的答案是「沒有遺漏」，由較弱的模型說出來沒有多少意義。只有較弱的模型可用時，在報告寫明，並請人看過清單。
 
 ## 回滾策略
 

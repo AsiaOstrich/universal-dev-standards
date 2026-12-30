@@ -65,7 +65,7 @@ function chainEnd(ns, from, engine) {
 }
 
 /** Split `(a, b, c)`'s inside at the commas that belong to it. */
-function topLevelArgs(ns, open, close, engine) {
+export function topLevelArgs(ns, open, close, engine) {
   const cuts = [];
   let from = open + 1;
   for (let i = open + 1; i < close; i++) {
@@ -261,7 +261,7 @@ export const parseTests = (text, family, engine) => (family === 'python' ? parse
 const EMPTY = { nodes: [], rest: { outside: true, asserts: [], flags: {}, parents: [], key: 'o||1', place: '', name: '' }, unparsed: 0, literalOf: () => null };
 
 /** What is in `a` and not in `b`, counting repeats. */
-function minus(a, b, id = (x) => x) {
+export function minus(a, b, id = (x) => x) {
   const left = new Map();
   for (const x of b) left.set(id(x), (left.get(id(x)) || 0) + 1);
   return a.filter((x) => {
@@ -434,7 +434,7 @@ const RUNNER_KEYS = ['jest', 'vitest', 'mocha', 'ava', 'nyc', 'c8', 'tap'];
 const UDS_PACKAGE = 'universal-dev-standards';
 
 /** package.json: the scripts that run checks, the runners' configuration, and which UDS does the checking. */
-export function comparePackageJson(file, oldText, newText, engine) {
+export function comparePackageJson(file, oldText, newText, engine, compareLinters = () => []) {
   if (oldText === null) return [];
   const read = (s) => { try { return JSON.parse(s ?? '{}') || {}; } catch { return null; } };
   const was = read(oldText);
@@ -448,6 +448,7 @@ export function comparePackageJson(file, oldText, newText, engine) {
   }
   const pick = (o) => JSON.stringify(Object.fromEntries(RUNNER_KEYS.filter((k) => o[k] !== undefined).map((k) => [k, o[k]])), null, 2);
   items.push(...compareConfig(file, pick(was), pick(now), engine));
+  items.push(...compareLinters(file, was, now, engine));
   const uds = (o) => o.dependencies?.[UDS_PACKAGE] ?? o.devDependencies?.[UDS_PACKAGE];
   if (uds(was) !== undefined && uds(was) !== uds(now)) items.push({ kind: 'command-changed', file, test: '', before: `${UDS_PACKAGE}@${uds(was)}`, after: uds(now) === undefined ? '' : `${UDS_PACKAGE}@${uds(now)}` });
   return items;

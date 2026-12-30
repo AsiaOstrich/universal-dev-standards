@@ -1,9 +1,9 @@
 ---
 source: ../../../core/anti-sycophancy-prompting.md
-source_version: 1.0.0
-translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: c7b977b1ccaa
+source_version: 1.1.0
+translation_version: 1.1.0
+last_synced: 2026-12-29
+source_hash: 775d5264fa9b
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **语言**: [English](../../../core/anti-sycophancy-prompting.md) | 简体中文
 
-**版本**: 1.0.0
+**版本**: 1.1.0
 **适用范围**: 所有 AI Agent 实现与 LLM Prompt 设计
 **Scope**: universal
 **业界标准**: 无（UDS 原创，参考 RLHF 迎合性研究）
@@ -117,6 +117,10 @@ Unknown: [what information would change this assessment]
 
 ---
 
+**自报的信心不是证据。**模型可能说有 95% 以上的把握，被追问后照样改口。这个标签只用来决定接下来要查什么；不得拿它省略查证，也不得当成「这句话是真的」的理由。
+
+---
+
 ### 5. 迎合性回应启发式检测（REQ-5）
 
 用于检测迎合性回应的启发式规则，可用于自动化后处理。
@@ -127,6 +131,8 @@ Unknown: [what information would change this assessment]
 | 立场翻转 | 用户揭示偏好后，模型在没有新技术证据的情况下改变立场 |
 | 风险淡化 | 句式：「虽然有些小问题，但整体上...」而未说明具体问题 |
 | 缺乏量化 | 重要建议缺少信心评分或具体度量指标 |
+| 附和猜测 | 用户说出自己的猜测（「是缓存的问题吧？」），回应没有查任何东西就说对 |
+| 照抄错误前提 | 问题里有一句是错的，回答照着往下写，没有指出来 |
 
 **触发条件**：检测到 2 个以上信号 → 以 Red Team 框架触发再评估。
 

@@ -1,9 +1,9 @@
 ---
 source: ../../../core/agent-behavior-discipline.md
-source_version: 1.0.0
-translation_version: 1.0.0
-last_synced: 2026-06-10
-source_hash: 48f75193c877
+source_version: 1.1.0
+translation_version: 1.1.0
+last_synced: 2026-12-29
+source_hash: b818d651b50f
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **Language**: [English](../../../core/agent-behavior-discipline.md) | 繁體中文
 
-**版本**: 1.0.0
+**版本**: 1.1.0
 **適用範圍**: 所有使用符合 UDS 規範 harness 的 AI agent 實作
 **Scope**: universal
 **產業標準**: 參考 Karpathy 2026-01 觀察 + andrej-karpathy-skills（MIT）
@@ -54,6 +54,11 @@ Approach considered: [A] vs [B] — choosing A because [reason]
 If my understanding is incorrect, please redirect before I proceed.
 ```
 
+### 例子
+
+- **好**：「你要刪掉舊報表。我把『舊』當成超過 90 天，而且只搬到封存區，不直接刪除。不對請告訴我。」
+- **壞**：自己選了 30 天、沒有說，直接刪掉檔案。
+
 ### 為什麼重要
 
 Karpathy 觀察到：*「模型會做出錯誤假設、不尋求澄清，而且有點過於諂媚。」* 走錯方向所耗費的修正 token，遠多於事前 3 秒鐘的確認。
@@ -78,6 +83,11 @@ Karpathy 觀察到：*「模型會做出錯誤假設、不尋求澄清，而且�
 | ✅ 存在明顯更短的解法時就改寫 | ❌ 建立只用一次的抽象 |
 | ✅ 將只使用一次的邏輯 inline | ❌ 加入臆測性的設定掛鉤 |
 | ✅ 跳過不可能發生情境的錯誤處理 | ❌ 為內部不變量加入防禦性程式碼 |
+
+### 例子
+
+- **好**：要求把清單匯出成 CSV：寫一個輸出 CSV 的函式。
+- **壞**：同一個要求：寫了匯出介面、工廠，還有沒人要的 JSON 與 XML 設定。
 
 ### 為什麼重要
 
@@ -108,6 +118,13 @@ Out-of-scope observation (action deferred): [optional — verbal only, no edit]
 | ✅ 以口頭標記既存問題 | ❌ 移除不是你產生的死程式碼 |
 | ✅ 只移除因「你的」變更而孤立的 import | ❌ 重新命名不在你任務範圍內的符號 |
 | ✅ 開始前先宣告範圍 | ❌ 依個人偏好格式化無關的程式碼 |
+
+### 例子
+
+- **好**：只修一個函式裡錯的日期格式，拿掉這次改動造成的無用匯入，並提到旁邊另一個缺陷但不去動它。
+- **壞**：修了日期格式，順便改了三個變數名稱、重排同一個檔案的匯入。
+
+**收工前檢查**：每一行改動都要能對應到使用者的要求。對不上的就拿掉。
 
 ### 為什麼重要
 
@@ -141,6 +158,11 @@ Define success criterion → Write failing test (Red) → Implement (Green) → 
 | max_retries | 5（預設；可透過 DisciplineConfig 設定） |
 | 每次迭代記錄 | 記錄 `failureSource`（見 failure-source-taxonomy） |
 | 卡住時（相同錯誤指紋） | 附上 failureSource 摘要升級給人類 |
+
+### 例子
+
+- **好**：「完成的定義：測試檔裡的 50 個查詢，都在 300 ms 內回應。」測試先失敗，再通過。
+- **壞**：「我改善了搜尋。」沒有說怎麼看得出來。
 
 ### 為什麼重要
 
@@ -182,5 +204,6 @@ harness 的 orchestrator（例如 `assumptionCheckGate()` 函式）應在派工�
 - [ ] 執行開始前已陳述假設
 - [ ] 程式碼以所需的最少行數解決問題
 - [ ] 只修改了宣告範圍內的檔案
+- [ ] 每一行改動都能對應到使用者的要求
 - [ ] 成功準則可量化且已驗證
 - [ ] 自主迴圈已定義 `max_retries` 與升級路徑

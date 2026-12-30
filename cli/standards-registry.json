@@ -384,7 +384,8 @@
     ],
     "comprehension-ladder": [
       "skills/comprehension-ladder/SKILL.md",
-      "skills/comprehension-ladder/eval-cases.md"
+      "skills/comprehension-ladder/eval-cases.md",
+      "skills/comprehension-ladder/check-explainer.mjs"
     ],
     "open-work-assistant": [
       "skills/open-work-assistant/SKILL.md"

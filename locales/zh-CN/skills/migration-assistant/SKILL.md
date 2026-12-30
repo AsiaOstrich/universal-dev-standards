@@ -1,9 +1,9 @@
 ---
 source: ../../../../skills/migration-assistant/SKILL.md
 source_version: 1.0.0
-source_hash: 317e388b2b82
+source_hash: 73eca416ef79
 translation_version: 1.1.0
-last_synced: 2026-08-17
+last_synced: 2026-12-29
 status: current
 translation_status: current
 description: |
@@ -227,6 +227,10 @@ FROM records GROUP BY status;
 任一检查未过即标 `not_implemented`（XSPEC-199）并 **block UAT／cutover**——绝不把沉默、从未触发的作业当「完成」。
 
 > 交叉参照：结构化日志强制事件 `heartbeat` / `business_event`（logging-standards）为检查 (b) 提供可观测的执行证据。
+
+### 由谁扮演反方
+
+找遗漏的那一关（在 legacy 源代码里搜索清单没列到的背景作业、寄信点与隐含规则）要用**不低于主要迁移模型的等级**，并开新的会话：给它 legacy 源代码与清单，不给主要模型的推理。它常见的答案是「没有遗漏」，由较弱的模型说出来没有多少意义。只有较弱的模型可用时，在报告写明，并请人看过清单。
 
 ## 状态机与时序对等
 

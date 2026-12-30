@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/class-level-fix.md)
 
-**Version**: 1.1.0
+**Version**: 1.2.0
 **Applicability**: Any defect fix, in code or in configuration
 **Scope**: universal
 
@@ -87,6 +87,29 @@ Do this **per sub-set**, not in aggregate. A check over five lists that was only
 A negative control that passes once demonstrates only that **one** known-bad case reaches the checker's failure path. **It does not demonstrate** that the checker recognizes **every** violation of the rule it purports to guard. A grep-based gate can fail-closed perfectly while guarding a spelling, not a behavior — the synthetic member proves the wire is connected, not that the net is wide enough to catch what it claims to catch.
 
 一次通過的負向控制，只證明**一個**已知壞案例能到達檢查器的失敗路徑。**它不證明**該檢查器認得它所宣稱守護的規則的**每一種**違反。一道 grep 閘可以 fail-closed 得很完美，卻守著一個拼字而不是一個行為——那個合成成員證明的是線路接通了，不是那張網夠寬，足以抓住它自稱要抓的東西。
+
+---
+
+### Red on a real past defect
+
+A synthetic member proves the wire. If a real defect of this class has already happened, the new check must also go red on it once: check out the code as it was, or restore the faulty lines in a disposable copy, and run the check. If no real case can be restored, write that down.
+
+合成成員證明的是線路接通。這一類若真的出過錯，新檢查還要在那個真實舊錯誤上紅一次；還原不了就寫下來。
+
+---
+
+## Where to put the fix
+
+Pick the highest layer that works. Say why, when you go down a layer.
+
+| Order | Layer | What it does |
+|---|---|---|
+| 1 | Architecture | The defect can no longer be written |
+| 2 | Types, lint | The defect is reported before anything runs |
+| 3 | Tests | The defect is reported when the tests run |
+| 4 | Documentation | Someone has to read it and remember. Last resort |
+
+由上往下選第一個做得到的：架構 → 型別／lint → 測試 → 文件。往下降一層，就寫明原因。
 
 ---
 

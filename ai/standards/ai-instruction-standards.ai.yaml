@@ -3,8 +3,8 @@
 
 id: ai-instruction-standards
 meta:
-  version: "2.3.0"
-  updated: "2026-12-23"
+  version: "2.4.0"
+  updated: "2026-12-29"
   source: core/ai-instruction-standards.md
   description: Best practices for creating AI instruction files (root and skill level) with universal/project-specific separation, i18n strategy, pruning criteria with a before-and-after compliance check, judging a skill by its effect, and a detailed cross-tool support matrix
 
@@ -382,6 +382,15 @@ rules:
       Do not delete a rule a person added deliberately, especially one recorded as added
       because a weaker version was not followed, on the strength of the pruning criteria
       alone. Show its owner the measured result and let the owner decide.
+    priority: recommended
+
+  - id: new-rule-names-its-enforcement
+    trigger: adding a rule to an AI instruction file
+    instruction: |
+      Ask in this order: can the rule go; can a program (hook, test, linter, CI check) stop
+      it; only then write it as text. Say the answer in the rule: "Enforcement: program
+      (path)", where the file exists, or "Enforcement: not possible (reason; review
+      YYYY-MM-DD)". A check that does not exist yet is not "program".
     priority: recommended
 
   - id: judge-skill-by-effect-not-invocation

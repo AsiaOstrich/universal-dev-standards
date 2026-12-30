@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/ai-instruction-standards.md) | [简体中文](../locales/zh-CN/core/ai-instruction-standards.md)
 
-**Version**: 1.4.0
+**Version**: 1.5.0
 **Applicability**: All projects using AI coding assistants
 **Scope**: partial
 **Industry Standards**: None (Emerging AI tool practice)
@@ -337,6 +337,27 @@ A rule that a person set on purpose, especially one recorded as added because a 
 
 ---
 
+## Adding a Rule: Ask How It Will Be Enforced
+
+A rule written as text works only when the model remembers it. Before adding one to an AI instruction file, ask in this order:
+
+1. **Can the rule go?** Use the criteria in "What to Delete". A rule the model already follows, or one that repeats another, is not added.
+2. **Can a program stop it?** A hook, a test, a linter rule or a CI check works every time. If one can, write the program; the instruction file then needs one line at most.
+3. **Only then write it as text**, and say why a program cannot check it and when to ask again.
+
+Say the answer in the rule itself, or in the item right after it, in one of two forms:
+
+```markdown
+- Never edit generated files by hand. Enforcement: program (scripts/check-generated.mjs)
+- Always answer in the user's language. Enforcement: not possible (no program can tell which language the user prefers; review 2027-06-30)
+```
+
+On the review date, start again at the first question. A check that does not exist yet is not "program": write the check first.
+
+In a project that uses `uds`, `uds config set ruleEnforcement on` makes the pre-commit check block a commit that adds a rule without one of the two forms. It is off by default. A program sees that the form is there and that the file exists. Whether the reason is good, and whether the program really stops anything, is for a person to judge.
+
+---
+
 ## Judging a Skill by Its Effect
 
 An instruction set grows by skills as well as by rules, and a count of how often a skill was invoked says nothing about whether it helped. A skill that runs on every change and finds nothing, or finds things that nobody acts on, looks the same in an invocation count as a skill that catches real problems. Skills spread quickly and sit in many places, and nobody can say which of them help. This section says what to measure instead, so that "which skills should be retired" has an answer.
@@ -378,6 +399,7 @@ Before committing changes to AI instruction files:
 - [ ] **Cross-references**: Links to standards documents are correct
 - [ ] **Consistency**: Format matches existing sections
 - [ ] **No conflicts or repeats**: No two rules contradict each other, and no rule is stated twice
+- [ ] **Enforcement named**: Every new rule names the program that enforces it, or says why none can and when to look again
 - [ ] **Measured**: Any rule deleted or added was measured with the same compliance check before and after
 
 ### Leakage Detection
@@ -433,6 +455,7 @@ Review each match to ensure it's in a project-specific section.
 | 1.2.0 | 2026-11-28 | Add "Pruning Instructions and Measuring Compliance": criteria for what to delete, judgment over prohibition lists, examples narrow the reader, and a before-and-after compliance check judged by the final state (positive and negative criteria, the agent's report not counted, the four ways rules get missed) |
 | 1.3.0 | 2026-12-04 | Add "Judging a Skill by Its Effect": a skill that produces findings is judged by findings per run, findings acted on and changes merged with an open finding, not by invocation count; each finding is attributed to its skill; a skill with no findings, or whose findings are ignored, over a long period is a retirement candidate handed to the pruning process |
 | 1.4.0 | 2026-12-23 | Describe the opt-in `log-skill-use` hook that records which skills the model calls, and what its log does not measure |
+| 1.5.0 | 2026-12-29 | Add "Adding a Rule: Ask How It Will Be Enforced": delete it, let a program enforce it, or write it as text with a reason and a review date |
 
 ---
 

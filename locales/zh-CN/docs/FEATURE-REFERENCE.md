@@ -1,7 +1,7 @@
 # UDS 功能参考手册
 
 > Universal Development Standards - 完整功能文档
-> Auto-generated | Last updated: 2026-12-28
+> Auto-generated | Last updated: 2026-12-29
 
 **Language**: [English](../../../docs/reference/FEATURE-REFERENCE.md) | [繁體中文](../../zh-TW/docs/FEATURE-REFERENCE.md) | 简体中文
 
@@ -492,17 +492,17 @@
 | `accessibility-standards` | 1.1.0 | This standard defines comprehensive guidelines for creating accessible software  |
 | `adr-standards` | 1.2.0 | Architecture Decision Records capture the context, options, and rationale behind |
 | `adversarial-test` | - |  |
-| `agent-behavior-discipline` | 1.0.0 | This standard defines four behavioral disciplines for AI agents that elevate per |
+| `agent-behavior-discipline` | 1.1.0 | This standard defines four behavioral disciplines for AI agents that elevate per |
 | `agent-communication-protocol` | 1.0.0 | Define a unified communication protocol for AI agents across the AsiaOstrich pro |
-| `agent-dispatch` | 1.1.0 | Define standards for dispatching AI sub-agents in parallel, coordinating their w |
+| `agent-dispatch` | 1.2.0 | Define standards for dispatching AI sub-agents in parallel, coordinating their w |
 | `ai-agreement-standards` | 1.0.0 | This standard formalizes the interaction between Human (Acquirer) and AI (Suppli |
 | `ai-command-behavior` | 1.0.0 | This standard defines a structure for specifying AI Agent runtime behavior in co |
 | `ai-friendly-architecture` | 1.0.0 | This standard defines architecture and documentation practices that maximize the |
-| `ai-instruction-standards` | 1.4.0 | This standard defines best practices for creating and maintaining AI instruction |
+| `ai-instruction-standards` | 1.5.0 | This standard defines best practices for creating and maintaining AI instruction |
 | `ai-response-navigation` | 1.4.0 | This standard defines navigation behavior for AI responses: every substantive AI |
 | `alerting-standards` | 1.0.0 |  |
 | `anti-hallucination` | 1.5.1 | This standard defines strict guidelines for AI assistants to prevent hallucinati |
-| `anti-sycophancy-prompting` | 1.0.0 | This standard defines techniques and rules for designing prompts that elicit gen |
+| `anti-sycophancy-prompting` | 1.1.0 | This standard defines techniques and rules for designing prompts that elicit gen |
 | `api-design-standards` | 1.1.0 | This standard defines comprehensive guidelines for designing, building, and main |
 | `audit-trail` | 1.0.0 | **Status**: Active | **Updated**: 2026-06-17 |  |
 | `behavior-driven-development` | 1.1.0 |  |
@@ -517,13 +517,13 @@
 | `chaos-injection-tests` | - |  |
 | `checkin-standards` | 1.8.0 | This standard defines quality gates that MUST be passed before committing code t |
 | `circuit-breaker` | - |  |
-| `class-level-fix` | 1.1.0 | A defect is almost never alone. It is one member of a set — one flag in a dispat |
-| `code-review-checklist` | 1.7.0 | This standard provides a comprehensive checklist for reviewing code changes, ens |
+| `class-level-fix` | 1.2.0 | A defect is almost never alone. It is one member of a set — one flag in a dispat |
+| `code-review-checklist` | 1.8.0 | This standard provides a comprehensive checklist for reviewing code changes, ens |
 | `commit-message-guide` | 1.4.0 | Standardized commit messages improve code review efficiency, facilitate automate |
 | `container-image-standards` | 1.0.0 | **Status**: Active | **Updated**: 2026-06-17 |  |
 | `container-security` | - |  |
 | `containerization-standards` | 1.0.0 |  |
-| `context-aware-loading` | 1.1.0 | This standard defines a protocol for AI tools to selectively load development st |
+| `context-aware-loading` | 1.1.1 | This standard defines a protocol for AI tools to selectively load development st |
 | `contract-testing-standards` | 1.0.0 | Contract testing verifies that a provider (API server) and its consumers (client |
 | `cost-budget-test` | - |  |
 | `cross-flow-regression` | 1.0.1 | This standard defines cross-flow regression testing — verifying that changes to  |
@@ -535,7 +535,7 @@
 | `deployment-standards` | 1.1.0 | This standard defines guidelines for safely deploying software to production, co |
 | `deprecation-standards` | 1.1.0 |  |
 | `design-document-standards` | 1.0.0 |  |
-| `developer-memory` | 1.2.1 | This standard defines a structured system for capturing, retrieving, and surfaci |
+| `developer-memory` | 1.3.0 | This standard defines a structured system for capturing, retrieving, and surfaci |
 | `disaster-recovery-drill` | - |  |
 | `documentation-lifecycle` | 1.0.0 | This standard defines **when** to update documentation, **when** to check it, an |
 | `documentation-structure` | 1.5.0 | This standard defines a consistent documentation structure for software projects |
@@ -553,7 +553,7 @@
 | `flow-audit` | 1.0.0 | A process can fail in two ways that look different and are often checked as if t |
 | `flow-based-testing` | 1.3.2 | This document defines a systematic methodology for testing multi-step processes. |
 | `forward-derivation-standards` | 1.3.0 | This standard defines the principles and workflows for Forward Derivation—automa |
-| `frontend-design-standards` | 1.2.0 | This standard defines a machine-readable frontend design specification format (D |
+| `frontend-design-standards` | 1.3.0 | This standard defines a machine-readable frontend design specification format (D |
 | `full-coverage-testing` | - |  |
 | `git-workflow` | 1.4.0 | This standard defines Git branching strategies and workflows to ensure consisten |
 | `git-worktree` | 1.1.0 | Define a lifecycle for using Git worktrees to isolate development work, ensuring |
@@ -576,7 +576,7 @@
 | `observability-standards` | 1.0.0 |  |
 | `open-work-tracking` | 1.4.0 | The deferred-item-exit standard requires that a deferred item leave its document |
 | `packaging-standards` | 1.1.0 | This standard defines a Recipe-based packaging framework that enables user proje |
-| `performance-standards` | 1.2.0 | This standard defines comprehensive guidelines for software performance engineer |
+| `performance-standards` | 1.3.0 | This standard defines comprehensive guidelines for software performance engineer |
 | `pii-classification` | 1.1.0 | **Status**: Active | **Updated**: 2026-06-19 |  |
 | `pipeline-integration-standards` | - |  |
 | `pipeline-security-gates` | 1.1.0 |  |
@@ -608,7 +608,7 @@
 | `secret-management-standards` | 1.1.0 | **Status**: Active | **Updated**: 2026-10-12 |  |
 | `secure-op` | - |  |
 | `security-decision` | - |  |
-| `security-standards` | 1.2.0 | This standard defines comprehensive security guidelines for software development |
+| `security-standards` | 1.3.0 | This standard defines comprehensive security guidelines for software development |
 | `security-testing` | 1.1.0 | This document defines the security testing methodology for software projects. It |
 | `self-review-protocol` | 1.1.0 | This standard mandates a **self-review pass** on large markdown edits before com |
 | `server-ops-security` | - |  |
@@ -622,7 +622,7 @@
 | `structured-task-definition` | 1.0.0 |  |
 | `supply-chain-attestation` | - |  |
 | `supply-chain-security-standards` | 1.1.0 |  |
-| `systematic-debugging` | 1.0.0 | Define a structured, four-phase debugging workflow that prevents the common anti |
+| `systematic-debugging` | 1.1.0 | Define a structured, four-phase debugging workflow that prevents the common anti |
 | `tech-debt-standards` | 1.1.0 |  |
 | `test-completeness-dimensions` | 1.3.0 | This document defines a systematic framework for evaluating test completeness. I |
 | `test-data-standards` | 1.0.0 |  |
@@ -635,7 +635,7 @@
 | `turn-completion-integrity` | 1.7.0 | An agent writes *"I'll do X next"* and then ends the turn without doing X. |
 | `user-journey-testing` | - |  |
 | `user-story-mapping` | 1.0.0 | **Status**: Active | **Updated**: 2026-06-17 |  |
-| `verification-evidence` | 1.4.0 | Establish an "Iron Law" that no task can be claimed as complete without verifica |
+| `verification-evidence` | 1.5.0 | Establish an "Iron Law" that no task can be claimed as complete without verifica |
 | `verification-oracle` | 1.0.0 | **Status**: Active | **Updated**: 2026-06-17 |  |
 | `versioning` | 1.5.0 | This standard defines how to version software releases using Semantic Versioning |
 | `virtual-organization-standards` | 1.0.0 | This standard treats the AI ecosystem as a "Virtual Organization." It defines ho |

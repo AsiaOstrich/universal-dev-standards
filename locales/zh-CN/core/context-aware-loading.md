@@ -1,9 +1,9 @@
 ---
 source: ../../../core/context-aware-loading.md
-source_version: 1.1.0
-translation_version: 1.1.0
+source_version: 1.1.1
+translation_version: 1.1.1
 last_synced: 2026-12-25
-source_hash: cd3dd53d985a
+source_hash: f972c2c238c4
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 # 情境感知标准加载
 
-**版本**: 1.1.0
+**版本**: 1.1.1
 **适用范围**: 所有使用 AI 优化标准（.ai.yaml）的项目
 **范围**: universal
 
@@ -141,6 +141,7 @@ Session Start
 **要求：**
 - Hook 执行必须在 < 500ms 内完成
 - Hook 失败不得阻塞用户的提示
+- Hook 的输出要在工具的上限以内。Claude Code 会把超过 10,000 字符的输出换成文件路径和一小段预览。清单太长时由 hook 自己缩短，从最不重要的往前删，并写出少列了几项
 - 参考实现见 `scripts/hooks/inject-standards.mjs`
 
 ---
@@ -172,6 +173,7 @@ Session Start
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| 1.1.1 | 2026-12-29 | Hook 的输出要在工具的上限以内，并写出少列了什么（§3.3） |
 | 1.1.0 | 2026-12-25 | 始终加载加入 `ai-response-navigation` 与本标准；域映射的来源是本标准，不是 `manifest.json` |
 | 1.0.0 | 2026-03-16 | 初始标准定义 |
 

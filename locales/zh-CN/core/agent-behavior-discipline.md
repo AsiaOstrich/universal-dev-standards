@@ -1,9 +1,9 @@
 ---
 source: ../../../core/agent-behavior-discipline.md
-source_version: 1.0.0
-translation_version: 1.0.0
-last_synced: 2026-06-10
-source_hash: 48f75193c877
+source_version: 1.1.0
+translation_version: 1.1.0
+last_synced: 2026-12-29
+source_hash: b818d651b50f
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **语言**: [English](../../../core/agent-behavior-discipline.md) | [繁體中文](../../zh-TW/core/agent-behavior-discipline.md) | 简体中文
 
-**版本**: 1.0.0
+**版本**: 1.1.0
 **适用性**: 所有使用符合 UDS 规范 harness 的 AI agent 实现
 **范围**: universal
 **行业标准**: 参考 Karpathy 2026-01 观察 + andrej-karpathy-skills（MIT）
@@ -54,6 +54,11 @@ Approach considered: [A] vs [B] — choosing A because [reason]
 If my understanding is incorrect, please redirect before I proceed.
 ```
 
+### 例子
+
+- **好**：「你要删掉旧报表。我把『旧』当成超过 90 天，而且只搬到封存区，不直接删除。不对请告诉我。」
+- **坏**：自己选了 30 天、没有说，直接删掉文件。
+
 ### 为什么重要
 
 Karpathy 观察到：*「模型会做出错误假设、不寻求澄清，而且有点过于谄媚。」* 走错方向所耗费的修正 token，远多于事前 3 秒钟的确认。
@@ -78,6 +83,11 @@ Karpathy 观察到：*「模型会做出错误假设、不寻求澄清，而且�
 | ✅ 存在明显更短的解法时就改写 | ❌ 创建只用一次的抽象 |
 | ✅ 将只使用一次的逻辑 inline | ❌ 加入臆测性的配置挂钩 |
 | ✅ 跳过不可能发生场景的错误处理 | ❌ 为内部不变量加入防御性代码 |
+
+### 例子
+
+- **好**：要求把清单导出成 CSV：写一个输出 CSV 的函数。
+- **坏**：同一个要求：写了导出接口、工厂，还有没人要的 JSON 与 XML 设置。
 
 ### 为什么重要
 
@@ -108,6 +118,13 @@ Out-of-scope observation (action deferred): [optional — verbal only, no edit]
 | ✅ 以口头标记既存问题 | ❌ 移除不是你产生的死代码 |
 | ✅ 只移除因「你的」变更而孤立的 import | ❌ 重命名不在你任务范围内的符号 |
 | ✅ 开始前先声明范围 | ❌ 按个人偏好格式化无关的代码 |
+
+### 例子
+
+- **好**：只修一个函数里错的日期格式，拿掉这次改动造成的无用导入，并提到旁边另一个缺陷但不去动它。
+- **坏**：修了日期格式，顺便改了三个变量名称、重排同一个文件的导入。
+
+**收工前检查**：每一行改动都要能对应到用户的要求。对不上的就拿掉。
 
 ### 为什么重要
 
@@ -141,6 +158,11 @@ Define success criterion → Write failing test (Red) → Implement (Green) → 
 | max_retries | 5（默认；可通过 DisciplineConfig 配置） |
 | 每次迭代记录 | 记录 `failureSource`（见 failure-source-taxonomy） |
 | 卡住时（相同错误指纹） | 附上 failureSource 摘要升级给人类 |
+
+### 例子
+
+- **好**：「完成的定义：测试文件里的 50 个查询，都在 300 ms 内回应。」测试先失败，再通过。
+- **坏**：「我改善了搜索。」没有说怎么看得出来。
 
 ### 为什么重要
 
@@ -182,5 +204,6 @@ harness 的 orchestrator（例如 `assumptionCheckGate()` 函数）应在派工�
 - [ ] 执行开始前已陈述假设
 - [ ] 代码以所需的最少行数解决问题
 - [ ] 只修改了声明范围内的文件
+- [ ] 每一行改动都能对应到用户的要求
 - [ ] 成功标准可量化且已验证
 - [ ] 自主循环已定义 `max_retries` 与升级路径

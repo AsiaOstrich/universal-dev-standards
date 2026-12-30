@@ -288,7 +288,7 @@ universal-dev-standards/
 
 ## References / 參考資料
 
-- Upgrade Command Specï¼å·²ç§»é¤ï¼
+- Upgrade Command Spec（已移除）
 - [Node.js Project Structure](https://github.com/nodejs/node)
 - [Conventional Directory Layout](https://github.com/kriasoft/Folder-Structure-Conventions)
 

@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/agent-behavior-discipline.md)
 
-**Version**: 1.0.0
+**Version**: 1.1.0
 **Applicability**: All AI agent implementations using UDS-compliant harnesses
 **Scope**: universal
 **Industry Standards**: Informed by Karpathy 2026-01 observations + andrej-karpathy-skills (MIT)
@@ -45,6 +45,11 @@ Approach considered: [A] vs [B] — choosing A because [reason]
 If my understanding is incorrect, please redirect before I proceed.
 ```
 
+### Example
+
+- **Good**: "You asked to delete old reports. I take *old* as more than 90 days, and I will move them to the archive, not erase them. Tell me if that is wrong."
+- **Bad**: Picks 30 days without saying so, and erases the files.
+
 ### Why This Matters
 
 Karpathy observed: *"Models make wrong assumptions, don't seek clarification, and are a little too sycophantic."* A wrong direction costs more tokens to undo than the upfront 3-second check would have taken.
@@ -69,6 +74,11 @@ Abstract only when identical logic appears **3 or more times**. A single-use hel
 | ✅ Rewrite when a significantly shorter solution exists | ❌ Create single-use abstractions |
 | ✅ Inline logic used only once | ❌ Add speculative configuration hooks |
 | ✅ Skip error handling for impossible scenarios | ❌ Add defensive code for internal invariants |
+
+### Example
+
+- **Good**: Asked to export a list as CSV: one function that writes CSV.
+- **Bad**: Asked the same: an exporter interface, a factory and settings for JSON and XML that nobody asked for.
 
 ### Why This Matters
 
@@ -99,6 +109,13 @@ Out-of-scope observation (action deferred): [optional — verbal only, no edit]
 | ✅ Flag pre-existing issues verbally | ❌ Remove dead code you didn't create |
 | ✅ Remove only imports orphaned by YOUR change | ❌ Rename symbols not in your task scope |
 | ✅ Declare scope before starting | ❌ Format unrelated code to match your preferences |
+
+### Example
+
+- **Good**: Fixes the wrong date format in one function, removes the import that this change left unused, and mentions a second bug nearby without touching it.
+- **Bad**: Fixes the date format and also renames three variables and reorders the imports in the same file.
+
+**Check before you finish**: every changed line must trace to something the user asked for. If a line does not, take it out.
 
 ### Why This Matters
 
@@ -132,6 +149,11 @@ Never proceed with a subjective stopping condition.
 | max_retries | 5 (default; configurable via DisciplineConfig) |
 | Per-iteration logging | Record `failureSource` (see failure-source-taxonomy) |
 | On stuck (same error fingerprint) | Escalate to human with failureSource summary |
+
+### Example
+
+- **Good**: "Done means: the search returns within 300 ms for the 50 queries in the test file." The test fails first, then passes.
+- **Bad**: "I improved the search." Nothing says how anyone would know.
 
 ### Why This Matters
 
@@ -173,5 +195,6 @@ The harness's orchestrator (e.g., an `assumptionCheckGate()` function) should ev
 - [ ] Assumptions stated before execution starts
 - [ ] Code solves the problem with minimum required lines
 - [ ] Only declared-scope files were modified
+- [ ] Every changed line traces to something the user asked for
 - [ ] Success criterion is quantifiable and verified
 - [ ] Autonomous loops have `max_retries` and escalation path defined

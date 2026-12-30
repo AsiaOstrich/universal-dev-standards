@@ -14730,12 +14730,13 @@
         "exit": 0,
         "contains": [
           "would install",
-          "Hooks that would be wired (4):",
+          "Hooks that would be wired (5):",
           "PreToolUse [Bash] -> scripts/hooks/validate-commit-msg.mjs   (standard: commit-message, severity: error)",
           "PostToolUse [Write] -> scripts/hooks/check-logging-standard.mjs   (standard: logging, severity: warning)",
           "PreToolUse [Bash] -> scripts/hooks/check-dangerous-cmd.mjs   (standard: security-standards, severity: error)",
           "PreToolUse [Skill] -> scripts/hooks/log-skill-use.mjs   (standard: ai-instruction-standards, severity: info)",
-          "Not wired: 1 standard(s) that declare a hook are not installed in this project (turn-completion-integrity)."
+          "Not wired: 1 standard(s) that declare a hook are not installed in this project (turn-completion-integrity).",
+          "PostToolUse [Bash|Write|Edit|MultiEdit] -> scripts/hooks/guard-memory-secrets.mjs   (standard: developer-memory, severity: warning)"
         ],
         "files": [
           {
@@ -14799,7 +14800,7 @@
         "exit": 0,
         "contains": [
           "claude-code: installed",
-          "Hooks wired (4):",
+          "Hooks wired (5):",
           "Not wired: 1 standard(s) that declare a hook are not installed in this project (turn-completion-integrity)."
         ],
         "files": [
@@ -16578,6 +16579,86 @@
     },
     {
       "platform": "all",
+      "id": "b73-loosened-settings",
+      "workspace": "b73-loosened",
+      "title": "uds check names a lint rule turned off, a longer ignore file and strict types switched off",
+      "titleZh": "uds check 指出被關掉的語法規則、變長的忽略檔與被關掉的嚴格型別檢查",
+      "changelog": [
+        "**`uds check` names every check a change makes looser, and whether someone else approved it.**"
+      ],
+      "prepare": [
+        {
+          "writeFile": "eslint.config.js",
+          "content": "export default [{ rules: { eqeqeq: 'error' } }];\n"
+        },
+        {
+          "writeFile": ".eslintignore",
+          "content": "dist/\n"
+        },
+        {
+          "writeFile": "tsconfig.json",
+          "content": "{ \"compilerOptions\": { \"strict\": true } }\n"
+        },
+        {
+          "git": [
+            "add",
+            "eslint.config.js",
+            ".eslintignore",
+            "tsconfig.json"
+          ]
+        },
+        {
+          "git": [
+            "-c",
+            "user.name=T",
+            "-c",
+            "user.email=t@example.invalid",
+            "commit",
+            "--no-verify",
+            "-m",
+            "chore: add settings"
+          ]
+        },
+        {
+          "writeFile": "eslint.config.js",
+          "content": "export default [{ rules: { eqeqeq: 'off' } }];\n"
+        },
+        {
+          "writeFile": ".eslintignore",
+          "content": "dist/\nsrc/\n"
+        },
+        {
+          "writeFile": "tsconfig.json",
+          "content": "{ \"compilerOptions\": { \"strict\": false } }\n"
+        },
+        {
+          "git": [
+            "add",
+            "eslint.config.js",
+            ".eslintignore",
+            "tsconfig.json"
+          ]
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "check",
+        "--ci",
+        "--offline"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "[loosened-checks] this commit makes 3 check(s) looser",
+          "eslint.config.js › eqeqeq — lint rule turned down",
+          ".eslintignore — more files left out of the check",
+          "tsconfig.json — type check switched off"
+        ]
+      }
+    },
+    {
+      "platform": "all",
       "id": "b73-honest-report-standards",
       "workspace": "b73-loosened",
       "title": "the installed agent-dispatch and code-review standards carry the BLOCKED reasons and the evidence rule",
@@ -16792,6 +16873,33 @@
         ],
         "notContains": [
           "there is no table"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-ending-question",
+      "workspace": "b73-ending-table",
+      "title": "a Chinese question is not read as a promise; a promise in the same message still is",
+      "titleZh": "中文疑問句不當成承諾；同一則訊息裡的承諾照樣指出",
+      "changelog": [
+        "**The turn-completion hook no longer reads a Chinese question as a promise.**"
+      ],
+      "run": [
+        "{node}",
+        "scripts/hooks/check-turn-completion.mjs"
+      ],
+      "env": {
+        "UDS_TURN_COMPLETION_STATE_DIR": "state"
+      },
+      "stdin": "{\"session_id\": \"b4\", \"transcript_path\": \"turn.jsonl\", \"stop_hook_active\": false, \"last_assistant_message\": \"我這樣改會不會標錯行，目前沒有證據。\\n\\n我會接著補測試。\"}",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "我會接著補測試"
+        ],
+        "notContains": [
+          "會不會標錯行"
         ]
       }
     },
@@ -18085,6 +18193,244 @@
           {
             "path": ".standards/commit-message-guide.md",
             "exists": true
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-memory-guard",
+      "workspace": "b73-memory-guard",
+      "title": "After uds update --with-hooks, a credential written to a memory file is masked on disk, and so is the output of a command that prints credentials; a file that is not memory is left alone",
+      "titleZh": "uds update --with-hooks 之後，寫進記憶檔的憑證會在檔案裡遮蔽，印出憑證的指令輸出也一樣；不是記憶的檔案不動",
+      "changelog": [
+        "**An optional Claude Code hook keeps credentials out of memory files.**"
+      ],
+      "prepare": [
+        {
+          "mkdir": ".claude"
+        },
+        {
+          "writeFile": "memory-guard-driver.cjs",
+          "content": "const fs = require('fs'), path = require('path'), cp = require('child_process');\nconst work = process.argv[2], bin = process.argv[3];\nconst env = { ...process.env, UDS_NO_UPDATE_CHECK: '1', TMPDIR: work, TEMP: work, TMP: work };\ndelete env.NODE_PATH; delete env.NODE_OPTIONS;\nconst uds = (args) => cp.spawnSync(process.execPath, [bin, ...args], { cwd: work, env, encoding: 'utf-8' });\nconst init = uds(['init', '-y', '--skills-location', 'none']);\nconst update = uds(['update', '--with-hooks']);\nconst settings = JSON.parse(fs.readFileSync(path.join(work, '.claude', 'settings.json'), 'utf-8'));\nconst entry = (settings.hooks.PostToolUse || []).find((e) => e.hooks[0].command.includes('guard-memory-secrets'));\nconst run = (tool_name, tool_input, tool_response) => {\n  const [exe, ...args] = entry.hooks[0].command.split(' ');\n  return cp.spawnSync(exe === 'node' ? process.execPath : exe, args, { cwd: work, env, encoding: 'utf-8', input: JSON.stringify({ hook_event_name: 'PostToolUse', session_id: 's1', cwd: work, tool_name, tool_input, tool_response }) }).status;\n};\nconst key = ['AKIA', 'ABCDEFGHIJKLMNOP'].join('');\nconst file = path.join(work, '.memory', 'a.md'), other = path.join(work, 'notes.md');\nfs.mkdirSync(path.dirname(file), { recursive: true });\nfs.writeFileSync(other, key + '\\n');\nconst a = run('Bash', { command: 'cat .env' }, { stdout: 'DB_PASS=correct horse battery\\n', stderr: '' });\nfs.writeFileSync(file, 'use ' + key + '\\nit is correct horse battery\\nplain line\\n');\nconst b = run('Write', { file_path: file }), c = run('Write', { file_path: other });\nprocess.stdout.write('INIT-EXIT=' + init.status + ' UPDATE-EXIT=' + update.status + '\\n' + 'HOOK-EXITS=' + a + ',' + b + ',' + c + '\\n'\n  + 'MEMORY=' + JSON.stringify(fs.readFileSync(file, 'utf-8')) + '\\n' + 'OTHER-FILE-UNCHANGED=' + (fs.readFileSync(other, 'utf-8') === key + '\\n') + '\\n');\n"
+        }
+      ],
+      "run": [
+        "{node}",
+        "memory-guard-driver.cjs",
+        "{work}",
+        "{bin}"
+      ],
+      "expect": {
+        "contains": [
+          "INIT-EXIT=0 UPDATE-EXIT=0",
+          "HOOK-EXITS=0,2,0",
+          "MEMORY=\"use [REDACTED:aws-key]\\nit is [REDACTED:credential-output]\\nplain line\\n\"",
+          "OTHER-FILE-UNCHANGED=true"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-explainer-check",
+      "workspace": "b73-explainer-check",
+      "title": "The installed comprehend skill brings check-explainer.mjs: a page whose citation matches is accepted with the layout named as not checked (no browser is offered), a wrong line and a credential elsewhere in a cited file are refused",
+      "titleZh": "裝好的 comprehend 技能附帶 check-explainer.mjs：出處相符的頁面通過，並寫明版面沒有檢查（這一步不給瀏覽器）；行號不對、引用的檔案別處有憑證，都會拒絕",
+      "changelog": [
+        "**The `comprehend` skill checks its explainer page with a program.**"
+      ],
+      "prepare": [
+        {
+          "writeFile": "explainer-driver.cjs",
+          "content": "const fs = require('fs'), path = require('path'), cp = require('child_process');\nconst work = process.argv[2], bin = process.argv[3];\nconst env = { ...process.env, UDS_NO_UPDATE_CHECK: '1', UDS_BROWSER: '' };\ndelete env.NODE_PATH; delete env.NODE_OPTIONS;\nconst run = (exe, args) => cp.spawnSync(exe, args, { cwd: work, env, encoding: 'utf-8' });\nfs.mkdirSync(path.join(work, '.claude'), { recursive: true });\nconst init = run(process.execPath, [bin, 'init', '-y', '--skills-location', 'project', '--no-git-hooks']);\nconst git = (...a) => run('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'core.autocrlf=false', '-c', 'commit.gpgsign=false', ...a]);\ngit('init', '-q');\nfs.writeFileSync(path.join(work, 'pay.js'), 'one\\nretry()\\n');\nfs.writeFileSync(path.join(work, 'conf.py'), 'debug = 1\\npassword = \"' + ['hunter2', 'horse9'].join('') + '\"\\n');\ngit('add', 'pay.js', 'conf.py'); git('commit', '-q', '-m', 'x');\nconst id = git('rev-parse', '--short=10', 'HEAD').stdout.trim();\nconst program = path.join(work, '.claude', 'skills', 'comprehension-ladder', 'check-explainer.mjs');\nconst check = (source, quote) => {\n  fs.writeFileSync(path.join(work, 'page.html'), '<!doctype html><title>t</title><h1>E</h1><section id=\"conclusion\" data-items=\"O1\">It retries.</section><section class=\"card\" id=\"O1\">It retries. <span data-source=\"' + source + '@' + id + '\" data-quote=\"' + quote + '\">code</span></section>');\n  const r = run(process.execPath, [program, 'page', 'page.html']);\n  const lines = (r.stdout + r.stderr).split('\\n');\n  return r.status + ' ' + (lines.find((l) => l.startsWith('PROBLEM')) || lines.find((l) => l.startsWith('NOT CHECKED')) || '').replace(id, 'ID').replace(id, 'ID');\n};\nprocess.stdout.write('INIT-EXIT=' + init.status + '\\nGOOD=' + check('pay.js:2', 'retry()') + '\\nWRONG-LINE=' + check('pay.js:1', 'retry()') + '\\nCREDENTIAL=' + check('conf.py:1', 'debug = 1') + '\\n');\n"
+        }
+      ],
+      "run": [
+        "{node}",
+        "explainer-driver.cjs",
+        "{work}",
+        "{bin}"
+      ],
+      "expect": {
+        "contains": [
+          "INIT-EXIT=0",
+          "GOOD=3 NOT CHECKED: layout",
+          "WRONG-LINE=1 PROBLEM: citation",
+          "the quote is not on those lines",
+          "CREDENTIAL=1 PROBLEM: credential in conf.py@ID, line 2: password"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-rule-enforcement",
+      "workspace": "b73-rule-enforcement",
+      "title": "With ruleEnforcement on, a new rule without an answer or with a missing program is stopped and a dated reason is accepted; init says when Claude Code may leave skill descriptions out, and stops saying it once the budget is set",
+      "titleZh": "打開 ruleEnforcement 後，沒寫強制方式或程式不存在的新規則會被擋，有理由與日期的會通過；安裝時會提醒 Claude Code 可能省略技能說明，設定上限後就不再提醒",
+      "changelog": [
+        "**A project can require that a new AI rule says how it is enforced.**",
+        "**`uds init` and `uds check` say when Claude Code may leave skill descriptions out.**"
+      ],
+      "prepare": [
+        {
+          "writeFile": "rules-driver.cjs",
+          "content": "const fs = require('fs'), path = require('path'), cp = require('child_process');\nconst work = process.argv[2], bin = process.argv[3];\nconst env = { ...process.env, UDS_NO_UPDATE_CHECK: '1', VITEST: '' };\ndelete env.NODE_PATH; delete env.NODE_OPTIONS; delete env.SLASH_COMMAND_TOOL_CHAR_BUDGET;\nconst run = (exe, args) => cp.spawnSync(exe, args, { cwd: work, env, encoding: 'utf-8' });\nconst uds = (...a) => { const r = run(process.execPath, [bin, ...a]); return { code: r.status, all: r.stdout + r.stderr }; };\nconst git = (...a) => run('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=none', ...a]);\nconst say = (k, v) => process.stdout.write(k + '=' + v + '\\n');\nfs.mkdirSync(path.join(work, '.claude'), { recursive: true });\nfs.mkdirSync(path.join(work, 'notes'));\ngit('init', '-q');\nconst init = uds('init', '-y', '--skills-location', 'project', '--locale', 'en');\nsay('INIT-EXIT', init.code);\nsay('LIST-NOTICE', /list some of your \\d+ skills by name only/.test(init.all));\nfs.writeFileSync(path.join(work, '.claude', 'settings.json'), JSON.stringify({ skillListingBudgetFraction: 0.02 }));\nsay('LIST-NOTICE-AFTER-SETTING', /skills by name only/.test(uds('check', '--no-interactive').all));\nfs.writeFileSync(path.join(work, 'notes', 'CLAUDE.md'), '# N\\n\\n- You must keep the old rule.\\n');\ngit('add', '-A'); git('commit', '-q', '-m', 'x');\nconst rule = (text) => { fs.writeFileSync(path.join(work, 'notes', 'CLAUDE.md'), '# N\\n\\n- You must keep the old rule.\\n- Never push on Friday.' + text + '\\n'); git('add', '-A'); env.GIT_INDEX_FILE = path.join(work, '.git', 'index'); const all = uds('check', '--ci').all; delete env.GIT_INDEX_FILE; return all; };\nconst found = (all) => /1 new rule\\(s\\) do not say/.test(all) ? 'stopped' : /every new rule in the AI rule files says/.test(all) ? 'accepted' : /\\[rules\\]/.test(all) ? 'other' : 'silent';\nsay('RULE-OFF', found(rule('')));\nsay('TURN-ON', uds('config', 'set', 'ruleEnforcement', 'on').code);\nsay('RULE-BARE', found(rule('')));\nsay('RULE-NO-FILE', found(rule(' Enforcement: program (no/such/file)')));\nsay('RULE-DATED', found(rule(' Enforcement: not possible (nobody can tell; review 2099-01-31)')));\n"
+        }
+      ],
+      "run": [
+        "{node}",
+        "rules-driver.cjs",
+        "{work}",
+        "{bin}"
+      ],
+      "expect": {
+        "contains": [
+          "INIT-EXIT=0",
+          "LIST-NOTICE=true",
+          "LIST-NOTICE-AFTER-SETTING=false",
+          "RULE-OFF=silent",
+          "TURN-ON=0",
+          "RULE-BARE=stopped",
+          "RULE-NO-FILE=stopped",
+          "RULE-DATED=accepted"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-skill-texts",
+      "workspace": "b73-skill-texts",
+      "title": "uds init installs the skills with the new steps: try a skill on real sentences, three questions before a rule, and who plays the devil's advocate",
+      "titleZh": "uds init 安裝的技能帶有新步驟：用真實句子試跑技能、寫規則前的三個問題、由誰扮演反方",
+      "changelog": [
+        "**`/skill-builder` has the skill tried on real sentences before it is used.**"
+      ],
+      "prepare": [
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "init",
+        "-y",
+        "--skills-location",
+        "project",
+        "--locale",
+        "en"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ],
+        "files": [
+          {
+            "path": ".claude/skills/skill-builder/SKILL.md",
+            "contains": [
+              "Try It, Then Show the User"
+            ]
+          },
+          {
+            "path": ".claude/skills/ai-instruction-standards/SKILL.md",
+            "contains": [
+              "## Adding a Rule"
+            ]
+          },
+          {
+            "path": ".claude/skills/migration-assistant/SKILL.md",
+            "contains": [
+              "no weaker than the one doing the migration"
+            ]
+          },
+          {
+            "path": ".standards/ai-instruction-standards.ai.yaml",
+            "contains": [
+              "new-rule-names-its-enforcement"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-inject-limit",
+      "workspace": "b73-inject-limit",
+      "title": "inject-standards.mjs keeps a list of 400 standards under the host's limit and says how many it left out",
+      "titleZh": "inject-standards.mjs 把 400 份標準的清單縮到工具上限以內，並寫出少列了幾份",
+      "changelog": [
+        "**The standards list a hook adds to a prompt is no longer cut off without a word.**"
+      ],
+      "prepare": [
+        {
+          "writeFile": "inject-limit-driver.cjs",
+          "content": "const fs = require('fs'), path = require('path'), cp = require('child_process');\nconst work = process.argv[2], bin = process.argv[3];\nconst hook = path.join(path.dirname(bin), '..', 'bundled', 'hooks', 'inject-standards.mjs');\nconst all = Array.from({ length: 400 }, (_, i) => 'ai/standards/a-rather-long-standard-name-number-' + i + '.ai.yaml');\nfs.mkdirSync(path.join(work, '.standards'), { recursive: true });\nfs.writeFileSync(path.join(work, '.standards', 'manifest.json'), JSON.stringify({ domains: { testing: all } }));\nconst r = cp.spawnSync(process.execPath, [hook], { input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', prompt: 'add a test', cwd: work }), encoding: 'utf-8' });\nconst listed = r.stdout.split('\\n').filter((l) => l.startsWith('  - ')).length;\nprocess.stdout.write('EXIT=' + r.status + '\\nUNDER-LIMIT=' + (r.stdout.length > 5000 && r.stdout.length < 10000) + '\\nSAYS-LEFT-OUT=' + r.stdout.includes((400 - listed) + ' more matched') + '\\n');\n"
+        }
+      ],
+      "run": [
+        "{node}",
+        "inject-limit-driver.cjs",
+        "{work}",
+        "{bin}"
+      ],
+      "expect": {
+        "contains": [
+          "EXIT=0",
+          "UNDER-LIMIT=true",
+          "SAYS-LEFT-OUT=true"
+        ]
+      }
+    },
+    {
+      "platform": "all",
+      "id": "b73-standards-text",
+      "workspace": "b73-standards-text",
+      "title": "uds init installs the standards with the new rules on proof, repair and agents",
+      "titleZh": "uds init 安裝的標準帶有證明、修正與多代理協作的新規則",
+      "changelog": [
+        "**Eleven standards say more about proof, repair and working with several agents.**"
+      ],
+      "prepare": [
+        {
+          "mkdir": ".claude"
+        }
+      ],
+      "uds": [
+        "--ui-lang",
+        "en",
+        "init",
+        "-y",
+        "--skills-location",
+        "none"
+      ],
+      "expect": {
+        "contains": [
+          "Standards initialized successfully"
+        ],
+        "files": [
+          {
+            "path": ".standards/verification-evidence.ai.yaml",
+            "contains": [
+              "VE-021"
+            ]
+          },
+          {
+            "path": ".standards/systematic-debugging.ai.yaml",
+            "contains": [
+              "SD-004"
+            ]
+          },
+          {
+            "path": ".standards/class-level-fix.ai.yaml",
+            "contains": [
+              "CLF-009"
+            ]
+          },
+          {
+            "path": ".standards/agent-dispatch.ai.yaml",
+            "contains": [
+              "AD-006"
+            ]
           }
         ]
       }

@@ -3,7 +3,7 @@ name: ai-instruction-standards
 scope: partial
 description: |
   Create and maintain AI instruction files (CLAUDE.md, AGENTS.md, .cursor/rules/, etc.) with proper structure.
-  Use when: creating AI instruction files, separating universal vs project-specific rules, configuring AI tools.
+  Use when: writing AI instruction files or rules, separating universal from project ones, configuring AI tools.
   Not for: shaping the codebase so AI can navigate it — use /ai-friendly-architecture; enforcing evidence-based answers — use /ai-collaboration-standards.
   Keywords: CLAUDE.md, AGENTS.md, cursorrules, windsurfrules, clinerules, AI instructions, system prompt.
 ---
@@ -12,8 +12,8 @@ description: |
 
 > **Language**: English | [繁體中文](../../locales/zh-TW/skills/ai-instruction-standards/SKILL.md)
 
-**Version**: 2.0.0
-**Last Updated**: 2026-04-28
+**Version**: 2.1.0
+**Last Updated**: 2026-12-29
 **Applicability**: All AI coding tools
 
 ---
@@ -256,6 +256,20 @@ project/
 
 ---
 
+## Adding a Rule
+
+When the user wants to add a rule, take them through three questions, one at a time, and stop at the first yes:
+
+1. **Can the rule go?** Does the model already do this, or does another rule say it? Show where. Then nothing is added.
+2. **Can a program stop it?** Look for a hook, test, linter rule or CI step the project already has, and offer to extend it. Write the program and its test first. Then add at most one line: `Enforcement: program (path/to/check)`.
+3. **Neither?** Write the rule in one sentence, with its reason, and end it with `Enforcement: not possible (why; review YYYY-MM-DD)`. Three to six months ahead suits most rules.
+
+Do not write "program" for a check that is only planned. Say so and use the second form until it exists.
+
+`uds config set ruleEnforcement on` blocks a commit that adds a rule without one of the two forms. It cannot tell whether a reason is good; read it with the user.
+
+---
+
 ## Maintenance Checklist
 
 Before committing changes to AI instruction files:
@@ -313,6 +327,7 @@ After `/ai-instruction-standards` completes, suggest:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 2.1.0 | 2026-12-29 | Add "Adding a Rule": three questions before a rule is written down |
 | 2.0.0 | 2026-04-28 | Add Gemini CLI, OpenAI Codex CLI; update Cursor (MDC format, deprecated .cursorrules); update OpenCode (AGENTS.md primary); update Copilot (multiple file types); update Windsurf (Workflows); add AGENTS.md cross-tool standard section |
 | 1.0.0 | 2026-01-25 | Initial release |
 

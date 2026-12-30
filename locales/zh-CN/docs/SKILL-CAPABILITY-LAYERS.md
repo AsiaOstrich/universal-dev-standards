@@ -2,8 +2,8 @@
 source: ../../../docs/SKILL-CAPABILITY-LAYERS.md
 source_version: 1.2.1
 translation_version: 1.2.1
-last_synced: 2026-12-17
-source_hash: 6416ca196e43
+last_synced: 2026-12-29
+source_hash: c015966a1d13
 status: current
 ---
 
@@ -183,7 +183,7 @@ uds calibrate --results rows.jsonl --model my-local-model-7b
 - `node cli/tests/fixtures/calibration/pydantic-26693b2a/verify-source.mjs --repo <位于 26693b2a 的 pydantic checkout>` 会重新读每条事实所在的文件与行数，读错的事实由程序找出来；
 - `questions.json` 由 `build.mjs` 从 `facts.mjs` 与 `check-answer.mjs` 生成；不要手动编辑。
 
-执行器要把那个 commit 的 pydantic 源码放进工作区，并把模型的最终答案写到工作区的 `answer.txt`，验证命令就是从那里读答案。`cli/scripts/lib/calibration-executor.mjs` 做了除了“问模型”以外的全部事情（`createAnswerFileExecutor({ ask })` 与 `pinnedRepoWorkspace`）；测试用替身代替模型。**真的去调用模型的 `ask` 还没写**（第 8 节）。
+执行器要把那个 commit 的 pydantic 源码放进工作区，并把模型的最终答案写到工作区的 `answer.txt`，验证命令就是从那里读答案。`cli/scripts/lib/calibration-executor.mjs` 做了除了“问模型”以外的全部事情（`createAnswerFileExecutor({ ask })` 与 `pinnedRepoWorkspace`）；测试用替身代替模型。**这些题目没有附会问模型的 `ask`**（第 8 节）。
 
 真正校准之前有两件事需要裁决。第一，计分是全有或全无，所以 18 次里错一次就是 17／18 = 94.4%，低于 0.95：用默认阈值，18 次执行只可能得到 `fast` 或 `capable`，不可能是 `standard`。第二，XSPEC-499 计的是找到的事实比例，所以 0.95 与 0.99 这两个阈值并不是对照这种计分订的。
 
@@ -200,6 +200,6 @@ node cli/scripts/skill-verification-stamps.mjs check --file .uds/skill-verificat
 
 ## 8. 这个版本的限制
 
-- **没做**：「何时该用」指引（R6，它属于 EngramGraph 的工具说明）、执行器里真的去问模型的那一步（`eval:ablation` 没有 `--executor` 就拒绝执行，也没有出货任何执行器；校准题集与执行器的其余部分在这里，但从未在真的模型上跑过，所以没有任何量到的分数）、云端调度与接手它结果的一切（R8），以及 R3 的 VibeOps 部分。目前没有任何 skill 有覆盖层，也还没有记录任何验证戳。`uds skill-rewrite` 不产生候选文件、也不量测：候选文件与分数都来自你。
+- **没做**：「何时该用」指引（R6，它属于 EngramGraph 的工具说明）、会拿校准题去问模型的执行器（7.3 起 `--executor claude-code` 会用真的会话比较技能，但它不会放好 pydantic 源码，也不会写 `answer.txt`；校准题从未在真的模型上跑过，所以没有任何量到的分数）、云端调度与接手它结果的一切（R8），以及 R3 的 VibeOps 部分。目前没有任何 skill 有覆盖层，也还没有记录任何验证戳。`uds skill-rewrite` 不产生候选文件、也不量测：候选文件与分数都来自你。
 - 透过 **Claude Code 插件市集**安装的 skill，`uds init` 与 `uds update` 不会组合它：只拿到本体。
 - `UDS_SKILLS_SOURCE_DIR` 让 UDS 改用另一棵 skill 目录来安装。它存在是为了让测试与维护者能试覆盖层，而不必把覆盖层放进 `skills/`；其他情况请不要设。

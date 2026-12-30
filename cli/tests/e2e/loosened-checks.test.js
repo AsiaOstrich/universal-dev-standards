@@ -7,12 +7,13 @@
  *   cli/src/commands/check.js          // wire:check-names-loosened-checks
  *   cli/src/utils/loosened-checks.js   // wire:loosened-settings-from-base
  *   cli/src/utils/loosened-checks.js   // wire:loosened-asks-github
+ *   cli/src/utils/loosened-checks.js   // wire:loosened-reads-linter-settings
  */
 import { it, expect, afterAll } from 'vitest';
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { createHarness } from '../utils/staged-cli-harness.js';
-import { out, gitEnv, runProgram } from '../utils/xspec-482.js';
+import { out, gitEnv, installCliShim, runProgram } from '../utils/xspec-482.js';
 
 const h = createHarness('loosened-checks');
 afterAll(() => h.cleanup());
@@ -211,4 +212,58 @@ it('should_not_write_to_the_project', async () => {
   await pullRequest(dir, from);
   expect(git(dir, 'status', '--porcelain')).toBe('');
   expect(readFileSync(join(dir, 'tests/sum.test.js'), 'utf-8')).toBe(LOOSER);
+});
+
+const SETTINGS = {
+  'eslint.config.js': 'export default [{ rules: { \'no-undef\': \'error\', eqeqeq: \'warn\' } }];\n',
+  '.eslintignore': 'dist/\n',
+  '.prettierignore': 'dist/\n',
+  'tsconfig.json': '{\n  // strict on purpose\n  "compilerOptions": { "strict": true, "outDir": "dist", },\n}\n'
+};
+
+it('turning off a lint rule, widening an ignore file and disabling strict types are each named as a loosened check', async () => {
+  const dir = h.makeDir('fresh');
+  git(dir, 'init', '-q', '-b', 'main');
+  put(dir, { 'package.json': '{"name":"x"}\n' });
+  const init = await h.runCli(['init', '--yes', '--skills-location', 'none'], dir, { env: { VITEST: '' } });
+  expect(init.code, out(init)).toBe(0);
+  installCliShim(dir, h.cliPath());
+  commit(dir, { ...SETTINGS, '.gitignore': 'node_modules\n' });
+
+  // A person's commit, through the hook `uds init` set up. On Windows the shim cannot run: the hook's own command instead.
+  const change = async (files) => {
+    put(dir, files);
+    git(dir, 'add', '-A');
+    if (process.platform === 'win32') return out(await h.runCli(['check', '--ci'], dir));
+    const r = runProgram('git', ['commit', '-m', 'chore: change settings'], dir, env());
+    expect(r.code, r.all).toBe(0); // a reminder, not a block
+    return r.all;
+  };
+  const looser = await change({
+    'eslint.config.js': SETTINGS['eslint.config.js'].replace('\'error\'', '\'off\''),
+    '.eslintignore': 'dist/\nsrc/\n',
+    '.prettierignore': 'dist/\nsrc/\n',
+    'tsconfig.json': SETTINGS['tsconfig.json'].replace('true', 'false')
+  });
+  expect(looser).toContain('this commit makes 4 check(s) looser');
+  expect(looser).toContain('eslint.config.js › no-undef — lint rule turned down');
+  expect(looser).toContain('.eslintignore — more files left out of the check');
+  expect(looser).toContain('.prettierignore — more files left out of the check');
+  expect(looser).toContain('tsconfig.json — type check switched off');
+
+  git(dir, 'commit', '-q', '--no-verify', '--allow-empty', '-m', 'x');
+  expect(await change({ ...SETTINGS, '.stylelintrc.json': '{"rules":{"color-no-invalid-hex":null}}' })).not.toContain('[loosened-checks]'); // stricter, and a first settings file
+});
+
+it('should_say_settings_changed_and_not_looser_when_the_direction_cannot_be_told_and_ask_for_approval_all_the_same', async () => {
+  const dir = await project({ [POLICY]: BLOCK, '.prettierrc': 'semi: true\n', 'package.json': '{"eslintConfig":{"rules":{"eqeqeq":"error"}}}' });
+  const from = base(dir);
+  commit(dir, { '.prettierrc': 'semi: false\n' });
+  const r = await pullRequest(dir, from);
+  expect(r.text).toContain('edits 1 linter, formatter or type-check setting(s) in a way UDS cannot call looser or stricter; 1 without an approval');
+  expect(r.text).not.toMatch(/makes \d+ check\(s\) looser/);
+  expect(r.text).toContain('.prettierrc — settings changed');
+  expect(r.code).toBe(1);
+  commit(dir, { 'package.json': '{"eslintConfig":{"rules":{"eqeqeq":"warn"}}}' });
+  expect((await pullRequest(dir, from)).text).toMatch(/makes 1 check\(s\) looser[\s\S]*package\.json › eqeqeq — lint rule turned down/);
 });

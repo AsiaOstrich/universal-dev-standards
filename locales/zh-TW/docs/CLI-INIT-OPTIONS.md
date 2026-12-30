@@ -1,9 +1,9 @@
 ---
 source: ../../../docs/CLI-INIT-OPTIONS.md
-source_version: 3.10.0
-translation_version: 3.10.0
-last_synced: 2026-12-26
-source_hash: 25aa9c6fe450
+source_version: 3.11.0
+translation_version: 3.11.0
+last_synced: 2026-12-29
+source_hash: fb542c3f912d
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../docs/CLI-INIT-OPTIONS.md) | 繁體中文 | [简体中文](../../zh-CN/docs/CLI-INIT-OPTIONS.md)
 >
-> **版本**: 3.10.0
+> **版本**: 3.11.0
 > **最後更新**: 2026-12-18
 
 本文件詳細說明 `uds init` 命令的每一個選項，包含使用情境、影響範圍和建議選擇。
@@ -778,7 +778,7 @@ uds init --experimental
 | 實驗性功能 | `-E, --experimental` | 啟用實驗性功能（開發方法論選擇） |
 | AGENTS.md | `--agents-md` | 生成 AGENTS.md 通用摘要（預設：未選 codex/opencode 時自動生成） |
 | 不生成 AGENTS.md | `--no-agents-md` | 不建立也不改寫根目錄的 `AGENTS.md`（init 與之後的更新都一樣）；Codex 與 OpenCode 讀這個檔案，所以它們拿不到 UDS 指示 |
-| 強制執行 Hooks | `--with-hooks` | 安裝已安裝標準所宣告的強制執行 hooks（commit message、security、logging、技能使用紀錄，以及安裝了 turn-completion 標準時的 turn-completion） |
+| 強制執行 Hooks | `--with-hooks` | 安裝已安裝標準所宣告的強制執行 hooks（commit message、security、logging、技能使用紀錄、記憶檔裡的憑證，以及安裝了 turn-completion 標準時的 turn-completion） |
 | 不裝 git hooks | `--no-git-hooks` | 不安裝任何 git hook：pre-commit 檢查與 [commit-msg hook](#提交訊息檢查git-commit-msg-hook) 都不裝（預設兩個都會安裝） |
 | 內容佈局 | `--content-layout` | 內容佈局（`flat`、`layered`）- 預設：`flat` |
 | Claude Code 目標檔 | `--claude-target` | Claude Code 整合內容要寫到哪裡：`project`（`CLAUDE.md`，預設）或 `local`（`CLAUDE.local.md`） |
@@ -859,9 +859,18 @@ uds update --plan --dismiss-hint commit-msg-hook   # 說明它會記錄什麼，
 - 這個檔案只留在你的機器上，不會上傳；超過 2 MB 時會被裁成較新的一半。hook 一律以 0 結束，所以絕不會擋下技能呼叫。不想讓它出現在 `git status` 的話，把 `.standards/skill-use.jsonl` 加進 `.gitignore`。
 - `uds report` 讀這個檔案，列出模型呼叫了每個已安裝技能幾次，以及哪些已安裝技能從未被呼叫（`uds report --since YYYY-MM-DD` 從那一天起算，以 UTC 計）。它算的是模型發起的呼叫。你自己輸入 `/名稱` 時 Claude Code 是否也會執行這個 hook，目前沒有量過，所以次數不等於「你用了哪些技能」，也不代表某個技能有沒有用。
 
+### 記憶檔裡的憑證（`guard-memory-secrets`）
+
+`developer-memory` 宣告了一個 hook，`scripts/hooks/guard-memory-secrets.mjs`，由 `--with-hooks` 安裝成 `PostToolUse` 項目，matcher 是 `Bash|Write|Edit|MultiEdit`。
+
+- 工具寫完記憶檔（`.memory/`、`.project-context/`、`~/.claude/projects/<專案>/memory/`、`.claude/agent-memory/`、`MEMORY.md`）之後，認得出的憑證會在檔案裡換成 `[REDACTED:<種類>]`。它告訴模型是哪一行、哪一種，不重複原值。其他檔案不動。
+- 執行過目的就是印出憑證的指令（`printenv`、`cat .env`、`gh auth token` 等）之後，同一次工作階段裡那次輸出寫進記憶檔時也會遮蔽。為此它在系統暫存資料夾存加鹽雜湊，只有你讀得到，7 天後刪除。
+- 讀不懂輸入，或記憶檔超過 5 MB 時，它會說明沒有檢查。
+- 管不到：MCP 伺服器保存的記憶、工作階段紀錄、沒有固定樣式的憑證、換句話說的值。它也可能遮到只是看起來像憑證的文字。完整清單在 `core/developer-memory.md` 第 3.1 節。
+
 ### Claude Code 以外的強制執行 Hooks
 
-`--with-hooks` 一定會安裝進 `.claude/settings.json`。五個有 hook 支援的標準
+`--with-hooks` 一定會安裝進 `.claude/settings.json`。六個有 hook 支援的標準
 之一——`turn-completion-integrity`（見 CHANGELOG，6.13.0 與 6.14.0）——也會裝進
 **Codex**、**Gemini CLI**（過時）與 **Antigravity CLI**（`agy`），門檻是你有沒有在 [AI 工具選擇](#1-ai-工具選擇)
 裡選了那個工具（或用非互動模式的工具旗標帶入）：
@@ -1172,6 +1181,33 @@ uds config get commentRule
 ```
 
 之後 `uds check` 會列出這次改動新增的註解：提交前看暫存的內容，手動執行看上次提交以來的全部。只警告。它只看 JavaScript、TypeScript、Python 裡整行的註解；給工具的指令、授權聲明、文件註解都不算。
+
+### 新規則要寫怎麼強制（`ruleEnforcement`）：預設不開
+
+```bash
+uds config set ruleEnforcement on    # 或 off
+uds config get ruleEnforcement
+```
+
+`uds init` 會問問題時也會問這一項；用 `-y` 就不開。打開後，提交時若在 AI 工具會載入的檔案（`CLAUDE.md`、`AGENTS.md`、`GEMINI.md`、`.cursor/rules/` 等）新增規則，那條規則或緊接的下一項要有下面其中一種寫法，否則擋下提交：
+
+- `強制方式：程式（檔案路徑）`：檔案要存在。
+- `強制方式：做不到（理由；複查日 YYYY-MM-DD）`：要有理由，日期不能已經過了。
+
+原本就有的規則不會問。修改或搬移過的規則不算新的，但原本有寫、改完不見了，會擋。複查日過了，或寫的程式不見了，只警告。不是規則的句子，加上 `<!-- not-a-rule -->`。
+
+**它做不到的：**
+
+- 判斷不了理由合不合理、那支程式是不是真的擋得住，要由人看。
+- 它靠「必須」「不得」「禁止」、must、never 這類字認規則。沒用這些字的規則會漏掉，用了這些字的普通句子可能被當成規則。
+- 只看得到經過 git 的內容：被忽略的 `CLAUDE.local.md`、使用者資料夾裡的規則、線上的設定都看不到。
+- `git commit --no-verify`，或沒有裝提交前掛鉤的電腦，會略過它。CI 也不會因此擋下：在那裡分不出哪些規則是新增的。
+
+`uds update` 會保留這個選擇，`uds uninstall` 會拿掉。
+
+### Claude Code 可能省略技能說明
+
+Claude Code 會把每個已安裝的技能告訴模型，但有篇幅上限。超過時，部分技能只列名稱，模型比較難挑中。專案與使用者資料夾裡的技能接近上限時，`uds init` 與 `uds check` 會印一段提醒，不擋任何事。2026-12-29 實測（Claude Code 2.1.358，100 萬 token 的上下文）：英文版 56 個技能有 5 個沒有說明，包括 `sdd` 與 `tdd`；繁體中文版放得下。要全部列出，在 `.claude/settings.json` 加上 `"skillListingBudgetFraction": 0.02`（每個工作階段會多用一些上下文），或刪掉用不到的技能資料夾。在 Claude Code 執行 `/doctor` 可看實際數字。
 
 ---
 

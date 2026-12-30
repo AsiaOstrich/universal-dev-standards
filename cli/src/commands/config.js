@@ -1,6 +1,7 @@
 import chalk from 'chalk';
 import { ENDING_KEYS, setEndingChoice, showEndingChoice } from '../utils/ending-table.js';
 import { isLayerKey, setLayerChoice, showLayerChoice } from '../utils/layer-choice.js';
+import { RULE_KEY, setRuleEnforcement, showRuleEnforcement } from '../utils/rule-enforcement.js';
 import { COMMENT_KEY, setCommentRule, showCommentRule } from '../utils/comment-rule.js';
 import { DECISION_KEY, setDecisionLevel, showDecisionLevel } from '../utils/decision-records-choice.js';
 import { select, confirm as inquirerConfirm } from '@inquirer/prompts';
@@ -160,6 +161,7 @@ export async function configCommand(action, key, value, options) {
     if (key === DECISION_KEY) return showDecisionLevel(process.cwd());
     if (isLayerKey(key)) return showLayerChoice(process.cwd(), key);
     if (key === COMMENT_KEY) return showCommentRule(process.cwd());
+    if (key === RULE_KEY) return showRuleEnforcement(process.cwd());
     const val = config.get(key);
     console.log(val !== undefined ? val : chalk.gray('undefined'));
     return;
@@ -176,6 +178,7 @@ export async function configCommand(action, key, value, options) {
     if (key === DECISION_KEY) return setDecisionLevel(process.cwd(), value); // wire:config-sets-decision-level
     if (isLayerKey(key)) return setLayerChoice(process.cwd(), key, value); // wire:config-sets-layers
     if (key === COMMENT_KEY) return setCommentRule(process.cwd(), value); // wire:config-sets-comment-rule
+    if (key === RULE_KEY) return setRuleEnforcement(process.cwd(), value); // wire:config-sets-rule-enforcement
 
     // Type inference
     let typedValue = value;

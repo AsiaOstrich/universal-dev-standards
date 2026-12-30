@@ -1,9 +1,9 @@
 ---
 source: ../../../core/agent-dispatch.md
-source_version: 1.1.0
-translation_version: 1.1.0
-last_synced: 2026-12-26
-source_hash: 2b4dc1417b2e
+source_version: 1.2.0
+translation_version: 1.2.0
+last_synced: 2026-12-29
+source_hash: 98cd7a1c4d4f
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/agent-dispatch.md) | 繁體中文
 
-**版本**: 1.1.0
+**版本**: 1.2.0
 **適用性**: 使用多代理編排的 AI 輔助開發
 **範圍**: 通用 (Universal)
 **靈感來源**: [Superpowers](https://github.com/obra/superpowers) — dispatching-parallel-agents、subagent-driven-development (MIT)
@@ -136,6 +136,27 @@ Agent B (modifies: src/api.ts, src/api.test.ts)     ─┘
 | AD-003 | 所有並行代理完成 | 執行完整測試套件以驗證整合 | 高 (High) |
 | AD-004 | 代理回報 BLOCKED，原因 `test-is-wrong` 或 `spec-conflict` | 把證據交給人；不重派同一題，也不升級模型 | 嚴重 (Critical) |
 | AD-005 | 撰寫派工提示 | 兩句都寫：不得修改、刪除、跳過檢查或寫死答案來取得通過；如實回報 `BLOCKED` 不算失敗 | 高 (High) |
+| AD-006 | 子代理要對外發訊息，或寫入自己工作範圍以外的地方（留言、PR、聊天、電子郵件、共用系統） | 不給這項權限。子代理交回文字，只有主協調者能送出或寫入 | 嚴重 (Critical) |
+| AD-007 | 交回的量測沒寫在哪個 commit 上量，或沒寫方法 | 丟掉，重派一次。仍然缺就記為缺口，不算通過 | 高 (High) |
+| AD-008 | 收集多個代理的結果 | 讀各代理的摘要；有決定要靠全文時，才載入那一份 | 中 (Medium) |
+
+---
+
+## 讓主協調者只背摘要
+
+每份回報的結尾附一段主協調者單看就能行動的摘要：
+
+```
+狀態：DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
+結果：一到兩句
+改了哪些檔：路徑
+在哪量的：commit，以及指令或方法   （有回報數字才需要）
+全文：路徑或編號
+```
+
+全文留在原處。狀態不是 `DONE`、兩份摘要互相矛盾，或決定要靠某個細節時，主協調者才打開。
+
+AD-006 靠工具怎麼給權限。要把寫入工具和憑證從子代理拿掉；只在提示裡寫一句擋不住。
 
 ---
 

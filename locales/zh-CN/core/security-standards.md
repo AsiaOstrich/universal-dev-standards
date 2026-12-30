@@ -1,9 +1,9 @@
 ---
 source: ../../../core/security-standards.md
-source_version: 1.2.0
-translation_version: 1.2.0
-last_synced: 2026-12-04
-source_hash: 5f70cdb9d388
+source_version: 1.3.0
+translation_version: 1.3.0
+last_synced: 2026-12-29
+source_hash: d025853101ef
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **语言**: [English](../../../core/security-standards.md) | [繁體中文](../../zh-TW/core/security-standards.md) | 简体中文
 
-**版本**: 1.2.0
+**版本**: 1.3.0
 **适用范围**: 所有软件项目
 **范围**: universal
 **行业标准**: OWASP Top 10 (2021), OWASP ASVS v4.0, NIST SP 800-53
@@ -133,6 +133,17 @@ Permissions-Policy: geolocation=(), camera=(), microphone=()
 - [ ] 记录授权失败
 - [ ] 实施针对每个用户/角色的速率限制
 - [ ] 定期审查权限
+
+---
+
+## 规则文件坏掉时
+
+适用于任何决定「什么可以做」的文件：权限政策、防火墙与路由规则、允许清单、挂钩与关卡设置。
+
+- [ ] 读不到或解析不了，只有两种做法：**停下来，说明是哪个文件、为什么**；或**沿用上一版有效的规则**，并说出来
+- [ ] 不得悄悄改用内置默认值。默认值通常比有人写下的规则更宽
+- [ ] 文件不存在和文件坏掉是两回事，分开报告
+- [ ] 要测：故意把文件弄坏，确认权限没有变宽
 
 ---
 
@@ -267,6 +278,7 @@ Permissions-Policy: geolocation=(), camera=(), microphone=()
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| 1.3.0 | 2026-12-29 | 新增：规则文件坏掉时——停下说明，或沿用上一版有效规则；不得悄悄改用默认值 |
 | 1.2.0 | 2026-12-04 | 新增“缩小可达代码”：三轮可达性检查（默认配置、登录前、配置组合）与发现算处理完的四项条件，其中包括加闸后项目的测试与黑盒基线结果不变 |
 | 1.1.0 | 2026-01-29 | 重构：拆分为规则 + 指南，将解释说明移至指南 |
 | 1.0.0 | 2026-01-29 | 初始发布 |

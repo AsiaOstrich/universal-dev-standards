@@ -1,9 +1,9 @@
 ---
 source: ../../../core/frontend-design-standards.md
-source_version: 1.2.0
-translation_version: 1.2.0
-last_synced: 2026-12-13
-source_hash: 8454b62e7f5e
+source_version: 1.3.0
+translation_version: 1.3.0
+last_synced: 2026-12-29
+source_hash: 34e8fd01f177
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **语言**: [English](../../../core/frontend-design-standards.md) | [繁體中文](../../zh-TW/core/frontend-design-standards.md) | 简体中文
 
-**版本**: 1.2.0
+**版本**: 1.3.0
 **适用范围**: 所有具备前端用户界面的项目
 **范围**: universal
 **参考**: [DEC-029](https://github.com/VoltAgent/awesome-design-md) (awesome-design-md, MIT), DEC-030 (OpenAI Frontend Guide)；启发来源为 [heydamir/unslop](https://github.com/heydamir/unslop)（CC BY 4.0）与 [felipebasurto/unslop-ui](https://github.com/felipebasurto/unslop-ui)（MIT）——只借机制，本标准的规则文字均为原创
@@ -301,6 +301,27 @@ DESIGN.md = 给 AI 读的设计规格书
 - Touch targets ≥ 44×44px on mobile
 - Navigation collapses to hamburger/bottom bar on sm and below
 ```
+
+---
+
+### 写明每个组件怎么收合
+
+只列断点，看不出组件会变成什么样子。第 8 段要替每个横跨多栏的组件写一行：屏幕变窄时它变成什么。
+
+| 组件 | 宽 | 窄 |
+|------|----|----|
+| 导航栏 | 横排链接 | 菜单按钮；目前所在页仍看得到 |
+| 数据表 | 全部字段 | 指名的重点字段；其余点开才看 |
+| 侧边栏 | 在内容旁边 | 移到内容下方，或改成抽屉 |
+| 按钮列 | 排成一列 | 直排，主要动作在最前 |
+
+写明哪些东西被收起来、读者怎么打开。不得直接消失。
+
+### 列出还没定义的状态
+
+第 4 段通常只描述组件静止时的样子。每个可交互的组件，都要定义下列状态，或列为**还没定义**：加载中、没有数据、表单错误、滑过、键盘焦点、停用。
+
+AI 工具遇到还没定义的状态要提问，或标明是自己猜的；不得把自创的状态说成设计的一部分。
 
 ---
 

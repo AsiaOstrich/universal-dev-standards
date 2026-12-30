@@ -1,9 +1,9 @@
 ---
 source: ../../../core/context-aware-loading.md
-source_version: 1.1.0
-translation_version: 1.1.0
+source_version: 1.1.1
+translation_version: 1.1.1
 last_synced: 2026-12-25
-source_hash: cd3dd53d985a
+source_hash: f972c2c238c4
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/context-aware-loading.md) | 繁體中文
 
-**版本**: 1.1.0
+**版本**: 1.1.1
 **適用性**: 所有使用 AI 最佳化標準（.ai.yaml）的專案
 **範圍**: 通用 (Universal)
 
@@ -141,6 +141,7 @@ Session Start
 **需求：**
 - Hook 執行必須在 < 500ms 內完成
 - Hook 失敗不得阻擋使用者的提示詞
+- Hook 的輸出要在工具的上限以內。Claude Code 會把超過 10,000 字元的輸出換成檔案路徑和一小段預覽。清單太長時由 hook 自己縮短，從最不重要的往前刪，並寫出少列了幾項
 - 參考實作請見 `scripts/hooks/inject-standards.mjs`
 
 ---
@@ -172,6 +173,7 @@ Session Start
 
 | 版本 | 日期 | 變更 |
 |------|------|------|
+| 1.1.1 | 2026-12-29 | Hook 的輸出要在工具的上限以內，並寫出少列了什麼（§3.3） |
 | 1.1.0 | 2026-12-25 | 常駐載入加入 `ai-response-navigation` 與本標準；領域對應的來源是本標準，不是 `manifest.json` |
 | 1.0.0 | 2026-03-16 | 初始標準定義 |
 

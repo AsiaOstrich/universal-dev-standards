@@ -4,8 +4,8 @@
 
 id: agent-behavior-discipline
 meta:
-  version: "1.0.0"
-  updated: "2026-12-08"
+  version: "1.1.0"
+  updated: "2026-12-29"
   source: core/agent-behavior-discipline.md
   description: Four behavioral disciplines for AI agents to elevate from functional to excellent — Ask, Simple, Precision, Test
   related:
@@ -62,6 +62,8 @@ principles:
       - 'Declare scope before editing ("I will modify: X. I will not touch: Y.")'
       - Match the local code style rather than enforcing personal preferences
       - Flag pre-existing issues found out-of-scope with a verbal note only
+      - Remove imports, variables and functions that YOUR change left unused
+      - Before finishing, check that every changed line traces to something the user asked for
     do_not:
       - Improve unrelated code, formatting, or comments while on a scoped task
       - Remove pre-existing dead code outside task scope
@@ -94,6 +96,20 @@ principles:
       max_retries: 5
       on_stuck: escalate to human with failureSource summary
       record: failureSource per iteration (see failure-source-taxonomy)
+
+examples:
+  ask:
+    good: 'Says "old" is taken as more than 90 days and files are archived, not erased, before starting'
+    bad: Picks 30 days without saying so and erases the files
+  simple:
+    good: Asked for CSV export, writes one function that writes CSV
+    bad: Asked for CSV export, adds an interface, a factory and JSON and XML settings
+  precision:
+    good: Fixes the date format, removes the import this change left unused, mentions a nearby bug without touching it
+    bad: Fixes the date format and renames three variables and reorders the imports
+  test:
+    good: '"Done means the 50 queries in the test file return within 300 ms"; the test fails first, then passes'
+    bad: '"I improved the search", with nothing that shows it'
 
 prohibited_behaviors:
   - id: silent-assumption
@@ -138,5 +154,6 @@ checklist:
   - Assumptions stated before execution starts
   - Code solves the problem with minimum required lines
   - Only declared-scope files were modified
+  - Every changed line traces to something the user asked for
   - Success criterion is quantifiable and verified
   - Autonomous loops have max_retries and escalation path defined

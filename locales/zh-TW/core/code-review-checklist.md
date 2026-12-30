@@ -1,9 +1,9 @@
 ---
 source: ../../../core/code-review-checklist.md
-source_version: 1.7.0
-translation_version: 1.7.0
-last_synced: 2026-12-26
-source_hash: 8e649815f000
+source_version: 1.8.0
+translation_version: 1.8.0
+last_synced: 2026-12-29
+source_hash: eaaf62a94cc4
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/code-review-checklist.md) | 繁體中文
 
-**版本**: 1.7.0
+**版本**: 1.8.0
 **適用範圍**: 所有進行程式碼審查的軟體專案
 **範圍**: universal
 **業界標準**: SWEBOK v4.0 第 10 章
@@ -128,6 +128,8 @@ status: current
   - WHY documented, not WHAT
   - No commented-out code
   - No misleading comments
+  - 註解沒有說出程式碼以外的任何事，才可以刪；**拿不準就留著**
+  - 敘述變更歷史的註解（「原本是…」「因為…改成」）標出來，移到 commit 說明或規格，不要直接刪掉
 
 - [ ] **風格一致**
   - Indentation correct
@@ -696,6 +698,7 @@ Comment Prefixes:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.8.0 | 2026-12-29 | 新增：審查時哪些註解可以刪——拿不準就留；變更歷史移到 commit 說明或規格 |
 | 1.7.0 | 2026-12-26 | 新增：什麼才算證據——先用程式比對、作者的說明視為未查證、寫給審查者看的字句列為發現 |
 | 1.6.0 | 2026-10-08 | 新增：合併風險（門與影響範圍）作為檢查項 11，並加入審查者／作者步驟——單向門須在合併前讓決策者知情；於「測試品質良好」新增預期值須獨立於被測程式碼（XSPEC-470 R1、R2） |
 | 1.5.0 | 2026-08-24 | 新增：指向 `deferred-item-exit`，適用於本次未改而被接受的非阻斷留言（XSPEC-391 R5） |

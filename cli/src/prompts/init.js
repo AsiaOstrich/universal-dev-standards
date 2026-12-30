@@ -760,12 +760,13 @@ export async function promptFramework(detected) {
 /**
  * Prompt for confirmation
  * @param {string} message - Confirmation message
+ * @param {boolean} [byDefault] - The answer when the user only presses Enter
  * @returns {Promise<boolean>} True if confirmed
  */
-export async function promptConfirm(message) {
+export async function promptConfirm(message, byDefault = true) {
   const confirmed = await inquirerConfirm({
       message,
-      default: true
+      default: byDefault
   });
 
   return confirmed;

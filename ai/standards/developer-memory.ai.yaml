@@ -14,8 +14,8 @@ standard:
     - "Keep personal, cross-project, identifiable facts and cross-project work coordination out of memory entries (see boundary)"
 
   meta:
-    version: "1.2.1"
-    updated: "2026-12-08"
+    version: "1.3.0"
+    updated: "2026-12-29"
     source: core/developer-memory.md
     description: Structured system for capturing, retrieving, and surfacing developer experience insights across conversations and projects
 
@@ -213,6 +213,13 @@ standard:
         Keep: technical patterns, framework/library names, language/version info.
       priority: required
 
+    - id: no-credential-output
+      trigger: a command printed credentials (an environment dump, a secrets file, a token command)
+      instruction: >
+        Save nothing from that output: no line, no value, no summary that holds a value.
+        A memory may name the command and what it is for.
+      priority: required
+
     - id: confidence-lifecycle
       trigger: memory feedback received
       instruction: >
@@ -257,3 +264,14 @@ standard:
 
   related_standards:
     - knowledge-graph-memory
+
+# Claude Code only, and only where the project asked for hooks (`--with-hooks`).
+# The hook runs after the write: it cleans the file, it cannot stop the tool.
+enforcement:
+  hook_type: PostToolUse
+  trigger: PostToolUse
+  matcher: "Bash|Write|Edit|MultiEdit"
+  script_ref: "scripts/hooks/guard-memory-secrets.mjs"
+  hook_script: "scripts/hooks/guard-memory-secrets.mjs"
+  severity: warning
+  timeout_ms: 2000

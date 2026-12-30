@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/developer-memory.md)
 
-**Version**: 1.2.1
+**Version**: 1.3.0
 **Applicability**: All software projects using AI assistants
 **Scope**: universal
 **Owning Spec**: XSPEC-291 (developer-memory has no dedicated feature XSPEC; XSPEC-291 owns it)
@@ -177,6 +177,24 @@ Before storing, remove project-specific details:
 | Project names, internal URLs | Framework/library names |
 | Team member names | Language/version information |
 | Proprietary business logic | Generic business logic pattern |
+
+#### Credentials
+
+- Never store a credential, not even as an example of what went wrong. Write what kind it was and where it is kept.
+- Some commands exist to print credentials: an environment dump, a secrets file, a token command. Save **nothing** from such output: no line, no value, no summary that holds a value. A memory may name the command and what it is for.
+
+For Claude Code, `uds update --with-hooks` wires an optional check, `scripts/hooks/guard-memory-secrets.mjs`. It runs after a tool wrote a memory file (`.memory/`, `.project-context/`, `~/.claude/projects/<project>/memory/`, `.claude/agent-memory/`, `MEMORY.md`) and replaces what it recognises on disk with `[REDACTED:<kind>]`. It also remembers, as salted hashes for the session, the output of commands known to print credentials, and masks that output in later writes.
+
+What the check does not cover:
+
+- memory kept by an MCP server, and the session transcript itself;
+- a credential with no known shape, and the output of a command it does not know;
+- a secret file read with a file-reading tool, or copied straight into a memory file (only the known shapes are masked there);
+- a value that was reworded or split;
+- the short time between the write and the check;
+- tools other than Claude Code.
+
+It can also mask text that only looks like a credential; it then says which line it changed. Whether it runs for the memory Claude Code writes by itself has not been confirmed: the documentation does not say which tool writes those files.
 
 ### 3.2 Query (查詢)
 
@@ -653,6 +671,7 @@ Two kinds of information are outside this standard, and writing them here is a m
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.3.0 | 2026-12-29 | Added: rules for credentials in §3.1 (never stored; nothing saved from a command that prints them) and an optional Claude Code hook that masks them in memory files |
 | 1.2.1 | 2026-10-07 | Added: a Boundary section — personal, cross-project, identifiable facts and coordination between projects are not memory entries (XSPEC-460 R5; patch, no behavioral change) |
 | 1.2.0 | 2026-09-25 | Added: `code-reference` staleness check to Review (§3.4) — a memory citing a moved/missing file path or symbol is flagged before surfacing; reuses Knowledge Graph Memory's degraded/engine dual mode instead of inventing a third; `unresolvable` may not be read as present or missing; scope is file paths and symbol names only (`file:line` explicitly out of scope, DEC-115 OQ-1); §11 adds a non-normative Claude Code adoption example (DEC-115-L1) |
 | 1.1.1 | 2026-06-18 | Added: `Owning Spec` header pointing to XSPEC-291 (patch, no behavioral change; XSPEC-291 §11 disposition) |

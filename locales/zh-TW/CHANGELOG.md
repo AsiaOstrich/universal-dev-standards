@@ -20,6 +20,11 @@ status: current
 
 ### 新增
 
+- **專案可以要求新增的 AI 規則寫明怎麼強制。** 預設不開：`uds config set ruleEnforcement on`；`uds init` 會問問題時也會問。打開後，提交時若在 `CLAUDE.md`、`AGENTS.md` 等 AI 工具會載入的檔案新增規則，那條規則要指出一支存在的程式，或寫明為什麼程式查不了、何時再看，否則擋下。舊規則只警告。它判斷不了理由合不合理，也只看得到 git 裡的檔案。`ai-instruction-standards` 1.5.0 與同名技能會先陪你想三個問題：能不能不要這條、能不能用程式擋，都不行才寫下來。
+- **Claude Code 可能省略技能說明時，`uds init` 與 `uds check` 會提醒。** 用 Claude Code 2.1.358 實測，英文版 56 個技能超過它的篇幅上限：5 個只列名稱，包括 `sdd` 與 `tdd`。提醒會寫出可以全部列出的設定。它不擋任何事，也不移除技能。這個上限是以 100 萬 token 的上下文估算。
+- **`/skill-builder` 要求技能先用真實句子試跑再使用。** 挑兩三個使用者會打的句子，每句開新的工作階段，並把回答給使用者看；修改過的技能要和舊版並排。它也要求 `SKILL.md` 在 500 行內、寫理由不堆「必須」、重複的步驟做成腳本。`/migrate` 寫明：找遺漏的那一關要用不低於主要遷移模型的等級。
+- **`comprehend` 技能用程式檢查它做出的解說頁。** 技能現在附帶 `check-explainer.mjs`。程式出處要寫明 commit，程式會拿引用的文字和那幾行比對。每個引用的檔案整份掃描憑證，有一個就拒絕這一頁。頁面會用你電腦上的 Chrome、Edge 或 Chromium，以 390 與 1280 像素寬各開一次，找出左右捲動、重疊與被切掉的文字；沒有瀏覽器時會寫明版面沒有檢查。結論現在放在文字與頁面的最前面。通過不代表解說是對的；程式要由代理執行，沒有東西強迫它執行。
+- **選用的 Claude Code hook，不讓憑證留在記憶檔。** 有裝 `developer-memory` 標準的專案，執行 `uds update --with-hooks` 會接上 `scripts/hooks/guard-memory-secrets.mjs`。工具寫完記憶檔後，認得出的憑證會在檔案裡換成 `[REDACTED:<種類>]`；目的就是印出憑證的指令，它的輸出在同一次工作階段裡也一樣。**誰會看到差別：** 只有執行 `--with-hooks` 的專案。它看不到 MCP 伺服器保存的記憶、工作階段紀錄，以及沒有固定樣式的憑證，也可能遮到只是看起來像憑證的文字。規則與限制寫在 `developer-memory` 1.3.0。
 - **`uds init` 會在新專案設定好靜態分析。** **誰會看到不同：** 在沒有語法檢查工具的 Node 專案執行 `uds init`，現在會加入 `eslint` 套件與 `eslint.config.mjs`；在有 Ruff、但沒有檢查工具設定的 Python 專案，會寫入 `ruff.toml`。最後一個問題之前會先列出來。已有 ESLint 或 Ruff 的專案不會多檔案，`uds check` 會執行你自己的工具。套件加不進去時全部還原，安裝仍算成功。不要設定：`uds init --no-layer 2`。`uds update` 不改既有專案，只印一行提示；要在那裡設定，用 `uds update --layers`。`uds uninstall` 會移除沒被改過的設定檔，套件留著。
 - **`uds check` 可以對新增的註解提出警告。** 預設關閉：`uds config set commentRule on`。它列出這次改動在 JavaScript、TypeScript、Python 新增的整行註解；給工具的指令、授權聲明與文件註解不算。只警告，不擋下。
 - **`uds check` 可以執行專案自己的 ESLint 與 Ruff，而且只列新問題。** 新專案預設打開；其他專案用 `uds config set layers.2 on` 打開，沒打開就不會執行任何東西。打開當下已有的問題記在 `.uds/layer-2-baseline.json`，這個檔要提交。之後 `uds check`（每次提交前也會跑）只列不在裡面的問題，每個都寫怎麼修根本原因，並寫出舊問題的數量。修掉的問題在你手動執行 `uds check` 時移出紀錄；紀錄不會自己變大。只警告，不擋下。它不下載任何東西：工具不在或執行失敗時寫「沒檢查成」與原因。`uds config set layers.<1-5> off` 標記你不要的層，`--layers` 會寫「使用者取消」，更新不會動這個選擇。
@@ -28,7 +33,7 @@ status: current
 - **難以回頭的決策紀錄要加寫可能錯在哪裡。** 寫明最可能怎麼失敗、最強的反對意見、哪天回頭看什麼。`uds init` 與 `uds update` 會問要寫多少（關、只用在難回頭的決定、每個決定都做）；加 `-y` 時只用在難回頭的決定，可用 `uds config set decisionRecords` 更改。`uds check` 會列出 `docs/adr/` 裡新增或改過的紀錄缺哪些項目，以及已到回頭看日期的決定。它只查有沒有寫，不判斷寫得好不好。多用的 token 尚未量測。
 - **動過手的回合，結尾要用表格寫明每件事卡在誰身上。** 回合結束掛鉤要求「項目、卡在誰、下一動」三欄，使用者的列排最前並加粗，並說明缺了什麼。裝有 `turn-completion-integrity` 標準與掛鉤的專案預設開啟，`uds update` 之後也是，更新時會印出關閉方式：`uds config set blockerTable off`。更新不會改動你的選擇。適用 Claude Code 與 Codex，英文與繁體中文；單純問答不要求。它只檢查格式，看不出內容是否過期。
 - **同樣的回合，還要寫做了什麼、有沒有壞掉、要你做什麼。** 三段依序排在表格前。會要求收尾表的專案都預設開啟，`uds update` 之後也是；它有自己的開關：`uds config set threePartReport off`。三段與表格都缺時只擋一次。它檢查每一段在不在、是不是空的，看不出內容是真是假。
-- **`uds check` 會指出這次變更放寬了哪些檢查，以及有沒有別人核准。** 被刪除或跳過的測試、被刪除的斷言、被改的期望值與快照、調低的門檻、被改的測試設定與測試指令，都會列出改前與改後。在 GitHub PR 會和基底提交比較，設定也取自基底提交；只有專案成員或協作者、而且不是這次變更作者的人送出的審查核准才算數，寫在檔案裡的「已核准」不算。預設只警告；在 `.standards/test-policy.json` 設 `"loosenedChecks": { "mode": "block" }` 才會不通過。在自己的電腦只提醒。它讀得懂 JavaScript、TypeScript 與 Python 的測試，其他語言的檔案會列為沒有看。CI 設定檔範例與它看不到的事，見 `full-coverage-testing` 1.4.0。
+- **`uds check` 會指出這次變更放寬了哪些檢查，以及有沒有別人核准。** 被刪除或跳過的測試、被刪除的斷言、被改的期望值與快照、調低的門檻、被改的測試設定與測試指令，都會列出改前與改後。在 GitHub PR 會和基底提交比較，設定也取自基底提交；只有專案成員或協作者、而且不是這次變更作者的人送出的審查核准才算數，寫在檔案裡的「已核准」不算。預設只警告；在 `.standards/test-policy.json` 設 `"loosenedChecks": { "mode": "block" }` 才會不通過。在自己的電腦只提醒。它讀得懂 JavaScript、TypeScript 與 Python 的測試，其他語言的檔案會列為沒有看。它也讀 ESLint、Prettier、Stylelint、markdownlint 的設定檔與忽略檔，以及 `tsconfig*.json`：規則被調鬆、忽略清單變長、嚴格型別選項被關掉，都會指名為放寬；看不出方向的改動列為「設定改了」。CI 設定檔範例與它看不到的事，見 `full-coverage-testing` 1.4.0。
 - **`uds init --personal`：在團隊 repo 只給自己用 UDS。** UDS 產生的每個檔案都透過 `.git/info/exclude` 隱藏，所以 `git status` 是空的，也不動團隊的 `.gitignore`。不改團隊已提交的檔案，Claude Code 的內容寫進 `CLAUDE.local.md`，不安裝 git hook。之後的更新也照做，`uds uninstall` 會移除這份清單。
 
 ### 安全性
@@ -37,9 +42,11 @@ status: current
 
 ### 修正
 
+- **hook 加進提示的標準清單，不再無聲被截掉。** Claude Code 會把超過 10,000 字元的 hook 輸出換成一小段預覽。`scripts/hooks/inject-standards.mjs` 遇到這麼長的清單會自己縮短，並寫出少列了幾份標準（`context-aware-loading` 1.1.1）。
 - **回合結束掛鉤認得逐項寫明卡在誰的清單。** 清單每項都寫了等誰，但只要某項也寫了後續動作（例如「等你的金鑰，拿到後我會接著跑」）就會被擋。清單外的承諾，以及寫明不用等誰的項目，照樣會擋。
 - **每次都要遵守的規則，現在會標在 AI 工具載入的檔案裡。** `uds init` 替 Claude Code 寫的檔案原本沒有這張表，只有約七十個檔名，看起來都一樣。index 模式雖然有表，但它以檔名對照，少了 `anti-hallucination`、`checkin-standards` 等九列。現在 `CLAUDE.md`（兩種內容模式）與 `AGENTS.md` 都有「MUST follow」表，列出已安裝且每次都適用的標準：`ai-response-navigation`、`anti-hallucination`、`checkin-standards`、`commit-message`、`context-aware-loading`、`developer-memory`、`project-context-memory`。這段文字每次對話都會載入：依我們的估算，minimal 模式約多 210 個 token，index 模式多 160 到 500 個。**執行 `uds update` 就會補上。**
 - **`uds init --format human` 不再連到不存在的檔案。** 它安裝的是 `.md`，但 `CLAUDE.md` 與 `AGENTS.md` 的連結全部以 `.ai.yaml` 結尾。`uds update` 也可能寫出同樣的失效連結。
+- **收尾檢查不再把中文疑問句當成承諾。** 「我這樣改會不會標錯行」這種句子原本會被當成說了沒做的下一步而擋下。「我先查會不會壞掉」仍然會擋。
 
 ### 變更
 
@@ -51,6 +58,12 @@ status: current
 - **提交時的警告改放在最後，結論會寫出有幾項。** 原本警告夾在六十多行的中間，下面還接著一句「沒問題」。現在提交前的檢查把這次提交的警告集中列在最後，一項一行，寫明檔案與怎麼修，結論寫「標準檔案完整，但有 2 項警告（列在上方），沒有擋下提交。」沒有警告時，結論和原本一樣。和專案有關的段落縮成幾行；自己執行 `uds check` 仍會印出全部。擋不擋提交、結束碼與 `--json` 都不變。提交時不再向 npm 查有沒有新版 `uds`。沒有 `package.json` 的專案，掛鉤會在警告下方印「Pre-commit checks passed」；掛鉤沒有被改過時，`uds update` 會移除那一行。
 - **`uds check` 會說明它沒檢查什麼。** 通過時的最後一句改為「標準檔案完整。UDS 不檢查 AI 是否讀過或照做」，不再說「專案符合標準」。結束碼與 `--json` 不變。**如果你的指令稿搜尋舊句子，請改用結束碼判斷。**
 - **`context-aware-loading` 1.1.0。** 常駐清單加入 `ai-response-navigation` 與這份標準自己。領域對應的來源是這份標準自己的 `domains` 段落；原本寫的是 `manifest.json`，但 `uds` 從不寫入那個欄位。
+- **十一份標準補強了怎麼證明、怎麼修、怎麼讓多個代理一起做事。** 這些是給 AI 讀的規則，沒有程式強制。
+  - `verification-evidence` 1.5.0：證據要寫在哪個 commit 上跑；只有 lint、build 或型別檢查，不能證明功能可以用。`performance-standards` 1.3.0：效能數字要寫次數、範圍、限制因素與占整體多少，缺一就寫「無結論」。
+  - `systematic-debugging` 1.1.0：修之前先答三個問題；第二次修不好，先驗兩次共同的前提再換做法。`class-level-fix` 1.2.0：修正該放在哪一層；新檢查要在真實舊錯誤上紅一次。
+  - `agent-dispatch` 1.2.0：只有主協調者能對外寫入；量測沒附 commit 或方法就重派一次；主協調者平常只讀摘要。`/orchestrate` 2.1.0 照同樣的規則，並可要求審查者來自不同的模型家族（預設關閉，不預設任何型號）。
+  - `secure-op` 1.1.0：別人寫的文字只當資料，不得拼進指令。`security-standards` 1.3.0：規則檔壞掉時停下來，或沿用上一版有效規則，不得悄悄改用預設。
+  - `frontend-design-standards` 1.3.0：每個元件怎麼收合、哪些狀態還沒定義。`anti-sycophancy-prompting` 1.1.0：多兩種訊號；自報的信心不是證據。`agent-behavior-discipline` 1.1.0：每條原則各附一個好例子和壞例子。`code-review-checklist` 1.8.0：審查時哪些註解可以刪。
 
 ## [7.2.0] - 2026-12-24
 

@@ -41,7 +41,7 @@ const NEW_RULES = [
 it('a skill is judged by findings acted on, not by how often it was invoked', () => {
   // ── core: the English source ──
   const core = read('core', 'ai-instruction-standards.md');
-  expect(core).toMatch(/^\*\*Version\*\*: 1\.4\.0$/m);
+  expect(core).toMatch(/^\*\*Version\*\*: 1\.5\.0$/m);
   expect(core).toMatch(/^\| 1\.3\.0 \| \d{4}-\d{2}-\d{2} \|/m);
   const raw = sectionOf(core, '## Judging a Skill by Its Effect');
   const section = flat(raw);
@@ -73,7 +73,7 @@ it('a skill is judged by findings acted on, not by how often it was invoked', ()
 
   // ── the AI-facing standard (the file DEC-114-L1 names) ──
   const ai = load(read('ai', 'standards', 'ai-instruction-standards.ai.yaml'));
-  expect(ai.meta.version).toBe('2.3.0');
+  expect(ai.meta.version).toBe('2.4.0');
   const ids = ai.rules.map(r => r.id);
   expect(ids.slice(-NEW_RULES.length)).toEqual(NEW_RULES.map(([id]) => id));
   for (const [id, priority] of NEW_RULES) {
@@ -121,15 +121,15 @@ it('a skill is judged by findings acted on, not by how often it was invoked', ()
 
   // ── both translations carry the section, with the same three subsections ──
   const zhTW = read('locales', 'zh-TW', 'core', 'ai-instruction-standards.md');
-  expect(zhTW).toMatch(/^source_version: 1\.4\.0$/m);
-  expect(zhTW).toMatch(/^translation_version: 1\.4\.0$/m);
+  expect(zhTW).toMatch(/^source_version: 1\.5\.0$/m);
+  expect(zhTW).toMatch(/^translation_version: 1\.5\.0$/m);
   expect(zhTW).toMatch(/^status: current$/m);
   const zhTWRaw = sectionOf(zhTW, '## 以效果評量技能');
   expect((zhTWRaw.match(/^### /gm) || []).length).toBe(3);
   expect(flat(zhTWRaw)).toContain('只有呼叫次數，永遠不能證明技能有效');
   expect(flat(zhTWRaw)).toContain('被處理的發現');
   const zhCN = read('locales', 'zh-CN', 'core', 'ai-instruction-standards.md');
-  expect(zhCN).toMatch(/^source_version: 1\.4\.0$/m);
+  expect(zhCN).toMatch(/^source_version: 1\.5\.0$/m);
   const zhCNRaw = sectionOf(zhCN, '## 以效果评量技能');
   expect((zhCNRaw.match(/^### /gm) || []).length).toBe(3);
   expect(flat(zhCNRaw)).toContain('被处理的发现');

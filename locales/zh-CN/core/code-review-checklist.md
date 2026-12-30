@@ -1,9 +1,9 @@
 ---
 source: ../../../core/code-review-checklist.md
-source_version: 1.7.0
-translation_version: 1.7.0
-last_synced: 2026-12-26
-source_hash: 8e649815f000
+source_version: 1.8.0
+translation_version: 1.8.0
+last_synced: 2026-12-29
+source_hash: eaaf62a94cc4
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **语言**: [English](../../../core/code-review-checklist.md) | [繁體中文](../../zh-TW/core/code-review-checklist.md) | 简体中文
 
-**版本**: 1.7.0
+**版本**: 1.8.0
 **适用范围**: 所有进行代码审查的软件项目
 **Scope**: universal
 **业界标准**: SWEBOK v4.0 第 10 章
@@ -128,6 +128,8 @@ status: current
   - WHY documented, not WHAT
   - No commented-out code
   - No misleading comments
+  - 注释没有说出代码以外的任何事，才可以删；**拿不准就留着**
+  - 叙述变更历史的注释（「原本是…」「因为…改成」）标出来，移到 commit 说明或规格，不要直接删掉
 
 - [ ] **风格一致**
   - Indentation correct
@@ -696,6 +698,7 @@ Comment Prefixes:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.8.0 | 2026-12-29 | 新增：审查时哪些注释可以删——拿不准就留；变更历史移到 commit 说明或规格 |
 | 1.7.0 | 2026-12-26 | 新增：什么才算证据——先用程序比对、作者的说明视为未查证、写给审查者看的字句列为发现 |
 | 1.6.0 | 2026-10-08 | 新增：合并风险（门与影响范围）作为检查清单第 11 项，并加入审查者/作者步骤——单向门必须在合并前让决策者知情；在“测试质量良好”中新增预期值须独立于被测代码（XSPEC-470 R1、R2） |
 | 1.5.0 | 2026-08-24 | 新增：对于未作修改而被接受的非阻塞评论，指向 `deferred-item-exit`（XSPEC-391 R5） |

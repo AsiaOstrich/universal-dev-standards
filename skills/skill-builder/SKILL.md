@@ -135,11 +135,25 @@ Generate SKILL.md from the Brief or XSPEC:
 - For UDS skills: create zh-TW locale version too
 - For project skills: place in `{project}/.claude/skills/{name}/SKILL.md`
 
-### Step 6 — Update SKILL-CANDIDATES.md
+**How to write it** (a skill is read in full every time it is opened, so every line costs):
+- Keep `SKILL.md` under 500 lines. Move detail that only some uses need to files beside it, and say when to read each.
+- Give the reason for a step instead of adding "MUST" or "ALWAYS". A model that knows why can handle the case you did not think of.
+- A step that is the same every time (convert, check, count) goes into a script next to `SKILL.md`. Run the script; do not describe it.
+- In the description, say what it is for and when to use it, in the words users really type.
+
+### Step 6 — Try It, Then Show the User
+
+1. Write down two or three sentences a user would really type. One of them should not name the skill.
+2. Ask each in a new session, without explaining the skill. Note whether the skill was opened and what came back.
+3. Show the user the answers next to the sentences, and ask whether they are right. Opened is not the same as right.
+4. **Changing an existing skill?** Ask the same sentences with the old version too (`git worktree add ../before HEAD`) and show both. If you cannot tell which is better, say so.
+5. A sentence that goes equally well without the skill, or equally badly with it, tells you nothing. Replace it.
+
+### Step 7 — Update SKILL-CANDIDATES.md
 
 Mark the candidate row: trigger ✅, Skill column filled.
 
-### Step 7 — Commit
+### Step 8 — Commit
 
 ```
 feat(skills): Add /{skill-name} skill. 新增 /{skill-name} Skill。
@@ -148,7 +162,7 @@ feat(skills): Add /{skill-name} skill. 新增 /{skill-name} Skill。
 
 {Chinese description, 1-2 lines}
 
-Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
+Co-Authored-By: {the model that wrote it} <noreply@anthropic.com>
 ```
 
 ## Output Checklist
@@ -159,6 +173,8 @@ After completing all steps, verify:
 - [ ] `SKILL.md` created with complete frontmatter (`name`/`scope`/`description`/`allowed-tools`)
 - [ ] Simple path: Skill Brief referenced or preserved
 - [ ] New Skill: `## Gotchas` section present and empty (no invented entries)
+- [ ] `SKILL.md` under 500 lines; repeated steps are scripts
+- [ ] Tried on 2–3 real sentences in new sessions, and the user saw the answers (modified Skill: next to those of the old version)
 - [ ] Modified Skill: any observed misuse is written up as a Gotchas entry with date, situation, what the model did, correct behavior
 - [ ] Complex path: XSPEC ID noted in SKILL.md header comment
 - [ ] UDS skill: zh-TW locale file created

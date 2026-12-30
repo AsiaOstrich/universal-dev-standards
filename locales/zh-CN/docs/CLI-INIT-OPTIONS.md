@@ -1,9 +1,9 @@
 ---
 source: ../../../docs/CLI-INIT-OPTIONS.md
-source_version: 3.10.0
-translation_version: 3.10.0
-last_synced: 2026-12-26
-source_hash: 25aa9c6fe450
+source_version: 3.11.0
+translation_version: 3.11.0
+last_synced: 2026-12-29
+source_hash: fb542c3f912d
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **语言**: [English](../../../docs/CLI-INIT-OPTIONS.md) | [繁體中文](../../zh-TW/docs/CLI-INIT-OPTIONS.md) | 简体中文
 >
-> **版本**: 3.10.0
+> **版本**: 3.11.0
 > **最后更新**: 2026-12-18
 
 本文档详细说明 `uds init` 命令的每一个选项，包含使用情境、影响范围和建议选择。
@@ -778,7 +778,7 @@ uds init --experimental
 | 实验性功能 | `-E, --experimental` | 启用实验性功能（开发方法论选择） |
 | AGENTS.md | `--agents-md` | 生成 AGENTS.md 通用摘要（默认：未选 codex/opencode 时自动生成） |
 | 不生成 AGENTS.md | `--no-agents-md` | 不建立也不改写根目录的 `AGENTS.md`（init 与之后的更新都一样）；Codex 与 OpenCode 读这个文件，所以它们拿不到 UDS 指示 |
-| 强制执行 Hooks | `--with-hooks` | 安装已安装标准所声明的强制执行 hooks（commit message、security、logging、技能使用记录，以及安装了 turn-completion 标准时的 turn-completion） |
+| 强制执行 Hooks | `--with-hooks` | 安装已安装标准所声明的强制执行 hooks（commit message、security、logging、技能使用记录、记忆文件里的凭证，以及安装了 turn-completion 标准时的 turn-completion） |
 | 不装 git hooks | `--no-git-hooks` | 不安装任何 git hook：pre-commit 检查与 [commit-msg hook](#提交信息检查git-commit-msg-hook) 都不装（默认两个都会安装） |
 | 内容布局 | `--content-layout` | 内容布局（`flat`、`layered`）- 默认：`flat` |
 | Claude Code 目标文件 | `--claude-target` | Claude Code 集成内容要写到哪里：`project`（`CLAUDE.md`，默认）或 `local`（`CLAUDE.local.md`） |
@@ -859,9 +859,18 @@ uds update --plan --dismiss-hint commit-msg-hook   # 说明它会记录什么，
 - 这个文件只留在你的机器上，不会上传；超过 2 MB 时会被裁成较新的一半。hook 一律以 0 退出，所以绝不会拦下技能调用。不想让它出现在 `git status` 的话，把 `.standards/skill-use.jsonl` 加进 `.gitignore`。
 - `uds report` 读这个文件，列出模型调用了每个已安装技能几次，以及哪些已安装技能从未被调用（`uds report --since YYYY-MM-DD` 从那一天起算，按 UTC 计）。它统计的是模型发起的调用。你自己输入 `/名称` 时 Claude Code 是否也会运行这个 hook，目前没有测过，所以次数不等于“你用了哪些技能”，也不代表某个技能有没有用。
 
+### 记忆文件里的凭证（`guard-memory-secrets`）
+
+`developer-memory` 声明了一个 hook，`scripts/hooks/guard-memory-secrets.mjs`，由 `--with-hooks` 安装成 `PostToolUse` 条目，matcher 是 `Bash|Write|Edit|MultiEdit`。
+
+- 工具写完记忆文件（`.memory/`、`.project-context/`、`~/.claude/projects/<项目>/memory/`、`.claude/agent-memory/`、`MEMORY.md`）之后，认得出的凭证会在文件里换成 `[REDACTED:<种类>]`。它告诉模型是哪一行、哪一种，不重复原值。其他文件不动。
+- 执行过目的就是打印凭证的命令（`printenv`、`cat .env`、`gh auth token` 等）之后，同一次会话里那次输出写进记忆文件时也会遮蔽。为此它在系统临时文件夹保存加盐哈希，只有你读得到，7 天后删除。
+- 读不懂输入，或记忆文件超过 5 MB 时，它会说明没有检查。
+- 管不到：MCP 服务器保存的记忆、会话记录、没有固定格式的凭证、换句话说的值。它也可能遮到只是看起来像凭证的文字。完整清单在 `core/developer-memory.md` 第 3.1 节。
+
 ### Claude Code 以外的强制执行 Hooks
 
-`--with-hooks` 一定会安装进 `.claude/settings.json`。五个有 hook 支持的标准
+`--with-hooks` 一定会安装进 `.claude/settings.json`。六个有 hook 支持的标准
 之一——`turn-completion-integrity`（见 CHANGELOG，6.13.0 与 6.14.0）——也会装进
 **Codex**、**Gemini CLI**（过时）与 **Antigravity CLI**（`agy`），门槛是你有没有在 [AI 工具选择](#1-ai-工具选择)
 里选了那个工具（或用非交互模式的工具标志带入）：
@@ -1172,6 +1181,33 @@ uds config get commentRule
 ```
 
 之后 `uds check` 会列出这次改动添加的注释：提交前看暂存的内容，手动运行看上次提交以来的全部。只警告。它只看 JavaScript、TypeScript、Python 里整行的注释；给工具的指令、授权声明、文档注释都不算。
+
+### 新规则要写怎么强制（`ruleEnforcement`）：默认不开
+
+```bash
+uds config set ruleEnforcement on    # 或 off
+uds config get ruleEnforcement
+```
+
+`uds init` 会问问题时也会问这一项；用 `-y` 就不开。打开后，提交时若在 AI 工具会加载的文件（`CLAUDE.md`、`AGENTS.md`、`GEMINI.md`、`.cursor/rules/` 等）新增规则，那条规则或紧接的下一项要有下面其中一种写法，否则挡下提交：
+
+- `强制方式：程序（文件路径）`：文件要存在。
+- `强制方式：做不到（理由；复查日 YYYY-MM-DD）`：要有理由，日期不能已经过了。
+
+原本就有的规则不会问。修改或搬移过的规则不算新的，但原本有写、改完不见了，会挡。复查日过了，或写的程序不见了，只警告。不是规则的句子，加上 `<!-- not-a-rule -->`。
+
+**它做不到的：**
+
+- 判断不了理由合不合理、那个程序是不是真的挡得住，要由人看。
+- 它靠「必须」「不得」「禁止」、must、never 这类字认规则。没用这些字的规则会漏掉，用了这些字的普通句子可能被当成规则。
+- 只看得到经过 git 的内容：被忽略的 `CLAUDE.local.md`、用户文件夹里的规则、在线的设置都看不到。
+- `git commit --no-verify`，或没有装提交前钩子的电脑，会略过它。CI 也不会因此挡下：在那里分不出哪些规则是新增的。
+
+`uds update` 会保留这个选择，`uds uninstall` 会拿掉。
+
+### Claude Code 可能省略技能说明
+
+Claude Code 会把每个已安装的技能告诉模型，但有篇幅上限。超过时，部分技能只列名称，模型比较难挑中。项目与用户文件夹里的技能接近上限时，`uds init` 与 `uds check` 会打印一段提醒，不挡任何事。2026-12-29 实测（Claude Code 2.1.358，100 万 token 的上下文）：英文版 56 个技能有 5 个没有说明，包括 `sdd` 与 `tdd`；繁体中文版放得下。要全部列出，在 `.claude/settings.json` 加上 `"skillListingBudgetFraction": 0.02`（每个会话会多用一些上下文），或删掉用不到的技能文件夹。在 Claude Code 运行 `/doctor` 可看实际数字。
 
 ---
 

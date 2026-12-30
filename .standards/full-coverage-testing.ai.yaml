@@ -9,7 +9,7 @@ standard:
 
   meta:
     version: "1.4.0"
-    updated: "2026-12-26"
+    updated: "2026-12-29"
     source: core/full-coverage-testing.md
     replaces: "testing pyramid thresholds (UT≥80%/IT≥70%/E2E happy-path-only)"
     xspec: "XSPEC-178, XSPEC-444, XSPEC-470"
@@ -239,7 +239,8 @@ standard:
       - id: unclassified-file
         finds: "a changed file of a type UDS does not recognise — listed, never assumed fine, never blocks"
     loosened_checks:                             # run by `uds check`; lists every check a change makes looser, before and after
-      finds: [test-file-deleted, test-deleted, assertion-deleted, expectation-changed, snapshot-changed, test-skipped, test-only, threshold-lowered, config-changed, command-changed]
+      finds: [test-file-deleted, test-deleted, assertion-deleted, expectation-changed, snapshot-changed, test-skipped, test-only, threshold-lowered, config-changed, command-changed, rule-turned-down, ignored-more, type-check-off, settings-changed]
+      linter_settings: "ESLint, Prettier, Stylelint, markdownlint settings and ignore files, tsconfig*.json, jsconfig*.json; settings-changed = the direction cannot be told, never called looser, needs an approval too; stricter settings and a first settings file are not listed"
       compares: "GitHub pull request: base commit against HEAD, settings read from the BASE commit | other CI: UDS_BASE_REF | locally: what is staged, a reminder that never blocks"
       approved_when: "a request in .standards/loosened-checks.json names the requirement (spec) AND a member or collaborator who is not an author of the change approved the current commit on the pull request; `approved` written in a file never counts"
       approval_unreadable: "cannot confirm — never shown as approved"

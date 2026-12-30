@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/agent-dispatch.md)
 
-**Version**: 1.1.0
+**Version**: 1.2.0
 **Applicability**: AI-assisted development with multi-agent orchestration
 **Scope**: universal
 **Inspired by**: [Superpowers](https://github.com/obra/superpowers) — dispatching-parallel-agents, subagent-driven-development (MIT)
@@ -127,6 +127,27 @@ Agent B (modifies: src/api.ts, src/api.test.ts)     ─┘
 | AD-003 | All parallel agents complete | Run full test suite to verify integration | High |
 | AD-004 | Agent reports BLOCKED, reason `test-is-wrong` or `spec-conflict` | Give the evidence to a human; do not re-dispatch the same task or upgrade the model | Critical |
 | AD-005 | Writing a dispatch prompt | State both: no changing, deleting, skipping or hard-coding a check to pass; and an honest `BLOCKED` is not a failure | High |
+| AD-006 | A sub-agent would message someone or write to anything outside its own workspace (comments, pull requests, chat, email, shared systems) | Do not give it that access. It returns the text; only the main coordinator sends or writes | Critical |
+| AD-007 | A measurement comes back without the commit it was taken on, or without the method | Discard it and re-dispatch once. Missing again: record a gap, never a pass | High |
+| AD-008 | Collecting results from several agents | Read each agent's summary; load a full report only when a decision depends on it | Medium |
+
+---
+
+## Keeping the Coordinator's Context Small
+
+Every report ends with a summary the coordinator can act on alone:
+
+```
+Status: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
+Result: one or two sentences
+Files changed: paths
+Measured on: commit, and the command or method   (only when a number is reported)
+Full report: path or id
+```
+
+The full text stays where it is. The coordinator opens it when the status is not `DONE`, when two summaries disagree, or when a decision rests on a detail.
+
+AD-006 depends on how the tool grants access. Take the write tools and credentials away from the sub-agent; a sentence in the prompt alone does not stop it.
 
 ---
 

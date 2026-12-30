@@ -53,14 +53,19 @@
  *   exceeds `--max-tokens`) nothing runs, the numbers are printed, and the exit code is 2.
  *
  * The executor (the layer that really calls an agent) is replaceable. `--executor <module.mjs>`
- * names a module exporting `createExecutor(): { run(ctx): Promise<{tokens?, seconds?, timedOut?}> }`.
- * `ctx` = { skill: {name, description, body} | null, arm, model, prompt, workdir, taskId, rep,
- * timeoutSeconds }. The built-in name `claude-code` is a SKELETON ONLY: it refuses to run and says
- * "not provided" (尚未提供). No real executor ships yet, and this script never calls a paid model by
- * itself.
+ * names a module exporting `createExecutor(): { run(ctx): Promise<{tokens?, seconds?, timedOut?, opened?}> }`.
+ * `ctx` = { skill: {name, description, body, folder?, dir?} | null, arm, model, prompt, workdir, taskId, rep,
+ * timeoutSeconds }. The built-in name `claude-code` runs one real Claude Code session per run, which costs
+ * money or quota: it needs `--max-budget-usd` on top of `--max-runs`. See lib/claude-code-session.mjs.
  *
- * Not provided yet: a real executor, resuming an interrupted run, held-out tasks, and the adopter
- * command `uds skill-eval` (DEC-150 D2).
+ * Optional arm, `--old-skill <folder>`: the same skill as it was before a change (a folder holding the old
+ * SKILL.md). It answers "is the new text better than the old one", which without-skill cannot.
+ *
+ * Tasks that every run of without-skill and with-skill passed, or that none passed, are listed: they say
+ * nothing about the skill, whatever the pass rate looks like.
+ *
+ * Not provided yet: resuming an interrupted run, held-out tasks, and the adopter command
+ * `uds skill-eval` (DEC-150 D2).
  *
  * Exit codes: 0 report produced (a "delete candidate" is not a failure; there is no gate);
  *             2 usage error, invalid question set, a run refused for exceeding the cap, or an
@@ -73,7 +78,8 @@ import { tmpdir } from 'os';
 import { dirname, isAbsolute, join, resolve } from 'path';
 import { pathToFileURL, fileURLToPath } from 'url';
 import { parseArgs } from 'util';
-import { loadSkills, stripTriggerLines } from './lib/skill-trigger-eval-lib.mjs';
+import { installSkill, openedSkill, runSession } from './lib/claude-code-session.mjs';
+import { extractDescription, extractName, loadSkills, stripTriggerLines } from './lib/skill-trigger-eval-lib.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..', '..');
@@ -83,6 +89,8 @@ const DEFAULT_SKILLS_DIR = join(REPO_ROOT, 'skills');
 export const ARMS = ['without-skill', 'with-skill', 'stripped-description'];
 /** The optional fourth arm (DEC-161 L4): with-skill minus the Gotchas section. Run only with --stripped-gotchas. */
 export const GOTCHAS_ARM = 'stripped-gotchas';
+/** The optional arm for a changed skill: the version before the change. Run only with --old-skill. */
+export const OLD_ARM = 'old-skill';
 export const DEFAULT_REPEATS = 3;
 /** Calibration (XSPEC-500 R2) runs the questions with no skill: the without-skill arm alone. */
 export const CALIBRATION_ARMS = ['without-skill'];
@@ -103,6 +111,14 @@ export const GOTCHAS_VERDICTS = {
   'cannot-judge': '無法判定 / cannot judge',
 };
 
+/** Verdicts of with-skill against old-skill: what the change to the skill is worth. */
+export const OLD_VERDICTS = {
+  effective: '比舊版好（待保留題再驗） / better than the old version (pending held-out tasks)',
+  'inside-noise': '在雜訊內，看不出比舊版好 / inside noise band, not shown better than the old version',
+  worse: '比舊版差 / worse than the old version',
+  'cannot-judge': '無法判定 / cannot judge',
+};
+
 const HELP = `Usage: npm run eval:ablation -- --tasks <file.json> --skill <name> --models <a,b> [options]
        npm run eval:ablation -- --calibration --tasks <file.json> --models <a,b> [options]
 
@@ -116,12 +132,15 @@ for each model, --repeats times. Dry run by default: counts the runs, calls noth
                             (DEC-161 L4). Refused when the skill has no (or an empty) Gotchas section. A task may carry
                             "gotcha": "<label of the entry it was recorded from>" to get a with-skill vs stripped-gotchas
                             result per entry, judged by the same noise band.
+  --old-skill <folder>      Add an arm: the skill before your change, read from <folder>/SKILL.md. For a skill in git:
+                            git worktree add ../before <commit>, then --old-skill ../before/skills/<name>.
   --repeats <n>             Repeats of every task x arm x model (default ${DEFAULT_REPEATS}).
   --calibration             Calibration mode (XSPEC-500 R2): no --skill, only the without-skill arm, so each task runs
                             --repeats times per model with no skill; the rows go to uds calibrate --results.
   --run                     Really run. Requires --executor and --max-runs.
   --executor <module|name>  Executor module (path to .mjs exporting createExecutor()), or the built-in
-                            name "claude-code" (skeleton: not provided yet).
+                            name "claude-code": one real Claude Code session per run. It costs money or quota.
+  --max-budget-usd <n>      Required with "claude-code": no session starts once this much is spent.
   --max-runs <n>            Refuse to run when tasks x arms x models x repeats is above n.
   --est-tokens-per-run <n>  Your estimate of tokens per run (no built-in number); the dry run prints
                             runs x n.
@@ -237,14 +256,16 @@ export function gotchasArmProblem(skill) {
  */
 export function skillForArm(arm, skill) {
   if (arm === 'without-skill') return null;
-  if (arm === 'with-skill') return { name: skill.name, description: skill.description, body: skill.body };
+  const files = skill.dir ? { folder: skill.folder, dir: skill.dir } : {};
+  if (arm === 'with-skill') return { name: skill.name, description: skill.description, body: skill.body, ...files };
+  if (arm === OLD_ARM) return skill.old;
   if (arm === 'stripped-description') {
-    return { name: skill.name, description: stripTriggerLines(skill.description), body: skill.body };
+    return { name: skill.name, description: stripTriggerLines(skill.description), body: skill.body, ...files };
   }
   if (arm === GOTCHAS_ARM) {
     const problem = gotchasArmProblem(skill);
     if (problem) throw new Error(problem);
-    return { name: skill.name, description: skill.description, body: stripGotchasSection(skill.body).body };
+    return { name: skill.name, description: skill.description, body: stripGotchasSection(skill.body).body, ...files };
   }
   throw new Error(`unknown arm: ${arm}`);
 }
@@ -396,6 +417,7 @@ async function runOne({ executor, skillName, skill, task, arm, model, rep, verif
     const measured = round((now() - start) / 1000);
     row.seconds = Number.isFinite(result?.seconds) ? result.seconds : measured;
     row.tokens = Number.isFinite(result?.tokens) ? result.tokens : null;
+    if (typeof result?.opened === 'boolean') row.opened = result.opened;
     if (result?.timedOut) {
       row.status = 'timeout';
       row.passed = false; // a timeout counts as not passed (DEC-150 matrix, row 3)
@@ -516,6 +538,26 @@ export function judgeGotchas(strippedArm, withArm) {
   return { verdict, gain, noise_band: band };
 }
 
+/** with-skill against old-skill, by the same rule. */
+function compareOld(withArm, oldArm) {
+  const j = judgeGotchas(oldArm, withArm);
+  return { ...j, verdict_label: OLD_VERDICTS[j.verdict] };
+}
+
+/** Tasks that cannot tell the arms apart: every determined run of both arms passed, or none did. */
+export function sameEitherWay(rows) {
+  const always = [];
+  const never = [];
+  for (const id of new Set(rows.map((r) => r.task))) {
+    const [without, withSkill] = ['without-skill', 'with-skill'].map((arm) => rows.filter((r) => r.task === id && r.arm === arm && r.passed !== null));
+    if (without.length === 0 || withSkill.length === 0) continue;
+    const both = [...without, ...withSkill];
+    if (both.every((r) => r.passed)) always.push(id);
+    else if (both.every((r) => !r.passed)) never.push(id);
+  }
+  return { always_pass: always, never_pass: never };
+}
+
 /** with-skill against stripped-gotchas for one set of rows (the whole group, or the rows of one entry). */
 function compareGotchas(withRows, strippedRows) {
   const w = summarizeArm(withRows);
@@ -540,7 +582,8 @@ export function summarize(rows) {
   for (const group of groups.values()) {
     const arms = {};
     const hasGotchasArm = group.some((r) => r.arm === GOTCHAS_ARM);
-    for (const arm of hasGotchasArm ? [...ARMS, GOTCHAS_ARM] : ARMS) arms[arm] = summarizeArm(group.filter((r) => r.arm === arm));
+    const hasOldArm = group.some((r) => r.arm === OLD_ARM);
+    for (const arm of [...ARMS, ...(hasGotchasArm ? [GOTCHAS_ARM] : []), ...(hasOldArm ? [OLD_ARM] : [])]) arms[arm] = summarizeArm(group.filter((r) => r.arm === arm));
     const j = judge(arms['without-skill'], arms['with-skill']);
     const strippedGap =
       arms['stripped-description'].pass_rate !== null && arms['with-skill'].pass_rate !== null
@@ -555,6 +598,7 @@ export function summarize(rows) {
         entries: labels.map((label) => ({ gotcha: label, tasks: new Set(of('with-skill', label).map((r) => r.task)).size, ...compareGotchas(of('with-skill', label), of(GOTCHAS_ARM, label)) })),
       };
     }
+    const told = group.filter((r) => r.arm === 'with-skill' && r.opened !== undefined);
     out.push({
       skill: group[0].skill,
       model: group[0].model,
@@ -565,6 +609,9 @@ export function summarize(rows) {
       verdict_label: VERDICTS[j.verdict],
       stripped_vs_with_gain: strippedGap,
       ...(gotchas ? { gotchas } : {}),
+      ...(hasOldArm ? { old_skill: compareOld(arms['with-skill'], arms[OLD_ARM]) } : {}),
+      same_either_way: sameEitherWay(group), // wire:ablation-names-tasks-that-cannot-tell
+      ...(told.length ? { opened: { runs: told.length, opened: told.filter((r) => r.opened).length } } : {}),
     });
   }
   return out;
@@ -591,6 +638,13 @@ export function formatReport(summary) {
     if (s.stripped_vs_with_gain !== null) {
       lines.push(`  stripped-description vs with-skill: ${(s.stripped_vs_with_gain * 100).toFixed(1)}pp (what the trigger wording of the description is worth, no verdict)`);
     }
+    if (s.opened) lines.push(`  with-skill: the skill was opened in ${s.opened.opened} of ${s.opened.runs} runs${s.opened.opened < s.opened.runs ? '; the other runs say nothing about its text' : ''}`);
+    if (s.old_skill) {
+      const o = s.old_skill;
+      lines.push(`  with-skill vs old-skill: gain ${o.gain === undefined ? 'n/a' : `${(o.gain * 100).toFixed(1)}pp`}; ${o.verdict_label}${o.reason ? ` (${o.reason})` : ''}`);
+    }
+    if (s.same_either_way.always_pass.length) lines.push(`  tasks that pass with and without the skill (they cannot tell the two apart): ${s.same_either_way.always_pass.join(', ')}`);
+    if (s.same_either_way.never_pass.length) lines.push(`  tasks that fail with and without the skill (they cannot tell the two apart): ${s.same_either_way.never_pass.join(', ')}`);
     if (s.gotchas) {
       const line = (label, c) => {
         const gain = c.gain === undefined ? 'n/a' : `${(c.gain * 100).toFixed(1)}pp`;
@@ -635,17 +689,40 @@ export function formatPlan(plan, ctx) {
 // ---------------------------------------------------------------------------------------------
 
 /**
- * SKELETON. Would run `claude --print` in `ctx.workdir` with the skill package of `ctx.skill` made
- * available, and read the token usage from its JSON output. Not provided yet (尚未提供): the shape
- * of that output has not been read from a real call, and this script never calls a paid model. It
- * refuses while it is being created, so a run with it stops before any run starts and writes no row.
+ * One real Claude Code session per run, in the run's own workspace with only the arm's skill in it. It stops starting
+ * sessions once `maxBudgetUsd` is spent; the runs left over are undeterminable, never failures.
  */
-export function createClaudeCodeExecutor() {
-  throw new Error('the claude-code executor is not provided yet (尚未提供): use --executor <module.mjs> with your own executor');
+export function createClaudeCodeExecutor({ maxBudgetUsd = null } = {}) {
+  if (!(maxBudgetUsd > 0)) throw new Error('the claude-code executor costs money or quota: --max-budget-usd <usd> (greater than 0) is required');
+  let spent = 0;
+  let dearest = 0;
+  const pay = (cost) => {
+    // A session that was killed reports no cost. It is counted as the dearest one so far.
+    const paid = cost ?? dearest;
+    spent += paid;
+    dearest = Math.max(dearest, paid);
+  };
+  return {
+    spentUsd: () => spent,
+    async run({ skill, workdir, prompt, model, timeoutSeconds }) {
+      if (spent >= maxBudgetUsd) throw new Error('budget spent, not started');
+      if (skill) installSkill(workdir, skill);
+      let session;
+      try {
+        session = await runSession({ workdir, prompt, model, timeoutSeconds: timeoutSeconds ?? 600, maxCostUsd: maxBudgetUsd - spent });
+      } catch (error) {
+        pay(error.costUsd ?? null);
+        throw error;
+      }
+      pay(session.costUsd ?? null);
+      if (session.timedOut) return { timedOut: true };
+      return { tokens: session.tokens, seconds: session.seconds, ...(skill ? { opened: openedSkill(session, skill) } : {}) };
+    },
+  };
 }
 
-async function loadExecutor(spec) {
-  if (spec === 'claude-code') return createClaudeCodeExecutor();
+async function loadExecutor(spec, { maxBudgetUsd }) {
+  if (spec === 'claude-code') return createClaudeCodeExecutor({ maxBudgetUsd }); // wire:ablation-runs-claude-code
   const mod = await import(pathToFileURL(resolve(spec)).href);
   if (typeof mod.createExecutor !== 'function') throw new Error(`${spec} does not export createExecutor()`);
   const executor = await mod.createExecutor();
@@ -662,7 +739,17 @@ function findSkill(skillsDir, name) {
   const hit = skills.find((s) => s.key === name || s.dir === name);
   if (!hit) throw new Error(`skill "${name}" not found in ${skillsDir} (${skills.length} skills read)`);
   const body = extractBody(readFileSync(join(skillsDir, hit.dir, 'SKILL.md'), 'utf8'));
-  return { name: hit.key, description: hit.description, body };
+  return { name: hit.key, description: hit.description, body, folder: hit.dir, dir: join(skillsDir, hit.dir) };
+}
+
+/** The version before the change. It keeps the folder and name of the new one, so only the text differs. */
+function readOldSkill(dir, current) {
+  const file = join(dir, 'SKILL.md');
+  if (!existsSync(file)) throw new Error(`--old-skill: no SKILL.md in ${dir}`);
+  const content = readFileSync(file, 'utf8');
+  const old = { name: extractName(content) || current.name, description: extractDescription(content), body: extractBody(content), folder: current.folder, dir };
+  if (old.description === current.description && old.body === current.body) throw new Error('--old-skill: the old SKILL.md is the same as the new one, so there is nothing to compare');
+  return old;
 }
 
 /** @returns {Promise<number>} the exit code */
@@ -679,7 +766,9 @@ export async function main(argv, { stdout = (s) => console.log(s), stderr = (s) 
         run: { type: 'boolean', default: false },
         calibration: { type: 'boolean', default: false },
         'stripped-gotchas': { type: 'boolean', default: false },
+        'old-skill': { type: 'string' },
         executor: { type: 'string' },
+        'max-budget-usd': { type: 'string' },
         'max-runs': { type: 'string' },
         'est-tokens-per-run': { type: 'string' },
         'max-tokens': { type: 'string' },
@@ -716,19 +805,24 @@ export async function main(argv, { stdout = (s) => console.log(s), stderr = (s) 
       if (!values[required]) throw new Error(`--${required} is required`);
     }
     if (calibration && values['stripped-gotchas']) throw new Error('--stripped-gotchas needs a skill: leave it out with --calibration');
-    const arms = calibration ? CALIBRATION_ARMS : values['stripped-gotchas'] ? [...ARMS, GOTCHAS_ARM] : ARMS; // wire:calibration-arm-only
+    if (calibration && values['old-skill']) throw new Error('--old-skill needs a skill: leave it out with --calibration');
+    const extraArms = [...(values['stripped-gotchas'] ? [GOTCHAS_ARM] : []), ...(values['old-skill'] ? [OLD_ARM] : [])]; // wire:ablation-old-skill-arm
+    const arms = calibration ? CALIBRATION_ARMS : [...ARMS, ...extraArms]; // wire:calibration-arm-only
     const models = values.models.split(',').map((m) => m.trim()).filter(Boolean);
     if (models.length === 0) throw new Error('--models must name at least one model');
     const repeats = toNum('repeats', values.repeats, { integer: true, min: 1 });
     const maxRuns = toNum('max-runs', values['max-runs'], { integer: true, min: 1, optional: true });
     const estTokensPerRun = toNum('est-tokens-per-run', values['est-tokens-per-run'], { min: 0, optional: true });
     const maxTokens = toNum('max-tokens', values['max-tokens'], { min: 0, optional: true });
+    const maxBudgetUsd = toNum('max-budget-usd', values['max-budget-usd'], { min: 0, optional: true });
     const verifyTimeoutSeconds = toNum('verify-timeout-seconds', values['verify-timeout-seconds'], { min: 1 });
     if (maxTokens !== null && estTokensPerRun === null) throw new Error('--max-tokens needs --est-tokens-per-run (no tokens are estimated otherwise)');
 
     const { tasks, errors } = loadTasks(resolve(values.tasks));
     if (errors.length) throw new Error(`invalid question set:\n  ${errors.join('\n  ')}`);
     const skill = calibration ? { name: 'calibration', description: '', body: '' } : findSkill(resolve(values['skills-dir'] ?? DEFAULT_SKILLS_DIR), values.skill);
+
+    if (values['old-skill']) skill.old = readOldSkill(resolve(values['old-skill']), skill);
 
     if (arms.includes(GOTCHAS_ARM)) {
       const problem = gotchasArmProblem(skill);
@@ -742,7 +836,7 @@ export async function main(argv, { stdout = (s) => console.log(s), stderr = (s) 
       stdout(`DRY RUN, nothing is executed.\n${formatPlan(plan, ctx)}`);
       return 0;
     }
-    if (!values.executor) throw new Error('--executor is required with --run (the layer that really runs an agent; "claude-code" is a skeleton that is not provided yet)');
+    if (!values.executor) throw new Error('--executor is required with --run (the layer that really runs an agent, such as "claude-code")');
     if (maxRuns === null) throw new Error('--max-runs is required with --run: a cap on the total is not optional');
     if (plan.overCap) {
       stderr(`refusing to run, nothing was executed.\n${formatPlan(plan, ctx)}`);
@@ -752,7 +846,7 @@ export async function main(argv, { stdout = (s) => console.log(s), stderr = (s) 
       throw new Error(`--results ${values.results} already exists; rows of two runs must not be mixed, name a new file`);
     }
 
-    const executor = await loadExecutor(values.executor);
+    const executor = await loadExecutor(values.executor, { maxBudgetUsd });
     const resultsFile = values.results ? resolve(values.results) : null;
     if (resultsFile) {
       mkdirSync(dirname(resultsFile), { recursive: true });
@@ -772,6 +866,7 @@ export async function main(argv, { stdout = (s) => console.log(s), stderr = (s) 
         if (resultsFile) appendFileSync(resultsFile, `${JSON.stringify(row)}\n`);
       },
     });
+    if (executor.spentUsd) stdout(`spent: ${executor.spentUsd().toFixed(4)} USD of ${maxBudgetUsd}`);
     const summary = summarize(rows);
     if (values.report) {
       const reportFile = resolve(values.report);

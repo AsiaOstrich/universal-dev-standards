@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/context-aware-loading.md)
 
-**Version**: 1.1.0
+**Version**: 1.1.1
 **Applicability**: All projects using AI-optimized standards (.ai.yaml)
 **Scope**: universal
 
@@ -132,6 +132,7 @@ For Claude Code users, a `UserPromptSubmit` hook can automatically inject releva
 **Requirements:**
 - Hook execution must complete in < 500ms
 - Hook failures must not block the user's prompt
+- Hook output must fit the host's limit. Claude Code replaces output over 10,000 characters by a file path and a short preview. A list that is too long must be shortened by the hook itself, from the least important entry back, and must say how many entries it left out
 - See `scripts/hooks/inject-standards.mjs` for reference implementation
 
 ---
@@ -163,6 +164,7 @@ For Claude Code users, a `UserPromptSubmit` hook can automatically inject releva
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.1.1 | 2026-12-29 | Hook output must fit the host's limit and say what it left out (§3.3) |
 | 1.1.0 | 2026-12-25 | Always-on now lists `ai-response-navigation` and this standard; the source of the domain mappings is this standard, not `manifest.json` |
 | 1.0.0 | 2026-03-16 | Initial standard definition |
 

@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/performance-standards.md)
 
-**Version**: 1.2.0
+**Version**: 1.3.0
 **Applicability**: All software projects
 **Scope**: universal
 **Industry Standards**: ISO/IEC 25010 Performance Efficiency
@@ -158,6 +158,21 @@ lighthouse_scores:
 | **Authenticated** | 1000/min | 50 |
 | **Premium tier** | 10000/min | 200 |
 | **Internal** | Unlimited | N/A |
+
+---
+
+## When a Performance Figure Counts
+
+A figure such as "40% faster" may support a conclusion only when all four are stated:
+
+| State | Example |
+|-------|---------|
+| How many runs, and the spread | 10 runs, 212–231 ms |
+| Scope: data, load, machine, version | 1M rows, 50 users, commit `9f3c2ab` |
+| What was the limiting factor | Disk reads; CPU stayed below 30% |
+| Share of the end-to-end time | This step is 8% of the request |
+
+If any one is missing, write **"no conclusion"** next to the figure. The last row matters most often: a step that becomes twice as fast but takes 8% of the request makes the request about 4% faster.
 
 ---
 
@@ -494,6 +509,7 @@ The capacity sign-off is `N/A` (with documented rationale) when:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.3.0 | 2026-12-29 | Added: When a Performance Figure Counts — four things to state, otherwise "no conclusion" |
 | 1.2.0 | 2026-06-17 | Added Migration Non-Functional Parity (XSPEC-286, axis ⑥): before/after differential regression gate, concurrency isolation verification, resource/limit parity, mechanized baseline capture |
 | 1.1.0 | 2026-01-29 | Refactored: Split into Rules + Guide, moved explanations to guide |
 | 1.0.0 | 2026-01-29 | Initial release |

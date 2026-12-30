@@ -7,8 +7,8 @@ standard:
   description: 類別層修正標準——修正瞄準集合，不是瞄準成員
 
   meta:
-    version: "1.1.0"
-    updated: "2026-12-08"
+    version: "1.2.0"
+    updated: "2026-12-29"
     source: core/class-level-fix.md
     description: >
       一個缺陷幾乎從不孤單，它是某個集合的一員。修掉被指出的那一員，
@@ -147,6 +147,13 @@ standard:
       severity: warning
     - id: CLF-008
       rule: "當閘門的實際涵蓋面窄於它所服務的規則時，該缺口必須登記到一份帶到期日的例外清冊，單純寫下揭露文字不滿足本條（與 verification-evidence VE-012 共用）"
+      severity: warning
+
+    - id: CLF-009
+      rule: "修正放在做得到的最高一層：架構 → 型別／lint → 測試 → 文件（最後手段）；往下降一層要寫明原因"
+      severity: warning
+    - id: CLF-010
+      rule: "這一類若真的出過錯，新檢查要在那個真實舊錯誤上紅一次；還原不了要寫下來"
       severity: warning
 
   # 本標準自己沒有自動閘門——依它自己的規則，這件事必須寫下來而不是暗示強制力存在

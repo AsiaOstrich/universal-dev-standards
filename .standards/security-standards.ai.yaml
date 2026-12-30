@@ -12,8 +12,8 @@ standard:
     - "Never hardcode secrets"
 
   meta:
-    version: "2.1.0"
-    updated: "2026-12-08"
+    version: "2.2.0"
+    updated: "2026-12-29"
     source: core/security-standards.md
     guide: core/guides/security-guide.md
     description: Security principles, OWASP Top 10, and best practices
@@ -78,6 +78,13 @@ standard:
       html: "&lt; → entity"
       javascript: "\x3C"
       url: "%3C"
+
+  broken_rule_file:
+    applies_to: "any file that decides what is allowed: access policies, network rules, allowlists, hook and gate settings"
+    on_unreadable_or_unparsable: [stop_and_name_the_file_and_reason, keep_last_valid_version_and_say_so]
+    never: fall back to built-in defaults silently
+    missing_vs_broken: reported differently
+    test: damage the file on purpose; access must not become wider
 
   reduce_reachable_code:
     description: |

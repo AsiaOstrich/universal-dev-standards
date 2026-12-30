@@ -1,9 +1,9 @@
 ---
 source: ../../../core/frontend-design-standards.md
-source_version: 1.2.0
-translation_version: 1.2.0
-last_synced: 2026-12-13
-source_hash: 8454b62e7f5e
+source_version: 1.3.0
+translation_version: 1.3.0
+last_synced: 2026-12-29
+source_hash: 34e8fd01f177
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/frontend-design-standards.md) | 繁體中文
 
-**版本**: 1.2.0
+**版本**: 1.3.0
 **適用範圍**: 所有具備前端使用者介面的專案
 **範圍**: 通用 (Universal)
 **參考**: [DEC-029](https://github.com/VoltAgent/awesome-design-md)（awesome-design-md, MIT）、DEC-030（OpenAI Frontend Guide）；啟發來源為 [heydamir/unslop](https://github.com/heydamir/unslop)（CC BY 4.0）與 [felipebasurto/unslop-ui](https://github.com/felipebasurto/unslop-ui)（MIT）——只借機制，本標準的規則文字皆為原創
@@ -301,6 +301,27 @@ DESIGN.md = 給 AI 讀的設計規格書
 - 行動端觸控目標 ≥ 44×44px
 - sm 以下導覽收合為漢堡選單 / 底部導覽列
 ```
+
+---
+
+### 寫明每個元件怎麼收合
+
+只列斷點，看不出元件會變成什麼樣子。第 8 段要替每個橫跨多欄的元件寫一行：螢幕變窄時它變成什麼。
+
+| 元件 | 寬 | 窄 |
+|------|----|----|
+| 導覽列 | 橫排連結 | 選單按鈕；目前所在頁仍看得到 |
+| 資料表 | 全部欄位 | 指名的重點欄位；其餘點開才看 |
+| 側邊欄 | 在內容旁邊 | 移到內容下方，或改成抽屜 |
+| 按鈕列 | 排成一列 | 直排，主要動作在最前 |
+
+寫明哪些東西被收起來、讀者怎麼打開。不得直接消失。
+
+### 列出還沒定義的狀態
+
+第 4 段通常只描述元件靜止時的樣子。每個可互動的元件，都要定義下列狀態，或列為**還沒定義**：載入中、沒有資料、表單錯誤、滑過、鍵盤焦點、停用。
+
+AI 工具遇到還沒定義的狀態要提問，或標明是自己猜的；不得把自創的狀態說成設計的一部分。
 
 ---
 

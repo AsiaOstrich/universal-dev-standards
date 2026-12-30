@@ -24,6 +24,7 @@ import { parseNameStatusZ } from './test-change-check.js';
 import { nameFiles } from './commit-output.js';
 import { loadPolicy, classifyPath, POLICY_FILE } from './test-policy.js';
 import { compareTests, compareSnapshot, compareConfig, compareCommands, comparePackageJson, testSections } from './loosened-checks-parse.js';
+import { settingsToolOf, compareSettings, comparePackageSettings } from './loosened-checks-lint.js';
 import { pullRequestFromEnv, readApproval } from './pull-request-approval.js';
 import { t, fill } from '../i18n/messages.js';
 
@@ -104,6 +105,16 @@ function findLoosened(cwd, { from, to }, policy, engine) {
   for (const ch of changes) {
     const oldPath = ch.oldPath && ch.status === 'R' ? ch.oldPath : ch.path;
     const isTest = (p) => classifyPath(p, policy).kind === 'test' && !SNAPSHOT.test(p) && !CONFIG.test(p);
+    // Settings of a linter, a formatter or the type checker; one that is renamed to something its tool does not read is gone.
+    const settings = ch.status !== 'A' && ch.status !== 'C' && settingsToolOf(oldPath); // wire:loosened-reads-linter-settings
+    if (settings || settingsToolOf(ch.path)) {
+      if (!settings) continue; // a first settings file is not a looser one
+      const gone = ch.status === 'D' || settingsToolOf(ch.path) !== settings;
+      const [was, now] = [text(from, oldPath), gone ? null : text(to, ch.path)];
+      if (was === undefined || now === undefined) notLooked.push(ch.path);
+      else items.push(...compareSettings({ file: gone ? oldPath : ch.path, oldFile: oldPath, before: was, after: now }, engine));
+      continue;
+    }
     const known = [ch.path, oldPath].some((p) => isTest(p) || SNAPSHOT.test(p) || CONFIG.test(p) || SECTIONED.test(p) || COMMANDS.test(p) || /(?:^|\/)package\.json$/.test(p));
     if (!known) continue;
     const added = ch.status === 'A' || ch.status === 'C';
@@ -115,7 +126,7 @@ function findLoosened(cwd, { from, to }, policy, engine) {
 
     if (SNAPSHOT.test(file)) { if (before !== null) items.push(...compareSnapshot(file, before, after)); continue; }
     if (/(?:^|\/)package\.json$/.test(file)) {
-      const found = comparePackageJson(file, before, after, engine);
+      const found = comparePackageJson(file, before, after, engine, comparePackageSettings);
       if (found) items.push(...found); else notLooked.push(file);
       continue;
     }
@@ -237,8 +248,14 @@ export async function runLoosenedChecks(projectPath, { log = console.log, env = 
 function report(result, open, text, log) {
   const { items, approval } = result;
   const local = approval.state === 'local';
-  const head = fill(local ? text.headLocal : text.head, { count: items.length, open: open.length });
-  log(result.blocked ? chalk.red(`  ✗ ${head}`) : open.length === 0 ? chalk.gray(`  ℹ ${head}`) : chalk.yellow(`  ⚠ ${head}`));
+  // "Looser" is said only of what is known to be looser; a settings change with no visible direction has its own line.
+  const unclear = (i) => i.kind === 'settings-changed';
+  for (const [some, line, lineLocal] of [[(i) => !unclear(i), text.head, text.headLocal], [unclear, text.headSettings, text.headSettingsLocal]]) {
+    const count = items.filter(some).length;
+    if (count === 0) continue;
+    const head = fill(local ? lineLocal : line, { count, open: open.filter(some).length });
+    log(result.blocked ? chalk.red(`  ✗ ${head}`) : open.length === 0 ? chalk.gray(`  ℹ ${head}`) : chalk.yellow(`  ⚠ ${head}`));
+  }
   const statusText = {
     'no-request': text.statusNoRequest,
     'not-approved': text[`why_${approval.why}`],

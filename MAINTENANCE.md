@@ -13,7 +13,7 @@ last_updated: 2026-07-08
 
 For day-to-day maintenance, follow the verification steps in `CLAUDE.md` (§Post-Modification Verification).
 
-- Archived version v1.1.0ï¼å·²å°å­ï¼ — original standalone guide
+- Archived version v1.1.0（已封存） — original standalone guide
 
 ## Bundle-Source Parity (XSPEC-072 / DEC-045)
 

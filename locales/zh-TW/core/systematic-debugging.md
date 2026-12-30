@@ -1,9 +1,9 @@
 ---
 source: ../../../core/systematic-debugging.md
-source_version: 1.0.0
-translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: b71967e9ee38
+source_version: 1.1.0
+translation_version: 1.1.0
+last_synced: 2026-12-29
+source_hash: caed0c2e604c
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/systematic-debugging.md) | 繁體中文
 
-**版本**: 1.0.0
+**版本**: 1.1.0
 **適用性**: 所有使用 AI 輔助開發的軟體專案
 **範圍**: 通用 (Universal)
 **靈感來源**: [Superpowers](https://github.com/obra/superpowers) — systematic-debugging (MIT)
@@ -81,6 +81,28 @@ status: current
 
 ---
 
+## 修之前先答三個問題
+
+動手改之前，各寫一行：
+
+1. **錯誤說了什麼？** 照抄，不要改寫。
+2. **根因是什麼？** 寫出證據。答案是「還不知道」就回到階段 1。
+3. **要改什麼？為什麼這樣能除掉根因？**
+
+---
+
+## 第二次修不好：先驗共同前提
+
+兩次修法都失敗，通常是因為相信了同一件事。第三次動手之前：
+
+1. 寫下兩次修法都當成理所當然的事（「請求有進到這個函式」「載入的就是這個檔案」）。
+2. 用觀察單獨驗這個前提，不要用另一次修改去驗。
+3. 換做法。不要把同一個想法換個寫法再試第三次。
+
+「兩次」這個數字來自短程式題（HumanEval、MBPP）的回報結果，沒有在大型程式碼庫量過。把它當成停下來檢查的提醒，不是在你的專案驗證過的上限。
+
+---
+
 ## 3-Strike Rule
 
 > 連續 **3 次修復嘗試失敗** 後，停止猜測並質疑架構設計。
@@ -102,6 +124,8 @@ status: current
 | SD-001 | 連續 3 次修復失敗 | 停止猜測，質疑架構設計 | Critical |
 | SD-002 | 出現「快速修復」、「試試看」、「應該可以了」等措辭 | 回到階段 1 根因分析 | High |
 | SD-003 | 多元件互動錯誤 | 在每個元件邊界加入診斷觀察 | Medium |
+| SD-004 | 連續 2 次修復失敗 | 寫下兩次修法的共同前提，單獨驗它，然後換做法 | High |
+| SD-005 | 準備改程式修缺陷 | 先答：錯誤說了什麼、根因是什麼、怎麼改與為什麼 | High |
 
 ---
 

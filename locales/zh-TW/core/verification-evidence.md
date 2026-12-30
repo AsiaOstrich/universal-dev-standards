@@ -1,9 +1,9 @@
 ---
 source: ../../../core/verification-evidence.md
-source_version: 1.4.0
-translation_version: 1.4.0
-last_synced: 2026-11-28
-source_hash: 4fe3c71c93c9
+source_version: 1.5.0
+translation_version: 1.5.0
+last_synced: 2026-12-29
+source_hash: 6fef9c174754
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/verification-evidence.md) | 繁體中文
 
-**版本**: 1.4.0
+**版本**: 1.5.0
 **適用性**: 所有 AI 輔助開發工作流
 **範圍**: 通用 (Universal)
 **靈感來源**: [Superpowers](https://github.com/obra/superpowers) — verification-before-completion (MIT)
@@ -333,6 +333,8 @@ Evidence Validity 與 Environment Stratification Matrix 都允許一個被記錄
 | VE-018 | 裁判（測試、斷言、情境、檢查器）的作者刪除、放寬或跳過其中一部分 | 作者不得自行採納；由非作者（人）裁決。新增斷言與情境一律允許 | Critical |
 | VE-019 | 引用某驗證機制的通過結果當證據，但它從未被證明抓得到已知錯誤 | 先在拋棄式複本注入已知錯誤；每個錯記為 caught／escaped／無法判斷；沒注入成功的錯為無法判斷；記錄每個錯由哪一層抓到 | High |
 | VE-020 | 宣稱「穩定」「可靠」或「會成功」 | 要求 k 次重跑全數成功並寫出 k；單次或只有平均成功率為無法判斷；有成有敗為不穩定，不算通過 | High |
+| VE-021 | 專案有版本控制，而證據沒寫在哪個 commit 上跑，或那個 commit 不是目前的 | 視為**未驗證**，重跑一次。還沒提交的改動也算不同版本 | High |
+| VE-022 | 「功能可以用」的唯一證據是 lint、build 或型別檢查 | 不足以支撐。這些只證明程式碼寫得合規；要有真的執行到該行為的證據 | High |
 
 ---
 

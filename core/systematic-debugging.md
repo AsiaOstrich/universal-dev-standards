@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/systematic-debugging.md)
 
-**Version**: 1.0.0
+**Version**: 1.1.0
 **Applicability**: All software projects using AI-assisted development
 **Scope**: universal
 **Inspired by**: [Superpowers](https://github.com/obra/superpowers) — systematic-debugging (MIT)
@@ -84,6 +84,32 @@ Only implement the fix after confirming the root cause.
 
 ---
 
+## Before Any Fix: Three Questions
+
+Write one line for each before editing:
+
+1. **What did the error say?** Quote it. Do not paraphrase.
+2. **What is the root cause?** Name the evidence. "Not known yet" sends you back to Phase 1.
+3. **What will change, and why does that remove the cause?**
+
+修之前先寫下三件事：錯誤說了什麼（照抄）、根因是什麼（附證據）、怎麼改以及為什麼這樣能除掉根因。
+
+---
+
+## After the Second Failed Fix: Check the Shared Premise
+
+Two failed fixes usually rest on the same belief. Before a third attempt:
+
+1. Write down what both fixes took for granted ("the request reaches this function", "this file is the one being loaded").
+2. Test that premise on its own, with an observation, not another fix.
+3. Change the approach. Do not send a third variation of the same idea.
+
+The number two comes from reported results on short programming exercises (HumanEval, MBPP). It has not been measured on large codebases; treat it as a prompt to stop and check, not as a limit that was proven for your project.
+
+第二次修不好，先寫下兩次修法共同相信的前提，單獨驗它，再換做法。「兩次」這個數字來自短題（HumanEval、MBPP），沒有在大型程式碼庫量過。
+
+---
+
 ## The 3-Strike Rule
 
 > After **3 consecutive failed fix attempts**, stop guessing and question the architectural design.
@@ -107,6 +133,8 @@ When the 3-Strike Rule triggers:
 | SD-001 | 3 consecutive failed fixes | Stop guessing, question architectural design | Critical |
 | SD-002 | Phrases like "quick fix", "just try", "should work now" | Return to Phase 1 root cause analysis | High |
 | SD-003 | Multi-component interaction error | Add diagnostic observations at every component boundary | Medium |
+| SD-004 | 2 consecutive failed fixes | Write down the premise both fixes share, test it on its own, then change the approach | High |
+| SD-005 | About to edit code to fix a defect | Answer first: what the error said, what the root cause is, what changes and why | High |
 
 ---
 

@@ -3,7 +3,7 @@ source: ../../MAINTENANCE.md
 source_version: 1.1.0
 translation_version: 1.1.0
 last_synced: 2026-07-08
-source_hash: 5d0adbbf7d63
+source_hash: 495f17ccb67c
 status: current
 ---
 

@@ -145,10 +145,10 @@ it('taste_off is optional, needs a reason on every entry, is never checked by to
   expect(human, 'core text: the reason is reported verbatim').toMatch(/report the stated reason verbatim/);
 });
 
-it('the standard is versioned 1.2.0 in both files and credits the two inspirations without copying a source', () => {
+it('the standard is versioned 1.3.0 in both files and credits the two inspirations without copying a source', () => {
   const { doc, human } = shippedStandard();
-  expect(doc.meta.version).toBe('1.2.0');
-  expect(human).toMatch(/\*\*Version\*\*: 1\.2\.0/);
+  expect(doc.meta.version).toBe('1.3.0');
+  expect(human).toMatch(/\*\*Version\*\*: 1\.3\.0/);
   expect(human).toContain('heydamir/unslop');
   expect(human).toContain('CC BY 4.0');
   expect(human).toContain('felipebasurto/unslop-ui');

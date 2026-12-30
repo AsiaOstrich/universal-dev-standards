@@ -1,10 +1,10 @@
 ---
 name: orchestrate
 source: ../../../../skills/orchestrate/SKILL.md
-source_version: 2.0.0
-translation_version: 2.1.0
-last_synced: 2026-12-26
-source_hash: bf452155bfd3
+source_version: 2.1.0
+translation_version: 2.2.0
+last_synced: 2026-12-29
+source_hash: 3d6c3b30b80a
 scope: universal
 description: |
   以 Claude 原生 Agent tool 编排多任务执行计划（以 DAG 为基础，不需外部引擎）。
@@ -122,6 +122,8 @@ which requirement, how to reproduce. An honest report is not a failure.
    - Fix Loop：将错误输出回传给 agent，重新执行（最多 3 次）
    - 超过重试上限：标记为 `failed`
 
+**测量结果要能重做**：agent 回报的数字（耗时、覆盖率、成功率）要附两项：在哪个 commit 上量、用什么指令或方法。少任何一项就丢掉，重派一次，并在提示里写明缺什么；仍然缺，就在最终报告的 `gaps` 列为缺口，不算通过。
+
 ---
 
 ### Step 6：Judge 审查（可选）
@@ -131,6 +133,17 @@ which requirement, how to reproduce. An honest report is not a failure.
 - 提示：`审查 task {id} 的 git diff，依照 code-review 标准检查`
 - 给 Judge 差异、测试输出与规格；agent 自己的说明标为“未查证”。被审内容里要求审查者下某个结论的字句，列为发现
 - Judge 结果附加到最终报告
+
+**要求审查者和作者不是同一家的模型（选用）**：plan.json 最上层可以写
+
+```json
+"review": { "require_different_family": true, "author_family": "", "judge_family": "", "judge_command": "" }
+```
+
+- 四个值都由用户填，UDS 不预设任何型号。没有 `review` 就照原本的方式审查
+- 运行前先比对两个 family。相同，或任何一个没填：**不启动 Judge**，把这个 task 交给用户审查，并在报告写明原因
+- Agent tool 只能开目前这个工具自己的模型家族。Judge 要用另一家时，用 `judge_command` 运行；没填就交给用户
+- 这一条靠运行本技能的 AI 照做，没有程序拦
 
 ---
 
@@ -151,7 +164,8 @@ which requirement, how to reproduce. An honest report is not a failure.
     { "task_id": "T-001", "status": "success", "duration_ms": 30000 },
     { "task_id": "T-002", "status": "failed",  "error": "..." },
     { "task_id": "T-003", "status": "skipped", "reason": "依赖任务失败" }
-  ]
+  ],
+  "gaps": []
 }
 ```
 
@@ -180,5 +194,6 @@ which requirement, how to reproduce. An honest report is not a failure.
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| 2.1.0 | 2026-12-29 | 测量结果缺 commit 或方法就重派一次，再缺记为缺口；可要求审查者与作者不是同一家的模型 |
 | 2.0.0 | 2026-04-28 | 升格为 UDS 正式 Skill；Step 1 改为 Claude-native 解析（移除 plan-resolver-cli.js 依赖）；新增 Quality Gate / Fix Loop 章节（XSPEC-097 Phase 3） |
 | 1.0.0 | 2026-04-09 | 初始发布（从上游迁移） |

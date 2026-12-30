@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/frontend-design-standards.md) | [简体中文](../locales/zh-CN/core/frontend-design-standards.md)
 
-**Version**: 1.2.0
+**Version**: 1.3.0
 **Applicability**: All projects with frontend user interfaces
 **Scope**: universal
 **References**: [DEC-029](https://github.com/VoltAgent/awesome-design-md) (awesome-design-md, MIT), DEC-030 (OpenAI Frontend Guide); inspired by [heydamir/unslop](https://github.com/heydamir/unslop) (CC BY 4.0) and [felipebasurto/unslop-ui](https://github.com/felipebasurto/unslop-ui) (MIT) — mechanisms only; all rule text in this standard is original
@@ -292,6 +292,27 @@ See [UI Hard Constraints](#ui-hard-constraints) and [Anti-patterns](#anti-patter
 - Touch targets ≥ 44×44px on mobile
 - Navigation collapses to hamburger/bottom bar on sm and below
 ```
+
+---
+
+### Say How Each Component Collapses
+
+A breakpoint list does not say what happens to a component. In Section 8, give each component that spans more than one column one line: what it becomes when the screen gets narrower.
+
+| Component | Wide | Narrow |
+|-----------|------|--------|
+| Navigation | Horizontal links | Menu button; the current page stays visible |
+| Data table | All columns | Named key columns; the rest open on tap |
+| Side panel | Beside the content | Below the content, or a sheet |
+| Button row | In one row | Stacked, main action first |
+
+State what is hidden and how the reader gets to it. Nothing may simply disappear.
+
+### List the States That Are Not Defined Yet
+
+Section 4 usually describes a component at rest. For each interactive component, define these states or list them as **not defined yet**: loading, empty, form error, hover, keyboard focus, disabled.
+
+An AI tool that meets an undefined state asks, or marks its choice as a guess. It does not present an invented state as part of the design.
 
 ---
 

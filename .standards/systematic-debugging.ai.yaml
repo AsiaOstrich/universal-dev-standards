@@ -8,8 +8,8 @@ standard:
   description: 系統化除錯工作流，借鑑 Superpowers 四階段法
 
   meta:
-    version: "1.0.0"
-    updated: "2026-12-08"
+    version: "1.1.0"
+    updated: "2026-12-29"
     source: core/systematic-debugging.md
     description: 系統化除錯工作流標準
     inspired_by: superpowers/systematic-debugging
@@ -61,6 +61,16 @@ standard:
       trigger: "多元件交互錯誤"
       action: "在每個元件邊界加診斷觀測"
       priority: medium
+
+    - id: SD-004
+      trigger: "連續修復失敗 2 次"
+      action: "寫下兩次修法的共同前提，用觀察單獨驗它，然後換做法；不要把同一個想法再試一次"
+      priority: high
+      scope_note: "「兩次」來自短程式題（HumanEval、MBPP），沒有在大型程式碼庫量過"
+    - id: SD-005
+      trigger: "準備改程式修缺陷"
+      action: "先各寫一行：錯誤說了什麼（照抄）、根因是什麼（附證據）、怎麼改與為什麼能除掉根因"
+      priority: high
 
 physical_spec:
   type: checklist

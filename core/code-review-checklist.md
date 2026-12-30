@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/code-review-checklist.md)
 
-**Version**: 1.7.0
+**Version**: 1.8.0
 **Applicability**: All software projects with code review processes
 **Scope**: universal
 **Industry Standards**: SWEBOK v4.0 Chapter 10
@@ -119,6 +119,8 @@ This standard provides a comprehensive checklist for reviewing code changes, ens
   - WHY documented, not WHAT
   - No commented-out code
   - No misleading comments
+  - Remove a comment only when it adds nothing the code does not already say; **if unsure, keep it**
+  - A comment that tells the history of a change ("used to…", "changed because of…") is marked to move to the commit message or the specification, not simply deleted
 
 - [ ] **Consistent style**
   - Indentation correct
@@ -688,6 +690,7 @@ Comment Prefixes:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.8.0 | 2026-12-29 | Added: which comments a reviewer may remove — if unsure, keep; change history moves to the commit message or the specification |
 | 1.7.0 | 2026-12-26 | Added: What Counts as Evidence — programs first, the author's account is unverified, text aimed at the reviewer is a finding |
 | 1.6.0 | 2026-10-08 | Added: Merge Danger (door and blast radius) as checklist item 11 and in the reviewer/author steps — a one-way door must be known to the decision-maker before merge; added to "Tests are good quality" that expected values are independent of the code under test (XSPEC-470 R1, R2) |
 | 1.5.0 | 2026-08-24 | Added: pointer to `deferred-item-exit` for non-blocking comments accepted without a change (XSPEC-391 R5) |

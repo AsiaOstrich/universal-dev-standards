@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/docs/CLI-INIT-OPTIONS.md) | [简体中文](../locales/zh-CN/docs/CLI-INIT-OPTIONS.md)
 >
-> **Version**: 3.10.0
+> **Version**: 3.11.0
 > **Last Updated**: 2026-12-18
 
 This document provides detailed explanations for every option in the `uds init` command, including use cases, effects, and recommended choices.
@@ -772,7 +772,7 @@ uds init --experimental
 | Experimental | `-E, --experimental` | Enable experimental features (methodology selection) |
 | AGENTS.md | `--agents-md` | Generate AGENTS.md universal summary (default: yes if no codex/opencode) |
 | No AGENTS.md | `--no-agents-md` | Do not create or change the root `AGENTS.md`, at init or in later updates; Codex and OpenCode read that file, so they get no UDS instructions |
-| Enforcement Hooks | `--with-hooks` | Install the enforcement hooks declared by the installed standards (commit-message, security, logging, the skill-use record, and turn-completion when that standard is installed) |
+| Enforcement Hooks | `--with-hooks` | Install the enforcement hooks declared by the installed standards (commit-message, security, logging, the skill-use record, credentials in memory files, and turn-completion when that standard is installed) |
 | No git hooks | `--no-git-hooks` | Do not install any git hook: neither the [pre-commit check](#pre-commit-standards-check-git-hook-wiring) nor the [commit-msg hook](#commit-message-check-git-commit-msg-hook) (both are installed by default) |
 | Content Layout | `--content-layout` | Content layout (`flat`, `layered`) - default: `flat` |
 | Claude Code target | `--claude-target` | Where the Claude Code integration content is written: `project` (`CLAUDE.md`, default) or `local` (`CLAUDE.local.md`) |
@@ -857,9 +857,18 @@ uds update --plan --dismiss-hint commit-msg-hook   # says what it would record, 
 - The file stays on your machine, nothing is uploaded, and it is cut to its newer half above 2 MB. The hook always exits 0, so it can never stop a skill call. Add `.standards/skill-use.jsonl` to `.gitignore` if you do not want it in `git status`.
 - `uds report` reads the file and lists how many times the model called each installed skill, and which installed skills it never called (`uds report --since YYYY-MM-DD` counts from that day, in UTC). It counts calls the model made. Whether Claude Code also runs the hook when you type `/name` yourself has not been measured, so a count is not "skills you used", and a count says nothing about whether a skill helped.
 
+### Credentials in Memory Files (`guard-memory-secrets`)
+
+`developer-memory` declares a hook, `scripts/hooks/guard-memory-secrets.mjs`, installed by `--with-hooks` as a `PostToolUse` entry with the matcher `Bash|Write|Edit|MultiEdit`.
+
+- After a tool wrote a memory file (`.memory/`, `.project-context/`, `~/.claude/projects/<project>/memory/`, `.claude/agent-memory/`, `MEMORY.md`), credentials it recognises are replaced on disk by `[REDACTED:<kind>]`. The model is told the line and the kind, never the value. Other files are not touched.
+- After a command that exists to print credentials (`printenv`, `cat .env`, `gh auth token` and the like), its output is masked too when it reaches a memory file in the same session. For this it keeps salted hashes in the system's temporary folder, readable by you only, and removes them after 7 days.
+- When it cannot read its input, or a memory file is over 5 MB, it says that nothing was checked.
+- It does not cover memory kept by an MCP server, the session transcript, a credential of unknown shape, or a value that was reworded. It can mask text that only looks like a credential. The full list is in `core/developer-memory.md`, section 3.1.
+
 ### Enforcement Hooks Beyond Claude Code
 
-`--with-hooks` always installs into `.claude/settings.json`. One of the five
+`--with-hooks` always installs into `.claude/settings.json`. One of the six
 hook-backed standards — `turn-completion-integrity` (see CHANGELOG,
 6.13.0 and 6.14.0) — is also installed for **Codex**, **Gemini CLI** (legacy) and
 **Antigravity CLI** (`agy`), gated on
@@ -1201,6 +1210,33 @@ uds config get commentRule
 ```
 
 `uds check` then lists the comments a change adds: before a commit those that are staged, by hand everything since the last commit. It warns only. It looks at whole-line comments in JavaScript, TypeScript and Python, and leaves out instructions to tools, licence notices and documentation comments.
+
+### Ask how a new rule is enforced (`ruleEnforcement`): off by default
+
+```bash
+uds config set ruleEnforcement on    # or off
+uds config get ruleEnforcement
+```
+
+`uds init` also asks for it when it asks questions; `-y` leaves it off. Turned on, the pre-commit check blocks a commit that adds a rule to a file AI tools load (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursor/rules/` and others) without saying, in that rule or the item right after it, one of:
+
+- `Enforcement: program (path/to/check)`: the file has to exist.
+- `Enforcement: not possible (why; review YYYY-MM-DD)`: a reason, and a date that has not passed.
+
+Rules that were there before are not asked about. An edited or moved rule is not new, but one that loses its answer is stopped. A rule whose review date has passed, or whose program is gone, gives a warning. For a sentence that is no rule, add `<!-- not-a-rule -->`.
+
+**What it cannot do:**
+
+- It does not judge whether a reason is good or whether the program really stops anything. A person has to.
+- It knows a rule by words such as "must", "never", "always", 必須, 不得. A rule without them is missed; a plain sentence with them can be taken for a rule.
+- It sees only what goes through git: not an ignored `CLAUDE.local.md`, not the rules in your home folder, not settings kept online.
+- `git commit --no-verify`, or a computer without the pre-commit hook, skips it. CI does not block on it either: there it cannot tell which rules are new.
+
+`uds update` keeps the choice; `uds uninstall` removes it.
+
+### When Claude Code may leave skill descriptions out
+
+Claude Code tells the model about every installed skill, within a budget. Above it, some skills are listed by name only, and the model has less to pick them by. `uds init` and `uds check` print a notice when the skills in the project and in your home folder come close to that. Nothing is blocked. In a test on 2026-12-29 (Claude Code 2.1.358, a context window of 1M tokens) the English set of 56 skills left 5 without a description, among them `sdd` and `tdd`; the Traditional Chinese set fitted. To list them all, add `"skillListingBudgetFraction": 0.02` to `.claude/settings.json`, which costs some context in every session, or delete the skill folders you do not use. `/doctor` in Claude Code shows the real numbers.
 
 ---
 

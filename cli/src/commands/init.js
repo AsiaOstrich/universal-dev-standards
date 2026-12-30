@@ -3,6 +3,7 @@ import { printEndingHints } from '../utils/ending-table.js';
 import { checkbox } from '@inquirer/prompts';
 import { parseSkippedLayers, planLayerTwo, printLayerPlan, installLayerTwo } from '../utils/layer-install.js';
 import { recordLayerChoices } from '../utils/layer-choice.js';
+import { recordRuleChoice } from '../utils/rule-enforcement.js';
 import { createSpinner } from '../utils/spinner.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from 'fs';
 import { join } from 'path';
@@ -26,6 +27,7 @@ import { installStandards } from '../installers/standards-installer.js';
 import { installIntegrations, generateUniversalAgentsMd } from '../installers/integration-installer.js';
 import { installSkills, installCommands } from '../installers/skills-installer.js';
 import { printSkillNameCollisionWarning } from '../utils/skill-name-collision.js';
+import { printSkillListingNotice } from '../utils/skill-listing.js';
 import { printDoubleInstallWarning } from '../utils/skills-install-paths.js';
 import { writeFinalManifest } from '../installers/manifest-installer.js';
 import {
@@ -251,6 +253,10 @@ export async function initCommand(options) {
       if (!chosen.includes(2)) skippedLayers = [...skippedLayers, 2];
     }
   }
+
+  // Whether a new rule in CLAUDE.md and the like has to say how it is enforced. Off unless somebody says yes; without the
+  // pre-commit check there is nothing to stop a commit with, so it is not asked then.
+  const wantsRuleCheck = !options.yes && options.gitHooks !== false && await promptConfirm(t().commands.ruleEnforcement.question, false); // wire:init-asks-rule-enforcement
 
   // Confirm Installation
   if (!options.yes) {
@@ -584,6 +590,7 @@ export async function initCommand(options) {
     // it changes neither what was installed nor the exit code.
     printDoubleInstallWarning(projectPath, getMarketplaceSkillsInfo());
     printSkillNameCollisionWarning(projectPath);
+    printSkillListingNotice(projectPath); // wire:init-names-long-skill-list
   }
 
   // 4.95. XSPEC-468 R1: the adopter asked for the plugin by name, so no skill file was written. Say so at the
@@ -607,6 +614,7 @@ export async function initCommand(options) {
   // 7. The layers of checks. Last, so that nothing it adds can stop a step before it.
   try {
     if (skippedLayers.length > 0 && !options.personal) recordLayerChoices(projectPath, Object.fromEntries(skippedLayers.map((n) => [n, false]))); // wire:init-reads-no-layer
+    if (wantsRuleCheck) recordRuleChoice(projectPath, true); // wire:init-records-rule-enforcement
     if (layerPlan?.does && !skippedLayers.includes(2)) {
       const layerRecorder = newRecorder();
       installLayerTwo(projectPath, layerPlan, layerRecorder); // wire:init-installs-layer-2

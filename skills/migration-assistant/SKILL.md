@@ -271,6 +271,12 @@ If either check fails, mark the feature `not_implemented` (XSPEC-199) and **bloc
 
 > Cross-ref: structured-log mandatory events `heartbeat` / `business_event` (logging-standards) provide the observable execution evidence for check (b).
 
+### Who plays the devil's advocate | 由誰扮演反方
+
+The pass that looks for what the migration missed (the Devil's-Advocate grep above, and Gate 0) runs on a model **no weaker than the one doing the migration**, in a new session that gets the legacy source and the inventory but not the migrating model's reasoning. Its answer is often "nothing is missing", and from a weaker model that says little. If only a weaker model is available, say so in the report and have a person read the list.
+
+找遺漏的那一關（上面的副作用 grep 與 Gate 0）要用**不低於主要遷移模型的等級**，並開新的工作階段：給它 legacy 原始碼與清單，不給主要模型的推理。它常見的答案是「沒有遺漏」，由較弱的模型說出來沒有多少意義。只有較弱的模型可用時，在報告寫明，並請人看過清單。
+
 ## State-Machine & Temporal Parity | 狀態機與時序對等
 
 > **Implements**: XSPEC-284 R8 (axis ⑧) → split out as **XSPEC-287**.

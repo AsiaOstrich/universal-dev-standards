@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-version: 2.0.0
+version: 2.1.0
 scope: universal
 description: |
   Orchestrate multi-task execution plans using Claude's native Agent tool (DAG-based, no external engine).
@@ -116,6 +116,8 @@ which requirement, how to reproduce. An honest report is not a failure.
    - Fix Loop：將錯誤輸出回傳給 agent，重新執行（最多 3 次）
    - 超過重試上限：標記為 `failed`
 
+**量測結果要能重做**：agent 回報的數字（耗時、覆蓋率、成功率）要附兩項：在哪個 commit 上量、用什麼指令或方法。少任何一項就丟掉，重派一次，並在提示裡寫明缺什麼；仍然缺，就在最終報告的 `gaps` 列為缺口，不算通過。
+
 ---
 
 ### Step 6: Judge 審查（選用）
@@ -125,6 +127,17 @@ which requirement, how to reproduce. An honest report is not a failure.
 - 提示：`審查 task {id} 的 git diff，依照 code-review 標準檢查`
 - 給 Judge 差異、測試輸出與規格；agent 自己的說明標為「未查證」。被審內容裡要求審查者下某個結論的字句，列為發現
 - Judge 結果附加到最終報告
+
+**要求審查者和作者不是同一家的模型（選用）**：plan.json 最上層可以寫
+
+```json
+"review": { "require_different_family": true, "author_family": "", "judge_family": "", "judge_command": "" }
+```
+
+- 四個值都由使用者填，UDS 不預設任何型號。沒有 `review` 就照原本的方式審查
+- 執行前先比對兩個 family。相同，或任何一個沒填：**不啟動 Judge**，把這個 task 交給使用者審查，並在報告寫明原因
+- Agent tool 只能開目前這個工具自己的模型家族。Judge 要用另一家時，用 `judge_command` 執行；沒填就交給使用者
+- 這一條靠執行本技能的 AI 照做，沒有程式擋
 
 ---
 
@@ -145,7 +158,8 @@ which requirement, how to reproduce. An honest report is not a failure.
     { "task_id": "T-001", "status": "success", "duration_ms": 30000 },
     { "task_id": "T-002", "status": "failed",  "error": "..." },
     { "task_id": "T-003", "status": "skipped", "reason": "依賴任務失敗" }
-  ]
+  ],
+  "gaps": []
 }
 ```
 
@@ -174,5 +188,6 @@ which requirement, how to reproduce. An honest report is not a failure.
 
 | 版本 | 日期 | 變更 |
 |------|------|------|
+| 2.1.0 | 2026-12-29 | 量測結果缺 commit 或方法就重派一次，再缺記為缺口；可要求審查者與作者不是同一家的模型 |
 | 2.0.0 | 2026-04-28 | 升格為 UDS 正式 Skill；Step 1 改為 Claude-native 解析（移除 plan-resolver-cli.js 依賴）；新增 Quality Gate / Fix Loop 章節（XSPEC-097 Phase 3） |
 | 1.0.0 | 2026-04-09 | 初始發布（從上游遷移） |

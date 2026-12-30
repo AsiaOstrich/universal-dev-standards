@@ -69,7 +69,8 @@
     "eval:trigger": "node scripts/skill-trigger-eval.mjs",
     "stamps": "node scripts/skill-verification-stamps.mjs",
     "check:trigger-echo": "node scripts/check-trigger-eval-echo.mjs",
-    "eval:ablation": "node scripts/skill-ablation-eval.mjs"
+    "eval:ablation": "node scripts/skill-ablation-eval.mjs",
+    "eval:session": "node scripts/skill-session-eval.mjs"
   },
   "dependencies": {
     "@inquirer/prompts": "^8.7.2",

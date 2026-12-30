@@ -4,8 +4,8 @@
 # Version: 1.2.0
 
 meta:
-  version: "1.2.0"
-  updated: "2026-12-08"
+  version: "1.3.0"
+  updated: "2026-12-29"
   source: core/performance-standards.md
 
 iso25010_efficiency:
@@ -35,6 +35,10 @@ testing:
     dev: "Unit perf every commit"
     staging: "Load/stress every release"
     prod: "Load monthly, stress quarterly"
+
+figure_validity:
+  required: [run_count_and_spread, "scope (data, load, machine, version)", limiting_factor, share_of_end_to_end_time]
+  any_missing: 'write "no conclusion" next to the figure; it supports no decision'
 
 metrics:
   red_method: # Request-oriented

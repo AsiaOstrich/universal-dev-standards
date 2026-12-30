@@ -1,9 +1,9 @@
 ---
 source: ../../../core/verification-evidence.md
-source_version: 1.4.0
-translation_version: 1.4.0
-last_synced: 2026-11-28
-source_hash: 4fe3c71c93c9
+source_version: 1.5.0
+translation_version: 1.5.0
+last_synced: 2026-12-29
+source_hash: 6fef9c174754
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 # 验证证据标准
 
-**版本**: 1.4.0
+**版本**: 1.5.0
 **适用范围**: 所有 AI 辅助开发工作流
 **范围**: universal
 **灵感来源**: [Superpowers](https://github.com/obra/superpowers) — verification-before-completion (MIT)
@@ -333,6 +333,8 @@ status: current
 | VE-018 | 裁判（测试、断言、场景、检查器）的作者删除、放宽或跳过其中一部分 | 作者不得自行采纳；由非作者（人）裁决。新增断言与场景一律允许 | Critical |
 | VE-019 | 引用某验证机制的通过结果当证据，但它从未被证明抓得到已知错误 | 先在一次性副本注入已知错误；每个错记为 caught／escaped／无法判断；没注入成功的错为无法判断；记录每个错由哪一层抓到 | High |
 | VE-020 | 声称"稳定""可靠"或"会成功" | 要求 k 次重跑全数成功并写出 k；单次或只有平均成功率为无法判断；有成有败为不稳定，不算通过 | High |
+| VE-021 | 项目有版本控制，而证据没写在哪个 commit 上跑，或那个 commit 不是目前的 | 视为**未验证**，重跑一次。还没提交的改动也算不同版本 | High |
+| VE-022 | 「功能可以用」的唯一证据是 lint、build 或类型检查 | 不足以支撑。这些只证明代码写得合规；要有真的运行到该行为的证据 | High |
 
 ---
 

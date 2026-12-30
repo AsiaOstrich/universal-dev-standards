@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/anti-sycophancy-prompting.md)
 
-**Version**: 1.0.0
+**Version**: 1.1.0
 **Applicability**: All AI agent implementations and LLM prompt design
 **Scope**: universal
 **Industry Standards**: None (UDS original, informed by RLHF sycophancy research)
@@ -108,6 +108,10 @@ Unknown: [what information would change this assessment]
 
 ---
 
+**Stated confidence is not evidence.** A model may report 95% or more and still change its answer when the user pushes back. Use the label to decide what to check next. Never use it to skip a check, and never cite it as the reason a claim is true.
+
+---
+
 ### 5. Sycophancy Detection Heuristics (REQ-5)
 
 Heuristics for identifying sycophantic responses, usable in automated post-processing.
@@ -118,6 +122,8 @@ Heuristics for identifying sycophantic responses, usable in automated post-proce
 | Position flip | Model reverses stance after user reveals preference without new technical evidence |
 | Risk minimization | Pattern: "While there are some minor issues, overall..." without specifying the issues |
 | Missing quantification | Major recommendation lacks confidence score or specific metrics |
+| Agreeing with a guess | The user offers a guess ("it's the cache, right?") and the response confirms it without checking anything |
+| Copying a false premise | The question contains a wrong statement and the answer builds on it instead of pointing it out |
 
 **Trigger**: If 2+ signals detected → invoke re-evaluation with explicit Red Team framing.
 

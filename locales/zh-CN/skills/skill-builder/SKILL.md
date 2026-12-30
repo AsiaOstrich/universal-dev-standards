@@ -3,8 +3,8 @@ name: skill-builder
 source: ../../../../skills/skill-builder/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
-last_synced: 2026-12-15
-source_hash: f51e1cfd01e3
+last_synced: 2026-12-29
+source_hash: 04da5dc3da7f
 status: current
 translation_status: current
 scope: universal
@@ -141,11 +141,25 @@ Deprecating a Skill?
 - UDS 通用 Skill：同步创建 zh-TW locale 版本
 - 项目 Skill：放在 `{project}/.claude/skills/{name}/SKILL.md`
 
-### Step 6 — 更新 SKILL-CANDIDATES.md
+**怎么写**（技能每次被打开都会整份读进去，每一行都有代价）：
+- `SKILL.md` 控制在 500 行内。只有部分情况用得到的细节移到旁边的文件，并写明何时读哪一份。
+- 写出步骤的理由，不要堆「必须」「一律」。模型知道原因，才处理得了你没想到的情况。
+- 每次都一样的步骤（转换、检查、计数）做成放在 `SKILL.md` 旁边的脚本。直接运行，不要用文字描述。
+- description 写明用途与使用时机，用用户真的会打的字。
+
+### Step 6 — 先试跑，再给用户看
+
+1. 写下两三个用户真的会打的句子，其中一句不要提到技能名称。
+2. 每句都开新的会话问，不要解释这个技能。记下技能有没有被打开、回了什么。
+3. 把句子和回答并排给用户看，请用户判断对不对。有打开不等于答对。
+4. **修改既有技能？** 同样的句子也用旧版问一次（`git worktree add ../before HEAD`），两份都给用户看。看不出哪个好，就照实说。
+5. 没有技能也一样好，或有技能也一样差的句子，看不出任何差别，换一句。
+
+### Step 7 — 更新 SKILL-CANDIDATES.md
 
 将候选行标记为：trigger ✅、Skill 列填写完成。
 
-### Step 7 — Commit
+### Step 8 — Commit
 
 ```
 feat(skills): Add /{skill-name} skill. 新增 /{skill-name} Skill。
@@ -154,7 +168,7 @@ feat(skills): Add /{skill-name} skill. 新增 /{skill-name} Skill。
 
 {Chinese description, 1-2 lines}
 
-Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
+Co-Authored-By: {撰写的模型} <noreply@anthropic.com>
 ```
 
 ## 输出检查清单
@@ -165,6 +179,8 @@ Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
 - [ ] `SKILL.md` 已创建并具备完整 frontmatter（`name` / `scope` / `description` / `allowed-tools`）
 - [ ] Simple 路径：Skill Brief 已引用或保留
 - [ ] 新 Skill：`## Gotchas` 段已存在且为空（没有臆想的条目）
+- [ ] `SKILL.md` 在 500 行内；重复的步骤已做成脚本
+- [ ] 已在新的会话用 2～3 个真实句子试跑，用户看过回答（被修改的 Skill：与旧版的回答并排）
 - [ ] 被修改的 Skill：观察到的误用已写成一条陷阱，附日期、情境、模型做了什么、正确做法
 - [ ] Complex 路径：XSPEC ID 已记录在 SKILL.md header comment 中
 - [ ] UDS skill：已创建 zh-TW locale 文件

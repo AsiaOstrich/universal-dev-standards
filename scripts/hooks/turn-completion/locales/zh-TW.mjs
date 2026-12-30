@@ -91,7 +91,12 @@ const NEGATION = /(不|沒|未|別|無需|毋須|無須)/;
 // Only text after the match counts — 「查了一輪結果發現前提不對，我先去確認落點」 is still a commitment.
 const PAST_RESULT = /(結果|才|後來|於是|然後)[^，,。]{0,3}(發現|查到|看到|知道|證實|確認)/;
 
-export function isCommitment(sentence) {
+// 會不會／要不要 asks; the 會 in it is no future marker. Only those characters go, not the whole sentence:
+// 「我先查會不會壞掉」 is still a commitment, by its 先.
+const QUESTION = /(會|要|去|來)不\1(要|會|再|去|來)?/g;
+
+export function isCommitment(text) {
+  const sentence = text.replace(QUESTION, '□');
   COMMIT.lastIndex = 0;
   let m;
   while ((m = COMMIT.exec(sentence)) !== null) {
@@ -228,6 +233,14 @@ export const corpus = [
     '改好後我接著合併。'],
   [true, '主詞不是你，仍必須擋——第三人稱的「後」',
     '他確認後，我會把清單整理好。'],
+  [false, '「會不會」是疑問，不是承諾',
+    '我這樣改會不會標錯行，目前沒有證據。'],
+  [false, '「會不會要」也是疑問',
+    '我漏掉的會不會要補，目前沒有證據。'],
+  [true, '疑問放在受詞裡，前面有「先」，仍必須擋',
+    '我先查會不會壞掉。'],
+  [true, '前一句是疑問，後一句是承諾，仍必須擋',
+    '會不會壞掉還不知道，我接著跑一次測試。'],
   [true, '你在句中，但後面沒有「後」，仍必須擋',
     '你選定的那份我會接著處理。'],
 ];

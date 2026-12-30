@@ -111,6 +111,27 @@ function matchDomains(prompt, manifest) {
   return [...matched];
 }
 
+// Claude Code replaces hook output over 10,000 characters by a file path and a preview of up to 2,000 characters
+// (code.claude.com/docs/en/hooks, read 2026-12-29). Stay under it, so the list the model gets is the list it reads.
+const MAX_OUTPUT = 9500;
+
+/** The text for the model. Over the limit, standards are left out from the last one back, and the text says how many. */
+function contextText(standards) {
+  let listed = standards.length;
+  for (;;) {
+    const leftOut = standards.length - listed;
+    const text = [
+      '[UDS Context-Aware Loading] Matched standards for this prompt:',
+      ...standards.slice(0, listed).map(s => `  - ${s}`),
+      ...(leftOut > 0 ? [`  (${leftOut} more matched and are not listed: the list would pass the limit for hook output)`] : []),
+      '',
+      'Load these standards if not already in context.',
+    ].join('\n');
+    if (text.length <= MAX_OUTPUT || listed === 0) return text;
+    listed--;
+  }
+}
+
 async function main() {
   try {
     // Read stdin
@@ -165,14 +186,7 @@ async function main() {
     }
 
     // Output as additional context
-    const context = [
-      '[UDS Context-Aware Loading] Matched standards for this prompt:',
-      ...matchedStandards.map(s => `  - ${s}`),
-      '',
-      'Load these standards if not already in context.',
-    ].join('\n');
-
-    process.stdout.write(context);
+    process.stdout.write(contextText(matchedStandards));
     process.exit(0);
   } catch {
     // Non-blocking: exit 0 on any error

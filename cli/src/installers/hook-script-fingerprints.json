@@ -37,6 +37,9 @@
       "789a530867920d14432da95da2db64753eee730785711fd85668dd3758694933": "v6.13.0-beta.5",
       "fcbc5a602c14454b28397231d67e37c94b7129f8a255f09f44d7664cf3d657fe": "unreleased"
     },
+    "guard-memory-secrets.mjs": {
+      "910aa88883b32a927708c4972e6188c6d2d98526c3024f3531568599c04e68f2": "unreleased"
+    },
     "inject-standards.js": {
       "1403a37dd8de000a56efc2ee7365d2961ad2d996c661c8fcdffc12fcb0344f93": "v5.0.0-rc.6",
       "ef0eec1d99f9287c15f6cf47f37a22dc4238a401d05c2ae6fbc9cda437ec18b4": "v5.1.0-beta.4",
@@ -44,7 +47,8 @@
       "fdd5f30fc1352e9b89da9d6a6a5de1b2c18efbac27f970ef1a78a01a80a1168b": "v6.0.0"
     },
     "inject-standards.mjs": {
-      "fdd5f30fc1352e9b89da9d6a6a5de1b2c18efbac27f970ef1a78a01a80a1168b": "v6.9.0"
+      "fdd5f30fc1352e9b89da9d6a6a5de1b2c18efbac27f970ef1a78a01a80a1168b": "v6.9.0",
+      "46f26d1198bd08b42a992dcbbabaaa92d19268d73dc191a70695213202b4b315": "unreleased"
     },
     "log-skill-use.mjs": {
       "5af79705c120d8bf60be56fac3c4f59a6b39cef6c88fc867af330c59fac8dba5": "unreleased"
@@ -85,7 +89,8 @@
       "712c6a59fadc70c1309513eba8cab6dad3447caebb1e9f696c261f3a686fce54": "v6.13.0-beta.2",
       "b7e756a475403accf6b96f1a534d9334c38ced082b328ee751f52a1a22ed95b4": "v6.14.0-beta.2",
       "5494414ed6d47640a4653f2328f7f3c8e8f03a83a179351bb365a8d0877610b8": "unreleased",
-      "38b09ecf21ff6f8d825b2b344298698d5623ceb417b7d886d798df1253041327": "unreleased"
+      "38b09ecf21ff6f8d825b2b344298698d5623ceb417b7d886d798df1253041327": "unreleased",
+      "d925ad816c2022d33f508a9351e479880a112e750456f407e84bc16ba37f9a30": "unreleased"
     },
     "validate-commit-msg.js": {
       "e90182ee437da8f6f0420b341b06b8e546873a98ed09ecffd18ad6ac35fcef0e": "v5.1.0-beta.5"

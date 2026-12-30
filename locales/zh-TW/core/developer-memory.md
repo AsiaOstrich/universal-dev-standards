@@ -1,9 +1,9 @@
 ---
 source: ../../../core/developer-memory.md
-source_version: 1.2.1
-translation_version: 1.2.1
+source_version: 1.3.0
+translation_version: 1.3.0
 last_synced: 2026-10-30
-source_hash: ad4260102293
+source_hash: c6f1d8b53e7e
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > [English](../../../core/developer-memory.md) | **繁體中文**
 
-**版本**: 1.2.1
+**版本**: 1.3.0
 **適用範圍**: 所有使用 AI 助手的軟體專案
 **範圍**: 通用 (Universal)
 **負責規格**: XSPEC-291（developer-memory 沒有專屬的功能 XSPEC；由 XSPEC-291 負責）
@@ -186,6 +186,24 @@ ID 全域唯一。序號每年重置。
 | 專案名稱、內部 URL | 框架/函式庫名稱 |
 | 團隊成員名稱 | 語言/版本資訊 |
 | 專有業務邏輯 | 通用業務邏輯模式 |
+
+#### 憑證
+
+- 絕不儲存憑證，連當作出錯例子也不行。只寫它是哪一種、放在哪裡。
+- 有些指令的目的就是印出憑證：列出環境變數、讀憑證檔、取得 token。這種輸出**什麼都不存**：不存任何一行、任何一個值，也不存含有值的摘要。記憶可以寫這個指令的名稱和用途。
+
+Claude Code 可以用 `uds update --with-hooks` 接上選用的檢查 `scripts/hooks/guard-memory-secrets.mjs`。它在工具寫完記憶檔（`.memory/`、`.project-context/`、`~/.claude/projects/<專案>/memory/`、`.claude/agent-memory/`、`MEMORY.md`）之後執行，把檔案裡認得出的憑證換成 `[REDACTED:<種類>]`。它也會記住已知會印出憑證的指令輸出（只存這次工作階段的加鹽雜湊），之後寫進記憶時一併遮蔽。
+
+這個檢查管不到的：
+
+- 由 MCP 伺服器保存的記憶，以及工作階段紀錄本身；
+- 沒有固定樣式的憑證，以及它不認得的指令輸出；
+- 用讀檔工具讀取的憑證檔，或直接複製到記憶檔的憑證檔（這時只遮蔽有固定樣式的）；
+- 換句話說或拆開的值；
+- 寫入之後、檢查之前的短暫時間；
+- Claude Code 以外的工具。
+
+它也可能遮到只是看起來像憑證的文字，這時會說明改了哪一行。Claude Code 自己寫的記憶會不會觸發這個檢查還沒確認：官方文件沒有寫明是哪個工具寫那些檔案。
 
 ### 3.2 查詢 (Query)
 
@@ -661,6 +679,7 @@ fi
 
 | 版本 | 日期 | 變更 |
 |------|------|------|
+| 1.3.0 | 2026-12-29 | 新增：§3.1 的憑證規則（絕不儲存；印出憑證的指令，輸出什麼都不存），以及選用的 Claude Code 掛鉤，遮蔽記憶檔裡的憑證 |
 | 1.2.1 | 2026-10-07 | 新增：邊界章節——個人、跨專案、可識別的資訊，以及專案之間的協調，都不是記憶條目（XSPEC-460 R5；patch，無行為變更） |
 | 1.2.0 | 2026-09-25 | 新增：審查（§3.4）的 `code-reference` 過時檢查——引用已移動／遺失之檔案路徑或符號的記憶會在浮現前被標記；沿用 Knowledge Graph Memory 的降級／引擎雙模式而非另創第三種；`unresolvable` 不得被解讀為 present 或 missing；範圍僅限檔案路徑與符號名稱（`file:line` 明確排除，DEC-115 OQ-1）；§11 新增非規範性的 Claude Code 採用範例（DEC-115-L1） |
 | 1.1.1 | 2026-06-18 | 新增：指向 XSPEC-291 的 `Owning Spec` 標頭（patch，無行為變更；XSPEC-291 §11 處置） |

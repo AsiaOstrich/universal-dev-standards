@@ -1,16 +1,16 @@
 ---
 name: ai-instruction-standards
 source: ../../../../skills/ai-instruction-standards/SKILL.md
-source_version: 2.0.0
-translation_version: 2.1.0
-last_synced: 2026-10-11
-source_hash: 33473a56171a
+source_version: 2.1.0
+translation_version: 2.2.0
+last_synced: 2026-12-29
+source_hash: 0b260b05457f
 status: current
 translation_status: current
 scope: partial
 description: |
   建立並維護 AI 指令檔（CLAUDE.md、AGENTS.md、.cursor/rules/ 等），並採用適當結構。
-  Use when: 建立 AI 指令檔、區分通用規則與專案特定規則、設定 AI 工具。
+  Use when: 建立 AI 指令檔、新增規則、區分通用與專案規則、設定 AI 工具。
   Not for: 調整程式碼庫結構讓 AI 好導覽——請用 /ai-friendly-architecture；要求以證據為基礎的回答——請用 /ai-collaboration-standards。
   Keywords: CLAUDE.md, AGENTS.md, cursorrules, windsurfrules, clinerules, AI instructions, system prompt, 指令檔, AI 設定, 系統提示詞.
 ---
@@ -19,8 +19,8 @@ description: |
 
 > **語言**: [English](../../../../skills/ai-instruction-standards/SKILL.md) | 繁體中文
 
-**版本**: 2.0.0
-**最後更新**: 2026-04-28
+**版本**: 2.1.0
+**最後更新**: 2026-12-29
 **適用範圍**: 所有主流 AI 輔助編程工具
 
 ---
@@ -263,6 +263,20 @@ project/
 
 ---
 
+## 新增規則
+
+使用者想加規則時，陪著依序想三個問題，一次一個，遇到「可以」就停：
+
+1. **能不能不要這條？** 模型本來就會做到嗎？別的規則是不是已經寫了？指出在哪裡。這樣就不用加。
+2. **能不能用程式擋？** 先找專案已有的掛鉤、測試、檢查工具規則或 CI 步驟，提議擴充它。先寫好程式和它的測試，再加最多一行：`強制方式：程式（檔案路徑）`。
+3. **都不行？** 用一句話寫出規則與理由，結尾加上 `強制方式：做不到（理由；複查日 YYYY-MM-DD）`。多數規則訂三到六個月後複查即可。
+
+還在計畫中的檢查不要寫成「程式」。照實說還沒做，先用第二種寫法。
+
+`uds config set ruleEnforcement on` 會擋下沒有這兩種寫法的新規則。它判斷不了理由合不合理，要和使用者一起看過。
+
+---
+
 ## 維護檢查清單
 
 提交 AI 指令檔案變更前：
@@ -320,6 +334,7 @@ project/
 
 | 版本 | 日期 | 變更 |
 |------|------|------|
+| 2.1.0 | 2026-12-29 | 新增「新增規則」：寫下規則前先想三個問題 |
 | 2.0.0 | 2026-04-28 | 新增 Gemini CLI、OpenAI Codex CLI；更新 Cursor（MDC 格式，標記 .cursorrules 棄用）；更新 OpenCode（AGENTS.md 為主）；更新 Copilot（多種指令檔案類型）；更新 Windsurf（Workflows）；新增 AGENTS.md 跨工具標準章節 |
 | 1.0.0 | 2026-01-25 | 初始發布 |
 

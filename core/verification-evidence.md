@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/verification-evidence.md)
 
-**Version**: 1.4.0
+**Version**: 1.5.0
 **Applicability**: All AI-assisted development workflows
 **Scope**: universal
 **Inspired by**: [Superpowers](https://github.com/obra/superpowers) — verification-before-completion (MIT)
@@ -356,6 +356,8 @@ Evidence Validity 與 Environment Stratification Matrix 都允許一個被記錄
 | VE-018 | The author of a judge (test, assertion, scenario, checker) deletes, loosens or skips part of it | Not adoptable by the author; a non-author (a human) decides. Adding assertions and scenarios is always allowed | Critical |
 | VE-019 | A verification mechanism's pass is cited as evidence but it was never shown to catch a known fault | Inject a known fault into a disposable copy first; caught / escaped / Undecidable per fault; a fault that did not land is Undecidable; record which layer caught each | High |
 | VE-020 | A claim says "stable", "reliable" or "will succeed" | Require k repeated runs, all successful, with k stated; one run or an average rate alone is Undecidable; mixed results are unstable, not a pass | High |
+| VE-021 | Work is under version control and the evidence does not name the commit it ran on, or that commit is not the current one | Treat the claim as **unverified** and run again. Uncommitted changes count as a different version | High |
+| VE-022 | The only evidence for "the feature works" is lint, a build or a type check | Not sufficient. These show the code is well formed; require evidence that exercises the behaviour | High |
 
 ---
 
