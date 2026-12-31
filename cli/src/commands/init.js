@@ -590,7 +590,7 @@ export async function initCommand(options) {
     // it changes neither what was installed nor the exit code.
     printDoubleInstallWarning(projectPath, getMarketplaceSkillsInfo());
     printSkillNameCollisionWarning(projectPath);
-    printSkillListingNotice(projectPath); // wire:init-names-long-skill-list
+    printSkillListingNotice(projectPath, { atInit: true }); // wire:init-names-long-skill-list
   }
 
   // 4.95. XSPEC-468 R1: the adopter asked for the plugin by name, so no skill file was written. Say so at the

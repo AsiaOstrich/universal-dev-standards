@@ -1083,8 +1083,10 @@ export const messages = {
         whatToDo: [
           'The model then has less to pick a skill by. You can still run each one by typing /name.',
           'To make room, delete the skill folders you do not need, or add "skillListingBudgetFraction": 0.02 to .claude/settings.json (it uses more of the context in every session).',
-          'This is an estimate for a context window of 1M tokens; with 200K, only the names may be left. `/doctor` in Claude Code shows the real numbers.'
-        ]
+          'This is an estimate for a context window of 1M tokens; with 200K, only the names may be left, and it takes 0.05. `/doctor` in Claude Code shows the real numbers.'
+        ],
+        smallWindow: 'Only if your Claude Code model has a context window of 200K tokens: the descriptions of your {skills} skills do not fit, so they are cut short or left out. With 1M tokens they fit.',
+        smallWindowWhatToDo: 'To list them in full, add "skillListingBudgetFraction": 0.05 to .claude/settings.json (it uses more of the context in every session), or delete the skill folders you do not need.'
       },
 
       ruleEnforcement: {
@@ -3077,8 +3079,10 @@ export const messages = {
         whatToDo: [
           '模型挑技能時看到的線索會變少；你自己輸入 /名稱 仍然可以執行。',
           '要騰出空間：刪掉用不到的技能資料夾，或在 .claude/settings.json 加上 "skillListingBudgetFraction": 0.02（每個工作階段會多用一些上下文）。',
-          '這是以 100 萬 token 的上下文估算；只有 20 萬時，可能只剩名稱。在 Claude Code 執行 `/doctor` 可看實際數字。'
-        ]
+          '這是以 100 萬 token 的上下文估算；只有 20 萬時，可能只剩名稱，要設到 0.05。在 Claude Code 執行 `/doctor` 可看實際數字。'
+        ],
+        smallWindow: '只有你用的模型上下文是 20 萬 token 時才適用：{skills} 個技能的說明放不下，會被剪短或只剩名稱。100 萬 token 放得下，不用處理。',
+        smallWindowWhatToDo: '要完整列出：在 .claude/settings.json 加上 "skillListingBudgetFraction": 0.05（每個工作階段會多用一些上下文），或刪掉用不到的技能資料夾。'
       },
 
       ruleEnforcement: {
@@ -5095,8 +5099,10 @@ export const messages = {
         whatToDo: [
           '模型挑技能时看到的线索会变少；你自己输入 /名称 仍然可以运行。',
           '要腾出空间：删掉用不到的技能文件夹，或在 .claude/settings.json 加上 "skillListingBudgetFraction": 0.02（每个会话会多用一些上下文）。',
-          '这是以 100 万 token 的上下文估算；只有 20 万时，可能只剩名称。在 Claude Code 运行 `/doctor` 可看实际数字。'
-        ]
+          '这是以 100 万 token 的上下文估算；只有 20 万时，可能只剩名称，要设到 0.05。在 Claude Code 运行 `/doctor` 可看实际数字。'
+        ],
+        smallWindow: '只有你用的模型上下文是 20 万 token 时才适用：{skills} 个技能的说明放不下，会被剪短或只剩名称。100 万 token 放得下，不用处理。',
+        smallWindowWhatToDo: '要完整列出：在 .claude/settings.json 加上 "skillListingBudgetFraction": 0.05（每个会话会多用一些上下文），或删掉用不到的技能文件夹。'
       },
 
       ruleEnforcement: {

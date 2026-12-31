@@ -1644,9 +1644,9 @@ This list is generated from `scripts/beta-acceptance/steps.json`: 539 steps (531
 535. `b73-explainer-check` (**new 新**) — The installed comprehend skill brings check-explainer.mjs: a page whose citation matches is accepted with the layout named as not checked (no browser is offered), a wrong line and a credential elsewhere in a cited file are refused.
    裝好的 comprehend 技能附帶 check-explainer.mjs：出處相符的頁面通過，並寫明版面沒有檢查（這一步不給瀏覽器）；行號不對、引用的檔案別處有憑證，都會拒絕。
    `{node} explainer-driver.cjs {work} {bin}` → exit 0; output has "INIT-EXIT=0", "GOOD=3 NOT CHECKED: layout" (+3)
-536. `b73-rule-enforcement` (**new 新**) — With ruleEnforcement on, a new rule without an answer or with a missing program is stopped and a dated reason is accepted; init says when Claude Code may leave skill descriptions out, and stops saying it once the budget is set.
-   打開 ruleEnforcement 後，沒寫強制方式或程式不存在的新規則會被擋，有理由與日期的會通過；安裝時會提醒 Claude Code 可能省略技能說明，設定上限後就不再提醒。
-   `{node} rules-driver.cjs {work} {bin}` → exit 0; output has "INIT-EXIT=0", "LIST-NOTICE=true" (+6)
+536. `b73-rule-enforcement` (**new 新**) — With ruleEnforcement on, a new rule without an answer or with a missing program is stopped and a dated reason is accepted; init says when Claude Code may leave skill descriptions out, and stops saying it once the budget is set; for a set that fits 1M tokens but not 200K, init says so and check does not.
+   打開 ruleEnforcement 後，沒寫強制方式或程式不存在的新規則會被擋，有理由與日期的會通過；安裝時會提醒 Claude Code 可能省略技能說明，設定上限後就不再提醒；100 萬 token 放得下、20 萬放不下的技能，安裝時說一次，檢查時不說。
+   `{node} rules-driver.cjs {work} {bin}` → exit 0; output has "INIT-EXIT=0", "LIST-NOTICE=true" (+8)
 537. `b73-skill-texts` (**new 新**) — uds init installs the skills with the new steps: try a skill on real sentences, three questions before a rule, and who plays the devil's advocate.
    uds init 安裝的技能帶有新步驟：用真實句子試跑技能、寫規則前的三個問題、由誰扮演反方。
    `uds --ui-lang en init -y --skills-location project --locale en` → exit 0; output has "Standards initialized successfully"

@@ -5,6 +5,7 @@
  * Wires that make these red when cut:
  *   cli/src/commands/init.js   // wire:init-names-long-skill-list
  *   cli/src/commands/check.js  // wire:check-names-long-skill-list
+ *   cli/src/utils/skill-listing.js  // wire:small-window-notice
  */
 import { it, expect, afterAll } from 'vitest';
 import { mkdirSync, rmSync, writeFileSync } from 'fs';
@@ -29,10 +30,30 @@ it('the full English set is announced by init and check, and no longer after the
   expect(await uds(dir, ['check', '--no-interactive'])).not.toContain(NOTICE);
 }, 240_000);
 
-it('the Traditional Chinese set fits and nothing is said', async () => {
-  const dir = h.makeDir('chinese');
+it.each([
+  ['zh-tw', '只有你用的模型上下文是 20 萬 token 時才適用：5', '說明的結尾可能被剪掉'],
+  ['zh-cn', '只有你用的模型上下文是 20 万 token 时才适用：5', '说明的结尾可能被剪掉']
+])('the %s set fits 1M tokens: init says once that it does not fit 200K, and check says nothing', async (locale, small, long) => {
+  const dir = h.makeDir(locale);
   mkdirSync(join(dir, '.claude'));
-  const init = await uds(dir, ['init', '--yes', '--skills-location', 'project', '--locale', 'zh-tw']);
-  expect(init).toMatch(/Skills/);
-  expect(init).not.toContain('說明的結尾可能被剪掉');
+  const lang = ['--ui-lang', locale];
+  const init = await uds(dir, [...lang, 'init', '--yes', '--skills-location', 'project', '--locale', locale]);
+  expect(init.split(small)).toHaveLength(2);
+  expect(init).toContain('"skillListingBudgetFraction": 0.05');
+  expect(init).not.toContain(long);
+  const check = await uds(dir, [...lang, 'check', '--no-interactive']);
+  expect(check).not.toContain(small);
+  expect(check).not.toContain(long);
+}, 240_000);
+
+it.each([
+  ['the budget is set', '{"skillListingBudgetFraction":0.05}', 'project'],
+  ['no skill is installed', '{}', 'none']
+])('init says nothing about 200K when %s', async (name, settings, location) => {
+  const dir = h.makeDir(`quiet-${location}`);
+  mkdirSync(join(dir, '.claude'));
+  writeFileSync(join(dir, '.claude', 'settings.json'), settings);
+  const init = await uds(dir, ['--ui-lang', 'zh-tw', 'init', '--yes', '--skills-location', location, '--locale', 'zh-tw']);
+  expect(init).toContain('.standards');
+  expect(init).not.toContain('20 萬 token');
 }, 240_000);
