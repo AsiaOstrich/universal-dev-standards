@@ -101,6 +101,7 @@ status: current
 ### 注意事项
 
 - **Codex + OpenCode**：两者共用 `AGENTS.md`，只会生成一份文件
+- **`AGENTS.md` 会要求先读规则**：UDS 区块请工具在第一次回答之前，先读每次回答都适用的规则。每个会话会多用一些输入 token
 - **只选 Claude Code**：会触发 Skills 安装位置提示
 - **选择多个工具**：会统一使用相同的集成配置
 
@@ -1207,7 +1208,14 @@ uds config get ruleEnforcement
 
 ### Claude Code 可能省略技能说明
 
-Claude Code 会把每个已安装的技能告诉模型，但有篇幅上限。超过时，部分技能只列名称，模型比较难挑中。项目与用户文件夹里的技能接近上限时，`uds init` 与 `uds check` 会打印一段提醒，不挡任何事。2026-12-29 实测（Claude Code 2.1.358，100 万 token 的上下文）：英文版 56 个技能有 5 个没有说明，包括 `sdd` 与 `tdd`；繁体中文版放得下。要全部列出，在 `.claude/settings.json` 加上 `"skillListingBudgetFraction": 0.02`（每个会话会多用一些上下文），或删掉用不到的技能文件夹。在 Claude Code 运行 `/doctor` 可看实际数字。
+Claude Code 会把每个已安装的技能告诉模型，但有篇幅上限。超过时会剪掉说明的结尾；空间更少时只列名称，模型挑技能的线索就变少。项目与用户文件夹里的技能接近 100 万 token 上下文的上限时，`uds init` 与 `uds check` 会打印一段提醒，不挡任何事。2026-12-30 用 Claude Code 2.1.358 与 `uds init` 安装的 56 个技能实测：
+
+| 上下文 | 英文版 | 繁体中文版 |
+|---|---|---|
+| 100 万 token | 23 个完整，33 个剪到约 400 字符 | 全部完整 |
+| 20 万 token | 只有名称 | 只有名称 |
+
+要腾出空间，删掉用不到的技能文件夹，或在 `.claude/settings.json` 设置 `"skillListingBudgetFraction"`（每个会话会多用一些上下文）：100 万 token 时 `0.02` 可完整列出英文版，20 万 token 时要 `0.05`。在我们的测试里，完整列出并没有让模型更常打开该用的技能（60 次中 17 次，没设置时 21 次；一个模型、五个技能）。在 Claude Code 运行 `/doctor` 可看实际数字。
 
 ---
 

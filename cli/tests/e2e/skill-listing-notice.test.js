@@ -15,12 +15,12 @@ import { out } from '../utils/xspec-482.js';
 const h = createHarness('skill-listing');
 afterAll(() => h.cleanup());
 const uds = async (dir, args) => out(await h.runCli(args, dir));
-const NOTICE = 'skills by name only';
+const NOTICE = 'skill descriptions: they take';
 
 it('the full English set is announced by init and check, and no longer after the budget is raised or skills are removed', async () => {
   const dir = h.makeDir('english');
   mkdirSync(join(dir, '.claude'));
-  expect(await uds(dir, ['init', '--yes', '--skills-location', 'project', '--locale', 'en'])).toMatch(/list some of your 5\d skills by name only: their descriptions take 2\d,\d{3} characters/);
+  expect(await uds(dir, ['init', '--yes', '--skills-location', 'project', '--locale', 'en'])).toMatch(/cut off the ends of your 5\d skill descriptions: they take 2\d,\d{3} characters/);
   expect(await uds(dir, ['check', '--no-interactive'])).toContain(NOTICE);
   writeFileSync(join(dir, '.claude', 'settings.json'), '{"skillListingBudgetFraction":0.02}');
   expect(await uds(dir, ['check', '--no-interactive'])).not.toContain(NOTICE);
@@ -34,5 +34,5 @@ it('the Traditional Chinese set fits and nothing is said', async () => {
   mkdirSync(join(dir, '.claude'));
   const init = await uds(dir, ['init', '--yes', '--skills-location', 'project', '--locale', 'zh-tw']);
   expect(init).toMatch(/Skills/);
-  expect(init).not.toContain('部分技能可能只列出名稱');
+  expect(init).not.toContain('說明的結尾可能被剪掉');
 }, 240_000);

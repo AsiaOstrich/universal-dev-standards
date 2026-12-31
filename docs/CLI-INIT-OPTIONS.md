@@ -92,6 +92,7 @@ Select the AI coding assistants you use in your project. The CLI will generate c
 ### Notes
 
 - **Codex + OpenCode**: Both share `AGENTS.md`, only one file will be generated
+- **`AGENTS.md` asks for reading first**: its UDS block tells the tool to read the rules that hold for every answer before the first answer. That uses more input tokens in every session
 - **Claude Code only**: Will trigger Skills installation location prompt
 - **Multiple tools selected**: Will use shared integration configuration
 
@@ -1236,7 +1237,14 @@ Rules that were there before are not asked about. An edited or moved rule is not
 
 ### When Claude Code may leave skill descriptions out
 
-Claude Code tells the model about every installed skill, within a budget. Above it, some skills are listed by name only, and the model has less to pick them by. `uds init` and `uds check` print a notice when the skills in the project and in your home folder come close to that. Nothing is blocked. In a test on 2026-12-29 (Claude Code 2.1.358, a context window of 1M tokens) the English set of 56 skills left 5 without a description, among them `sdd` and `tdd`; the Traditional Chinese set fitted. To list them all, add `"skillListingBudgetFraction": 0.02` to `.claude/settings.json`, which costs some context in every session, or delete the skill folders you do not use. `/doctor` in Claude Code shows the real numbers.
+Claude Code tells the model about every installed skill, within a budget. Above it, Claude Code cuts the ends off descriptions; with even less room it lists names only. The model then has less to pick a skill by. `uds init` and `uds check` print a notice when the skills in the project and in your home folder come close to the budget of a context window of 1M tokens. Nothing is blocked. Measured on 2026-12-30 with Claude Code 2.1.358 and the 56 skills that `uds init` installs:
+
+| Context window | English set | Traditional Chinese set |
+|---|---|---|
+| 1M tokens | 23 in full, 33 cut to about 400 characters | all in full |
+| 200K tokens | names only | names only |
+
+To make room, delete the skill folders you do not use, or set `"skillListingBudgetFraction"` in `.claude/settings.json`, which costs some context in every session: `0.02` listed the English set in full with 1M tokens, and `0.05` with 200K. Listing everything in full did not make the model open the right skill more often in our test (17 of 60 sessions, 21 of 60 without it; one model, five skills). `/doctor` in Claude Code shows the real numbers.
 
 ---
 

@@ -185,6 +185,8 @@ const DISCLOSURE_PATTERNS: ReadonlyArray<readonly [string, RegExp]> = [
 // "Go and open the file", as opposed to "the files exist".
 const OPEN_INSTRUCTION_PATTERNS: ReadonlyArray<RegExp> = [
   /open the relevant file under [`]?\.standards\//i,
+  /Read in full every file in the "MUST follow" table/i,
+  /「MUST follow」表裡，.*每一份都完整讀完/,
   /Read a standard's own file to see what it requires/i,
   /you MUST read and follow the standards in [`]?\.standards\//i,
   /打開 [`]?\.standards\/[`]? 底下對應的檔案/,

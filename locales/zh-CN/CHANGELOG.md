@@ -21,7 +21,7 @@ status: current
 ### 新增
 
 - **项目可以要求新增的 AI 规则写明怎么强制。** 默认不开：`uds config set ruleEnforcement on`；`uds init` 会问问题时也会问。打开后，提交时若在 `CLAUDE.md`、`AGENTS.md` 等 AI 工具会加载的文件新增规则，那条规则要指出一个存在的程序，或写明为什么程序查不了、何时再看，否则挡下。旧规则只警告。它判断不了理由合不合理，也只看得到 git 里的文件。`ai-instruction-standards` 1.5.0 与同名技能会先陪你想三个问题：能不能不要这条、能不能用程序挡，都不行才写下来。
-- **Claude Code 可能省略技能说明时，`uds init` 与 `uds check` 会提醒。** 用 Claude Code 2.1.358 实测，英文版 56 个技能超过它的篇幅上限：5 个只列名称，包括 `sdd` 与 `tdd`。提醒会写出可以全部列出的设置。它不挡任何事，也不移除技能。这个上限是以 100 万 token 的上下文估算。
+- **Claude Code 可能省略技能说明时，`uds init` 与 `uds check` 会提醒。** 用 Claude Code 2.1.358 实测，英文版 56 个技能超过它的篇幅上限，其中 33 个的说明结尾被剪掉。提醒会写出怎么腾出空间。它不挡任何事，也不移除技能。这个上限是以 100 万 token 的上下文估算。
 - **`/skill-builder` 要求技能先用真实句子试跑再使用。** 挑两三个用户会打的句子，每句开新的会话，并把回答给用户看；修改过的技能要和旧版并排。它也要求 `SKILL.md` 在 500 行内、写理由不堆「必须」、重复的步骤做成脚本。`/migrate` 写明：找遗漏的那一关要用不低于主要迁移模型的等级。
 - **`comprehend` 技能用程序检查它做出的解说页。** 技能现在附带 `check-explainer.mjs`。程序出处要写明 commit，程序会拿引用的文字和那几行比对。每个引用的文件整份扫描凭证，有一个就拒绝这一页。页面会用你电脑上的 Chrome、Edge 或 Chromium，以 390 与 1280 像素宽各打开一次，找出左右滚动、重叠与被切掉的文字；没有浏览器时会写明版面没有检查。结论现在放在文字与页面的最前面。通过不代表解说是对的；程序要由代理运行，没有东西强迫它运行。
 - **可选的 Claude Code hook，不让凭证留在记忆文件。** 装有 `developer-memory` 标准的项目，执行 `uds update --with-hooks` 会接上 `scripts/hooks/guard-memory-secrets.mjs`。工具写完记忆文件后，认得出的凭证会在文件里换成 `[REDACTED:<种类>]`；目的就是打印凭证的命令，它的输出在同一次会话里也一样。**谁会看到差别：** 只有执行 `--with-hooks` 的项目。它看不到 MCP 服务器保存的记忆、会话记录，以及没有固定格式的凭证，也可能遮到只是看起来像凭证的文字。规则与限制写在 `developer-memory` 1.3.0。
@@ -45,6 +45,7 @@ status: current
 - **hook 加进提示的标准清单，不再无声被截掉。** Claude Code 会把超过 10,000 字符的 hook 输出换成一小段预览。`scripts/hooks/inject-standards.mjs` 遇到这么长的清单会自己缩短，并写出少列了几份标准（`context-aware-loading` 1.1.1）。
 - **回合结束 hook 认得逐项写明卡在谁的清单。** 清单每项都写了等谁，但只要某项也写了后续动作就会被拦。清单外的承诺，以及写明不用等谁的项目，照样会拦。（清单识别支持英文与繁体中文。）
 - **每次都要遵守的规则，现在会标在 AI 工具加载的文件里。** `uds init` 为 Claude Code 写的文件原本没有这张表，只有约七十个文件名，看起来都一样。index 模式虽然有表，但它以文件名对照，少了 `anti-hallucination`、`checkin-standards` 等九行。现在 `CLAUDE.md`（两种内容模式）与 `AGENTS.md` 都有「MUST follow」表，列出已安装且每次都适用的标准：`ai-response-navigation`、`anti-hallucination`、`checkin-standards`、`commit-message`、`context-aware-loading`、`developer-memory`、`project-context-memory`。这段文字每次对话都会加载：按我们的估算，minimal 模式约多 210 个 token，index 模式多 160 到 500 个。**运行 `uds update` 就会补上。**
+- **`AGENTS.md` 现在写明第一次回答之前要先读哪些规则文件。** 原本只说打开「相关的文件」，结果 Codex 多半一份都没开。小规模实测（codex-cli 0.179.0、一个型号、一个题目、各 6 次），现在 6 次都有打开规则文件，原本只有 1 次；但多半没有全部读完。繁体中文版的文字 12 次有 11 次打开。它仍然不是每次都照每一条规则做。代价是要读这些文件：这次测试每个会话约多 31,000 个输入 token，大多是缓存。其他题目、写代码的任务、OpenCode 与简体中文版文字都还没量。`CLAUDE.md` 不变。**运行 `uds update` 就会补上。**
 - **`uds init --format human` 不再链接到不存在的文件。** 它安装的是 `.md`，但 `CLAUDE.md` 与 `AGENTS.md` 的链接全部以 `.ai.yaml` 结尾。`uds update` 也可能写出同样的失效链接。
 - **收尾检查不再把中文疑问句当成承诺。** 「我这样改会不会标错行」这种句子原本会被当成说了没做的下一步而挡下。「我先查会不会坏掉」仍然会挡。
 

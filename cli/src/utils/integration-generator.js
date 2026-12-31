@@ -2453,6 +2453,59 @@ All responses should be in **Traditional Chinese (繁體中文)**, with technica
   }
 };
 
+/** The tools that read the root AGENTS.md. */
+const AGENTS_MD_TOOLS = ['codex', 'opencode'];
+
+/** The "When" of the rules that hold for a first answer: "Every response", "Always", "Always (protocol)", "Session start". */
+const FIRST_ANSWER = /^(Every response|Always|Session start)/;
+
+/** Does the MUST table of this project name a file to read before the first answer? Without one there is no step to give. */
+function hasFirstStep(installedStandards) {
+  return installedStandards.some((entry) => {
+    const rule = STANDARD_TASK_MAPPING[resolveStandardId(entry)];
+    return rule?.priority === 'MUST' && FIRST_ANSWER.test(rule.when);
+  });
+}
+
+/**
+ * The opening of the block in AGENTS.md. "Open the relevant file" left Codex to decide what is relevant, and for a question
+ * it opened nothing in 5 of 6 runs. Measured on 2026-12-30 with codex-cli 0.179.0 and gpt-6-luna, one question about a
+ * small repository, 6 runs each: answers that marked their certainty as the standard asks went from 0 to 5, for about
+ * 31,000 more input tokens a session. The Traditional Chinese text gave 3 of 6 and then 5 of 6 (it was not
+ * compared with the old text). The Simplified Chinese text was not measured. Seldom were all the files read.
+ */
+function firstStepLines(language) {
+  return byLanguage(language, [
+    '**This block is an index, not the standards.** The rules are NOT reproduced here.',
+    '',
+    '**Your first step in every session, before your first answer, also when the user only asks a question:**',
+    '1. Read in full every file in the "MUST follow" table whose "When" is "Every response", "Always" or',
+    '   "Session start". Read at most two files per command, because long output is cut.',
+    '2. Follow them in the answer itself, including how they say an answer must be marked and ended.',
+    '',
+    'Open the other files when their "When" applies. Working from this block alone means working without the',
+    'standards.'
+  ], [
+    '**這個區塊是索引，不是標準本文。** 規則並未複製於此。',
+    '',
+    '**每個工作階段的第一步，在第一次回答之前完成，使用者只是問問題時也一樣：**',
+    '1. 「MUST follow」表裡，When 是「Every response」、「Always」或「Session start」的檔，每一份都完整讀完。',
+    '   一個指令最多讀兩份，因為太長的輸出會被截斷。',
+    '2. 在回答裡就照著做，包括它們規定回答要怎麼標示、怎麼結尾。',
+    '',
+    '其他檔案在符合 When 時再打開。只憑這個區塊工作，等同於沒有採用標準。'
+  ], [
+    '**这个区块是索引，不是标准本文。** 规则并未复制于此。',
+    '',
+    '**每个会话的第一步，在第一次回答之前完成，用户只是问问题时也一样：**',
+    '1. 「MUST follow」表里，When 是「Every response」、「Always」或「Session start」的文件，每一份都完整读完。',
+    '   一个命令最多读两份，因为太长的输出会被截断。',
+    '2. 在回答里就照着做，包括它们规定回答要怎么标示、怎么结尾。',
+    '',
+    '其他文件在符合 When 时再打开。只凭这个区块工作，等同于没有采用标准。'
+  ]);
+}
+
 /**
  * Generate the index disclosure that opens every UDS-managed block.
  *
@@ -2475,10 +2528,11 @@ All responses should be in **Traditional Chinese (繁體中文)**, with technica
  *
  * @param {string} format - Output format: 'markdown' or 'plaintext'
  * @param {string} language - Language: 'en', 'zh-tw', 'zh-cn' or 'bilingual'
+ * @param {boolean} [firstStep=false] - Say which files to read before the first answer (AGENTS.md; see hasFirstStep)
  * @returns {string} Disclosure paragraph, already format-adjusted
  */
-export function generateIndexDisclosure(format, language = 'en') {
-  const lines = language === 'en'
+export function generateIndexDisclosure(format, language = 'en', firstStep = false) {
+  const lines = firstStep ? firstStepLines(language) : language === 'en'
     ? [
       '**This block is an index, not the standards.** The rules are NOT reproduced here.',
       'Before acting on anything below, open the relevant file under `.standards/` and',
@@ -2498,7 +2552,7 @@ export function generateIndexDisclosure(format, language = 'en') {
       ];
 
   if (format === 'markdown') {
-    return lines.map((l) => `> ${l}`).join('\n');
+    return lines.map((l) => `> ${l}`.trimEnd()).join('\n');
   }
   // Plaintext targets (.cursorrules / .clinerules / .windsurfrules) render
   // neither blockquotes nor backticks, so both are stripped rather than shown.
@@ -3105,7 +3159,8 @@ export function generateIntegrationContent(config) {
     if (installedStandards.length > 0) {
       // XSPEC-357 R7 — every mode, every tool. Placed first because it is a
       // precondition for reading the rest, not a footnote to it.
-      standardsContent = generateIndexDisclosure(format, language) + '\n\n' + standardsContent;
+      const firstStep = AGENTS_MD_TOOLS.includes(tool) && hasFirstStep(installedStandards); // wire:first-step-tool-block
+      standardsContent = generateIndexDisclosure(format, language, firstStep) + '\n\n' + standardsContent;
 
       if (contentMode === 'minimal') {
         // Minimal mode: the rules for every session, then a simple reference list
@@ -4006,7 +4061,7 @@ export function generateAgentsMdSummary(config = {}) {
   // Uses the SAME wording as the per-tool generator's index/minimal
   // templates (generateIndexDisclosure) rather than inventing a third
   // phrasing for a third producer of the same idea.
-  blockLines.push(generateIndexDisclosure('markdown', language));
+  blockLines.push(generateIndexDisclosure('markdown', language, hasFirstStep(installedStandards))); // wire:first-step-summary-block
   blockLines.push('');
   // The same MUST table the per-tool files carry. A tool that reads only AGENTS.md
   // has no other place to learn which files apply in every session.

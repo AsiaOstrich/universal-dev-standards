@@ -1,6 +1,9 @@
 /**
  * E2E: a project that installs UDS finds the rules for every session in the file its AI tool loads in every session.
  * Entry: the real `uds init` and `uds update`; read back: the CLAUDE.md in the project.
+ * AGENTS.md also says which of them to read before the first answer; CLAUDE.md does not.
+ * Wires that make those tests red when cut (both in integration-generator.js): // wire:first-step-tool-block and
+ * // wire:first-step-summary-block
  * The "old" CLI is the same CLI with the table keyed by filename again, as it shipped up to 7.2.0.
  */
 import { it, expect, afterAll } from 'vitest';
@@ -12,7 +15,8 @@ const GENERATOR = 'src/utils/integration-generator.js';
 const LOST_IN_7_2 = ['anti-hallucination', 'checkin-standards', 'ai-response-navigation'];
 
 const source = readFileSync(join(REAL_CLI_DIR, GENERATOR), 'utf8');
-const oldSource = LOST_IN_7_2.reduce((text, id) => text.replace(`  '${id}': { task:`, `  '${id}.md': { task:`), source);
+const oldSource = LOST_IN_7_2.reduce((text, id) => text.replace(`  '${id}': { task:`, `  '${id}.md': { task:`), source)
+  .replace('function hasFirstStep(installedStandards) {', 'function hasFirstStep(installedStandards) { return false;');
 
 const registry = JSON.parse(readFileSync(join(REAL_CLI_DIR, 'standards-registry.json'), 'utf8'));
 registry.repositories.standards.version = '7.1.0'; // `uds update` does nothing when the project is on the same version
@@ -124,4 +128,57 @@ it('uds update brings the lost rules to a project installed before, and running 
   await current.runCli(['update', '--yes', '--offline'], project);
   await current.runCli(['update', '--apply', '--yes', '--offline'], project);
   expect(readFileSync(join(project, 'CLAUDE.md'), 'utf8')).toBe(text);
+}, 180000);
+
+const FIRST_STEP = {
+  en: '**Your first step in every session, before your first answer, also when the user only asks a question:**',
+  'zh-tw': '**每個工作階段的第一步，在第一次回答之前完成，使用者只是問問題時也一樣：**',
+  'zh-cn': '**每个会话的第一步，在第一次回答之前完成，用户只是问问题时也一样：**'
+};
+const readProject = (dir, file) => readFileSync(join(dir, file), 'utf8');
+
+it.each([
+  ['a project that uses Codex', 'en', true],
+  ['a project that uses Codex', 'zh-tw', true],
+  ['a project that uses Codex', 'zh-cn', true],
+  ['a project where uds init finds no AI tool', 'en', false],
+  ['a project where uds init finds no AI tool', 'zh-tw', false]
+])('AGENTS.md of %s (%s) says what to read before the first answer', async (_name, locale, codex) => {
+  const project = current.makeDir(`first-step-${locale}-${codex}`);
+  if (codex) writeFileSync(join(project, 'AGENTS.md'), '# Ours\n');
+  const run = await current.runCli(['--ui-lang', locale, 'init', '--yes', '--locale', locale, '--skills-location', 'none'], project);
+  expect(run.code, run.stdout + run.stderr).toBe(0);
+  const text = readProject(project, 'AGENTS.md');
+  expect(text.split(FIRST_STEP[locale])).toHaveLength(2);
+  // The step points at rows of the table by their "When", so the rows have to be there under those words.
+  for (const when of ['Every response', 'Always', 'Session start']) {
+    expect(text.slice(text.indexOf(FIRST_STEP[locale])).split('\n').find((l) => l.startsWith('>') && l.includes(when)), when).toBeDefined();
+    expect(text).toContain(`.ai.yaml) | ${when} |`);
+  }
+}, 120000);
+
+it('CLAUDE.md does not get that step', async () => {
+  const project = claudeProject(current, 'first-step-claude');
+  const run = await current.runCli(['init', '--yes', '--skills-location', 'none'], project);
+  expect(run.code, run.stdout + run.stderr).toBe(0);
+  expect(readProject(project, 'CLAUDE.md')).not.toContain('Your first step in every session');
+  expect(readProject(project, 'AGENTS.md')).toContain(FIRST_STEP.en);
+}, 120000);
+
+it('uds update brings the step to a Codex project installed before, keeps its own text, and running it again changes nothing', async () => {
+  const project = old.makeDir('first-step-upgrade');
+  writeFileSync(join(project, 'AGENTS.md'), '# Ours\n\nKeep this line.\n');
+  const init = await old.runCli(['init', '--yes', '--skills-location', 'none'], project);
+  expect(init.code, init.stdout + init.stderr).toBe(0);
+  expect(readProject(project, 'AGENTS.md')).toContain('open the relevant file under');
+  expect(readProject(project, 'AGENTS.md')).not.toContain(FIRST_STEP.en);
+
+  const update = await current.runCli(['update', '--yes', '--offline'], project);
+  expect(update.code, update.stdout + update.stderr).toBe(0);
+  const text = readProject(project, 'AGENTS.md');
+  expect(text).toContain(FIRST_STEP.en);
+  expect(text).toContain('Keep this line.');
+  await current.runCli(['update', '--yes', '--offline'], project);
+  await current.runCli(['update', '--apply', '--yes', '--offline'], project);
+  expect(readProject(project, 'AGENTS.md')).toBe(text);
 }, 180000);

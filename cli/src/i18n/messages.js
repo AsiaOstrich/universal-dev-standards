@@ -1079,11 +1079,11 @@ export const messages = {
       },
 
       skillListing: {
-        tooLong: 'Claude Code may list some of your {skills} skills by name only: their descriptions take {characters} characters, more than fits next to its own.',
+        tooLong: 'Claude Code may cut off the ends of your {skills} skill descriptions: they take {characters} characters, more than fits next to its own.',
         whatToDo: [
-          'The model then has less to pick those skills by. You can still run them by typing /name.',
-          'To list all of them in full, add "skillListingBudgetFraction": 0.02 to .claude/settings.json (it uses more of the context in every session), or delete the skill folders you do not need.',
-          'This is an estimate for a context window of 1M tokens; with a smaller one, more is left out. `/doctor` in Claude Code shows the real numbers.'
+          'The model then has less to pick a skill by. You can still run each one by typing /name.',
+          'To make room, delete the skill folders you do not need, or add "skillListingBudgetFraction": 0.02 to .claude/settings.json (it uses more of the context in every session).',
+          'This is an estimate for a context window of 1M tokens; with 200K, only the names may be left. `/doctor` in Claude Code shows the real numbers.'
         ]
       },
 
@@ -3073,11 +3073,11 @@ export const messages = {
       },
 
       skillListing: {
-        tooLong: '你裝了 {skills} 個技能，說明合計 {characters} 個字元，和 Claude Code 自己的技能放不下，部分技能可能只列出名稱。',
+        tooLong: '你裝了 {skills} 個技能，說明合計 {characters} 個字元，和 Claude Code 自己的技能放不下，說明的結尾可能被剪掉。',
         whatToDo: [
-          '只剩名稱的技能，模型比較難挑中；你自己輸入 /名稱 仍然可以執行。',
-          '要全部完整列出：在 .claude/settings.json 加上 "skillListingBudgetFraction": 0.02（每個工作階段會多用一些上下文），或刪掉用不到的技能資料夾。',
-          '這是以 100 萬 token 的上下文估算；上下文較小時會省略更多。在 Claude Code 執行 `/doctor` 可看實際數字。'
+          '模型挑技能時看到的線索會變少；你自己輸入 /名稱 仍然可以執行。',
+          '要騰出空間：刪掉用不到的技能資料夾，或在 .claude/settings.json 加上 "skillListingBudgetFraction": 0.02（每個工作階段會多用一些上下文）。',
+          '這是以 100 萬 token 的上下文估算；只有 20 萬時，可能只剩名稱。在 Claude Code 執行 `/doctor` 可看實際數字。'
         ]
       },
 
@@ -5091,11 +5091,11 @@ export const messages = {
       },
 
       skillListing: {
-        tooLong: '你装了 {skills} 个技能，说明合计 {characters} 个字符，和 Claude Code 自己的技能放不下，部分技能可能只列出名称。',
+        tooLong: '你装了 {skills} 个技能，说明合计 {characters} 个字符，和 Claude Code 自己的技能放不下，说明的结尾可能被剪掉。',
         whatToDo: [
-          '只剩名称的技能，模型比较难挑中；你自己输入 /名称 仍然可以运行。',
-          '要全部完整列出：在 .claude/settings.json 加上 "skillListingBudgetFraction": 0.02（每个会话会多用一些上下文），或删掉用不到的技能文件夹。',
-          '这是以 100 万 token 的上下文估算；上下文较小时会省略更多。在 Claude Code 运行 `/doctor` 可看实际数字。'
+          '模型挑技能时看到的线索会变少；你自己输入 /名称 仍然可以运行。',
+          '要腾出空间：删掉用不到的技能文件夹，或在 .claude/settings.json 加上 "skillListingBudgetFraction": 0.02（每个会话会多用一些上下文）。',
+          '这是以 100 万 token 的上下文估算；只有 20 万时，可能只剩名称。在 Claude Code 运行 `/doctor` 可看实际数字。'
         ]
       },
 

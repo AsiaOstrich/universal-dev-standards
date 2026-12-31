@@ -2,9 +2,11 @@
  * Says so when the installed skills are more than Claude Code will describe to the model.
  *
  * Claude Code sends the model a list of every skill with its description, within a budget of 1% of the context window
- * (https://code.claude.com/docs/en/skills). Above it, some skills are listed by name only, and the model has less to pick
- * them by. Measured on 2026-12-29 with Claude Code 2.1.358 and a model with a context window of 1M tokens: the budget was
- * 30,000 characters, and its own skills took about 5,000. Information only; nothing here throws.
+ * (https://code.claude.com/docs/en/skills). Above it, it cuts the ends off descriptions; when there is no room for
+ * that either, it lists names only. Measured on 2026-12-30 with Claude Code 2.1.358, from the request it sends: with a
+ * context window of 1M tokens the budget was about 30,000 characters, its own skills took about 5,000, and 33 of the 56
+ * English descriptions were cut; with 200K tokens all 56 were names only, in English and in Traditional Chinese.
+ * Information only; nothing here throws.
  */
 import chalk from 'chalk';
 import { existsSync, readFileSync, readdirSync } from 'fs';

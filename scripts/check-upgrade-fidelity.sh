@@ -447,6 +447,30 @@ rule_table_problems() {
 
 # The exact commit-message-language heading line the CLAUDE.md regression
 # rewrote into a different language. Prints the first match, or nothing.
+# The first step AGENTS.md gives since 7.3: which rules to read before the first answer. Only these exact lines are
+# expected; any other new text in the block is still reported. The text is generateIndexDisclosure's (firstStepLines).
+FIRST_STEP_MARK='^> \*\*(Your first step in every session,|每個工作階段的第一步，|每个会话的第一步，)'
+without_first_step() {
+  grep -v -x -F \
+    -e '>' \
+    -e '> **Your first step in every session, before your first answer, also when the user only asks a question:**' \
+    -e '> 1. Read in full every file in the "MUST follow" table whose "When" is "Every response", "Always" or' \
+    -e '>    "Session start". Read at most two files per command, because long output is cut.' \
+    -e '> 2. Follow them in the answer itself, including how they say an answer must be marked and ended.' \
+    -e '> Open the other files when their "When" applies. Working from this block alone means working without the' \
+    -e '> standards.' \
+    -e '> **每個工作階段的第一步，在第一次回答之前完成，使用者只是問問題時也一樣：**' \
+    -e '> 1. 「MUST follow」表裡，When 是「Every response」、「Always」或「Session start」的檔，每一份都完整讀完。' \
+    -e '>    一個指令最多讀兩份，因為太長的輸出會被截斷。' \
+    -e '> 2. 在回答裡就照著做，包括它們規定回答要怎麼標示、怎麼結尾。' \
+    -e '> 其他檔案在符合 When 時再打開。只憑這個區塊工作，等同於沒有採用標準。' \
+    -e '> **每个会话的第一步，在第一次回答之前完成，用户只是问问题时也一样：**' \
+    -e '> 1. 「MUST follow」表里，When 是「Every response」、「Always」或「Session start」的文件，每一份都完整读完。' \
+    -e '>    一个命令最多读两份，因为太长的输出会被截断。' \
+    -e '> 2. 在回答里就照着做，包括它们规定回答要怎么标示、怎么结尾。' \
+    -e '> 其他文件在符合 When 时再打开。只凭这个区块工作，等同于没有采用标准。' || true
+}
+
 heading_line() {
   grep -m1 -E '^## (提交訊息語言|提交消息语言|Commit Message Language)' "$1" || true
 }
@@ -514,8 +538,8 @@ check_file() {
     fi
 
     # 2. Inside the markers, normalized: no differences beyond the list/count.
-    normalize_block < "$work/before.block" | without_rule_table "$work/before.block" | without_skill_line > "$work/before.block.norm"
-    normalize_block < "$work/$variant.block" | without_rule_table "$work/before.block" | without_skill_line > "$work/$variant.block.norm"
+    normalize_block < "$work/before.block" | without_rule_table "$work/before.block" | without_skill_line | without_first_step > "$work/before.block.norm"
+    normalize_block < "$work/$variant.block" | without_rule_table "$work/before.block" | without_skill_line | without_first_step > "$work/$variant.block.norm"
     if ! diff -q "$work/before.block.norm" "$work/$variant.block.norm" >/dev/null 2>&1; then
       report_finding "$name/$variant: $relpath — UDS block changed beyond the standards list/count (raw diff below)"
       report_diff "raw block diff ($relpath)" "$work/before.block" "$work/$variant.block"
@@ -526,6 +550,12 @@ check_file() {
     while IFS= read -r problem; do
       [ -n "$problem" ] && report_finding "$name/$variant: $relpath — $problem"
     done < <(rule_table_problems "$work/before.block" "$work/$variant.block" "$vdir")
+
+    # 2d. AGENTS.md says once what to read before the first answer; CLAUDE.md does not say it.
+    local steps wanted=1
+    [ "$is_claude" = true ] && wanted=0
+    steps="$(grep -c -E "$FIRST_STEP_MARK" "$work/$variant.block" || true)"
+    [ "$steps" = "$wanted" ] || report_finding "$name/$variant: $relpath — expected the first step $wanted time(s), found $steps"
 
     # 2c. CLAUDE.md only: the line about skills is there once and names installed skills.
     if [ "$is_claude" = true ]; then
