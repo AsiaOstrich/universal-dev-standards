@@ -135,7 +135,8 @@ it('an allowlist entry that is no longer a finding, one without a reason, and an
   expect(noReasonRun.stdout).toContain(`allowlist standard "${base.standards[0].id}" has no real reason`);
 
   // Expired: a list with no clock is a polite delete key.
-  const expired = run(['--today', '2027-01-01']);
+  const dayAfter = new Date(Date.parse(base.expires) + 86_400_000).toISOString().slice(0, 10);
+  const expired = run(['--today', dayAfter]);
   expect(expired.code, expired.out).toBe(1);
   expect(expired.stdout).toContain(`allowlist expired on ${base.expires}`);
 });

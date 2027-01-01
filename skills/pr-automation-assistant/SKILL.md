@@ -6,7 +6,7 @@ description: |
   Use when: creating PRs, automating reviews, configuring merge policies.
   Not for: the substance of the review itself — use /code-review; branch naming and merge strategy — use /git-workflow-guide.
   Keywords: pull request, PR, merge, review, GitHub, GitLab.
-allowed-tools: Read, Grep, Glob, Bash(git:*, gh:*)
+allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(gh pr view:*), Bash(gh pr checks:*)
 argument-hint: "[branch name or PR number | 分支名稱或 PR 編號]"
 status: reference
 maturity: reference

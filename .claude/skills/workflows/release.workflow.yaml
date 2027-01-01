@@ -423,7 +423,7 @@ steps:
 
       **常用 Monorepo 工具：**
       - **Lerna**: `lerna version --conventional-commits`
-      - **Changesets**: `npx changeset version`
+      - **Changesets**: `npx @changesets/cli version`
       - **Turborepo**: 配合 changesets 使用
 
       ---
@@ -692,7 +692,7 @@ steps:
       # 打包目前平台
       npm run tauri build
       # 或
-      npx tauri build
+      npx @tauri-apps/cli build
 
       # 輸出位置：
       # macOS  → src-tauri/target/release/bundle/dmg/*.dmg

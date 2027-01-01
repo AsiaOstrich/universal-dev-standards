@@ -121,6 +121,9 @@ The repository includes `.gitattributes` to handle line endings automatically. I
 
 ```bash
 # In Git Bash
+# `git reset --hard` below throws away every change you have not committed.
+# Commit them first, or set them aside: git stash -u
+git status
 git config core.autocrlf true
 git rm --cached -r .
 git reset --hard

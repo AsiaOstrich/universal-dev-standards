@@ -6,7 +6,7 @@ description: |
   Use when: the same multi-step sequence has been done manually three or more times, formalising an ad-hoc Skill, deciding where a Skill belongs.
   Not for: recording historical facts or project state — that belongs in memory, not a Skill; one-off tasks that will not recur.
   Keywords: skill, skill builder, process knowledge, repeated process, automation, 技能建立, 流程知識, 自動化.
-allowed-tools: Read, Glob, Grep, Write, Edit, Bash
+allowed-tools: Read, Glob, Grep, Write, Edit
 argument-hint: "[process description | 流程描述]"
 ---
 

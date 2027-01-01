@@ -40,10 +40,21 @@ echo "[2/4] 建置產物..."
 npm run build
 
 echo "[3/4] 推送到伺服器..."
-rsync -avz --delete ./dist/ user@server:/app/
+# 只上傳到目前沒在用的版本資料夾。--delete 絕不能指向 /app/ 本身：
+# 那會刪掉 /app/blue、/app/green 和 /app/current。
+ACTIVE=$(ssh user@server 'readlink /app/current || true')
+case "$ACTIVE" in
+  */blue) SLOT=/app/green ;;
+  *) SLOT=/app/blue ;;
+esac
+ssh user@server "mkdir -p $SLOT"
+rsync -avz --delete ./dist/ "user@server:$SLOT/"
+
+# 上傳完成後才切換流量。
+ssh user@server "ln -sfn $SLOT /app/current && nginx -s reload"
 
 echo "[4/4] 驗證部署..."
-./verify.sh || { echo "驗證失敗，執行 rollback..."; ./rollback.sh; exit 1; }
+./verify.sh || { echo "驗證失敗，執行 rollback..."; ssh user@server 'bash -s' < ./rollback.sh; exit 1; }
 ```
 
 ### deploy.lock 防並發
@@ -145,6 +156,7 @@ server {
 #!/usr/bin/env bash
 set -euo pipefail
 
+# 在伺服器上執行。
 CURRENT=$(readlink /app/current)
 if [[ "$CURRENT" == *"green"* ]]; then
   TARGET="/app/blue"
@@ -152,6 +164,7 @@ else
   TARGET="/app/green"
 fi
 
+[ -d "$TARGET" ] || { echo "❌ 沒有可以退回的版本：$TARGET"; exit 1; }
 ln -sfn "$TARGET" /app/current
 nginx -s reload
 

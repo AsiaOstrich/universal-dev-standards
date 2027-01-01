@@ -3,8 +3,8 @@
 
 id: containerization-standards
 meta:
-  version: "1.0.0"
-  updated: "2026-12-08"
+  version: "1.0.1"
+  updated: "2026-12-31"
   source: core/containerization-standards.md
   description: Container image build best practices, tagging, security scanning, and registry management
 

@@ -2,8 +2,8 @@
 source: ../../CLAUDE.md
 source_version: 1.2.0
 translation_version: 1.2.0
-last_synced: 2026-10-16
-source_hash: 7003d8d2260f
+last_synced: 2026-12-31
+source_hash: 772f7c78d776
 status: current
 ---
 
@@ -41,7 +41,7 @@ Universal Development Standards 是一個語言無關、框架無關的開發標
 
 > **單一事實來源優先順序（僅限來源儲存庫）**：
 > 在此 UDS 來源儲存庫中，`core/*.md` 是**即時的單一事實來源**。
-> `<!-- UDS:STANDARDS:START -->` 區塊內的 `.standards/*.ai.yaml` 檔案是由 `npx universal-dev-standards install/update` 維護的**採用者 dogfooding 快照**——根據 DEC-044，`uds update` 無法在來源儲存庫中執行，因此此快照會落後於 `core/`。
+> `<!-- UDS:STANDARDS:START -->` 區塊內的 `.standards/*.ai.yaml` 檔案是由 `npx universal-dev-standards init/update` 維護的**採用者 dogfooding 快照**——根據 DEC-044，`uds update` 無法在來源儲存庫中執行，因此此快照會落後於 `core/`。
 > 當兩者分歧時，**一律優先採用 `core/`**。從此儲存庫 CWD 啟動的 Subagents 必須將 `core/*.md` 視為具權威性。
 
 ### 1. Commit 訊息格式
@@ -501,8 +501,8 @@ UDS（標準定義；MIT + CC BY 4.0）──→ 採用層（任意 Adapter / Pi
 ---
 
 <!-- UDS:STANDARDS:START -->
-<!-- WARNING: This block is managed by UDS (universal-dev-standards). DO NOT manually edit. Use 'npx universal-dev-standards install' or 'npx universal-dev-standards update' to modify. -->
-<!-- WARNING: This block is managed by UDS (universal-dev-standards). DO NOT manually edit. Use 'npx universal-dev-standards install' or 'npx universal-dev-standards update' to modify. -->
+<!-- WARNING: This block is managed by UDS (universal-dev-standards). DO NOT manually edit. Use 'npx universal-dev-standards init' or 'npx universal-dev-standards update' to modify. -->
+<!-- WARNING: This block is managed by UDS (universal-dev-standards). DO NOT manually edit. Use 'npx universal-dev-standards init' or 'npx universal-dev-standards update' to modify. -->
 ## Commit 訊息語言
 以**雙語**格式（英文 + 繁體中文）撰寫 commit 訊息。
 格式：`<type>(<scope>): <English>. <中文>.`

@@ -1,6 +1,6 @@
 ---
 description: "[UDS] Guide Pull Request creation, review automation and merge strategies"
-allowed-tools: Read, Grep, Glob, Bash(git:*, gh:*)
+allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(gh pr view:*), Bash(gh pr checks:*)
 argument-hint: "[branch name or PR number | 分支名稱或 PR 編號]"
 ---
 

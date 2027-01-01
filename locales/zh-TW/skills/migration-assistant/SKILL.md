@@ -2,7 +2,7 @@
 name: migration-assistant
 source: ../../../../skills/migration-assistant/SKILL.md
 source_version: 1.0.0
-source_hash: 73eca416ef79
+source_hash: e32ed5fd60f4
 translation_version: 1.1.0
 last_synced: 2026-12-29
 status: current

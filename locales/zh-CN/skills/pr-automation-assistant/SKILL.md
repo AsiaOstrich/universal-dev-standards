@@ -3,7 +3,7 @@ source: ../../../../skills/pr-automation-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 49ff5a7c7b46
+source_hash: afbc43d4b906
 status: current
 translation_status: current
 maturity: reference

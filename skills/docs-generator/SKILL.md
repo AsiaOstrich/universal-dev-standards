@@ -6,7 +6,7 @@ description: |
   Use when: producing a cheatsheet or feature reference from CLI and skill definitions, regenerating docs after commands change, checking generated docs are current.
   Not for: deciding what documentation a project needs or writing prose by hand — use /documentation-guide; changelog entries — use /changelog.
   Keywords: docgen, usage docs, cheatsheet, feature reference, generated documentation, 使用文件, 速查表, 文件產生.
-allowed-tools: Read, Write, Grep, Glob, Bash(*)
+allowed-tools: Read, Write, Grep, Glob, Bash(node scripts/generate-usage-docs.mjs:*)
 argument-hint: "[config file | 設定檔]"
 status: stable
 maturity: stable

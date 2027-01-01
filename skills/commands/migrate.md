@@ -1,6 +1,6 @@
 ---
 description: "[UDS] Guide code migration, framework upgrades and technology modernization"
-allowed-tools: Read, Grep, Glob, Bash(npm:*, git:*)
+allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git log:*)
 argument-hint: "[migration target or framework | 遷移目標或框架]"
 ---
 

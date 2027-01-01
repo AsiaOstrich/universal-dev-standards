@@ -2,13 +2,13 @@
 source: ../../../../skills/commands/update.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-12
-source_hash: 0c0077e52f66
+last_synced: 2026-12-31
+source_hash: b58512b5b773
 ---
 
 ---
 description: [UDS] 將開發標準更新至最新版本
-allowed-tools: Read, Bash(uds update:*), Bash(uds check:*), Bash(uds configure:*), Bash(npx:*), Bash(cat .standards/*), Bash(ls .claude/*), Bash(ls .opencode/*), Bash(ls .github/*)
+allowed-tools: Read, Bash(uds update:*), Bash(uds check:*), Bash(uds configure:*), Bash(cat .standards/*), Bash(ls .claude/*), Bash(ls .opencode/*), Bash(ls .github/*)
 argument-hint: "[--yes] [--offline] [--beta]"
 ---
 

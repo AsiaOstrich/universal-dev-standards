@@ -2,15 +2,15 @@
 source: ../../../../skills/commands/migrate.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: eefe153b521c
+last_synced: 2026-12-31
+source_hash: bd77fc3b3213
 status: current
 translation_status: current
 ---
 
 ---
 description: "[UDS] Guide code migration, framework upgrades and technology modernization"
-allowed-tools: Read, Grep, Glob, Bash(npm:*, git:*)
+allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git log:*)
 argument-hint: "[migration target or framework | 遷移目標或框架]"
 ---
 

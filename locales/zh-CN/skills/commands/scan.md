@@ -2,15 +2,15 @@
 source: ../../../../skills/commands/scan.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: 31b6b2d2d6c9
+last_synced: 2026-12-31
+source_hash: c61a990b8215
 status: current
 translation_status: current
 ---
 
 ---
 description: "[UDS] Guide automated security scanning, dependency auditing and secret detection"
-allowed-tools: Read, Grep, Glob, Bash(npm:audit, npx:*)
+allowed-tools: Read, Grep, Glob, Bash(npm audit), Bash(npm audit --json), Bash(npm sbom:*)
 argument-hint: "[scan type or target | 扫描类型或目标]"
 ---
 

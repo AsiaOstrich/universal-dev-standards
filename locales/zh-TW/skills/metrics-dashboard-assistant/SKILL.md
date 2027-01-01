@@ -3,8 +3,8 @@ name: metrics
 source: ../../../../skills/metrics-dashboard-assistant/SKILL.md
 source_version: 1.1.0
 translation_version: 1.2.0
-last_synced: 2026-10-12
-source_hash: 75a71b22eabf
+last_synced: 2026-12-31
+source_hash: 787bf8937b6a
 status: current
 translation_status: current
 scope: universal
@@ -13,7 +13,7 @@ description: |
   Use when: 評估專案的持續健康狀態、分類技術債並觀察其趨勢、向團隊回報程式碼品質。
   Not for: 初次評估一個不熟悉的程式碼庫——請用 /discover；單看測試覆蓋率——請用 /coverage 或 /ac-coverage。
   Keywords: metrics, code quality, technical debt, project health, debt trend, 開發指標, 技術債, 專案健康度, 品質趨勢.
-allowed-tools: Read, Grep, Glob, Bash(npm:*, git:log)
+allowed-tools: Read, Grep, Glob, Bash(git log:*)
 argument-hint: "[metric type or module | 指標類型或模組]"
 ---
 

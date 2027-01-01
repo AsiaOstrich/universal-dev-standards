@@ -2,15 +2,15 @@
 source: ../../../../skills/commands/atdd.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: a6499ce21bd0
+last_synced: 2026-12-31
+source_hash: 08b5dbfee527
 status: experimental
 translation_status: current
 ---
 
 ---
 description: [UDS] Guide through Acceptance Test-Driven Development workflow
-allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*), Bash(npx:*)
+allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*)
 argument-hint: "[要定义的用户故事或功能 | user story or feature to define]"
 status: experimental
 maturity: experimental

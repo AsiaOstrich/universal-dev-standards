@@ -1,7 +1,7 @@
 ---
 source: ../../../../skills/reverse-engineer/SKILL.md
 source_version: 1.2.0
-source_hash: 56c84a147616
+source_hash: a4dce7a5be80
 translation_version: 1.3.0
 last_synced: 2026-10-16
 status: current

@@ -2,15 +2,15 @@
 source: ../../../../skills/commands/audit.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: 7a3738e15665
+last_synced: 2026-12-31
+source_hash: efe783a7d593
 status: current
 translation_status: current
 ---
 
 ---
 description: "[UDS] UDS 健康檢查與回饋系統，診斷安裝完整性並偵測開發模式"
-allowed-tools: Read, Grep, Glob, Bash(git log:*, uds audit:*)
+allowed-tools: Read, Grep, Glob, Bash(git log:*), Bash(uds audit), Bash(uds audit --health), Bash(uds audit --patterns), Bash(uds audit --friction), Bash(uds audit --report --dry-run)
 argument-hint: "[--health | --patterns | --friction | --report]"
 ---
 
@@ -30,7 +30,7 @@ DIAGNOSE ──► ANALYZE ──► REPORT
 - `/audit --health` - 安裝健康檢查
 - `/audit --patterns` - 偵測開發模式
 - `/audit --friction` - 識別摩擦點
-- `/audit --report` - 生成完整報告
+- `/audit --report` - 預覽回饋報告，你同意後才送出
 
 ## AI Agent Behavior | AI 代理行為
 
@@ -44,7 +44,7 @@ DIAGNOSE ──► ANALYZE ──► REPORT
 | `/audit --health` | 僅檢查 UDS 安裝完整性 |
 | `/audit --patterns` | 僅偵測開發模式 |
 | `/audit --friction` | 僅識別摩擦點 |
-| `/audit --report` | 生成完整報告（含建議） |
+| `/audit --report` | 先執行 `uds audit --report --dry-run` 預覽，使用者同意後才送出 |
 
 ### Interaction Script | 互動腳本
 
@@ -58,6 +58,8 @@ DIAGNOSE ──► ANALYZE ──► REPORT
 - IF 全部 OK → 展示健康摘要
 
 🛑 **STOP**: 報告展示後等待使用者決定
+
+🛑 **STOP**: 送出會用你的 GitHub 帳號在公開的 UDS 儲存庫開 issue，先給使用者看預覽並等同意
 
 ### Stop Points | 停止點
 

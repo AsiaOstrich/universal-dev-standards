@@ -1,9 +1,9 @@
 ---
 source: ../../../core/model-selection.md
-source_version: 2.1.1
-translation_version: 2.1.1
-last_synced: 2026-12-26
-source_hash: 976dcced0016
+source_version: 2.1.2
+translation_version: 2.1.2
+last_synced: 2026-12-31
+source_hash: 8bdf53ec2685
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 # AI 模型选择策略
 
-**版本**: 2.1.1
+**版本**: 2.1.2
 **适用性**: 使用多模型分级的 AI 辅助开发
 **范围**: 通用 (Universal)
 **灵感来源**: [Superpowers](https://github.com/obra/superpowers) — subagent-driven-development (MIT)
@@ -214,7 +214,7 @@ Effort 是**单次派工的参数**，不是模型属性。同一个模型在 `l
 
 1. 调用方**必须检查回应中的拒绝标记**。没有错误不等于完成的证据。（见 `verification-evidence` 标准：「检查工具跑了但返回了无意义的内容」与「检查根本没跑」是两种不同的失效类型。）
 2. 规格敏感类工作在**批次派往**高能力层之前，**必须先验证可行性**——用一则廉价的探测请求，而非整份任务。
-3. 遇到拒绝时，**改派至其他层级或其他 provider**；不要以更高 effort 重试同一请求。**effort 移动不了分类器的判定。**
+3. 遇到拒绝时，**改派至其他层级或其他 provider**；不要以更高 effort 重试同一请求。**effort 移动不了分类器的判定。** **换 provider 等于把内容发送给另一家公司：必须先得到用户同意**；没有同意就留在当前的 provider。
 
 #### 2. 过度详细的 prompt 会降低高天花板模型的质量
 
@@ -439,6 +439,7 @@ MS-001 到 MS-003 只适用于原因是 `capability-or-information` 的 `BLOCKED
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| 2.1.2 | 2026-12-31 | 厘清：被拒绝后要换 provider，须先得到用户同意，因为那会把内容发送给另一家公司 |
 | 2.1.1 | 2026-12-26 | 厘清：MS-001 到 MS-003 只适用于能力或信息不足的 `BLOCKED` |
 | 2.1.0 | 2026-08-11 | **二轴重构（XSPEC-362）**。模型轴准则由文件数改为「推理天花板需求 × 规格明确度」（R1）。新增正交的 effort 轴，含与厂商无关的级距与「深度不足 vs 天花板不足」失败诊断（R2）。新增反向排除规则：硬边界，以及安全分类器拒绝作为静默失效（R3）。`capability_dimensions` 子维度拆为 `declared` / `measured`（R7b）；`routing_rules` 扩为四态，分离 `UNKNOWN` 与 `UNSUPPORTED`（R7a）；三条独立重测触发（R7c）。`capability_registry` examples 改为占位符，新增 90 天逾期 WARN（R4）。移除章节版本；明确规定 `.ai.yaml` 的 `meta.version` 对应全文件版本（R6a）。新增规则 MS-005–MS-010、CAP-006–CAP-008。 |
 | 2.0.0 | 2026-04-13 | 新增 LLM 能力管理章节（XSPEC-027 Phase 1）：`capability_dimensions`、`capability_registry`、`routing_rules`。*本列于 2.1.0 回溯补登——此变更当时从未进入版本历史。* |

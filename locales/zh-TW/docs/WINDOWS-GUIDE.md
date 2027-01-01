@@ -2,8 +2,8 @@
 source: ../../../docs/WINDOWS-GUIDE.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: 1160e4c36207
+last_synced: 2026-12-31
+source_hash: 4a1c6f9aa3c5
 status: current
 ---
 
@@ -130,6 +130,9 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 
 ```bash
 # 在 Git Bash 中
+# 下面的 `git reset --hard` 會丟掉所有還沒提交的修改。
+# 請先提交，或先另存：git stash -u
+git status
 git config core.autocrlf true
 git rm --cached -r .
 git reset --hard

@@ -3,8 +3,8 @@ name: docs-generator
 source: ../../../../skills/docs-generator/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
-last_synced: 2026-10-12
-source_hash: 99d3fae6da6f
+last_synced: 2026-12-31
+source_hash: c1cf8a754601
 status: current
 translation_status: current
 maturity: stable
@@ -14,7 +14,7 @@ description: |
   Use when: 從 CLI 與 Skill 定義產出速查表或功能參考手冊、指令變更後重新產生文件、確認產生的文件是否為最新。
   Not for: 決定專案需要哪些文件或手寫敘述性內容——請用 /documentation-guide；變更日誌條目——請用 /changelog。
   Keywords: docgen, usage docs, cheatsheet, feature reference, generated documentation, 使用文件, 速查表, 文件產生, 參考手冊.
-allowed-tools: Read, Write, Grep, Glob, Bash(*)
+allowed-tools: Read, Write, Grep, Glob, Bash(node scripts/generate-usage-docs.mjs:*)
 argument-hint: "[設定檔]"
 ---
 

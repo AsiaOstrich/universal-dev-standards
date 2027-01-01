@@ -3,7 +3,7 @@ source: ../../../../skills/metrics-dashboard-assistant/SKILL.md
 source_version: 1.1.0
 translation_version: 1.2.0
 last_synced: 2026-10-11
-source_hash: 75a71b22eabf
+source_hash: 787bf8937b6a
 status: current
 translation_status: current
 description: |

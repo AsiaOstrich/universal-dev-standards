@@ -1,9 +1,9 @@
 ---
 source: ../../../core/versioning.md
-source_version: 1.5.0
-translation_version: 1.5.0
-last_synced: 2026-10-11
-source_hash: a839bd42eb4e
+source_version: 1.5.1
+translation_version: 1.5.1
+last_synced: 2026-12-31
+source_hash: 36d9d9b3cc67
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 # 語義化版本標準
 
-**版本**: 1.5.0
+**版本**: 1.5.1
 **適用範圍**: 所有有版本發布的軟體專案
 **範圍**: universal
 **業界標準**: Semantic Versioning 2.0.0
@@ -566,18 +566,25 @@ tail -100 /path/to/app.log | grep -i error
 若升級失敗，執行以下回滾步驟：
 
 ```bash
-# 1. 停止服務
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 1. 指定要還原哪一份備份，並先確認它存在
+APP_PATH="/path/to/app"
+BACKUP_PATH="/path/to/backup-YYYYMMDD"
+[ -d "$BACKUP_PATH" ] || { echo "找不到備份: $BACKUP_PATH" >&2; exit 1; }
+
+# 2. 停止服務
 sudo systemctl stop your-service
 
-# 2. 還原備份
-BACKUP_PATH="/path/to/backup-$(date +%Y%m%d)"
-sudo rm -rf /path/to/app
-sudo mv "$BACKUP_PATH" /path/to/app
+# 3. 把失敗的版本改名保留（不要刪除），再還原備份
+sudo mv "$APP_PATH" "$APP_PATH-failed-$(date +%Y%m%d%H%M%S)"
+sudo cp -a "$BACKUP_PATH" "$APP_PATH"
 
-# 3. 重啟服務
+# 4. 重啟服務
 sudo systemctl start your-service
 
-# 4. 驗證回滾成功
+# 5. 驗證回滾成功。確認之後才刪除失敗的版本。
 sudo systemctl status your-service
 ```
 
@@ -845,6 +852,7 @@ semver.major('2.3.1');  // 2
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.5.1 | 2026-12-31 | 修正：回滾計劃範例改為先確認指定的備份存在，並保留失敗的版本，不再先刪除現行版本 |
 | 1.5.0 | 2026-07-01 | Added: 自動化工具新增 git-height 衍生版本工具（MinVer / Nerdbank.GitVersioning / GitVersion），適用 polyglot / .NET / JVM 專案（UDS #138 R2）；將「Build 身分可被觀測」提升為需求——已部署服務 MUST 透過可查詢 endpoint 暴露 `version + commit sha + build time`——並於 Phase 5 部署後驗證新增 commit-sha + build-time 斷言（UDS #138 R3） |
 | 1.4.0 | 2026-06-24 | Moved out (to single sources): API Versioning Strategies (de-duplicated), Deprecation Timeline + per-tier periods, Backward Compatibility Checklist, Migration Guide template — now owned by api-design-standards / deprecation-standards; versioning cross-references them (XSPEC-298 R8, UDS #126) |
 | 1.3.0 | 2026-06-23 | Added: Deployment Version Identity section; build-metadata-as-deployment-discriminator caveat (from UDS #138) |

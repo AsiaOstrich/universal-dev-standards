@@ -6,7 +6,7 @@ last_synced: 2026-02-10
 status: current
 description: "[UDS] 從專案原始檔案產生使用文件（速查表、參考手冊、使用指南）"
 name: docgen
-allowed-tools: Read, Write, Grep, Glob, Bash(*)
+allowed-tools: Read, Write, Grep, Glob, Bash(node scripts/generate-usage-docs.mjs:*)
 scope: uds-specific
 argument-hint: "[config file | 設定檔]"
 disable-model-invocation: true

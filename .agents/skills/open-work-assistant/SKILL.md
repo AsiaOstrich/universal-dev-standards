@@ -3,8 +3,8 @@ name: open-work
 source: ../../../../skills/open-work-assistant/SKILL.md
 source_version: 1.1.0
 translation_version: 1.1.0
-last_synced: 2026-11-27
-source_hash: 7800a4c23154
+last_synced: 2026-12-31
+source_hash: ad497c2bfb09
 status: current
 translation_status: current
 scope: universal
@@ -13,7 +13,7 @@ description: |
   Use when: 工作在工作階段之間漏掉、某個項目「等待中」好幾天卻沒人知道在等什麼、「下一步」只寫「繼續」。
   Not for: 已經用議題追蹤器或看板管理工作而且沒有漏掉東西的專案；規劃功能——請用 /plan 或 /sdd。
   Keywords: open work, backlog, inbox, waiting, release condition, next action, 開放工作, 待辦追蹤, 收件匣, 等待中, 解除條件.
-allowed-tools: Read, Glob, Grep, Write, Bash
+allowed-tools: Read, Glob, Grep, Write, Bash(uds open-work:*)
 argument-hint: "[capture | waiting | next-action | report | 收件 | 等待 | 下一步 | 報告]"
 ---
 

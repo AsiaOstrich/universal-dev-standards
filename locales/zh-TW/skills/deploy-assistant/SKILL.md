@@ -3,8 +3,8 @@ name: deploy
 source: ../../../../skills/deploy-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
-last_synced: 2026-10-12
-source_hash: d84c8caee08d
+last_synced: 2026-12-31
+source_hash: e997340b5533
 scope: universal
 description: |
   引導在沒有 CI/CD 平台（GitHub Actions／GitLab CI）的情況下完成可靠部署。
@@ -72,10 +72,21 @@ echo "[2/4] 建置產物..."
 # {BUILD_COMMAND}
 
 echo "[3/4] 同步至伺服器..."
-rsync -avz --delete ./dist/ {USER}@{SERVER}:/app/
+# 只上傳到目前沒在用的版本資料夾。--delete 絕不能指向 /app/ 本身：
+# 那會刪掉 /app/blue、/app/green 和 /app/current。
+ACTIVE=$(ssh {USER}@{SERVER} 'readlink /app/current || true')
+case "$ACTIVE" in
+  */blue) SLOT=/app/green ;;
+  *) SLOT=/app/blue ;;
+esac
+ssh {USER}@{SERVER} "mkdir -p $SLOT"
+rsync -avz --delete ./dist/ "{USER}@{SERVER}:$SLOT/"
+
+# 上傳完成後才切換流量。
+ssh {USER}@{SERVER} "ln -sfn $SLOT /app/current && nginx -s reload"
 
 echo "[4/4] 驗證部署..."
-./verify.sh || { echo "驗證失敗，啟動回滾..."; ./rollback.sh; exit 1; }
+./verify.sh || { echo "驗證失敗，啟動回滾..."; ssh {USER}@{SERVER} 'bash -s' < ./rollback.sh; exit 1; }
 
 echo "{\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"version\":\"$CURRENT_TAG\",\"operator\":\"$(whoami)\",\"result\":\"success\"}" >> /var/log/deployments.jsonl
 echo "✅ 部署成功：$CURRENT_TAG"
@@ -112,9 +123,11 @@ echo "✅ 版本驗證通過：$ACTUAL_VERSION"
 #!/usr/bin/env bash
 set -euo pipefail
 
+# 在伺服器上執行。
 CURRENT=$(readlink /app/current 2>/dev/null || echo "/app/blue")
 TARGET=$([[ "$CURRENT" == *"green"* ]] && echo "/app/blue" || echo "/app/green")
 
+[ -d "$TARGET" ] || { echo "❌ 沒有可以退回的版本: $TARGET"; exit 1; }
 ln -sfn "$TARGET" /app/current
 nginx -s reload
 

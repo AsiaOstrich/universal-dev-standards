@@ -145,6 +145,18 @@ MUTATION=$(node -e "
 
 CRITICAL_CVE=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL")] | length' trivy-report.json)
 
+# Work out every status before writing the file. Reading quality-manifest.yaml
+# while it is being written would miss the results and always report PASS.
+# Coverage policy: warn within 10 points below the target, fail below that.
+COVERAGE_STATUS=$(awk -v v="${COVERAGE%\%}" 'BEGIN { v += 0; print (v >= 80 ? "pass" : (v >= 70 ? "warn" : "fail")) }')
+CVE_STATUS=$([ "$CRITICAL_CVE" -eq 0 ] && echo pass || echo fail)
+
+case " $COVERAGE_STATUS $CVE_STATUS " in
+  *" fail "*) OVERALL=FAIL ;;
+  *" warn "*) OVERALL=WARN ;;
+  *) OVERALL=PASS ;;
+esac
+
 cat > quality-manifest.yaml <<YAML
 release: ${RELEASE_TAG}
 generated_at: "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -153,12 +165,12 @@ gates:
   unit_coverage:
     actual: "${COVERAGE}"
     target: "80%"
-    status: $([ $(echo "$COVERAGE" | tr -d '%') -ge 80 ] && echo pass || echo warn)
+    status: ${COVERAGE_STATUS}
   sca_critical_cve:
     actual: ${CRITICAL_CVE}
     target: 0
-    status: $([ "$CRITICAL_CVE" -eq 0 ] && echo pass || echo fail)
-overall: $(grep -q "fail" quality-manifest.yaml && echo FAIL || grep -q "warn" quality-manifest.yaml && echo WARN || echo PASS)
+    status: ${CVE_STATUS}
+overall: ${OVERALL}
 YAML
 ```
 

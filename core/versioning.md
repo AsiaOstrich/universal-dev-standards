@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/versioning.md)
 
-**Version**: 1.5.0
+**Version**: 1.5.1
 **Applicability**: All software projects with versioned releases
 **Scope**: universal
 **Industry Standards**: Semantic Versioning 2.0.0
@@ -579,18 +579,25 @@ The following checkpoints **must pass**, otherwise cannot proceed to next phase:
 If upgrade fails, execute the following rollback steps:
 
 ```bash
-# 1. Stop service
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 1. Name the backup you want to restore, and check that it is there
+APP_PATH="/path/to/app"
+BACKUP_PATH="/path/to/backup-YYYYMMDD"
+[ -d "$BACKUP_PATH" ] || { echo "Backup not found: $BACKUP_PATH" >&2; exit 1; }
+
+# 2. Stop service
 sudo systemctl stop your-service
 
-# 2. Restore backup
-BACKUP_PATH="/path/to/backup-$(date +%Y%m%d)"
-sudo rm -rf /path/to/app
-sudo mv "$BACKUP_PATH" /path/to/app
+# 3. Set the failed version aside (do not delete it), then restore the backup
+sudo mv "$APP_PATH" "$APP_PATH-failed-$(date +%Y%m%d%H%M%S)"
+sudo cp -a "$BACKUP_PATH" "$APP_PATH"
 
-# 3. Restart service
+# 4. Restart service
 sudo systemctl start your-service
 
-# 4. Verify rollback success
+# 5. Verify rollback success. Delete the failed version only after that.
 sudo systemctl status your-service
 ```
 
@@ -861,6 +868,7 @@ semver.major('2.3.1');  // 2
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.5.1 | 2026-12-31 | Fixed: the Rollback Plan example now checks a named backup and keeps the failed version, instead of deleting the running version before a backup that may not exist |
 | 1.5.0 | 2026-07-01 | Added: git-height–derived versioning tools (MinVer / Nerdbank.GitVersioning / GitVersion) for polyglot / .NET / JVM projects in Automation Tools (UDS #138 R2); elevated "Build identity is observable" to a requirement — deployed services MUST expose `version + commit sha + build time` via a queryable endpoint — and added a commit-sha + build-time assertion to Phase 5 Post-release Verification (UDS #138 R3) |
 | 1.4.0 | 2026-06-24 | Moved out (to single sources): API Versioning Strategies (de-duplicated), Deprecation Timeline + per-tier periods, Backward Compatibility Checklist, and the Migration Guide template — now owned by api-design-standards / deprecation-standards; versioning cross-references them (XSPEC-298 R8, UDS #126) |
 | 1.3.0 | 2026-06-23 | Added: Deployment Version Identity section; build-metadata-as-deployment-discriminator caveat (from UDS #138) |

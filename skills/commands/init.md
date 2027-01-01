@@ -1,6 +1,6 @@
 ---
 description: [UDS] Initialize development standards in current project
-allowed-tools: Read, Bash(uds init:*), Bash(npx:*)
+allowed-tools: Read, Bash(uds init:*)
 argument-hint: "[--level N | --yes]"
 ---
 

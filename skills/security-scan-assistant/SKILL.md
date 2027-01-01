@@ -6,7 +6,7 @@ description: |
   Use when: dependency audit, CVE scanning, secret detection, license compliance.
   Not for: manual threat modeling and secure design review — use /security; general code cleanliness — use /sweep.
   Keywords: scan, audit, CVE, dependency, secret, SBOM, vulnerability.
-allowed-tools: Read, Grep, Glob, Bash(npm:audit, npx:*)
+allowed-tools: Read, Grep, Glob, Bash(npm audit), Bash(npm audit --json), Bash(npm sbom:*)
 argument-hint: "[scan type or target | 掃描類型或目標]"
 ---
 
@@ -33,7 +33,7 @@ Automate security scanning for dependencies, secrets, and license compliance.
 | Snyk | `npx snyk test` | Multi-language deps | 多語言相依套件 |
 | Trivy | `trivy fs .` | Filesystem & containers | 檔案系統與容器 |
 | gitleaks | `gitleaks detect` | Git history secrets | Git 歷史機密 |
-| SPDX | `npx spdx-tool` | License SBOM generation | 授權 SBOM 產出 |
+| SPDX | `npm sbom --sbom-format spdx` | License SBOM generation | 授權 SBOM 產出 |
 
 ## Severity Classification & SLA | 嚴重程度分類與 SLA
 

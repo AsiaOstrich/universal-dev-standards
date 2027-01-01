@@ -2,15 +2,15 @@
 source: ../../../../skills/commands/metrics.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: 8084a4191ee0
+last_synced: 2026-12-31
+source_hash: 14751512db3a
 status: current
 translation_status: current
 ---
 
 ---
 description: "[UDS] Track development metrics, code quality indicators and project health"
-allowed-tools: Read, Grep, Glob, Bash(npm:*, git log:*)
+allowed-tools: Read, Grep, Glob, Bash(git log:*)
 argument-hint: "[metric type or module | 指標類型或模組]"
 ---
 

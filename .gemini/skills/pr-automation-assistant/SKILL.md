@@ -6,7 +6,7 @@ last_synced: 2026-03-23
 status: current
 description: "[UDS] 引導 Pull Request 建立、審查自動化和合併策略"
 name: pr
-allowed-tools: Read, Grep, Glob, Bash(git:*, gh:*)
+allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(gh pr view:*), Bash(gh pr checks:*)
 scope: universal
 argument-hint: "[branch name or PR number | 分支名稱或 PR 編號]"
 ---

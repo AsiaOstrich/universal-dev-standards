@@ -6,7 +6,7 @@ description: |
   Use when: .standards/ looks broken or out of sync, verifying manifest integrity, reporting friction with an existing UDS standard.
   Not for: auditing your own application code quality — use /metrics or /code-review; dependency and secret scanning — use /scan.
   Keywords: UDS audit, health check, manifest integrity, standards feedback, friction, 安裝健康, 標準稽核, 回饋.
-allowed-tools: Read, Grep, Glob, Bash(git log, uds audit)
+allowed-tools: Read, Grep, Glob, Bash(git log:*), Bash(uds audit), Bash(uds audit --health), Bash(uds audit --patterns), Bash(uds audit --friction), Bash(uds audit --report --dry-run)
 argument-hint: "[--health | --patterns | --friction | --report]"
 status: stable
 maturity: stable
@@ -119,6 +119,10 @@ uds audit --report
 # Preview report without submitting
 uds audit --report --dry-run
 ```
+
+Submitting opens an issue on the public UDS repository under your GitHub account. Run `uds audit --report --dry-run` first and show the report to the user. Submit only after the user agrees.
+
+送出會用你的 GitHub 帳號在公開的 UDS 儲存庫開 issue。先執行 `uds audit --report --dry-run`，把內容給使用者看，使用者同意後才送出。
 
 ## Integration with Other Skills | 與其他技能的整合
 

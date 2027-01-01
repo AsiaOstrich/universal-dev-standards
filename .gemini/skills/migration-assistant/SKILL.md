@@ -6,7 +6,7 @@ last_synced: 2026-03-24
 status: current
 description: "[UDS] 引導程式碼遷移、框架升級與技術現代化"
 name: migrate
-allowed-tools: Read, Grep, Glob, Bash(npm:*, git:*)
+allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git log:*)
 scope: universal
 argument-hint: "[migration target or framework | 遷移目標或框架]"
 ---

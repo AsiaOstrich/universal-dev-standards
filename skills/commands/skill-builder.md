@@ -1,7 +1,7 @@
 ---
 name: skill-builder
 description: [UDS] Identify repeated processes and build Skills with the right development depth.
-allowed-tools: Read, Glob, Grep, Write, Edit, Bash
+allowed-tools: Read, Glob, Grep, Write, Edit
 argument-hint: "[process description | 流程描述]"
 ---
 

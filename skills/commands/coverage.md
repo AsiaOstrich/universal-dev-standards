@@ -1,6 +1,6 @@
 ---
 description: [UDS] Analyze test coverage and provide recommendations
-allowed-tools: Read, Grep, Glob, Bash(npm run test:coverage:*), Bash(npx:*)
+allowed-tools: Read, Grep, Glob, Bash(npm run test:coverage:*)
 argument-hint: "[file or module to analyze | 要分析的檔案或模組]"
 ---
 

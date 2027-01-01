@@ -2,15 +2,15 @@
 source: ../../../../skills/commands/coverage.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: a670799573a6
+last_synced: 2026-12-31
+source_hash: 7c4e6b7c11e1
 status: current
 translation_status: current
 ---
 
 ---
 description: "[UDS] 分析測試覆蓋率並提供建議"
-allowed-tools: Read, Grep, Glob, Bash(npm run test:coverage:*), Bash(npx:*)
+allowed-tools: Read, Grep, Glob, Bash(npm run test:coverage:*)
 argument-hint: "[file or module to analyze | 要分析的檔案或模組]"
 ---
 

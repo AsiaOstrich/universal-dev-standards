@@ -1,9 +1,9 @@
 ---
 source: ../../../core/containerization-standards.md
-source_version: 1.0.0
-translation_version: 1.0.0
-last_synced: 2026-10-16
-source_hash: 1b66e860b7af
+source_version: 1.0.1
+translation_version: 1.0.1
+last_synced: 2026-12-31
+source_hash: ba8a468c9474
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/containerization-standards.md) | 繁體中文
 
-**版本**：1.0.0
+**版本**：1.0.1
 **適用範圍**：所有使用容器的軟體專案
 **範疇**：通用
 **業界標準**：OCI Image Spec、Docker Best Practices、CIS Docker Benchmark
@@ -284,7 +284,7 @@ Interpreted language?         → Multi-stage to exclude dev deps
 Running as root?              → Add USER directive
 Contains dev tools?           → Use multi-stage build
 Has known CVEs?               → Update base image
-Contains secrets?             → Use build args or secrets mount
+Contains secrets?             → Use a secrets mount (never build args: they stay in the image history)
 ```
 
 ---
@@ -310,6 +310,7 @@ Contains secrets?             → Use build args or secrets mount
 
 | 版本 | 日期 | 變更 |
 |---------|------|---------|
+| 1.0.1 | 2026-12-31 | 修正：安全快速檢查不再建議用 build args 放密鑰 |
 | 1.0.0 | 2026-03-31 | 初始版本：Dockerfile 最佳實踐、多階段建置、映像檔安全、標籤策略、Registry 管理、.dockerignore |
 
 ---

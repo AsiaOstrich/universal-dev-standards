@@ -6,7 +6,7 @@ last_synced: 2026-03-24
 status: current
 description: "[UDS] 追蹤開發指標、程式碼品質指示器與專案健康狀態"
 name: metrics
-allowed-tools: Read, Grep, Glob, Bash(npm:*, git:log)
+allowed-tools: Read, Grep, Glob, Bash(git log:*)
 scope: universal
 argument-hint: "[metric type or module | 指標類型或模組]"
 ---

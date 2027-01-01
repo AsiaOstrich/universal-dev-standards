@@ -3,8 +3,8 @@ name: audit-assistant
 source: ../../../../skills/audit-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
-last_synced: 2026-10-11
-source_hash: 518b65690150
+last_synced: 2026-12-31
+source_hash: 0fe69373b80e
 status: current
 translation_status: current
 maturity: stable
@@ -14,7 +14,7 @@ description: |
   Use when: .standards/ 看起來壞掉或不同步、驗證 manifest 完整性、回報既有 UDS 標準用起來的摩擦點。
   Not for: 稽核你自己應用程式的程式碼品質——請用 /metrics 或 /code-review；相依套件與機密掃描——請用 /scan。
   Keywords: UDS audit, health check, manifest integrity, standards feedback, friction, 安裝健康, 標準稽核, 回饋, 完整性檢查.
-allowed-tools: Read, Grep, Glob, Bash(git log, uds audit)
+allowed-tools: Read, Grep, Glob, Bash(git log:*), Bash(uds audit), Bash(uds audit --health), Bash(uds audit --patterns), Bash(uds audit --friction), Bash(uds audit --report --dry-run)
 argument-hint: "[--health | --patterns | --friction | --report]"
 ---
 
@@ -94,6 +94,8 @@ uds audit --report
 # 預覽報告不提交
 uds audit --report --dry-run
 ```
+
+送出會用你的 GitHub 帳號在公開的 UDS 儲存庫開 issue。先執行 `uds audit --report --dry-run`，把內容給使用者看，使用者同意後才送出。
 
 ## 與其他技能的整合
 

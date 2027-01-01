@@ -8,8 +8,8 @@ standard:
   description: AI 模型選擇策略（模型軸 × effort 軸）
 
   meta:
-    version: "2.1.1"
-    updated: "2026-12-26"
+    version: "2.1.2"
+    updated: "2026-12-31"
     source: core/model-selection.md
     description: "模型軸（天花板 × 規格明確度）× effort 軸（思考深度）+ 反向排除 + 多模型池能力管理（XSPEC-027, XSPEC-362）"
     inspired_by: superpowers/subagent-driven-development
@@ -136,6 +136,7 @@ standard:
             - "呼叫端必須檢查回應中的拒絕標記；沒有錯誤不等於完成"
             - "規格敏感類工作在批次派往高能力層前，須先以廉價探測請求驗證可行性"
             - "遇到拒絕時改派其他層或其他 provider；不要以更高 effort 重試同一請求——effort 移動不了分類器的判定"
+            - "換 provider 等於把內容送給另一家公司，必須先得到使用者同意；沒有同意就留在目前的 provider"
           related_standard: verification-evidence
         - id: over_specified_prompt_degrades_high_tier
           description: >

@@ -2,7 +2,7 @@
 name: migrate
 source: ../../../../skills/migration-assistant/SKILL.md
 source_version: 1.0.0
-source_hash: 73eca416ef79
+source_hash: e32ed5fd60f4
 translation_version: 1.1.0
 last_synced: 2026-12-29
 status: current
@@ -12,7 +12,7 @@ description: |
   Use when: 規劃框架或主版本升級、評估遷移風險、在 API 遷移前先擷取合約測試的固定樣本。
   Not for: 維持同一套框架的原地改善——請用 /refactor；資料庫 schema 設計——請用 /database。
   Keywords: migration, framework upgrade, modernization, breaking change, dependency upgrade, 遷移, 升級, 技術現代化, 破壞性變更.
-allowed-tools: Read, Grep, Glob, Bash(npm:*, git:*)
+allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git log:*)
 scope: universal
 argument-hint: "[migration target or framework | 遷移目標或框架]"
 ---

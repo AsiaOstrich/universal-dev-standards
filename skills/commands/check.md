@@ -1,6 +1,6 @@
 ---
 description: [UDS] Verify standards adoption status
-allowed-tools: Read, Bash(uds check:*), Bash(npx:*), Bash(ls:*)
+allowed-tools: Read, Bash(uds check:*), Bash(ls:*)
 argument-hint: "[--offline | --restore | --summary]"
 ---
 

@@ -2,8 +2,8 @@
 source: ../../../core/release-quality-manifest.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-06-10
-source_hash: 9ab9b61963df
+last_synced: 2026-12-31
+source_hash: 9e99532c87f0
 status: current
 ---
 
@@ -156,6 +156,18 @@ MUTATION=$(node -e "
 
 CRITICAL_CVE=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL")] | length' trivy-report.json)
 
+# 先算出每一項的狀態，再寫檔。邊寫邊讀 quality-manifest.yaml
+# 會讀不到結果，永遠回報 PASS。
+# 覆蓋率規則：低於目標 10 個百分點以內是 warn，再低就是 fail。
+COVERAGE_STATUS=$(awk -v v="${COVERAGE%\%}" 'BEGIN { v += 0; print (v >= 80 ? "pass" : (v >= 70 ? "warn" : "fail")) }')
+CVE_STATUS=$([ "$CRITICAL_CVE" -eq 0 ] && echo pass || echo fail)
+
+case " $COVERAGE_STATUS $CVE_STATUS " in
+  *" fail "*) OVERALL=FAIL ;;
+  *" warn "*) OVERALL=WARN ;;
+  *) OVERALL=PASS ;;
+esac
+
 cat > quality-manifest.yaml <<YAML
 release: ${RELEASE_TAG}
 generated_at: "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -164,12 +176,12 @@ gates:
   unit_coverage:
     actual: "${COVERAGE}"
     target: "80%"
-    status: $([ $(echo "$COVERAGE" | tr -d '%') -ge 80 ] && echo pass || echo warn)
+    status: ${COVERAGE_STATUS}
   sca_critical_cve:
     actual: ${CRITICAL_CVE}
     target: 0
-    status: $([ "$CRITICAL_CVE" -eq 0 ] && echo pass || echo fail)
-overall: $(grep -q "fail" quality-manifest.yaml && echo FAIL || grep -q "warn" quality-manifest.yaml && echo WARN || echo PASS)
+    status: ${CVE_STATUS}
+overall: ${OVERALL}
 YAML
 ```
 

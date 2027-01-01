@@ -3,8 +3,8 @@ name: skill-builder
 source: ../../../../skills/skill-builder/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
-last_synced: 2026-12-29
-source_hash: 04da5dc3da7f
+last_synced: 2026-12-31
+source_hash: 6ab9a7d2df6d
 status: current
 translation_status: current
 scope: universal
@@ -13,7 +13,7 @@ description: |
   Use when: 同一段多步骤流程已经手动做过三次以上、把临时凑出来的 Skill 正式化、决定某个 Skill 该放在哪一层。
   Not for: 记录历史事实或项目状态——那属于记忆，不是 Skill；不会再发生的一次性任务。
   Keywords: skill, skill builder, process knowledge, repeated process, automation, 技能建立, 流程知识, 自动化, 重复流程.
-allowed-tools: Read, Glob, Grep, Write, Edit, Bash
+allowed-tools: Read, Glob, Grep, Write, Edit
 argument-hint: "[process description | 流程描述]"
 ---
 

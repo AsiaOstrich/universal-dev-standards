@@ -2,15 +2,15 @@
 source: ../../../../skills/commands/atdd.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: a6499ce21bd0
+last_synced: 2026-12-31
+source_hash: 08b5dbfee527
 status: experimental
 translation_status: current
 ---
 
 ---
 description: "[UDS] 引導驗收測試驅動開發（ATDD）工作流程"
-allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*), Bash(npx:*)
+allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*)
 argument-hint: "[user story or feature to define | 要定義的使用者故事或功能]"
 status: experimental
 maturity: experimental

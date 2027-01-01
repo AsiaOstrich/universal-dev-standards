@@ -2,15 +2,15 @@
 source: ../../../../skills/commands/pr.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: 7239c7de4a8c
+last_synced: 2026-12-31
+source_hash: 383b9811bfc4
 status: current
 translation_status: current
 ---
 
 ---
 description: "[UDS] Guide Pull Request creation, review automation and merge strategies"
-allowed-tools: Read, Grep, Glob, Bash(git:*, gh:*)
+allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(gh pr view:*), Bash(gh pr checks:*)
 argument-hint: "[branch name or PR number | 分支名称或 PR 编号]"
 ---
 

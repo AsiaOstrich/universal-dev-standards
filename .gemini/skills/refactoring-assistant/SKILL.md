@@ -6,7 +6,7 @@ last_synced: 2026-02-10
 status: current
 description: "[UDS] 引導重構決策、推薦策略，並提供逐步執行工作流程"
 name: refactor
-allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*), Bash(npx:*)
+allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*)
 scope: universal
 argument-hint: "[file or module | 檔案或模組]"
 ---

@@ -2,7 +2,7 @@
 
 > **Language**: English | [繁體中文](../locales/zh-TW/core/containerization-standards.md)
 
-**Version**: 1.0.0
+**Version**: 1.0.1
 **Applicability**: All software projects using containers
 **Scope**: universal
 **Industry Standards**: OCI Image Spec, Docker Best Practices, CIS Docker Benchmark
@@ -275,7 +275,7 @@ Interpreted language?         → Multi-stage to exclude dev deps
 Running as root?              → Add USER directive
 Contains dev tools?           → Use multi-stage build
 Has known CVEs?               → Update base image
-Contains secrets?             → Use build args or secrets mount
+Contains secrets?             → Use a secrets mount (never build args: they stay in the image history)
 ```
 
 ---
@@ -301,6 +301,7 @@ Contains secrets?             → Use build args or secrets mount
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.0.1 | 2026-12-31 | Fixed: the security quick check no longer suggests build args for secrets |
 | 1.0.0 | 2026-03-31 | Initial release: Dockerfile best practices, multi-stage build, image security, tagging strategy, registry management, .dockerignore |
 
 ---

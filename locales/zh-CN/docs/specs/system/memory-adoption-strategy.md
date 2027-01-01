@@ -2,8 +2,8 @@
 source: docs/specs/system/memory-adoption-strategy.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: d38e219de7d9
+last_synced: 2026-12-31
+source_hash: 95557774b902
 status: current
 ---
 
@@ -37,7 +37,7 @@ status: current
 
 ### 配置
 - **全局 memory**：启用。将特定技术栈的洞见（例如"React Tips"、"Python Tricks"）存储于 `~/.uds/memory/`。
-- **项目 memory**：最小化。仅存储凭证、特定路径或临时性的业务逻辑。
+- **项目 memory**：最小化。仅存储特定路径、临时性的业务逻辑，以及凭证放在哪里（例如密钥管理工具里的名称）。不得存储凭证本身：memory 文件是纯文本，而且会被读进 AI 对话。
 
 ### 工作流程
 1.  **遇到问题**：在项目 A 中解决一个棘手的 React 渲染错误。

@@ -6,7 +6,7 @@ description: |
   Use when: work gets lost between sessions, an item has "waited" for days with no known reason, a next step reads only "continue".
   Not for: projects that already track work in an issue tracker or board and lose nothing; planning a feature — use /plan or /sdd.
   Keywords: open work, backlog, inbox, waiting, release condition, next action, 開放工作, 待辦追蹤, 收件匣, 等待中, 解除條件.
-allowed-tools: Read, Glob, Grep, Write, Bash
+allowed-tools: Read, Glob, Grep, Write, Bash(uds open-work:*)
 argument-hint: "[capture | waiting | next-action | report | 收件 | 等待 | 下一步 | 報告]"
 ---
 

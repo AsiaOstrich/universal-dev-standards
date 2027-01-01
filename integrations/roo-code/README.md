@@ -102,7 +102,7 @@ Because Roo Code supports the full UDS extension surface, you can also install:
 | Subagents | `.roo/agents/` |
 | Workflows | `.roo/workflows/` |
 
-Use `npx universal-dev-standards install <skill\|command\|agent\|workflow>` to populate these directories.
+Use `npx universal-dev-standards configure --type skills --ai-tool roo-code` for skills (`--type commands` for slash commands), and `npx universal-dev-standards agent install all --tool roo-code` for subagents.
 
 ## Differences from Cline
 

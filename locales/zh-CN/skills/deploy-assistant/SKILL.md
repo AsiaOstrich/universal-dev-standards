@@ -3,8 +3,8 @@ name: deploy
 source: ../../../../skills/deploy-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
-last_synced: 2026-08-17
-source_hash: d84c8caee08d
+last_synced: 2026-12-31
+source_hash: e997340b5533
 status: current
 translation_status: current
 scope: universal
@@ -74,10 +74,21 @@ echo "[2/4] 构建产物..."
 # {BUILD_COMMAND}
 
 echo "[3/4] 同步至服务器..."
-rsync -avz --delete ./dist/ {USER}@{SERVER}:/app/
+# 只上传到当前没在用的版本文件夹。--delete 绝不能指向 /app/ 本身：
+# 那会删掉 /app/blue、/app/green 和 /app/current。
+ACTIVE=$(ssh {USER}@{SERVER} 'readlink /app/current || true')
+case "$ACTIVE" in
+  */blue) SLOT=/app/green ;;
+  *) SLOT=/app/blue ;;
+esac
+ssh {USER}@{SERVER} "mkdir -p $SLOT"
+rsync -avz --delete ./dist/ "{USER}@{SERVER}:$SLOT/"
+
+# 上传完成后才切换流量。
+ssh {USER}@{SERVER} "ln -sfn $SLOT /app/current && nginx -s reload"
 
 echo "[4/4] 验证部署..."
-./verify.sh || { echo "验证失败，启动回滚..."; ./rollback.sh; exit 1; }
+./verify.sh || { echo "验证失败，启动回滚..."; ssh {USER}@{SERVER} 'bash -s' < ./rollback.sh; exit 1; }
 
 echo "{\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"version\":\"$CURRENT_TAG\",\"operator\":\"$(whoami)\",\"result\":\"success\"}" >> /var/log/deployments.jsonl
 echo "✅ 部署成功：$CURRENT_TAG"
@@ -114,9 +125,11 @@ echo "✅ 版本验证通过：$ACTUAL_VERSION"
 #!/usr/bin/env bash
 set -euo pipefail
 
+# 在服务器上执行。
 CURRENT=$(readlink /app/current 2>/dev/null || echo "/app/blue")
 TARGET=$([[ "$CURRENT" == *"green"* ]] && echo "/app/blue" || echo "/app/green")
 
+[ -d "$TARGET" ] || { echo "❌ 没有可以退回的版本: $TARGET"; exit 1; }
 ln -sfn "$TARGET" /app/current
 nginx -s reload
 

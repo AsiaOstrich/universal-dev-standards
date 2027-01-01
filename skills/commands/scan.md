@@ -1,6 +1,6 @@
 ---
 description: "[UDS] Guide automated security scanning, dependency auditing and secret detection"
-allowed-tools: Read, Grep, Glob, Bash(npm:audit, npx:*)
+allowed-tools: Read, Grep, Glob, Bash(npm audit), Bash(npm audit --json), Bash(npm sbom:*)
 argument-hint: "[scan type or target | 掃描類型或目標]"
 ---
 

@@ -6,7 +6,7 @@ last_synced: 2026-02-10
 status: current
 description: "[UDS] 將現有程式碼反向工程為規格文件、BDD 場景或 TDD 覆蓋率報告"
 name: reverse
-allowed-tools: Read, Grep, Glob, Bash(pg_dump:*), Bash(mysql:*), Bash(sqlite3:*), Bash(npm run:*), Bash(cat:*), Bash(docker:*)
+allowed-tools: Read, Grep, Glob
 scope: partial
 argument-hint: "[spec|data|runtime|bdd|tdd] <input>"
 disable-model-invocation: true

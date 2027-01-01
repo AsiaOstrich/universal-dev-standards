@@ -2,15 +2,15 @@
 source: ../../../../skills/commands/tdd.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: 6efd7e97c8aa
+last_synced: 2026-12-31
+source_hash: 3857a03ed3ef
 status: experimental
 translation_status: current
 ---
 
 ---
 description: [UDS] Guide through Test-Driven Development workflow
-allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*), Bash(npx:*)
+allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*)
 argument-hint: "[feature or function to implement | 要实现的功能]"
 status: experimental
 maturity: experimental

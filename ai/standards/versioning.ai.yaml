@@ -14,7 +14,7 @@ standard:
 
   meta:
     version: "2.2.0"
-    updated: "2026-12-08"
+    updated: "2026-12-31"
     source: core/versioning.md
     description: Semantic Versioning (SemVer) for software releases
 

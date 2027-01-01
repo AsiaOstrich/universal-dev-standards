@@ -2,8 +2,8 @@
 source: ../../../../skills/security-scan-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
-last_synced: 2026-10-11
-source_hash: 731552ef9632
+last_synced: 2026-12-31
+source_hash: 564847b37b2e
 status: current
 translation_status: current
 description: |
@@ -36,7 +36,7 @@ description: |
 | Snyk | `npx snyk test` | 多语言依赖包 |
 | Trivy | `trivy fs .` | 文件系统与容器 |
 | gitleaks | `gitleaks detect` | Git 历史机密 |
-| SPDX | `npx spdx-tool` | 许可证 SBOM 产出 |
+| SPDX | `npm sbom --sbom-format spdx` | 许可证 SBOM 产出 |
 
 ## 严重程度分类与 SLA
 

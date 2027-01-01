@@ -3,7 +3,7 @@ source: ../../../../skills/docs-generator/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 99d3fae6da6f
+source_hash: c1cf8a754601
 status: current
 translation_status: current
 maturity: stable

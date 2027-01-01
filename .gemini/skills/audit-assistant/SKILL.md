@@ -6,7 +6,7 @@ last_synced: 2026-03-04
 status: current
 description: "[UDS] UDS 健康檢查與回饋系統，診斷安裝完整性與偵測開發模式"
 name: audit
-allowed-tools: Read, Grep, Glob, Bash(git log, uds audit)
+allowed-tools: Read, Grep, Glob, Bash(git log:*), Bash(uds audit), Bash(uds audit --health), Bash(uds audit --patterns), Bash(uds audit --friction), Bash(uds audit --report --dry-run)
 scope: universal
 argument-hint: "[--health | --patterns | --friction | --report]"
 disable-model-invocation: true

@@ -2,15 +2,15 @@
 source: ../../../../skills/commands/init.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: 9efc1baecb63
+last_synced: 2026-12-31
+source_hash: c1d5ef7a326a
 status: current
 translation_status: current
 ---
 
 ---
 description: [UDS] 在當前專案初始化開發標準
-allowed-tools: Read, Bash(uds init:*), Bash(npx:*)
+allowed-tools: Read, Bash(uds init:*)
 argument-hint: "[--level N | --yes]"
 ---
 

@@ -3,7 +3,7 @@ source: ../../../../skills/refactoring-assistant/SKILL.md
 source_version: 2.0.0
 translation_version: 2.1.0
 last_synced: 2026-10-11
-source_hash: 22be2c4ae81e
+source_hash: a96f9bf8bba7
 status: current
 translation_status: current
 description: |

@@ -3,8 +3,8 @@ name: refactor
 source: ../../../../skills/refactoring-assistant/SKILL.md
 source_version: 2.0.0
 translation_version: 2.1.0
-last_synced: 2026-10-12
-source_hash: 22be2c4ae81e
+last_synced: 2026-12-31
+source_hash: a96f9bf8bba7
 status: current
 translation_status: current
 scope: universal
@@ -13,7 +13,7 @@ description: |
   Use when: 程式碼已經難以修改、在戰術性與架構性重構之間做選擇、要在老舊程式碼裡安全地動手。
   Not for: 換到不同框架或主版本——請用 /migrate；清除除錯殘留與死碼——請用 /sweep。
   Keywords: refactor, rewrite, strangler, legacy code, technical debt, code smell, 重構, 重寫, 技術債, 壞味道.
-allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*), Bash(npx:*)
+allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*)
 argument-hint: "[file or module | 檔案或模組]"
 ---
 

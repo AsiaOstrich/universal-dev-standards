@@ -1,6 +1,6 @@
 ---
 description: "[UDS] Track development metrics, code quality indicators and project health"
-allowed-tools: Read, Grep, Glob, Bash(npm:*, git log:*)
+allowed-tools: Read, Grep, Glob, Bash(git log:*)
 argument-hint: "[metric type or module | 指標類型或模組]"
 ---
 

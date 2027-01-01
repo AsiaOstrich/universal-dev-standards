@@ -6,7 +6,7 @@ last_synced: 2026-03-23
 status: current
 description: "[UDS] 引導自動化安全掃描、相依套件審計和機密偵測"
 name: scan
-allowed-tools: Read, Grep, Glob, Bash(npm:audit, npx:*)
+allowed-tools: Read, Grep, Glob, Bash(npm audit), Bash(npm audit --json), Bash(npm sbom:*)
 scope: universal
 argument-hint: "[scan type or target | 掃描類型或目標]"
 ---
@@ -34,7 +34,7 @@ argument-hint: "[scan type or target | 掃描類型或目標]"
 | Snyk | `npx snyk test` | 多語言相依套件 |
 | Trivy | `trivy fs .` | 檔案系統與容器 |
 | gitleaks | `gitleaks detect` | Git 歷史機密 |
-| SPDX | `npx spdx-tool` | 授權 SBOM 產出 |
+| SPDX | `npm sbom --sbom-format spdx` | 授權 SBOM 產出 |
 
 ## 嚴重程度分類與 SLA
 

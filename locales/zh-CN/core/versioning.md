@@ -1,9 +1,9 @@
 ---
 source: ../../../core/versioning.md
-source_version: 1.5.0
-translation_version: 1.5.0
-last_synced: 2026-10-16
-source_hash: a839bd42eb4e
+source_version: 1.5.1
+translation_version: 1.5.1
+last_synced: 2026-12-31
+source_hash: 36d9d9b3cc67
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **语言**: [English](../../../core/versioning.md) | [繁體中文](../../zh-TW/core/versioning.md) | 简体中文
 
-**版本**: 1.5.0
+**版本**: 1.5.1
 **适用范围**: 所有具有版本发布的软件项目
 **范围**: universal
 **行业标准**: Semantic Versioning 2.0.0
@@ -542,18 +542,25 @@ tail -100 /path/to/app.log | grep -i error
 如果升级失败，执行以下回滚步骤：
 
 ```bash
-# 1. Stop service
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 1. 指定要还原哪一份备份，并先确认它存在
+APP_PATH="/path/to/app"
+BACKUP_PATH="/path/to/backup-YYYYMMDD"
+[ -d "$BACKUP_PATH" ] || { echo "找不到备份: $BACKUP_PATH" >&2; exit 1; }
+
+# 2. 停止服务
 sudo systemctl stop your-service
 
-# 2. Restore backup
-BACKUP_PATH="/path/to/backup-$(date +%Y%m%d)"
-sudo rm -rf /path/to/app
-sudo mv "$BACKUP_PATH" /path/to/app
+# 3. 把失败的版本改名保留（不要删除），再还原备份
+sudo mv "$APP_PATH" "$APP_PATH-failed-$(date +%Y%m%d%H%M%S)"
+sudo cp -a "$BACKUP_PATH" "$APP_PATH"
 
-# 3. Restart service
+# 4. 重启服务
 sudo systemctl start your-service
 
-# 4. Verify rollback success
+# 5. 验证回滚成功。确认之后才删除失败的版本。
 sudo systemctl status your-service
 ```
 
@@ -815,6 +822,7 @@ semver.major('2.3.1');  // 2
 
 | 版本 | 日期 | 变更 |
 |---------|------|---------|
+| 1.5.1 | 2026-12-31 | 修正：回滚计划示例改为先确认指定的备份存在，并保留失败的版本，不再先删除现行版本 |
 | 1.5.0 | 2026-07-01 | 新增：在自动化工具中为多语言 / .NET / JVM 项目添加了基于 git-height 推导的版本控制工具（MinVer / Nerdbank.GitVersioning / GitVersion）（UDS #138 R2）；将“构建标识可观测”提升为一项要求——已部署的服务必须通过可查询端点暴露 `version + commit sha + build time`——并在 Phase 5 发布后验证中添加了 commit-sha + build-time 断言（UDS #138 R3） |
 | 1.4.0 | 2026-06-24 | 移出（至单一来源）：API 版本化策略（去重）、弃用时间线 + 各层级期限、向后兼容性检查清单，以及迁移指南模板——现归属于 api-design-standards / deprecation-standards；版本控制标准对其进行交叉引用（XSPEC-298 R8, UDS #126） |
 | 1.3.0 | 2026-06-23 | 新增：部署版本标识章节；构建元数据作为部署区分标识的注意事项（源自 UDS #138） |

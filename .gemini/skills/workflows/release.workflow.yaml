@@ -423,7 +423,7 @@ steps:
 
       **常用 Monorepo 工具：**
       - **Lerna**: `lerna version --conventional-commits`
-      - **Changesets**: `npx changeset version`
+      - **Changesets**: `npx @changesets/cli version`
       - **Turborepo**: 配合 changesets 使用
 
       ---

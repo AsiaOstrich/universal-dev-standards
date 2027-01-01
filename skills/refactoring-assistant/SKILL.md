@@ -6,7 +6,7 @@ description: |
   Use when: code has become hard to change, choosing between tactical and architectural refactoring, working safely inside legacy code.
   Not for: moving to a different framework or major version — use /migrate; clearing debug artifacts and dead code — use /sweep.
   Keywords: refactor, rewrite, strangler, legacy code, technical debt, code smell, 重構, 重寫, 技術債.
-allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*), Bash(npx:*)
+allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*)
 argument-hint: "[file or module | 檔案或模組]"
 ---
 

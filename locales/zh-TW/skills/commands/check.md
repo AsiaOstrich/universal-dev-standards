@@ -2,15 +2,15 @@
 source: ../../../../skills/commands/check.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: 79bf24c39d52
+last_synced: 2026-12-31
+source_hash: 755b8cf97e38
 status: current
 translation_status: current
 ---
 
 ---
 description: [UDS] Verify standards adoption status
-allowed-tools: Read, Bash(uds check:*), Bash(npx:*), Bash(ls:*)
+allowed-tools: Read, Bash(uds check:*), Bash(ls:*)
 argument-hint: "[--offline | --restore | --summary]"
 ---
 

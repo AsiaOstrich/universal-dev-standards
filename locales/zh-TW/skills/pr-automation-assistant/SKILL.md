@@ -4,8 +4,8 @@ scope: universal
 source: ../../../../skills/pr-automation-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
-last_synced: 2026-10-12
-source_hash: 49ff5a7c7b46
+last_synced: 2026-12-31
+source_hash: afbc43d4b906
 status: current
 translation_status: current
 maturity: reference
@@ -14,7 +14,7 @@ description: |
   Use when: 建立 PR、自動化審查流程、設定合併政策。
   Not for: 審查本身的內容實質——請用 /code-review；分支命名與合併策略——請用 /git-workflow-guide。
   Keywords: pull request, PR, merge, review, GitHub, GitLab, 合併請求, 審查自動化, 合併策略.
-allowed-tools: Read, Grep, Glob, Bash(git:*, gh:*)
+allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(gh pr view:*), Bash(gh pr checks:*)
 argument-hint: "[分支名稱或 PR 編號]"
 ---
 

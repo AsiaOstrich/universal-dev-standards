@@ -69,10 +69,21 @@ echo "[2/4] Building artifact..."
 # {BUILD_COMMAND}
 
 echo "[3/4] Syncing to server..."
-rsync -avz --delete ./dist/ {USER}@{SERVER}:/app/
+# Upload into the slot that is not live. Never point --delete at /app/ itself:
+# that would remove /app/blue, /app/green and /app/current.
+ACTIVE=$(ssh {USER}@{SERVER} 'readlink /app/current || true')
+case "$ACTIVE" in
+  */blue) SLOT=/app/green ;;
+  *) SLOT=/app/blue ;;
+esac
+ssh {USER}@{SERVER} "mkdir -p $SLOT"
+rsync -avz --delete ./dist/ "{USER}@{SERVER}:$SLOT/"
+
+# Switch traffic only after the upload has finished.
+ssh {USER}@{SERVER} "ln -sfn $SLOT /app/current && nginx -s reload"
 
 echo "[4/4] Verifying deployment..."
-./verify.sh || { echo "Verification failed, rolling back..."; ./rollback.sh; exit 1; }
+./verify.sh || { echo "Verification failed, rolling back..."; ssh {USER}@{SERVER} 'bash -s' < ./rollback.sh; exit 1; }
 
 echo "{\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"version\":\"$CURRENT_TAG\",\"operator\":\"$(whoami)\",\"result\":\"success\"}" >> /var/log/deployments.jsonl
 echo "✅ Deploy successful: $CURRENT_TAG"
@@ -109,9 +120,11 @@ echo "✅ Version verified: $ACTUAL_VERSION"
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Run this on the server.
 CURRENT=$(readlink /app/current 2>/dev/null || echo "/app/blue")
 TARGET=$([[ "$CURRENT" == *"green"* ]] && echo "/app/blue" || echo "/app/green")
 
+[ -d "$TARGET" ] || { echo "❌ No previous version to go back to: $TARGET"; exit 1; }
 ln -sfn "$TARGET" /app/current
 nginx -s reload
 

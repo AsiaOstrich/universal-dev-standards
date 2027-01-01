@@ -2,8 +2,8 @@
 source: docs/specs/system/memory-adoption-strategy.md
 source_version: 1.0.0
 translation_version: 1.0.0
-last_synced: 2026-10-11
-source_hash: d38e219de7d9
+last_synced: 2026-12-31
+source_hash: 95557774b902
 status: current
 ---
 
@@ -37,7 +37,7 @@ status: current
 
 ### 配置
 - **全域 memory**：啟用。將特定技術堆疊的洞見（例如「React Tips」、「Python Tricks」）儲存於 `~/.uds/memory/`。
-- **專案 memory**：最小化。僅儲存憑證、特定路徑或臨時性的商業邏輯。
+- **專案 memory**：最小化。僅儲存特定路徑、臨時性的商業邏輯，以及憑證放在哪裡（例如密鑰管理工具裡的名稱）。不得儲存憑證本身：memory 檔是純文字，而且會被讀進 AI 對話。
 
 ### 工作流程
 1.  **遇到問題**：在專案 A 中解決一個棘手的 React 渲染錯誤。

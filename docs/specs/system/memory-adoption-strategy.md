@@ -28,7 +28,7 @@ The goal is to accumulate personal experience across many temporary projects. Th
 
 ### Configuration
 - **Global Memory**: Active. Store stack-specific insights (e.g., "React Tips", "Python Tricks") in `~/.uds/memory/`.
-- **Project Memory**: Minimal. Only store credentials, specific paths, or temporary business logic.
+- **Project Memory**: Minimal. Only store specific paths, temporary business logic, and where a credential is kept (for example, the name of the secret in your secrets manager). Never store the credential itself: memory files are plain text and are read into AI conversations.
 
 ### Workflow
 1.  **Encounter Issue**: Solve a tricky React rendering bug in Project A.

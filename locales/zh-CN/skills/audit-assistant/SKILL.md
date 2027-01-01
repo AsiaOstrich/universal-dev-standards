@@ -3,7 +3,7 @@ source: ../../../../skills/audit-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
 last_synced: 2026-10-11
-source_hash: 518b65690150
+source_hash: 0fe69373b80e
 status: current
 translation_status: current
 maturity: stable
@@ -90,6 +90,8 @@ uds audit --report
 # 预览报告不提交
 uds audit --report --dry-run
 ```
+
+提交会用你的 GitHub 账号在公开的 UDS 仓库开 issue。先执行 `uds audit --report --dry-run`，把内容给用户看，用户同意后才提交。
 
 ## 与其他技能的整合
 

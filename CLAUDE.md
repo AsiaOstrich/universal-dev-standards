@@ -32,7 +32,7 @@ Universal Development Standards is a language-agnostic, framework-agnostic devel
 
 > **Source-of-Truth Precedence (Source Repo Only)**:
 > In this UDS source repo, `core/*.md` is the **live source of truth**.
-> The `.standards/*.ai.yaml` files inside the `<!-- UDS:STANDARDS:START -->` block are an **adopter dogfooding snapshot** maintained by `npx uds install/update` — by DEC-044, `uds update` cannot run inside the source repo, so this snapshot will lag behind `core/`.
+> The `.standards/*.ai.yaml` files inside the `<!-- UDS:STANDARDS:START -->` block are an **adopter dogfooding snapshot** maintained by `npx universal-dev-standards init/update` — by DEC-044, `uds update` cannot run inside the source repo, so this snapshot will lag behind `core/`.
 > When the two diverge, **always prefer `core/`**. Subagents launched from this repo's CWD MUST treat `core/*.md` as authoritative.
 
 ### 1. Commit Message Format
@@ -492,8 +492,8 @@ UDS（標準定義；MIT + CC BY 4.0）──→ 採用層（任意 Adapter / Pi
 ---
 
 <!-- UDS:STANDARDS:START -->
-<!-- WARNING: This block is managed by UDS (universal-dev-standards). DO NOT manually edit. Use 'npx uds install' or 'npx uds update' to modify. -->
-<!-- WARNING: This block is managed by UDS (universal-dev-standards). DO NOT manually edit. Use 'npx uds install' or 'npx uds update' to modify. -->
+<!-- WARNING: This block is managed by UDS (universal-dev-standards). DO NOT manually edit. Use 'npx universal-dev-standards init' or 'npx universal-dev-standards update' to modify. -->
+<!-- WARNING: This block is managed by UDS (universal-dev-standards). DO NOT manually edit. Use 'npx universal-dev-standards init' or 'npx universal-dev-standards update' to modify. -->
 ## Commit Message Language
 Write commit messages in **bilingual** format (English + 繁體中文).
 Format: `<type>(<scope>): <English>. <中文>.`

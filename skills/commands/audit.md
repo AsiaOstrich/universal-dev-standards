@@ -1,6 +1,6 @@
 ---
 description: "[UDS] UDS health check and feedback system, diagnose installation integrity and detect development patterns"
-allowed-tools: Read, Grep, Glob, Bash(git log:*, uds audit:*)
+allowed-tools: Read, Grep, Glob, Bash(git log:*), Bash(uds audit), Bash(uds audit --health), Bash(uds audit --patterns), Bash(uds audit --friction), Bash(uds audit --report --dry-run)
 argument-hint: "[--health | --patterns | --friction | --report]"
 ---
 
@@ -22,7 +22,7 @@ DIAGNOSE ──► ANALYZE ──► REPORT
 - `/audit --health` - Installation health check
 - `/audit --patterns` - Detect development patterns
 - `/audit --friction` - Identify friction points
-- `/audit --report` - Generate comprehensive report
+- `/audit --report` - Preview the feedback report, then submit it if you agree
 
 ## AI Agent Behavior | AI 代理行為
 
@@ -36,7 +36,7 @@ DIAGNOSE ──► ANALYZE ──► REPORT
 | `/audit --health` | 僅檢查 UDS 安裝完整性 |
 | `/audit --patterns` | 僅偵測開發模式 |
 | `/audit --friction` | 僅識別摩擦點 |
-| `/audit --report` | 生成完整報告（含建議） |
+| `/audit --report` | 先執行 `uds audit --report --dry-run` 預覽，使用者同意後才送出 |
 
 ### Interaction Script | 互動腳本
 
@@ -50,6 +50,8 @@ DIAGNOSE ──► ANALYZE ──► REPORT
 - IF 全部 OK → 展示健康摘要
 
 🛑 **STOP**: 報告展示後等待使用者決定
+
+🛑 **STOP**: Submitting opens an issue on the public UDS repository under your GitHub account. Show the preview and wait for the user to agree. 送出會用你的 GitHub 帳號在公開的 UDS 儲存庫開 issue，先給使用者看預覽並等同意。
 
 ### Stop Points | 停止點
 

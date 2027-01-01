@@ -1,9 +1,9 @@
 ---
 source: ../../../core/model-selection.md
-source_version: 2.1.1
-translation_version: 2.1.1
-last_synced: 2026-12-26
-source_hash: 976dcced0016
+source_version: 2.1.2
+translation_version: 2.1.2
+last_synced: 2026-12-31
+source_hash: 8bdf53ec2685
 status: current
 ---
 
@@ -11,7 +11,7 @@ status: current
 
 > **語言**: [English](../../../core/model-selection.md) | 繁體中文
 
-**版本**: 2.1.1
+**版本**: 2.1.2
 **適用性**: 使用多模型分級的 AI 輔助開發
 **範圍**: 通用 (Universal)
 **靈感來源**: [Superpowers](https://github.com/obra/superpowers) — subagent-driven-development (MIT)
@@ -214,7 +214,7 @@ Effort 是**單次派工的參數**，不是模型屬性。同一個模型在 `l
 
 1. 呼叫端**必須檢查回應中的拒絕標記**。沒有錯誤不等於完成的證據。（見 `verification-evidence` 標準：「檢查工具跑了但回傳了無意義的內容」與「檢查根本沒跑」是兩種不同的失效類型。）
 2. 規格敏感類工作在**批次派往**高能力層之前，**必須先驗證可行性**——用一則廉價的探測請求，而非整份任務。
-3. 遇到拒絕時，**改派至其他層級或其他 provider**；不要以更高 effort 重試同一請求。**effort 移動不了分類器的判定。**
+3. 遇到拒絕時，**改派至其他層級或其他 provider**；不要以更高 effort 重試同一請求。**effort 移動不了分類器的判定。** **換 provider 等於把內容送給另一家公司：必須先得到使用者同意**；沒有同意就留在目前的 provider。
 
 #### 2. 過度詳細的 prompt 會降低高天花板模型的品質
 
@@ -439,6 +439,7 @@ MS-001 到 MS-003 只適用於原因是 `capability-or-information` 的 `BLOCKED
 
 | 版本 | 日期 | 變更 |
 |------|------|------|
+| 2.1.2 | 2026-12-31 | 釐清：被拒絕後要換 provider，須先得到使用者同意，因為那會把內容送給另一家公司 |
 | 2.1.1 | 2026-12-26 | 釐清：MS-001 到 MS-003 只適用於能力或資訊不足的 `BLOCKED` |
 | 2.1.0 | 2026-08-11 | **二軸重構（XSPEC-362）**。模型軸判準由檔案數改為「推理天花板需求 × 規格明確度」（R1）。新增正交的 effort 軸，含與廠商無關的級距與「深度不足 vs 天花板不足」失敗診斷（R2）。新增反向排除規則：硬邊界，以及安全分類器拒絕作為靜默失效（R3）。`capability_dimensions` 子維度拆為 `declared` / `measured`（R7b）；`routing_rules` 擴為四態，分離 `UNKNOWN` 與 `UNSUPPORTED`（R7a）；三條獨立重測觸發（R7c）。`capability_registry` examples 改為佔位符，新增 90 天逾期 WARN（R4）。移除章節版本；明訂 `.ai.yaml` 的 `meta.version` 對應全檔版本（R6a）。新增規則 MS-005–MS-010、CAP-006–CAP-008。 |
 | 2.0.0 | 2026-04-13 | 新增 LLM 能力管理章節（XSPEC-027 Phase 1）：`capability_dimensions`、`capability_registry`、`routing_rules`。*本列於 2.1.0 回溯補登——此變更當時從未進入版本歷史。* |

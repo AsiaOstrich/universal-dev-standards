@@ -1,6 +1,6 @@
 ---
 description: [UDS] Guide through Behavior-Driven Development workflow
-allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*), Bash(npx:*)
+allowed-tools: Read, Write, Grep, Glob, Bash(npm test:*)
 argument-hint: "[behavior or scenario to implement | 要實作的行為或場景]"
 status: experimental
 maturity: experimental

@@ -1,7 +1,7 @@
 ---
 source: ../../CHANGELOG.md
-source_version: 7.2.0
-translation_version: 7.2.0
+source_version: 7.3.0-beta.1
+translation_version: 7.3.0-beta.1
 last_synced: 2026-12-25
 source_hash: ec3353720e24
 status: current
@@ -17,6 +17,10 @@ status: current
 并且本项目遵循[语义化版本](https://semver.org/)。
 
 ## [Unreleased]
+
+## [7.3.0-beta.1] - 2027-01-01
+
+*预览版，以 `npm install -g universal-dev-standards@beta` 安装。**升级前请先读：** 升级后请运行 `uds update`，`CLAUDE.md` 与 `AGENTS.md` 的新规则表、`AGENTS.md` 的先读顺序、修好的钩子，都要这样才会进到项目；前两项会让每个会话多用一些 token。装了收尾检查钩子的项目，有做事的回合现在要以三段汇报加上“每件事卡在谁”的表格结尾；用 `uds config set blockerTable off` 与 `uds config set threePartReport off` 关掉。新项目没有静态分析工具时，`uds init` 会加装 ESLint 或写入 `ruff.toml`（`--no-layer 2` 可略过）。以前用过 `--no-git-hooks` 的项目，请再运行一次 `uds update --no-git-hooks`。用脚本查找 `Project is compliant with standards` 这句话的，请改看退出码。其余是让你看得到哪些改动把检查放松、不让凭证留在记忆文件，以及把提交的警告放在最后。*
 
 ### 新增
 
@@ -38,10 +42,19 @@ status: current
 
 ### 安全性
 
+- **技能不再能不经询问就执行任何命令。** `docs-generator`、`skill-builder`、`open-work` 原本预先批准所有命令；`scan`、`refactor`、`tdd`、`bdd`、`atdd`、`coverage`、`check`、`init`、`update` 原本预先批准所有 `npx` 包。现在各自只列出用得到的命令。**你会看到比较多询问：** 列表以外的命令（例如 `npx snyk test`、导出数据库）会先问。`audit`、`metrics`、`migrate`、`pr` 把好几个命令写在同一个 `Bash(...)` 里，Claude Code 一个都匹配不上；现在预先批准的是只读的 `git`、`gh` 与 `uds audit` 命令。用 `uds audit --report` 提交反馈会开公开的 issue，所以一定先问。运行 `uds update` 获取新技能。
+- **`/scan` 不再建议 `npx spdx-tool`。** 这个 npm 名称是别人的占位包。表格改用 `npm sbom --sbom-format spdx`。发布流程里的 `npx changeset` 是同样的错误，已改成 `npx @changesets/cli`。
+- **记忆指南不再教人存储凭证。** 原本写项目记忆可以放凭证，现在写只记凭证放在哪里。
+- **容器快速检查不再建议用 build args 放密钥。** build args 会留在镜像历史里（`containerization-standards` 1.0.1）。
+- **`model-selection` 2.1.2：换供应商前先问。** 原本写被拒绝后可以改用其他供应商。那等于把内容发送给另一家公司，所以要先得到用户同意。
 - **危险命令 hook 读不懂输入时改为拦下。** hook 输入是被截断的 JSON、是列表、或命令不是文本时，`scripts/hooks/check-dangerous-cmd.mjs` 之前会放行，即使里面有 `rm -rf /`。现在会以退出码 2 拦下，并说明输入读不懂。空的输入照旧放行。运行 `uds update` 获取新的脚本。
 
 ### 修复
 
+- **部署示例不再删掉运行中的版本。** `/deploy` 与 `no-cicd-deployment` 原本对 `/app/` 执行 `rsync --delete`，会删掉回滚要用的 blue、green 文件夹与 `current` 链接。现在上传到当前没在用的文件夹，之后才切换；没有可以退回的版本时，回滚会停下来。**如果你抄过旧的脚本，请修改。**
+- **回滚示例先检查备份。** `versioning` 1.5.1：原本先删除现行版本，再移动一份以今天日期命名、可能不存在的备份。现在找不到指定的备份就停下来，并保留失败的版本。
+- **质量清单示例会如实报告失败。** `release-quality-manifest` 原本一边写文件一边读同一个文件，所以总结果不对；覆盖率有小数时也会出错。现在先算好每一项；覆盖率低于目标超过 10 个百分点算失败，和表格原本的规定一致。
+- **Windows 指南在 `git reset --hard` 前加上提醒。** 请先提交或另存还没提交的修改。
 - **hook 加进提示的标准清单，不再无声被截掉。** Claude Code 会把超过 10,000 字符的 hook 输出换成一小段预览。`scripts/hooks/inject-standards.mjs` 遇到这么长的清单会自己缩短，并写出少列了几份标准（`context-aware-loading` 1.1.1）。
 - **回合结束 hook 认得逐项写明卡在谁的清单。** 清单每项都写了等谁，但只要某项也写了后续动作就会被拦。清单外的承诺，以及写明不用等谁的项目，照样会拦。（清单识别支持英文与繁体中文。）
 - **每次都要遵守的规则，现在会标在 AI 工具加载的文件里。** `uds init` 为 Claude Code 写的文件原本没有这张表，只有约七十个文件名，看起来都一样。index 模式虽然有表，但它以文件名对照，少了 `anti-hallucination`、`checkin-standards` 等九行。现在 `CLAUDE.md`（两种内容模式）与 `AGENTS.md` 都有「MUST follow」表，列出已安装且每次都适用的标准：`ai-response-navigation`、`anti-hallucination`、`checkin-standards`、`commit-message`、`context-aware-loading`、`developer-memory`、`project-context-memory`。这段文字每次对话都会加载：按我们的估算，minimal 模式约多 210 个 token，index 模式多 160 到 500 个。**运行 `uds update` 就会补上。**

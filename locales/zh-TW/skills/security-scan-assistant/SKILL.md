@@ -3,8 +3,8 @@ name: security-scan-assistant
 source: ../../../../skills/security-scan-assistant/SKILL.md
 source_version: 1.0.0
 translation_version: 1.1.0
-last_synced: 2026-10-12
-source_hash: 731552ef9632
+last_synced: 2026-12-31
+source_hash: 564847b37b2e
 status: current
 translation_status: current
 scope: universal
@@ -13,7 +13,7 @@ description: |
   Use when: 相依套件稽核、CVE 掃描、機密偵測、授權條款合規。
   Not for: 人工的威脅建模與安全設計審查——請用 /security；一般的程式碼整潔度——請用 /sweep。
   Keywords: scan, audit, CVE, dependency, secret, SBOM, vulnerability, 掃描, 稽核, 相依套件, 機密偵測.
-allowed-tools: Read, Grep, Glob, Bash(npm:audit, npx:*)
+allowed-tools: Read, Grep, Glob, Bash(npm audit), Bash(npm audit --json), Bash(npm sbom:*)
 argument-hint: "[掃描類型或目標]"
 ---
 
@@ -40,7 +40,7 @@ argument-hint: "[掃描類型或目標]"
 | Snyk | `npx snyk test` | 多語言相依套件 |
 | Trivy | `trivy fs .` | 檔案系統與容器 |
 | gitleaks | `gitleaks detect` | Git 歷史機密 |
-| SPDX | `npx spdx-tool` | 授權 SBOM 產出 |
+| SPDX | `npm sbom --sbom-format spdx` | 授權 SBOM 產出 |
 
 ## 嚴重程度分類與 SLA
 
