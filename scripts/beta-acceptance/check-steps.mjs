@@ -16,6 +16,8 @@
  * or `files`) is named and the run fails (exit 1), unless an `exemptions` item {"step": "<id>", "reason": "<why>"} says why
  * it cannot. The rule is in lib/steps.mjs (`validateSteps`), which the runner and the PRE-RELEASE generator also use.
  *
+ * It also names steps that would fail after a release with nothing wrong in the product (`fragileSteps` in lib/steps.mjs).
+ *
  * The entry's key is the START of its text (see lib/changelog.mjs): a step names an entry by quoting how it begins.
  */
 
@@ -24,7 +26,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseChangelog } from './lib/changelog.mjs';
 import { judgeCoverage } from './lib/coverage.mjs';
-import { checksEffect, exitOnlyExemptions } from './lib/steps.mjs';
+import { checksEffect, exitOnlyExemptions, fragileSteps } from './lib/steps.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -74,8 +76,15 @@ for (const d of verdict.danglingAnchors) console.log(`  FAIL ${d.where} names a 
 for (const a of verdict.ambiguousAnchors) console.log(`  FAIL ${a.where} matches ${a.matches} entries; quote more of the start of the entry: "${a.anchor}"`);
 for (const s of verdict.shortAnchors) console.log(`  FAIL ${s.where} quotes too little to identify an entry (at least 20 characters): "${s.anchor}"`);
 
+const fragile = fragileSteps(doc);
+for (const f of fragile) console.log(`  FAIL step that breaks without a product defect: ${f}`);
+
 if (!verdict.ok) {
   console.log('[beta-acceptance] FAIL: add a step to scripts/beta-acceptance/steps.json that tests the entry, or an "exemptions" item that says why the entry has no user-visible behaviour.');
+  process.exit(1);
+}
+if (fragile.length > 0) {
+  console.log('[beta-acceptance] FAIL: change the steps named above in scripts/beta-acceptance/steps.json.');
   process.exit(1);
 }
 console.log('[beta-acceptance] OK: every Unreleased entry is covered.');

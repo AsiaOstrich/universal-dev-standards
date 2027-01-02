@@ -30,7 +30,7 @@ import { createServer } from 'http';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, copyFileSync } from 'fs';
 import { join } from 'path';
 import { load } from 'js-yaml';
-import { copyProgram, REPO, runAcceptance, scratch, weaken, writeFakePackage, writeInstaller, writeSteps } from '../utils/xspec-469.js';
+import { copyProgram, REPO, runAcceptance, scratch, weaken, withEnv, writeFakePackage, writeInstaller, writeSteps } from '../utils/xspec-469.js';
 import { resolveNpm } from '../../../scripts/beta-acceptance/lib/install.mjs';
 import { parseArgs } from '../../../scripts/beta-acceptance/run.mjs';
 import { pickArtifacts } from '../../../scripts/beta-acceptance/fetch-ci-reports.mjs';
@@ -50,7 +50,7 @@ const WORKFLOW = join(REPO, '.github', 'workflows', 'post-publish-acceptance.yml
 /** Start a program the way the workflow does (a real child process) and wait for it. Async: the registry lives in this process. */
 function start(script, args, { env = {}, cwd = REPO } = {}) {
   return new Promise((done) => {
-    const child = spawn(process.execPath, [script, ...args], { cwd, env: { ...process.env, npm_config_cache: NPM_CACHE, GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '', ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, [script, ...args], { cwd, env: withEnv({ npm_config_cache: NPM_CACHE, GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '', ...env }), stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
     child.stdout.on('data', (c) => { stdout += c; });
@@ -320,7 +320,7 @@ function packFakePackage() {
   const dest = tmp.next('packed');
   mkdirSync(dest);
   const npm = resolveNpm();
-  const r = spawnSync(npm.file, [...npm.prefixArgs, 'pack', dir, '--pack-destination', dest, '--offline', '--silent', '--no-update-notifier'], { encoding: 'utf-8', shell: npm.shell, env: { ...process.env, npm_config_cache: tmp.next('npm-cache') } });
+  const r = spawnSync(npm.file, [...npm.prefixArgs, 'pack', dir, '--pack-destination', dest, '--offline', '--silent', '--no-update-notifier'], { encoding: 'utf-8', shell: npm.shell, env: withEnv({ npm_config_cache: tmp.next('npm-cache') }) });
   if (r.status !== 0) throw new Error(`npm pack failed: ${r.stdout}${r.stderr}`);
   return readFileSync(join(dest, readdirSync(dest).find((n) => n.endsWith('.tgz'))));
 }
@@ -390,6 +390,37 @@ it('npm install that fails for any other reason is not tried again, and one that
       await never.close();
     }
   }
+});
+
+it('a variable a test sets replaces every spelling of its name, so that Windows passes the new value on', () => {
+  const base = { NPM_EXECPATH: 'old', npm_execpath: 'old', Npm_Config_Cache: 'old', KEEP: 'kept' };
+  expect(withEnv({ npm_execpath: 'new', npm_config_cache: undefined }, base)).toEqual({ KEEP: 'kept', npm_execpath: 'new' });
+});
+
+it('a failed install shows what npm said, in the log and in the report, and without the credentials in it', () => {
+  const dir = writeFakePackage(join(tmp.next('needs-more'), 'package'));
+  const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf-8'));
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ ...pkg, dependencies: { 'uds-not-in-the-cache': '1.0.0' } }));
+  const npm = resolveNpm();
+  const packed = spawnSync(npm.file, [...npm.prefixArgs, 'pack', dir, '--pack-destination', dir, '--offline', '--silent'], { encoding: 'utf-8', shell: npm.shell, env: withEnv({ npm_config_cache: tmp.next('npm-cache') }) });
+  expect(packed.status, packed.stderr).toBe(0);
+  const steps = writeSteps(join(dir, 'steps.json'), [AUTO]);
+  const run = (env) => runAcceptance(['--source', join(dir, 'universal-dev-standards-1.2.3.tgz'), '--version', '1.2.3', '--steps', steps, '--non-interactive'], { outDir: tmp.next('out'), env: { npm_config_cache: tmp.next('npm-cache'), ...env } });
+  const r = run({});
+  expect(r.code, r.out).toBe(2);
+  expect(r.stdout).toContain('npm error code ENOTCACHED');
+  expect(r.stdout).toContain('uds-not-in-the-cache');
+  expect(r.reports()[0].json.install.output).toContain('npm error code ENOTCACHED');
+
+  // an npm that prints credentials, started the way run.mjs starts the one that started it
+  const token = `npm_${'a1B2'.repeat(9)}`;
+  const talks = join(dir, 'npm-cli.js');
+  writeFileSync(talks, `console.error(${JSON.stringify(`GET https://someone:hunter2@registry.example/x failed\n//registry.example/:_authToken=${token}\nAuthorization: Bearer abc.def\nread ${token} in C:\\Users\\me`)}); process.exit(1);`);
+  const hidden = run({ npm_execpath: talks });
+  const shown = `${hidden.out}${JSON.stringify(hidden.reports()[0].json)}${hidden.reports()[0].md}`;
+  expect(hidden.stdout).toContain('registry.example/x failed');
+  expect(hidden.stdout).toContain('C:\\Users\\me');
+  for (const secret of ['someone', 'hunter2', token, 'abc.def']) expect(shown).not.toContain(secret);
 });
 
 it('the retries stop at the time limit, and a bad --install-retries or --install-retry-wait is refused with exit 2 before anything is installed (XSPEC-471 R1)', async () => {

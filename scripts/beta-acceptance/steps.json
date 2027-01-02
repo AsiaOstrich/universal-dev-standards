@@ -374,16 +374,14 @@
             "path": ".standards/developer-memory.ai.yaml",
             "contains": [
               "boundary:",
-              "belongs_in: \"選用技能 /open-work",
-              "version: \"1.2.1\""
+              "belongs_in: \"選用技能 /open-work"
             ]
           },
           {
             "path": ".standards/project-context-memory.ai.yaml",
             "contains": [
               "boundary:",
-              "belongs_in: \"選用技能 /open-work",
-              "version: \"1.2.1\""
+              "belongs_in: \"選用技能 /open-work"
             ]
           }
         ]
@@ -707,7 +705,6 @@
             "path": ".standards/flow-audit.ai.yaml",
             "contains": [
               "id: flow-audit",
-              "version: \"1.0.0\"",
               "- id: Q1",
               "- id: Q7",
               "finds: dead-step",
@@ -2819,7 +2816,6 @@
           {
             "path": ".standards/code-review.ai.yaml",
             "contains": [
-              "version: \"2.4.0\"",
               "id: merge-danger-known",
               "one-way door"
             ]
@@ -9840,7 +9836,6 @@
           {
             "path": ".standards/secret-management-standards.ai.yaml",
             "contains": [
-              "version: \"1.1.0\"",
               "PSG-1",
               "PSG-2",
               "PSG-3",
@@ -12127,7 +12122,6 @@
           {
             "path": ".standards/mock-boundary.ai.yaml",
             "contains": [
-              "version: \"1.3.0\"",
               "h1_host_entry_test:",
               "level: MUST",
               "host_block_signals:",
@@ -14489,7 +14483,6 @@
           {
             "path": "{shipped}/ai/standards/verification-evidence.ai.yaml",
             "contains": [
-              "version: \"1.4.0\"",
               "non_author_adjudication:",
               "id: VE-013",
               "id: VE-020",
@@ -14520,7 +14513,6 @@
           {
             "path": "{shipped}/ai/standards/test-governance.ai.yaml",
             "contains": [
-              "version: \"1.3.0\"",
               "generator_visible_tests:",
               "id: held-out-tests-required",
               "id: held-out-split-by-behavior-family",
@@ -14948,7 +14940,6 @@
           {
             "path": "{shipped}/ai/options/testing/e2e-testing.ai.yaml",
             "contains": [
-              "version: \"1.0.1\"",
               "- name: Playwright"
             ],
             "notContains": [
@@ -15024,7 +15015,6 @@
           {
             "path": "{shipped}/ai/standards/refactoring-standards.ai.yaml",
             "contains": [
-              "version: \"2.3.0\"",
               "tests_unchanged:",
               "on_touch: flag_for_human_review",
               "id: refactor-leaves-tests-unchanged",
@@ -15057,7 +15047,6 @@
           {
             "path": "{shipped}/ai/standards/security-standards.ai.yaml",
             "contains": [
-              "version: \"2.1.0\"",
               "reduce_reachable_code:",
               "id: default-configuration",
               "id: before-authentication",
@@ -15089,7 +15078,6 @@
           {
             "path": "{shipped}/ai/standards/ai-instruction-standards.ai.yaml",
             "contains": [
-              "version: \"2.3.0\"",
               "skill_effect:",
               "id: judge-skill-by-effect-not-invocation",
               "id: attribute-each-finding-to-its-skill",
@@ -15120,7 +15108,6 @@
           {
             "path": "{shipped}/ai/standards/behavior-snapshot.ai.yaml",
             "contains": [
-              "version: \"1.3.0\"",
               "source_fingerprint:",
               "id: snapshot-carries-source-fingerprint",
               "id: stale-snapshot-fails-comparison",
@@ -16919,7 +16906,7 @@
       "env": {
         "UDS_TURN_COMPLETION_STATE_DIR": "state"
       },
-      "stdin": "{\"session_id\": \"b4\", \"transcript_path\": \"turn.jsonl\", \"stop_hook_active\": false, \"last_assistant_message\": \"**What was done**: the parser is fixed.\"}",
+      "stdin": "{\"session_id\": \"b6\", \"transcript_path\": \"turn.jsonl\", \"stop_hook_active\": false, \"last_assistant_message\": \"**What was done**: the parser is fixed.\"}",
       "expect": {
         "exit": 0,
         "contains": [

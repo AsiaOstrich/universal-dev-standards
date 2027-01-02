@@ -44,7 +44,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { collectEnvironment } from './lib/env-info.mjs';
 import { runSteps } from './lib/execute.mjs';
-import { INSTALL_RETRY, installPackage, readNpmVersion } from './lib/install.mjs';
+import { withoutCredentials, INSTALL_RETRY, installPackage, readNpmVersion } from './lib/install.mjs';
 import { buildReport, EXIT, toMarkdown, VERDICT_TEXT } from './lib/report.mjs';
 import { platformName, validateSteps } from './lib/steps.mjs';
 
@@ -197,7 +197,7 @@ export async function main(argv) {
   const environment = await collectEnvironment({ shell: opts.shell, npmVersion: await readNpmVersion() });
   const request = { version: opts.version, versionGiven: opts.versionGiven, source: opts.source ? '--source' : opts.installer ? '--installer' : opts.localBin ? '--local-bin' : 'npm registry', stepsFile: opts.steps === join(HERE, 'steps.json') ? 'scripts/beta-acceptance/steps.json' : 'another list (--steps)', stepsSha256 };
   const label = opts.label || NO_LABEL;
-  const installInfo = { ok: install.ok, durationMs: install.durationMs, error: install.error, output: install.output.slice(-2000) };
+  const installInfo = { ok: install.ok, durationMs: install.durationMs, error: install.error, output: withoutCredentials(install.output).slice(-2000) };
   let uds = { version: install.version || 'unknown', installKind: install.kind };
   const notes = [];
   let error = install.ok ? null : `install failed: ${install.error}`;
@@ -244,6 +244,7 @@ export async function main(argv) {
   log(`[beta-acceptance] passed ${c.passed}, failed ${c.failed}, skipped ${c.skipped}, manual confirmed ${c.humanConfirmed}, manual NOT confirmed ${c.humanUnconfirmed}`);
   for (const s of report.steps.filter((x) => x.status === 'fail')) log(`  FAIL ${s.id}: ${s.failures.join('; ')}`);
   if (error) log(`[beta-acceptance] ${error}`);
+  if (!install.ok && installInfo.output) log(`[beta-acceptance] what npm said | npm 的訊息:\n${installInfo.output}`);
   log(`[beta-acceptance] report (send this file back | 請把這個檔案貼回來): ${files.md}`);
   log(`[beta-acceptance] same report as JSON: ${files.json}`);
   if (opts.keep) log(`[beta-acceptance] kept: ${sandbox}`);

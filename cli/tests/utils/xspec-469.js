@@ -68,6 +68,17 @@ export function scratch(prefix = 'uds-xspec469-') {
   };
 }
 
+/**
+ * The environment for a child process, with `changes` on top (undefined takes a name out). On Windows names that differ only
+ * in case are one variable, Node passes on the one that sorts first, and vitest adds an upper-case copy of every name: with a
+ * plain spread NPM_EXECPATH (old) wins over npm_execpath (new). So every spelling of a changed name goes first.
+ */
+export function withEnv(changes, base = process.env) {
+  const names = new Set(Object.keys(changes).map((k) => k.toLowerCase()));
+  const kept = Object.entries(base).filter(([k]) => !names.has(k.toLowerCase()));
+  return Object.fromEntries([...kept, ...Object.entries(changes).filter(([, v]) => v !== undefined)]);
+}
+
 /** Another platform name than the one running the tests, in the vocabulary of steps.json. */
 export const otherPlatform = () => (process.platform === 'win32' ? 'linux' : 'windows');
 
@@ -80,7 +91,7 @@ export function runAcceptance(args, { outDir, env = {}, cwd = REPO, timeout = 18
     cwd,
     encoding: 'utf-8',
     timeout,
-    env: { ...process.env, ...env },
+    env: withEnv(env),
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   return {

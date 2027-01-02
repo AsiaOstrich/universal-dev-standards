@@ -40,6 +40,15 @@ export function isVersionNotVisibleYet(text) {
   return /npm (?:error|ERR!) code (?:E404|ETARGET)\b|"code":\s*"(?:E404|ETARGET)"|No matching version found|No match found for version|is not in this registry/.test(String(text || ''));
 }
 
+/** npm output without what opens an account: it goes into a report and a public CI log. Done before any cut, so no half of a token is left. */
+export function withoutCredentials(text) {
+  return String(text || '')
+    .replace(/(:\/\/)[^\s/@]+@/g, '$1***@')
+    .replace(/\b(Bearer|Basic)\s+[^\s"']+/gi, '$1 ***')
+    .replace(/((?:_authToken|_auth|_password|password|token)["']?\s*[=:]\s*["']?)[^\s"'&]+/gi, '$1***')
+    .replace(/\b(?:npm_|gh[a-z]_|github_pat_)[A-Za-z0-9_]{16,}/g, '***');
+}
+
 /**
  * How to start npm without a shell.
  *

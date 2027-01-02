@@ -124,3 +124,36 @@ export function validateSteps(doc) {
   });
   return errors;
 }
+
+/** A standard or option file that UDS ships, in the package or as installed in a project. */
+const SHIPPED_RULE_FILE = /(?:^|\/)(?:\.standards|ai\/standards|ai\/options)\/.*\.ai\.yaml$/;
+const PINNED_VERSION = /^\s*version:\s*["']?\d+\.\d+\.\d+/;
+
+/**
+ * Two ways a step fails after a release although the product works (both happened in 7.3.0-beta.1):
+ * it names the version of a standard, which the next edit of that standard changes; or it reuses the session_id of an
+ * earlier step in the same workspace, so the hook's once-per-session cooldown answers nothing.
+ * Kept out of `validateSteps`: the runner also reads the lists of older versions, which still have such steps.
+ * @param {{steps?: object[]}} doc  the parsed steps.json
+ * @returns {string[]}  one message per problem
+ */
+export function fragileSteps(doc) {
+  const problems = [];
+  const sessions = new Map();
+  for (const s of Array.isArray(doc && doc.steps) ? doc.steps : []) {
+    for (const f of (s && s.expect && s.expect.files) || []) {
+      if (!SHIPPED_RULE_FILE.test(String(f.path))) continue;
+      for (const text of f.contains || []) {
+        if (PINNED_VERSION.test(text)) problems.push(`${s.id}: expects ${f.path} to contain ${JSON.stringify(text)}. The next edit of that file changes its version: name the rule or the text the step is about instead`);
+      }
+    }
+    let input;
+    try { input = JSON.parse(s.stdin); } catch { continue; }
+    const session = input && input.session_id;
+    if (!session || !s.workspace) continue;
+    const key = JSON.stringify([s.workspace, session]);
+    if (sessions.has(key)) problems.push(`${s.id}: uses session_id ${JSON.stringify(session)} in workspace ${JSON.stringify(s.workspace)}, as ${sessions.get(key)} does. The hook answers once per session, so the later step gets nothing: give it its own session_id`);
+    else sessions.set(key, s.id);
+  }
+  return problems;
+}

@@ -793,6 +793,64 @@ jobs:
       - name: docs/PRE-RELEASE.md is what the list and the reports produce
         run: node scripts/beta-acceptance/generate-pre-release.mjs --check
 
+  # The same steps the post-publish acceptance runs, on the package built from this commit. 7.3.0-beta.1 was published with six
+  # steps that could not pass, because nothing ran the whole list before the release.
+  acceptance-packed:
+    name: Acceptance of the packed CLI (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install CLI dependencies
+        working-directory: cli
+        run: npm ci
+
+      - name: Pack the CLI as npm publish would
+        shell: bash
+        run: |
+          mkdir -p packed
+          cd cli && npm pack --pack-destination ../packed
+
+      # The acceptance run installs a file on this disk without the network, so npm needs what the package depends on in its
+      # cache, and a new runner has an empty one. `npm ci` above does not fill it: it never asks for the version lists.
+      # Both steps name the cache: with --prefix npm does not read the global npmrc, and on the Windows runner that file is
+      # what says where the cache is, so the first step filled one folder and the second looked in another.
+      - name: Fill the npm cache with what the packed CLI depends on
+        shell: bash
+        env:
+          npm_config_cache: ${{ runner.temp }}/npm-cache
+        run: |
+          VERSION=$(node -p "require('./cli/package.json').version")
+          npm install --prefix "$(mktemp -d)" "./packed/universal-dev-standards-$VERSION.tgz" --no-audit --no-fund
+
+      - name: Run every acceptance step on the packed CLI
+        shell: bash
+        env:
+          npm_config_cache: ${{ runner.temp }}/npm-cache
+        run: |
+          VERSION=$(node -p "require('./cli/package.json').version")
+          node scripts/beta-acceptance/run.mjs --source "packed/universal-dev-standards-$VERSION.tgz" --version "$VERSION" --label "pre-merge-${{ runner.os }}" --non-interactive --out uds-beta-acceptance-reports
+
+      - name: Keep the report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: acceptance-packed-${{ runner.os }}
+          path: uds-beta-acceptance-reports
+          if-no-files-found: warn
+
   # XSPEC-073 G2 — the coverage gate was never wired.
   #
   # cli/vitest.config.js has carried coverage thresholds since it was written,
